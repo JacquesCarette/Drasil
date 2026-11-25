@@ -41,17 +41,14 @@ instance Show Folder where
 data File = File
   { flName    :: String
   , classes   :: [Class]
-  , functions :: [Function]
   }
 
 instance Show File where
-  show (File {flName, classes, functions}) = unlines $
+  show (File {flName, classes}) = unlines $
     [ "File " ++ flName ++ "{"
     , ""
     , "Classes:"
     , intercalate "\n" (map show classes)
-    , "Functions:"
-    , intercalate "\n" (map show functions)
     , "}"
     ]
 
@@ -91,13 +88,15 @@ instance Level3 Folder Folder File where
   level3 = Folder
 
 instance Level2 File Class Function where
-  level2 = File
+  level2 name classes functions
+    | null functions = File name classes
+    | otherwise      = File name ((level1 "Utils" [] functions) : classes)
 
 instance Level1 Class Function JString where
   level1 = Class
 
 instance Level0 Function JString JString JString where
-  function nm = Function nm (JString "No Attachment?")
+  function nm = Function nm classLevel
   method = Function
 
 instance ClassVar JString where

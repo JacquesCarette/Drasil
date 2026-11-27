@@ -33,7 +33,7 @@ import Data.Drasil.Quantities.Physics (acceleration, displacement, distance,
 import Data.Drasil.Quantities.SolidMechanics (elastMod, nrmStrss, stffness)
 
 symbols :: [DefinedQuantityDict]
-symbols = dqdWr coords : NE.toList inputs <> fmap dqdWr (NE.toList outputs)
+symbols = coords : NE.toList inputs <> fmap dqdWr (NE.toList outputs)
   <> units <> unitless
 
 ---------------------------
@@ -72,7 +72,7 @@ wiif = "without the influence of interslice forces"
 --------------------------------
 
 constrained :: [ConstrConcept]
-constrained = coords : fmap cnstrw' (NE.toList inputsWUncrtn) <> NE.toList outputs
+constrained = coordsCon : fmap cnstrw' (NE.toList inputsWUncrtn) <> NE.toList outputs
 
 inputsWUncrtn :: NE.NonEmpty UncertQ
 inputsWUncrtn = slopeDistUnc :| [slopeHghtUnc, waterDistUnc, waterHghtUnc,
@@ -211,7 +211,8 @@ constF = quantNoUnit (mkUid "const_f") (nounPhraseSP "decision on f")
   " or half-sine if false")) (variable "const_f") Boolean
 
 {-Output Variables-} --FIXME: See if there should be typical values
-fs, coords :: ConstrConcept
+coords :: DefinedQuantityDict
+fs, coordsCon :: ConstrConcept
 fs = constrained' (dqd' fsConcept (const $ sub cF lSafety) Real Nothing)
   [gtZeroConstr] (exactDbl 1)
 
@@ -222,10 +223,12 @@ fsMin = quantNoUnit (mkUid "fsMin") (cn "minimum factor of safety")
 -- Once things are converted to the new style of instance models, this will
 -- be removed/fixed.
 
-coords = constrainedNRV' (quant (mkUid "(x,y)") (cn "cartesian position coordinates")
+coords = quant (mkUid "(x,y)") (cn "cartesian position coordinates")
   (P lY +:+ S "is considered parallel to the direction of the force of" +:+
    phrase gravity `S.and_` P lX +:+ S "is considered perpendicular to" +:+ P lY)
-  lCoords Real metre) []
+  lCoords Real metre
+
+coordsCon = constrainedNRV' coords []
 
 ---------------------------
 -- START OF UNITALCHUNKS --

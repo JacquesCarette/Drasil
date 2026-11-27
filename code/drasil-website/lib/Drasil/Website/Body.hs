@@ -29,7 +29,7 @@ import Data.Drasil.Concepts.Thermodynamics (heatTrans)
 import Drasil.SWHS.Concepts (sWHT, water, phsChgMtrl)
 import Drasil.PDController.Concepts (pidC)
 import Drasil.Projectile.Concepts (target, projectile)
-import Drasil.SSP.Defs (crtSlpSrf, intrslce, slope, slpSrf, factor, fsConcept)
+import Drasil.SSP.Defs (crtSlpSrf, intrslce, slope, slpSrf, factor, fs)
 import Data.Drasil.Concepts.SolidMechanics (shearForce, normForce, mobShear, shearRes)
 
 -- * Functions to Generate the Website Through Drasil
@@ -110,11 +110,11 @@ cis = [phsChgMtrl]
 
 conceptChunks :: [ConceptChunk]
 conceptChunks = [pendulum, motion, rigidBody, blast, heatTrans, sWHT, water,
-  pidC, target, projectile, crtSlpSrf, shearForce, normForce, slpSrf, fsConcept,
+  pidC, target, projectile, crtSlpSrf, shearForce, normForce, slpSrf,
   gravity, mobShear, shearRes]
 
 symbMap :: ChunkDB
-symbMap = withCommonKnowledge projName [] [force] ideaDicts cis conceptChunks [] [] [] [] [] [] [] []
+symbMap = withCommonKnowledge projName [] [fs, force] ideaDicts cis conceptChunks [] [] [] [] [] [] [] []
 
 -- | Holds all references and links used in the website.
 allRefs :: FolderLocation -> [Reference]

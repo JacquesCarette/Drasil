@@ -1,4 +1,4 @@
-module Drasil.SSP.Unitals (module Drasil.SSP.Unitals) where --export all of it
+module Drasil.SSP.Unitals (module Drasil.SSP.Unitals, fs) where --export all of it
 
 import Control.Lens ((^.))
 import Data.List.NonEmpty (NonEmpty((:|)))
@@ -13,7 +13,7 @@ import qualified Drasil.NaturalLanguage.English.NounPhrase.Combinators as NP
 import qualified Language.Drasil.Sentence.Combinators as S
 
 import Drasil.Database (mkUid)
-import Drasil.SSP.Defs (fsConcept,slpSrf,minim,maxim,waterTable,slope,xCoords,yCoords)
+import Drasil.SSP.Defs (fs, slpSrf, minim, maxim, waterTable, slope, xCoords, yCoords)
 
 import Data.Drasil.Constraints (gtZeroConstr)
 import Data.Drasil.SI_Units (degree, metre, m_3, newton, pascal, specificWeight)
@@ -33,7 +33,7 @@ import Data.Drasil.Quantities.Physics (acceleration, displacement, distance,
 import Data.Drasil.Quantities.SolidMechanics (elastMod, nrmStrss, stffness)
 
 symbols :: [DefinedQuantityDict]
-symbols = coords : NE.toList inputs <> fmap dqdWr (NE.toList outputs)
+symbols = coords : NE.toList inputs <> NE.toList outputs
   <> units <> unitless
 
 ---------------------------
@@ -72,7 +72,7 @@ wiif = "without the influence of interslice forces"
 --------------------------------
 
 constrained :: [ConstrConcept]
-constrained = coordsCon : fmap cnstrw' (NE.toList inputsWUncrtn) <> NE.toList outputs
+constrained = coordsCon : fmap cnstrw' (NE.toList inputsWUncrtn) <> [fsCon]
 
 inputsWUncrtn :: NE.NonEmpty UncertQ
 inputsWUncrtn = slopeDistUnc :| [slopeHghtUnc, waterDistUnc, waterHghtUnc,
@@ -87,7 +87,7 @@ inputs = (slopeDist :| [slopeHght, waterDist, waterHght, xMaxExtSlip,
   xMaxEtrSlip, xMinExtSlip, xMinEtrSlip, yMaxSlip, yMinSlip, effCohesion,
   fricAngle, dryWeight, satWeight, waterWeight]) <> inputsNoUncrtn
 
-outputs :: NE.NonEmpty ConstrConcept
+outputs :: NE.NonEmpty DefinedQuantityDict
 outputs = NE.singleton fs
 
 {-
@@ -212,9 +212,8 @@ constF = quantNoUnit (mkUid "const_f") (nounPhraseSP "decision on f")
 
 {-Output Variables-} --FIXME: See if there should be typical values
 coords :: DefinedQuantityDict
-fs, coordsCon :: ConstrConcept
-fs = constrained' (dqd' fsConcept (const $ sub cF lSafety) Real Nothing)
-  [gtZeroConstr] (exactDbl 1)
+fsCon, coordsCon :: ConstrConcept
+fsCon = constrained' fs [gtZeroConstr] (exactDbl 1)
 
 fsMin :: DefinedQuantityDict -- This is a hack to remove the use of indexing for 'min'.
 fsMin = quantNoUnit (mkUid "fsMin") (cn "minimum factor of safety")

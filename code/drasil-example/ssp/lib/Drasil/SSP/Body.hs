@@ -43,7 +43,7 @@ import Data.Drasil.SI_Units (degree)
 import Drasil.SSP.Assumptions (assumptions)
 import Drasil.SSP.Changes (likelyChgs, unlikelyChgs)
 import Drasil.SSP.DataDefs (dataDefs)
-import Drasil.SSP.Defs (crtSlpSrf, defs, defs', effFandS, factor, fsConcept,
+import Drasil.SSP.Defs (crtSlpSrf, defs, defs', effFandS, factor,
   intrslce, layer, morPrice, mtrlPrpty, plnStrn, slice, slip, slope, slpSrf, soil,
   soilLyr, soilMechanics, soilPrpty, ssa, stabAnalysis, waterTable)
 import Drasil.SSP.GenDefs (generalDefinitions)
@@ -53,7 +53,7 @@ import Drasil.SSP.IMods (instModIntro, iMods)
 import Drasil.SSP.References (citations, sspOriginal, morgenstern1965)
 import Drasil.SSP.Requirements (funcReqs, funcReqTables, nonFuncReqs)
 import Drasil.SSP.TMods (tMods)
-import Drasil.SSP.Unitals (constrained, effCohesion, fricAngle, fs, index,
+import Drasil.SSP.Unitals (constrained, effCohesion, fricAngle, fs, fsCon, index,
   inputs, inputsWUncrtn, outputs, symbols)
 
 resourcePath :: String
@@ -98,7 +98,7 @@ mkSRS = [TableOfContents,
         , DDs [] ([Label, Symbol, Units] <> stdFields) ShowDerivation
         , IMs instModIntro ([Label, Input, Output, InConstraints, OutConstraints] <> stdFields) ShowDerivation
         , Constraints EmptyS (NE.toList inputsWUncrtn) --FIXME: issue #295
-        , CorrSolnPpties (NE.toList outputs) []
+        , CorrSolnPpties [fsCon] []
         ]
       ],
   ReqrmntSec $ ReqsProg
@@ -241,7 +241,7 @@ sysCtxSysResp = [S "Detect data" +:+ phrase type_ +:+ S "mismatch, such as" +:+
   phrase physical `S.and_` S "other" +:+ namedRef (SRS.datCon [] []) (plural datumConstraint),
   S "Identify the" +:+ phrase crtSlpSrf +:+ S "within the possible" +:+
   phrase input_ +:+ S "range",
-  S "Find the" +:+ phrase fsConcept +:+ S "for the" +:+ phrase slope,
+  S "Find the" +:+ phrase fs +:+ S "for the" +:+ phrase slope,
   S "Find the" +:+ phrase intrslce +:+ D.toSent (phraseNP (normForce `and_` shearForce)) +:+
   S "along the" +:+ phrase crtSlpSrf]
 
@@ -291,7 +291,7 @@ From when solution was used in Problem Description:
 
 -- SECTION 4.1.1 --
 terms :: [ConceptChunk]
-terms = [fsConcept, slpSrf, crtSlpSrf, waterTable, stress, strain, normForce,
+terms = [cw fs, slpSrf, crtSlpSrf, waterTable, stress, strain, normForce,
   shearForce, mobShear, shearRes, effFandS, cohesion, isotropy, plnStrn]
 
   -- most of these are in concepts (physics or solidMechanics)

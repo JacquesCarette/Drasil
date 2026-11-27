@@ -75,7 +75,7 @@ constrained :: [ConstrConcept]
 constrained = coords : fmap cnstrw' (NE.toList inputsWUncrtn) <> NE.toList outputs
 
 inputsWUncrtn :: NE.NonEmpty UncertQ
-inputsWUncrtn = slopeDistUnc :| [slopeHght, waterDist, waterHght,
+inputsWUncrtn = slopeDistUnc :| [slopeHghtUnc, waterDist, waterHght,
   xMaxExtSlip, xMaxEtrSlip, xMinExtSlip, xMinEtrSlip, yMaxSlip,
   yMinSlip, effCohesion, fricAngle, dryWeight, satWeight, waterWeight]
 
@@ -94,8 +94,8 @@ monotonicIn = [physRange $ \_ -> -- FIXME: Hack with "index" !
   (idx xi (sy index) $< idx xi (sy index + 1) $=> idx yi (sy index) $< idx yi (sy index + 1))]
 -}
 
-slopeDist :: DefinedQuantityDict
-slopeDistUnc, slopeHght, waterDist, waterHght, xMaxExtSlip, xMaxEtrSlip,
+slopeDist, slopeHght :: DefinedQuantityDict
+slopeDistUnc, slopeHghtUnc, waterDist, waterHght, xMaxExtSlip, xMaxEtrSlip,
   xMinExtSlip, xMinEtrSlip, yMaxSlip, yMinSlip, effCohesion, fricAngle,
   dryWeight, satWeight, waterWeight :: UncertQ
 
@@ -109,9 +109,11 @@ slopeDist = quant (mkUid "x_slope,i") ((xCoords ^. term) `NP.of_` the slope)
 
 slopeDistUnc = uq (constrained' slopeDist [] (exactDbl 0)) defaultUncrt
 
-slopeHght = uq (constrained' (quant (mkUid "y_slope,i") ((yCoords ^. term) `NP.of_` the slope)
+slopeHght = quant (mkUid "y_slope,i") ((yCoords ^. term) `NP.of_` the slope)
   (plural yCoord `S.of_` S "points on the soil slope")
-  (sub (vec lY) lSlope) (Vect Real) metre) [] (exactDbl 0)) defaultUncrt
+  (sub (vec lY) lSlope) (Vect Real) metre
+
+slopeHghtUnc = uq (constrained' slopeHght [] (exactDbl 0)) defaultUncrt
 
 waterDist = uqc "x_wt,i" ((xCoords ^. term) `NP.of_` the waterTable)
   "x-positions of the water table"

@@ -76,7 +76,7 @@ constrained = coords : fmap cnstrw' (NE.toList inputsWUncrtn) <> NE.toList outpu
 
 inputsWUncrtn :: NE.NonEmpty UncertQ
 inputsWUncrtn = slopeDistUnc :| [slopeHghtUnc, waterDistUnc, waterHghtUnc,
-  xMaxExtSlipUnc, xMaxEtrSlipUnc, xMinExtSlipUnc, xMinEtrSlip, yMaxSlip,
+  xMaxExtSlipUnc, xMaxEtrSlipUnc, xMinExtSlipUnc, xMinEtrSlipUnc, yMaxSlip,
   yMinSlip, effCohesion, fricAngle, dryWeight, satWeight, waterWeight]
 
 inputsNoUncrtn :: NE.NonEmpty DefinedQuantityDict
@@ -95,9 +95,9 @@ monotonicIn = [physRange $ \_ -> -- FIXME: Hack with "index" !
 -}
 
 slopeDist, slopeHght, waterDist, waterHght, xMaxExtSlip, xMaxEtrSlip,
-  xMinExtSlip :: DefinedQuantityDict
+  xMinExtSlip, xMinEtrSlip :: DefinedQuantityDict
 slopeDistUnc, slopeHghtUnc, waterDistUnc, waterHghtUnc, xMaxExtSlipUnc,
-  xMaxEtrSlipUnc, xMinExtSlipUnc, xMinEtrSlip, yMaxSlip, yMinSlip,
+  xMaxEtrSlipUnc, xMinExtSlipUnc, xMinEtrSlipUnc, yMaxSlip, yMinSlip,
   effCohesion, fricAngle, dryWeight, satWeight, waterWeight :: UncertQ
 
 {-Intput Variables-}
@@ -148,9 +148,11 @@ xMinExtSlip = quant (mkUid "x_slip^minExt")
 
 xMinExtSlipUnc = uq (constrained' xMinExtSlip [] (exactDbl 50)) defaultUncrt
 
-xMinEtrSlip = uq (constrained' (quant (mkUid "x_slip^minEtr") (compoundPhrase (cn "minimum entry") (xCoord ^. term))
+xMinEtrSlip = quant (mkUid "x_slip^minEtr") (compoundPhrase (cn "minimum entry") (xCoord ^. term))
   (S "the minimum potential" +:+ phrase xCoord `S.for` S "the entry point" `S.ofA` S "slip surface")
-  (sup (sub lX lSlip) lMinEtr) Real metre) [] (exactDbl 0)) defaultUncrt
+  (sup (sub lX lSlip) lMinEtr) Real metre
+
+xMinEtrSlipUnc = uq (constrained' xMinEtrSlip [] (exactDbl 0)) defaultUncrt
 
 yMaxSlip = uq (constrained' (quant (mkUid "y_slip^max") (compoundNC maxim yCoord ^. term)
   (S "the maximum potential" +:+ phrase yCoord `S.of_` S "a point on a slip surface")

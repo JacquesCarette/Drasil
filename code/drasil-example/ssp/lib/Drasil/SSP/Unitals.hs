@@ -77,7 +77,7 @@ constrained = coords : fmap cnstrw' (NE.toList inputsWUncrtn) <> NE.toList outpu
 inputsWUncrtn :: NE.NonEmpty UncertQ
 inputsWUncrtn = slopeDistUnc :| [slopeHghtUnc, waterDistUnc, waterHghtUnc,
   xMaxExtSlipUnc, xMaxEtrSlipUnc, xMinExtSlipUnc, xMinEtrSlipUnc, yMaxSlipUnc,
-  yMinSlip, effCohesion, fricAngle, dryWeight, satWeight, waterWeight]
+  yMinSlipUnc, effCohesion, fricAngle, dryWeight, satWeight, waterWeight]
 
 inputsNoUncrtn :: NE.NonEmpty DefinedQuantityDict
 inputsNoUncrtn = constF :| []
@@ -95,9 +95,9 @@ monotonicIn = [physRange $ \_ -> -- FIXME: Hack with "index" !
 -}
 
 slopeDist, slopeHght, waterDist, waterHght, xMaxExtSlip, xMaxEtrSlip,
-  xMinExtSlip, xMinEtrSlip, yMaxSlip :: DefinedQuantityDict
+  xMinExtSlip, xMinEtrSlip, yMaxSlip, yMinSlip :: DefinedQuantityDict
 slopeDistUnc, slopeHghtUnc, waterDistUnc, waterHghtUnc, xMaxExtSlipUnc,
-  xMaxEtrSlipUnc, xMinExtSlipUnc, xMinEtrSlipUnc, yMaxSlipUnc, yMinSlip,
+  xMaxEtrSlipUnc, xMinExtSlipUnc, xMinEtrSlipUnc, yMaxSlipUnc, yMinSlipUnc,
   effCohesion, fricAngle, dryWeight, satWeight, waterWeight :: UncertQ
 
 {-Intput Variables-}
@@ -160,9 +160,11 @@ yMaxSlip = quant (mkUid "y_slip^max") (compoundNC maxim yCoord ^. term)
 
 yMaxSlipUnc = uq (constrained' yMaxSlip [] (exactDbl 30)) defaultUncrt
 
-yMinSlip = uq (constrained' (quant (mkUid "y_slip^min") (compoundNC minim yCoord ^. term)
+yMinSlip = quant (mkUid "y_slip^min") (compoundNC minim yCoord ^. term)
   (S "the minimum potential" +:+ phrase yCoord `S.of_` S "a point on a slip surface")
-  (supMin (sub lY lSlip)) Real metre) [] (exactDbl 0)) defaultUncrt
+  (supMin (sub lY lSlip)) Real metre
+
+yMinSlipUnc = uq (constrained' yMinSlip [] (exactDbl 0)) defaultUncrt
 
 effCohesion = uqc "c'" (cn "effective cohesion")
   "the internal pressure that sticks particles of soil together"

@@ -22,7 +22,7 @@ import Data.Drasil.Concepts.Physics (twoD)
 import Drasil.SSP.Defs (crtSlpSrf, slope, slpSrf)
 import Drasil.SSP.IMods (fctSfty, nrmShrFor, intsliceFs, crtSlpId)
 import Drasil.SSP.Unitals (constF, coords, fs, fsMin, intNormForce,
-  intShrForce, inputs, xMaxExtSlip, xMaxEtrSlip, xMinExtSlip, xMinEtrSlip,
+  intShrForce, inputs, xMaxExtSlipUnc, xMaxEtrSlip, xMinExtSlip, xMinEtrSlip,
   yMaxSlip, yMinSlip)
 
 {-Functional Requirements-}
@@ -100,7 +100,7 @@ inputDataTable = mkInputPropsTable (dqdWr coords NE.<| inputs)
   --FIXME: this has to be seperate since coords is a different type
 
 inputsToOutput :: [DefinedQuantityDict]
-inputsToOutput = constF : fmap dqdWr [xMaxExtSlip, xMaxEtrSlip, xMinExtSlip,
+inputsToOutput = constF : fmap dqdWr [xMaxExtSlipUnc, xMaxEtrSlip, xMinExtSlip,
   xMinEtrSlip, yMaxSlip, yMinSlip]
 
 inputsToOutputTable :: LabelledContent

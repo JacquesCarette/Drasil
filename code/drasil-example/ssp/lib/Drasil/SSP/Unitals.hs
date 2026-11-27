@@ -75,7 +75,7 @@ constrained :: [ConstrConcept]
 constrained = coords : fmap cnstrw' (NE.toList inputsWUncrtn) <> NE.toList outputs
 
 inputsWUncrtn :: NE.NonEmpty UncertQ
-inputsWUncrtn = slopeDistUnc :| [slopeHghtUnc, waterDist, waterHght,
+inputsWUncrtn = slopeDistUnc :| [slopeHghtUnc, waterDistUnc, waterHght,
   xMaxExtSlip, xMaxEtrSlip, xMinExtSlip, xMinEtrSlip, yMaxSlip,
   yMinSlip, effCohesion, fricAngle, dryWeight, satWeight, waterWeight]
 
@@ -94,10 +94,10 @@ monotonicIn = [physRange $ \_ -> -- FIXME: Hack with "index" !
   (idx xi (sy index) $< idx xi (sy index + 1) $=> idx yi (sy index) $< idx yi (sy index + 1))]
 -}
 
-slopeDist, slopeHght :: DefinedQuantityDict
-slopeDistUnc, slopeHghtUnc, waterDist, waterHght, xMaxExtSlip, xMaxEtrSlip,
-  xMinExtSlip, xMinEtrSlip, yMaxSlip, yMinSlip, effCohesion, fricAngle,
-  dryWeight, satWeight, waterWeight :: UncertQ
+slopeDist, slopeHght, waterDist :: DefinedQuantityDict
+slopeDistUnc, slopeHghtUnc, waterDistUnc, waterHght, xMaxExtSlip,
+  xMaxEtrSlip, xMinExtSlip, xMinEtrSlip, yMaxSlip, yMinSlip, effCohesion,
+  fricAngle, dryWeight, satWeight, waterWeight :: UncertQ
 
 {-Intput Variables-}
 --FIXME: add (x,y) when we can index or make related unitals
@@ -115,9 +115,11 @@ slopeHght = quant (mkUid "y_slope,i") ((yCoords ^. term) `NP.of_` the slope)
 
 slopeHghtUnc = uq (constrained' slopeHght [] (exactDbl 0)) defaultUncrt
 
-waterDist = uqc "x_wt,i" ((xCoords ^. term) `NP.of_` the waterTable)
-  "x-positions of the water table"
-  (sub (vec lX) lWatTab) metre (Vect Real) [] (exactDbl 0) defaultUncrt
+waterDist = quant (mkUid "x_wt,i") ((xCoords ^. term) `NP.of_` the waterTable)
+  (S "x-positions of the water table")
+  (sub (vec lX) lWatTab) (Vect Real) metre
+
+waterDistUnc = uq (constrained' waterDist [] (exactDbl 0)) defaultUncrt
 
 waterHght = uqc "y_wt,i" ((yCoords ^. term) `NP.of_` the waterTable)
   "heights of the water table"

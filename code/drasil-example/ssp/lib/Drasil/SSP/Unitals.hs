@@ -77,7 +77,7 @@ constrained = coords : fmap cnstrw' (NE.toList inputsWUncrtn) <> NE.toList outpu
 inputsWUncrtn :: NE.NonEmpty UncertQ
 inputsWUncrtn = slopeDistUnc :| [slopeHghtUnc, waterDistUnc, waterHghtUnc,
   xMaxExtSlipUnc, xMaxEtrSlipUnc, xMinExtSlipUnc, xMinEtrSlipUnc, yMaxSlipUnc,
-  yMinSlipUnc, effCohesionUnc, fricAngleUnc, dryWeightUnc, satWeight, waterWeight]
+  yMinSlipUnc, effCohesionUnc, fricAngleUnc, dryWeightUnc, satWeightUnc, waterWeight]
 
 inputsNoUncrtn :: NE.NonEmpty DefinedQuantityDict
 inputsNoUncrtn = constF :| []
@@ -96,10 +96,10 @@ monotonicIn = [physRange $ \_ -> -- FIXME: Hack with "index" !
 
 slopeDist, slopeHght, waterDist, waterHght, xMaxExtSlip, xMaxEtrSlip,
   xMinExtSlip, xMinEtrSlip, yMaxSlip, yMinSlip, effCohesion, fricAngle,
-  dryWeight :: DefinedQuantityDict
+  dryWeight, satWeight :: DefinedQuantityDict
 slopeDistUnc, slopeHghtUnc, waterDistUnc, waterHghtUnc, xMaxExtSlipUnc,
   xMaxEtrSlipUnc, xMinExtSlipUnc, xMinEtrSlipUnc, yMaxSlipUnc, yMinSlipUnc,
-  effCohesionUnc, fricAngleUnc, dryWeightUnc, satWeight, waterWeight :: UncertQ
+  effCohesionUnc, fricAngleUnc, dryWeightUnc, satWeightUnc, waterWeight :: UncertQ
 
 {-Intput Variables-}
 --FIXME: add (x,y) when we can index or make related unitals
@@ -189,10 +189,12 @@ dryWeight = quant (mkUid "gamma") (cn "soil dry unit weight")
 dryWeightUnc = uq (constrained' dryWeight [gtZeroConstr]
   (exactDbl 20000)) defaultUncrt
 
-satWeight = uqc "gamma_sat" (cn "soil saturated unit weight")
-  "the weight of saturated soil/ground layer divided by the volume of the layer"
-  (sub lGamma lSat) specificWeight Real [gtZeroConstr]
-  (exactDbl 20000) defaultUncrt
+satWeight = quant (mkUid "gamma_sat") (cn "soil saturated unit weight")
+  (S "the weight of saturated soil/ground layer divided by the volume of the layer")
+  (sub lGamma lSat) Real specificWeight
+
+satWeightUnc = uq (constrained' satWeight [gtZeroConstr]
+  (exactDbl 20000)) defaultUncrt
 
 waterWeight = uqc "gamma_w" (cn "unit weight of water")
   "the weight of one cubic meter of water"

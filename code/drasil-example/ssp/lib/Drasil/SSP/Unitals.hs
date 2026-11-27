@@ -75,9 +75,9 @@ constrained :: [ConstrConcept]
 constrained = coords : fmap cnstrw' (NE.toList inputsWUncrtn) <> NE.toList outputs
 
 inputsWUncrtn :: NE.NonEmpty UncertQ
-inputsWUncrtn = slopeDist :| [slopeHght, waterDist, waterHght, xMaxExtSlip,
-  xMaxEtrSlip, xMinExtSlip, xMinEtrSlip, yMaxSlip, yMinSlip, effCohesion,
-  fricAngle, dryWeight, satWeight, waterWeight]
+inputsWUncrtn = slopeDistUnc :| [slopeHght, waterDist, waterHght,
+  xMaxExtSlip, xMaxEtrSlip, xMinExtSlip, xMinEtrSlip, yMaxSlip,
+  yMinSlip, effCohesion, fricAngle, dryWeight, satWeight, waterWeight]
 
 inputsNoUncrtn :: NE.NonEmpty DefinedQuantityDict
 inputsNoUncrtn = constF :| []
@@ -94,7 +94,8 @@ monotonicIn = [physRange $ \_ -> -- FIXME: Hack with "index" !
   (idx xi (sy index) $< idx xi (sy index + 1) $=> idx yi (sy index) $< idx yi (sy index + 1))]
 -}
 
-slopeDist, slopeHght, waterDist, waterHght, xMaxExtSlip, xMaxEtrSlip,
+slopeDist :: DefinedQuantityDict
+slopeDistUnc, slopeHght, waterDist, waterHght, xMaxExtSlip, xMaxEtrSlip,
   xMinExtSlip, xMinEtrSlip, yMaxSlip, yMinSlip, effCohesion, fricAngle,
   dryWeight, satWeight, waterWeight :: UncertQ
 
@@ -102,9 +103,11 @@ slopeDist, slopeHght, waterDist, waterHght, xMaxExtSlip, xMaxEtrSlip,
 --FIXME: add (x,y) when we can index or make related unitals
 --FIXME: add constraints to coordinate unitals when that is possible (constraints currently in the Notes section of the crtSlpId IM instead)
 
-slopeDist = uq (constrained' (quant (mkUid "x_slope,i") ((xCoords ^. term) `NP.of_` the slope)
+slopeDist = quant (mkUid "x_slope,i") ((xCoords ^. term) `NP.of_` the slope)
   (plural xCoord `S.of_` S "points on the soil slope")
-  (sub (vec lX) lSlope) (Vect Real) metre) [] (exactDbl 0)) defaultUncrt
+  (sub (vec lX) lSlope) (Vect Real) metre
+
+slopeDistUnc = uq (constrained' slopeDist [] (exactDbl 0)) defaultUncrt
 
 slopeHght = uq (constrained' (quant (mkUid "y_slope,i") ((yCoords ^. term) `NP.of_` the slope)
   (plural yCoord `S.of_` S "points on the soil slope")

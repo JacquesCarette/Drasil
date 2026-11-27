@@ -76,7 +76,7 @@ constrained = coords : fmap cnstrw' (NE.toList inputsWUncrtn) <> NE.toList outpu
 
 inputsWUncrtn :: NE.NonEmpty UncertQ
 inputsWUncrtn = slopeDistUnc :| [slopeHghtUnc, waterDistUnc, waterHghtUnc,
-  xMaxExtSlipUnc, xMaxEtrSlipUnc, xMinExtSlip, xMinEtrSlip, yMaxSlip,
+  xMaxExtSlipUnc, xMaxEtrSlipUnc, xMinExtSlipUnc, xMinEtrSlip, yMaxSlip,
   yMinSlip, effCohesion, fricAngle, dryWeight, satWeight, waterWeight]
 
 inputsNoUncrtn :: NE.NonEmpty DefinedQuantityDict
@@ -94,10 +94,11 @@ monotonicIn = [physRange $ \_ -> -- FIXME: Hack with "index" !
   (idx xi (sy index) $< idx xi (sy index + 1) $=> idx yi (sy index) $< idx yi (sy index + 1))]
 -}
 
-slopeDist, slopeHght, waterDist, waterHght, xMaxExtSlip, xMaxEtrSlip :: DefinedQuantityDict
+slopeDist, slopeHght, waterDist, waterHght, xMaxExtSlip, xMaxEtrSlip,
+  xMinExtSlip :: DefinedQuantityDict
 slopeDistUnc, slopeHghtUnc, waterDistUnc, waterHghtUnc, xMaxExtSlipUnc,
-  xMaxEtrSlipUnc, xMinExtSlip, xMinEtrSlip, yMaxSlip, yMinSlip, effCohesion,
-  fricAngle, dryWeight, satWeight, waterWeight :: UncertQ
+  xMaxEtrSlipUnc, xMinExtSlipUnc, xMinEtrSlip, yMaxSlip, yMinSlip,
+  effCohesion, fricAngle, dryWeight, satWeight, waterWeight :: UncertQ
 
 {-Intput Variables-}
 --FIXME: add (x,y) when we can index or make related unitals
@@ -140,10 +141,12 @@ xMaxEtrSlip = quant (mkUid "x_slip^maxEtr")
 
 xMaxEtrSlipUnc = uq (constrained' xMaxEtrSlip [] (exactDbl 20)) defaultUncrt
 
-xMinExtSlip = uq (constrained' (quant (mkUid "x_slip^minExt")
+xMinExtSlip = quant (mkUid "x_slip^minExt")
   (compoundPhrase (cn "minimum exit") (xCoord ^. term))
   (S "the minimum potential" +:+ phrase xCoord `S.for` S "the exit point" `S.ofA` S "slip surface")
-  (sup (sub lX lSlip) lMinExt) Real metre) [] (exactDbl 50)) defaultUncrt
+  (sup (sub lX lSlip) lMinExt) Real metre
+
+xMinExtSlipUnc = uq (constrained' xMinExtSlip [] (exactDbl 50)) defaultUncrt
 
 xMinEtrSlip = uq (constrained' (quant (mkUid "x_slip^minEtr") (compoundPhrase (cn "minimum entry") (xCoord ^. term))
   (S "the minimum potential" +:+ phrase xCoord `S.for` S "the entry point" `S.ofA` S "slip surface")

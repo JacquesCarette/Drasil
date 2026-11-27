@@ -77,7 +77,7 @@ constrained = coords : fmap cnstrw' (NE.toList inputsWUncrtn) <> NE.toList outpu
 inputsWUncrtn :: NE.NonEmpty UncertQ
 inputsWUncrtn = slopeDistUnc :| [slopeHghtUnc, waterDistUnc, waterHghtUnc,
   xMaxExtSlipUnc, xMaxEtrSlipUnc, xMinExtSlipUnc, xMinEtrSlipUnc, yMaxSlipUnc,
-  yMinSlipUnc, effCohesionUnc, fricAngleUnc, dryWeight, satWeight, waterWeight]
+  yMinSlipUnc, effCohesionUnc, fricAngleUnc, dryWeightUnc, satWeight, waterWeight]
 
 inputsNoUncrtn :: NE.NonEmpty DefinedQuantityDict
 inputsNoUncrtn = constF :| []
@@ -95,10 +95,11 @@ monotonicIn = [physRange $ \_ -> -- FIXME: Hack with "index" !
 -}
 
 slopeDist, slopeHght, waterDist, waterHght, xMaxExtSlip, xMaxEtrSlip,
-  xMinExtSlip, xMinEtrSlip, yMaxSlip, yMinSlip, effCohesion, fricAngle :: DefinedQuantityDict
+  xMinExtSlip, xMinEtrSlip, yMaxSlip, yMinSlip, effCohesion, fricAngle,
+  dryWeight :: DefinedQuantityDict
 slopeDistUnc, slopeHghtUnc, waterDistUnc, waterHghtUnc, xMaxExtSlipUnc,
   xMaxEtrSlipUnc, xMinExtSlipUnc, xMinEtrSlipUnc, yMaxSlipUnc, yMinSlipUnc,
-  effCohesionUnc, fricAngleUnc, dryWeight, satWeight, waterWeight :: UncertQ
+  effCohesionUnc, fricAngleUnc, dryWeightUnc, satWeight, waterWeight :: UncertQ
 
 {-Intput Variables-}
 --FIXME: add (x,y) when we can index or make related unitals
@@ -181,10 +182,12 @@ fricAngleUnc = uq (constrained' fricAngle
   [physRange $ Bounded (Exc, exactDbl 0) (Exc, exactDbl 90)]
   (exactDbl 25)) defaultUncrt
 
-dryWeight = uqc "gamma" (cn "soil dry unit weight")
-  "the weight of a dry soil/ground layer divided by the volume of the layer"
-  (sub lGamma lDry) specificWeight Real [gtZeroConstr]
-  (exactDbl 20000) defaultUncrt
+dryWeight = quant (mkUid "gamma") (cn "soil dry unit weight")
+  (S "the weight of a dry soil/ground layer divided by the volume of the layer")
+  (sub lGamma lDry) Real specificWeight
+
+dryWeightUnc = uq (constrained' dryWeight [gtZeroConstr]
+  (exactDbl 20000)) defaultUncrt
 
 satWeight = uqc "gamma_sat" (cn "soil saturated unit weight")
   "the weight of saturated soil/ground layer divided by the volume of the layer"

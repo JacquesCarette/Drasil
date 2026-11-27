@@ -77,13 +77,15 @@ constrained = coords : fmap cnstrw' (NE.toList inputsWUncrtn) <> NE.toList outpu
 inputsWUncrtn :: NE.NonEmpty UncertQ
 inputsWUncrtn = slopeDistUnc :| [slopeHghtUnc, waterDistUnc, waterHghtUnc,
   xMaxExtSlipUnc, xMaxEtrSlipUnc, xMinExtSlipUnc, xMinEtrSlipUnc, yMaxSlipUnc,
-  yMinSlipUnc, effCohesionUnc, fricAngleUnc, dryWeightUnc, satWeightUnc, waterWeight]
+  yMinSlipUnc, effCohesionUnc, fricAngleUnc, dryWeightUnc, satWeightUnc, waterWeightUnc]
 
 inputsNoUncrtn :: NE.NonEmpty DefinedQuantityDict
 inputsNoUncrtn = constF :| []
 
 inputs :: NE.NonEmpty DefinedQuantityDict
-inputs = fmap dqdWr inputsWUncrtn <> inputsNoUncrtn
+inputs = (slopeDist :| [slopeHght, waterDist, waterHght, xMaxExtSlip,
+  xMaxEtrSlip, xMinExtSlip, xMinEtrSlip, yMaxSlip, yMinSlip, effCohesion,
+  fricAngle, dryWeight, satWeight, waterWeight]) <> inputsNoUncrtn
 
 outputs :: NE.NonEmpty ConstrConcept
 outputs = NE.singleton fs
@@ -96,10 +98,10 @@ monotonicIn = [physRange $ \_ -> -- FIXME: Hack with "index" !
 
 slopeDist, slopeHght, waterDist, waterHght, xMaxExtSlip, xMaxEtrSlip,
   xMinExtSlip, xMinEtrSlip, yMaxSlip, yMinSlip, effCohesion, fricAngle,
-  dryWeight, satWeight :: DefinedQuantityDict
+  dryWeight, satWeight, waterWeight :: DefinedQuantityDict
 slopeDistUnc, slopeHghtUnc, waterDistUnc, waterHghtUnc, xMaxExtSlipUnc,
   xMaxEtrSlipUnc, xMinExtSlipUnc, xMinEtrSlipUnc, yMaxSlipUnc, yMinSlipUnc,
-  effCohesionUnc, fricAngleUnc, dryWeightUnc, satWeightUnc, waterWeight :: UncertQ
+  effCohesionUnc, fricAngleUnc, dryWeightUnc, satWeightUnc, waterWeightUnc :: UncertQ
 
 {-Intput Variables-}
 --FIXME: add (x,y) when we can index or make related unitals
@@ -196,10 +198,12 @@ satWeight = quant (mkUid "gamma_sat") (cn "soil saturated unit weight")
 satWeightUnc = uq (constrained' satWeight [gtZeroConstr]
   (exactDbl 20000)) defaultUncrt
 
-waterWeight = uqc "gamma_w" (cn "unit weight of water")
-  "the weight of one cubic meter of water"
-  (sub lGamma lW) specificWeight Real [gtZeroConstr]
-  (exactDbl 9800) defaultUncrt
+waterWeight = quant (mkUid "gamma_w") (cn "unit weight of water")
+  (S "the weight of one cubic meter of water")
+  (sub lGamma lW) Real specificWeight
+
+waterWeightUnc = uq (constrained' waterWeight [gtZeroConstr]
+  (exactDbl 9800)) defaultUncrt
 
 constF :: DefinedQuantityDict
 constF = quantNoUnit (mkUid "const_f") (nounPhraseSP "decision on f")

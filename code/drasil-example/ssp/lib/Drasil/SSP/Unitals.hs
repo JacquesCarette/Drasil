@@ -77,7 +77,7 @@ constrained = coords : fmap cnstrw' (NE.toList inputsWUncrtn) <> NE.toList outpu
 inputsWUncrtn :: NE.NonEmpty UncertQ
 inputsWUncrtn = slopeDistUnc :| [slopeHghtUnc, waterDistUnc, waterHghtUnc,
   xMaxExtSlipUnc, xMaxEtrSlipUnc, xMinExtSlipUnc, xMinEtrSlipUnc, yMaxSlipUnc,
-  yMinSlipUnc, effCohesionUnc, fricAngle, dryWeight, satWeight, waterWeight]
+  yMinSlipUnc, effCohesionUnc, fricAngleUnc, dryWeight, satWeight, waterWeight]
 
 inputsNoUncrtn :: NE.NonEmpty DefinedQuantityDict
 inputsNoUncrtn = constF :| []
@@ -95,10 +95,10 @@ monotonicIn = [physRange $ \_ -> -- FIXME: Hack with "index" !
 -}
 
 slopeDist, slopeHght, waterDist, waterHght, xMaxExtSlip, xMaxEtrSlip,
-  xMinExtSlip, xMinEtrSlip, yMaxSlip, yMinSlip, effCohesion :: DefinedQuantityDict
+  xMinExtSlip, xMinEtrSlip, yMaxSlip, yMinSlip, effCohesion, fricAngle :: DefinedQuantityDict
 slopeDistUnc, slopeHghtUnc, waterDistUnc, waterHghtUnc, xMaxExtSlipUnc,
   xMaxEtrSlipUnc, xMinExtSlipUnc, xMinEtrSlipUnc, yMaxSlipUnc, yMinSlipUnc,
-  effCohesionUnc, fricAngle, dryWeight, satWeight, waterWeight :: UncertQ
+  effCohesionUnc, fricAngleUnc, dryWeight, satWeight, waterWeight :: UncertQ
 
 {-Intput Variables-}
 --FIXME: add (x,y) when we can index or make related unitals
@@ -172,11 +172,14 @@ effCohesion = quant (mkUid "c'") (cn "effective cohesion")
 
 effCohesionUnc = uq (constrained' effCohesion [gtZeroConstr] (exactDbl 10000)) defaultUncrt
 
-fricAngle = uqc "varphi'" (cn "effective angle of friction")
-  ("the angle of inclination with respect to the horizontal axis of " <>
+fricAngle = quant (mkUid "varphi'") (cn "effective angle of friction")
+  (S $ "the angle of inclination with respect to the horizontal axis of " <>
   "the Mohr-Coulomb shear resistance line") --http://www.geotechdata.info
-  (prime vPhi) degree Real [physRange $ Bounded (Exc, exactDbl 0) (Exc, exactDbl 90)]
-  (exactDbl 25) defaultUncrt
+  (prime vPhi) Real degree
+
+fricAngleUnc = uq (constrained' fricAngle
+  [physRange $ Bounded (Exc, exactDbl 0) (Exc, exactDbl 90)]
+  (exactDbl 25)) defaultUncrt
 
 dryWeight = uqc "gamma" (cn "soil dry unit weight")
   "the weight of a dry soil/ground layer divided by the volume of the layer"

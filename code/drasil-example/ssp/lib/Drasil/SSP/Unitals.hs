@@ -75,7 +75,7 @@ constrained :: [ConstrConcept]
 constrained = coords : fmap cnstrw' (NE.toList inputsWUncrtn) <> NE.toList outputs
 
 inputsWUncrtn :: NE.NonEmpty UncertQ
-inputsWUncrtn = slopeDistUnc :| [slopeHghtUnc, waterDistUnc, waterHght,
+inputsWUncrtn = slopeDistUnc :| [slopeHghtUnc, waterDistUnc, waterHghtUnc,
   xMaxExtSlip, xMaxEtrSlip, xMinExtSlip, xMinEtrSlip, yMaxSlip,
   yMinSlip, effCohesion, fricAngle, dryWeight, satWeight, waterWeight]
 
@@ -94,8 +94,8 @@ monotonicIn = [physRange $ \_ -> -- FIXME: Hack with "index" !
   (idx xi (sy index) $< idx xi (sy index + 1) $=> idx yi (sy index) $< idx yi (sy index + 1))]
 -}
 
-slopeDist, slopeHght, waterDist :: DefinedQuantityDict
-slopeDistUnc, slopeHghtUnc, waterDistUnc, waterHght, xMaxExtSlip,
+slopeDist, slopeHght, waterDist, waterHght :: DefinedQuantityDict
+slopeDistUnc, slopeHghtUnc, waterDistUnc, waterHghtUnc, xMaxExtSlip,
   xMaxEtrSlip, xMinExtSlip, xMinEtrSlip, yMaxSlip, yMinSlip, effCohesion,
   fricAngle, dryWeight, satWeight, waterWeight :: UncertQ
 
@@ -121,9 +121,11 @@ waterDist = quant (mkUid "x_wt,i") ((xCoords ^. term) `NP.of_` the waterTable)
 
 waterDistUnc = uq (constrained' waterDist [] (exactDbl 0)) defaultUncrt
 
-waterHght = uqc "y_wt,i" ((yCoords ^. term) `NP.of_` the waterTable)
-  "heights of the water table"
-  (sub (vec lY) lWatTab) metre (Vect Real) [] (exactDbl 0) defaultUncrt
+waterHght = quant (mkUid "y_wt,i") ((yCoords ^. term) `NP.of_` the waterTable)
+  (S "heights of the water table")
+  (sub (vec lY) lWatTab) (Vect Real) metre
+
+waterHghtUnc = uq (constrained' waterHght [] (exactDbl 0)) defaultUncrt
 
 xMaxExtSlip = uq (constrained' (quant (mkUid "x_slip^maxExt") (compoundPhrase (cn "maximum exit") (xCoord ^. term))
   (S "the maximum potential" +:+ phrase xCoord `S.for` S "the exit point" `S.ofA` S "slip surface")

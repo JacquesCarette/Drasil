@@ -3,6 +3,7 @@
 module JavaRenderer where
 
 import Interface
+import Data.Constraint (Dict(..))
 import Data.List (intercalate)
 
 data JavaProject = JavaProject
@@ -52,15 +53,19 @@ instance Show File where
     , "}"
     ]
 
+data FileVisibility = FVDefault
+  deriving (Show)
+
 data Class = Class
   { cName     :: String
+  , cVis      :: ClassVisibility
   , variables :: [JString]
   , methods   :: [Function]
   }
 
 instance Show Class where
-  show (Class {cName, variables, methods}) = unlines $
-    [ "Class " ++ cName ++ "{"
+  show (Class {cName, cVis, variables, methods}) = unlines $
+    [ show cVis ++ " class " ++ cName ++ "{"
     , ""
     , "Variables: " ++ intercalate (", ") (map unJString variables)
     , "Methods:"
@@ -68,12 +73,23 @@ instance Show Class where
     , "}"
     ]
 
+data ClassVisibility = CVPublic | CVPackagePrivate
+  deriving (Show)
+
 data Function = Function
   { fName      :: String
+  , fVis       :: ClassMemberVisibility
   , attachment :: JString
   , parameters :: [JString]
-  , body      :: JString
+  , body       :: JString
   }
+  deriving (Show)
+
+data ClassMemberVisibility =
+    CMVPublic
+  | CMVProtected -- Nothing maps to this...
+  | CMVPackagePrivate
+  | CMVClassPrivate
   deriving (Show)
 
 newtype JString = JString {unJString :: String}
@@ -87,20 +103,35 @@ instance Level3 JavaProject Folder File where
 instance Level3 Folder Folder File where
   level3 = Folder
 
-instance Level2 File Class Function where
-  level2 name classes functions
+instance Level2 File FileVisibility Class Function where
+  level2 name _ classes functions
     | null functions = File name classes
-    | otherwise      = File name ((level1 "Utils" [] functions) : classes)
+    | otherwise      = File name ((level1 "Utils" l1VisP [] functions) : classes) -- TODO [Brandon Bosman, 11/27/2026]: fix that l1VisP
 
-instance Level1 Class Function JString where
+instance Level2Vis FileVisibility where
+  l2VisP = FVDefault
+  l2Vis3 = FVDefault
+
+instance Level1 Class ClassVisibility Function JString where
   level1 = Class
 
-instance Level0 Function JString JString JString where
-  function nm = Function nm classLevel
+instance Level1Vis ClassVisibility where
+  l1VisP = CVPublic
+  l1Vis3 = CVPackagePrivate
+  l1Vis2 = CVPackagePrivate
+
+instance Level0 Function ClassMemberVisibility JString JString JString where
+  function nm vis = Function nm vis classLevel
   method = Function
 
-instance ClassVar JString where
-  classVar = JString
+instance Level1Var JString ClassMemberVisibility where
+  level1Var nm vis = JString (nm ++ show vis)
+
+instance Level1MemberVis ClassMemberVisibility where
+  l1MemberVisP = CMVPublic
+  l1MemberVis3 = CMVPackagePrivate
+  l1MemberVis2 = CMVPackagePrivate
+  l1MemberVis1 = CMVClassPrivate
 
 instance Var JString where
   var = JString
@@ -117,5 +148,12 @@ instance Statement JString JString JString where
   print str = JString $ "System.out.println(\"" ++ str ++ "\");"
   returnStmt vl = JString $ "return " ++ (unJString vl) ++ ";"
 
-instance Value JString where
-  arbitraryVal = JString
+instance VariableValue JString JString where
+  valueOf = id
+
+instance NumOp JString where
+  x #+ y = JString $ (unJString x) ++ " + " ++ (unJString y)
+
+checkInstance
+  :: (Dict (Prog JavaProject Folder File FileVisibility Class ClassVisibility Function JString ClassMemberVisibility JString JString JString JString JString))
+checkInstance = Dict

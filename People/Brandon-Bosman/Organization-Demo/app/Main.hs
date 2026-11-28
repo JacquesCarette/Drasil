@@ -2,9 +2,12 @@ module Main (main) where
 
 import Interface
 import JavaRenderer (JavaProject)
+import Prettyprinter
+import Prelude hiding (print)
+import qualified Prelude as P (print)
 
 main :: IO ()
-main = putStrLn $ show $ (testFolder :: JavaProject)
+main = P.print $ pretty (testFolder :: JavaProject)
 
 testFolder
   :: (Prog l3out l3in l2 l2Vis l1 l1Vis l0 l1Var

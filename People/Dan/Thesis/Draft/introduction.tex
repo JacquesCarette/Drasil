@@ -53,7 +53,7 @@ expressed in a multitude of ways (tables, graphs, diagrams, etc.).
 \centering
 \caption{The same information as natural language, equation, and code}
 \label{tab:proj-views}
-\begin{tabular}{|p{0.27\linewidth}|p{0.19\linewidth}|p{0.45\linewidth}|}
+\begin{tabular}{|p{0.27\linewidth}|p{0.16\linewidth}|p{0.47\linewidth}|}
 \hline
 \textbf{\rule{0pt}{4.5ex}Description} & 
 \textbf{Equation} & 
@@ -191,16 +191,19 @@ adapted to generate additional artifact types, such as design documents, test
 cases, and verification and validation reports, those artifacts are outside the
 scope of the present work.
 
-Our work on Drasil is most relevant to software that is 
-well-understood~\citep{CaretteEtAl2023} and undergoes frequent change
+\begingroup
+\setlength{\emergencystretch}{2em}
+Our work on Drasil is most relevant to software that is
+well-understood \citep{CaretteEtAl2023} and undergoes frequent change
 (maintenance). Good candidates for development using Drasil are long-lived (10+ 
 years) software projects with artifacts of interest to multiple stakeholders. 
 With that in mind, we have decided to focus on Scientific Computing (SC) 
-software (also called research software). Specifically, we are looking at 
+software. Specifically, we are looking at
 software that follows the pattern 
-\mbox{\emph{input~$\rightarrow$~process~$\rightarrow$~output}}. This focus 
+\mbox{\emph{input~$\rightarrow$~compute~$\rightarrow$~output}}. This focus
 allows us to make the initial implementation of Drasil feasible and tractable, 
-while still capturing a broad class of scientific computing problems.
+while still capturing a broad class of scientific computing problems.\par
+\endgroup
 
 SC software has a strong fundamental underpinning of well-understood concepts.
 It also has the benefit of seldom changing, and when it does, existing models
@@ -255,7 +258,8 @@ The remainder of this thesis is organized as follows:
 
 \section{Contributions}
 
-The main contributions of this thesis are:
+The first three items are the principal contributions of this thesis. The
+remaining four highlight related findings, design benefits, and lessons.
 
 \begin{itemize}
     \item \textbf{Systematic analysis of redundancy in \sfs{} and 
@@ -273,13 +277,16 @@ The main contributions of this thesis are:
     (multi-format output), supporting traceability and maintainability by 
     construction.
 
-    \item \textbf{Evidence that single-source generation enforces 
+    \item \begingroup
+    \setlength{\emergencystretch}{1em}
+    \textbf{Evidence that single-source generation enforces
     consistency, traceability, and reproducibility by construction.} Through 
     reimplementation of several scientific computing systems using Drasil, the 
     thesis shows that local changes to domain knowledge propagate 
     automatically across generated artifacts, that generated content retains 
     explicit provenance, and that artifact generation is deterministic and 
-    reproducible.
+    reproducible.\par
+    \endgroup
 
     \item \textbf{Increased error visibility and clarification of tacit 
     knowledge.} By forcing explicit encoding of domain knowledge, Drasil 

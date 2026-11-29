@@ -36,7 +36,8 @@ pin in a nuclear reactor. The case study and its SRS predate this thesis and
 were developed as part of earlier work by \citet{SmithAndKoothoor2016}
 investigating document-driven development for nuclear safety analysis. The
 resulting example is included in the
-\href{https://www.github.com/jacquescarette/drasil}{Drasil repository}.
+\href{https://github.com/JacquesCarette/Drasil}{Drasil repository}%
+\footnote{\url{https://github.com/JacquesCarette/Drasil}}.
 
 The HGHC example's SRS specifies what problem the software is trying to solve.
 In this case, it should model heat transfer coefficients in nuclear fuel rods, 
@@ -129,11 +130,12 @@ To simplify the process of identifying redundancies and patterns, we selected
 several of these prior case studies because they were developed using common
 artifact templates. Also, as previously mentioned in Section~\ref{sec:scope},
 our case study software systems follow the
-\mbox{\emph{input~$\rightarrow$~process~$\rightarrow$~output}} pattern. These
+\mbox{\emph{input~$\rightarrow$~compute~$\rightarrow$~output}} pattern. These
 systems cover a variety of use cases, to help avoid over-specializing into one
 particular system type. Table~\ref{tab:case-studies} provides a high-level
 reference to each case study. For each system, the
-\href{https://github.com/smiths/caseStudies}{case studies GitHub repository} 
+\href{https://github.com/smiths/caseStudies}{case studies GitHub repository}%
+\footnote{\url{https://github.com/smiths/caseStudies}}
 contains the
 artifacts relevant to our analysis, namely the documents and implementation
 materials that expose the system's requirements, design decisions, and
@@ -305,7 +307,8 @@ at a deliberately coarse level. We will refine this distinction later.
 
 \begin{figure}[H]
 \centering
-\fbox{\includegraphics[width=\textwidth]{figures/gb_SRS_ToU.png}}
+\fbox{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax]
+  {figures/gb_SRS_ToU.png}}
 \caption{Table of units section from the \gb{} SRS}
 \label{fig:gbrtou}
 \end{figure}
@@ -314,7 +317,7 @@ at a deliberately coarse level. We will refine this distinction later.
 \centering
 \begin{tikzpicture}
 \node[inner sep=0] 
-(img){\includegraphics[width=\textwidth]{figures/gb_SRS_ToS.png}};
+(img){\includegraphics[width=\dimexpr\linewidth-7pt\relax]{figures/gb_SRS_ToS.png}};
 
 \begin{scope}[
   shift={(img.south west)},
@@ -345,7 +348,7 @@ at a deliberately coarse level. We will refine this distinction later.
 \centering
 \begin{tikzpicture}
 \node[inner sep=0]
-(img){\includegraphics[width=\textwidth]{figures/gb_SRS_ToAA.png}};
+(img){\includegraphics[width=\dimexpr\linewidth-7pt\relax]{figures/gb_SRS_ToAA.png}};
 
 \begin{scope}[
   shift={(img.south west)},
@@ -356,7 +359,8 @@ at a deliberately coarse level. We will refine this distinction later.
 \node[anchor=north, fill=white, inner sep=1pt] (aadots) at ([yshift=-6pt]img.south) {$\vdots$};
 \draw ($(img.north west)+(-3pt,3pt)$) rectangle ($(img.south east |- aadots.south)+(3pt,-3pt)$);
 \end{tikzpicture}
-\caption{Abbreviations and acronyms (truncated) section from the \gb{} SRS}
+\caption[Abbreviations and acronyms from \gb{}]
+{Abbreviations and acronyms (truncated) section from the \gb{} SRS}
 \label{fig:gbrtoa}
 \end{figure}
 
@@ -676,7 +680,7 @@ knowledge is being encoded within this repeated structure.
 \centering
 \begin{tikzpicture}
 \node[inner sep=0] 
-(img){\includegraphics[width=\textwidth]{figures/gp_SRS_ToS.png}};
+(img){\includegraphics[width=\dimexpr\linewidth-7pt\relax]{figures/gp_SRS_ToS.png}};
 
 \begin{scope}[
   shift={(img.south west)},
@@ -1047,7 +1051,7 @@ Through this chapter, as part of our effort to reduce unnecessary redundancy
 across the software development process, we have taken an approach to breaking 
 down \sfs{} to the core knowledge they present and looked for commonalities in 
 that knowledge between them. We use several case study systems that fit our 
-scope (\mbox{\emph{input~$\rightarrow$~process~$\rightarrow$~output}}) as 
+scope (\mbox{\emph{input~$\rightarrow$~compute~$\rightarrow$~output}}) as
 examples to 
 give a concrete, applied base to the work.
 

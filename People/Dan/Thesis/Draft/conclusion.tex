@@ -2,7 +2,7 @@
 \label{c:conclusion}
 
 We set out to address the persistent challenges of consistency,
-traceability, and reproducibility in scientific software and documentation.
+traceability, and reproducibility in SC software and documentation.
 Maintainability is treated here as a consequence of those properties: once
 domain knowledge lives in a single place, changes can be propagated through
 regeneration rather than repeated manual edits. The introduction established
@@ -29,7 +29,7 @@ modeling and onboarding effort, and identified the need for improved tooling
 and formal validation.
 
 Taken together, these findings answer the thesis's motivating question: within
-the class of scientific software considered here, Drasil demonstrates that
+the class of SC software considered here, Drasil demonstrates that
 independently maintained representations can be replaced with projections from
 a centralized, recipe-driven knowledge base. The approach does not eliminate
 repeated presentation; it makes the captured knowledge and recipes, rather than
@@ -68,7 +68,7 @@ domains.
 Second, Drasil works best in well-understood~\citep{CaretteEtAl2023} domains
 where the knowledge is structured and amenable to explicit capture. In its present
 form, this largely means scientific computing software that fits an 
-\mbox{\emph{input~$\rightarrow$~process~$\rightarrow$~output}} paradigm. 
+\mbox{\emph{input~$\rightarrow$~compute~$\rightarrow$~output}} paradigm.
 Whether the same
 knowledge-centric approach can be extended effectively to more dynamic,
 interactive, or less formalized systems remains an open question (see Section~\ref{sec:dis_limits}).
@@ -93,7 +93,8 @@ integration into scientific software engineering workflows. The following
 subsections highlight key areas where further research and development can
 have the greatest impact.
 
-\subsection{Expanding the Knowledge Base and Knowledge Capture Mechanisms}
+\subsection[Expanding the Knowledge Base and Knowledge Capture Mechanisms]
+{Expanding the Knowledge Base and\\Knowledge Capture Mechanisms}
 
 As Drasil is adopted for new projects, the encoded chunk database will
 naturally expand. This gradual growth is essential for increasing the
@@ -230,10 +231,10 @@ scalability, while also strengthening the case for broader adoption within the
 scientific computing and software engineering communities.
 
 \subsection{Extending Beyond 
-\mbox{\emph{input~$\rightarrow$~process~$\rightarrow$~output}}}
+\mbox{\emph{input~$\rightarrow$~compute~$\rightarrow$~output}}}
 
 Extending Drasil beyond the 
-\mbox{\emph{input~$\rightarrow$~process~$\rightarrow$~output}} paradigm 
+\mbox{\emph{input~$\rightarrow$~compute~$\rightarrow$~output}} paradigm
 represents a significant challenge and opportunity for future 
 work. Many scientific and engineering applications involve interactive, 
 event-driven, or stateful behaviors that do not fit neatly into the current 

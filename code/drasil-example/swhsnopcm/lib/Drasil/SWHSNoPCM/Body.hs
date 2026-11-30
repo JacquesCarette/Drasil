@@ -18,7 +18,7 @@ import Data.Drasil.People (thulasi)
 import Data.Drasil.Concepts.Documentation as Doc (material_)
 import Data.Drasil.Concepts.Math (ode)
 import Data.Drasil.Concepts.PhysicalProperties (materialProprty, physicalcon)
-import Data.Drasil.Concepts.Physics (force, mechEnergy)
+import Data.Drasil.Concepts.Physics (mechEnergy)
 import Data.Drasil.Concepts.Software (softwarecon, program)
 import Data.Drasil.Concepts.Theory (inModel)
 import qualified Data.Drasil.Concepts.Thermodynamics as CT (phaseChange,
@@ -29,7 +29,7 @@ import Data.Drasil.Quantities.Thermodynamics (temp,
 import Data.Drasil.Quantities.Math (gradient, pi_, piConst, surface,
   uNormalVect, surArea, area)
 import Data.Drasil.Quantities.PhysicalProperties (vol, mass, density)
-import Data.Drasil.Quantities.Physics (time, energy, pressure)
+import Data.Drasil.Quantities.Physics (time, energy, force, pressure)
 
 import Theory.Drasil (TheoryModel)
 
@@ -78,7 +78,7 @@ concepts = [tau, inSA, outSA, htCapL, htFluxIn, htFluxOut, volHtGen,
 
 symbolConcepts :: [DefinedQuantityDict]
 symbolConcepts = [density, mass, time, vol, energy,
-  temp, heatCapSpec, htFlux, sensHeat, meltPt, boilPt, latentHeat, pressure]
+  temp, heatCapSpec, htFlux, sensHeat, meltPt, boilPt, latentHeat, pressure, force]
 
 -------------------
 --INPUT INFORMATION
@@ -161,7 +161,7 @@ cis = [phsChgMtrl]
 conceptChunks :: [ConceptChunk]
 conceptChunks =
   softwarecon <> CT.thermocon <> con <> physicalcon
-  <> [mechEnergy, force]
+  <> [mechEnergy]
 
 symbMap :: ChunkDB
 symbMap = withCommonKnowledge projName uriReferences symbols ideaDicts cis conceptChunks [] NoPCM.dataDefs

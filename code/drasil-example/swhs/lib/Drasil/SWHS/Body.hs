@@ -23,7 +23,7 @@ import Data.Drasil.Concepts.Documentation as Doc (assumption, column,
 import Data.Drasil.Concepts.Education (calculus, engineering)
 import Data.Drasil.Concepts.Math (de, equation, ode, rightSide, unit_)
 import Data.Drasil.Concepts.PhysicalProperties (materialProprty, physicalcon)
-import Data.Drasil.Concepts.Physics (force, mechEnergy)
+import Data.Drasil.Concepts.Physics (mechEnergy)
 import Data.Drasil.Concepts.Software (program, softwarecon)
 import Data.Drasil.Concepts.Theory (inModel)
 import Data.Drasil.Concepts.Thermodynamics (enerSrc, heatTrans,
@@ -31,7 +31,7 @@ import Data.Drasil.Concepts.Thermodynamics (enerSrc, heatTrans,
   thermocon)
 import Data.Drasil.Quantities.Math (surArea, surface, uNormalVect)
 import Data.Drasil.Quantities.PhysicalProperties (vol)
-import Data.Drasil.Quantities.Physics (energy, time)
+import Data.Drasil.Quantities.Physics (energy, force, time)
 import Data.Drasil.Quantities.Thermodynamics (heatCapSpec, htFlux, latentHeat)
 
 import Data.Drasil.People (brooks, spencerSmith, thulasi)
@@ -80,10 +80,10 @@ cis = [phsChgMtrl]
 
 conceptChunks :: [ConceptChunk]
 conceptChunks =
-  thermocon <> softwarecon <> physicalcon <> con <> [mechEnergy, force]
+  thermocon <> softwarecon <> physicalcon <> con <> [mechEnergy]
 
 symbMap :: ChunkDB
-symbMap = withCommonKnowledge projName uriReferences symbols ideaDicts cis conceptChunks []
+symbMap = withCommonKnowledge projName uriReferences (force : symbols) ideaDicts cis conceptChunks []
   SWHS.dataDefs insModel genDefs tMods concIns citations labelledContent'
 
 labelledContent' :: [LabelledContent]

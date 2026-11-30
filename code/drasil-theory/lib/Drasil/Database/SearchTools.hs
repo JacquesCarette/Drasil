@@ -6,18 +6,15 @@ module Drasil.Database.SearchTools (
   -- * Types
   TermAbbr(..),
   -- * Resolvers
-  termResolve, termResolve', termResolveNP,
+  termResolve,
   findAllConcInstsUnder
 ) where
 
 import Control.Lens ((^.))
-import Data.Typeable (Proxy(Proxy), typeRep)
-import Debug.Trace (trace)
 
-import Drasil.Database (ChunkDB, UID, UIDRef, IsChunk, find, findAll,
-  findOrErr, findTypeOf, raw, unhide)
+import Drasil.Database (ChunkDB, UID, find, findAll, findOrErr)
 import Language.Drasil
-import Language.Drasil.Document hiding (raw)
+import Language.Drasil.Document (ConceptInstance)
 import Drasil.System (ProjectName)
 import Theory.Drasil.DataDefinition (DataDefinition)
 import Theory.Drasil.InstanceModel (InstanceModel)
@@ -46,41 +43,6 @@ termResolve f db trg
   where
     go :: Idea t => (NP -> Maybe String -> c) -> t -> c
     go f' c = f' (c ^. term) (getA c)
-
-resolveOrFallback
-  :: forall t a. IsChunk t
-  => String
-  -> ChunkDB
-  -> UIDRef t
-  -> (t -> a)
-  -> (UID -> a)
-  -> a
-resolveOrFallback fn db uref ok fallback = case unhide uref db of
-  Just c  -> ok c
-  Nothing ->
-    let u = raw uref
-    in trace
-      (fn <> ": `" <> show u <> "` expected `" <> show (typeRep (Proxy @t))
-        <> "`, found `" <> maybe "nothing" show (findTypeOf u db) <> "`")
-      (fallback u)
-
--- | Find a chunk's "term" and abbreviation, first trying to resolve it as the
--- expected chunk type @t@, falling back to the 'termResolve' lookup with a
--- trace message if that fails, and erroring out if it doesn't exist.
-termResolve' :: Idea t => ChunkDB -> UIDRef t -> TermAbbr
-termResolve' db uref =
-  resolveOrFallback "termResolve'" db uref
-    (\c -> TermAbbr (c ^. term) (getA c))
-    (termResolve TermAbbr db)
-
--- | Find a chunk's "term" ('NP'), first trying to resolve it as the expected
--- chunk type @t@, falling back to the 'termResolve' lookup with a trace message
--- if that fails, and erroring out if it doesn't exist.
-termResolveNP :: NamedIdea t => ChunkDB -> UIDRef t -> NP
-termResolveNP db uref =
-  resolveOrFallback "termResolveNP" db uref
-    (^. term)
-    (termResolve const db)
 
 -- | Find all 'ConceptInstance's whose domain is the given one, or is nested
 -- (through parent domains, which are always 'ConceptChunk's) under it.

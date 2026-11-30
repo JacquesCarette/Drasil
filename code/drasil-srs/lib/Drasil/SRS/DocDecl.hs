@@ -17,7 +17,6 @@ import Control.Lens((^.))
 import Language.Drasil hiding (sec)
 import Language.Drasil.Document
 import Drasil.Database (HasUID(..))
-import Drasil.Database.SearchTools (findAllConcInstsUnder)
 import Drasil.System (systemdb)
 import Drasil.SRS.SmithEtAlSRS (SmithEtAlSRS, HasSmithEtAlSRS(..))
 
@@ -28,6 +27,7 @@ import Drasil.Metadata.Documentation (assumpDom, funcReqDom, goalStmtDom,
 -- Other docLang
 import Drasil.SRS.DocumentLanguage.Core (DocDesc)
 import Drasil.SRS.DocumentLanguage.Definitions (Fields)
+import Drasil.SRS.GetChunks (findAllConcInstsUnder)
 import Drasil.SRS.Sections.TraceabilityMandGs (traceMatStandard)
 import qualified Drasil.SRS.DocumentLanguage.Core as DL (DocSection(..), RefSec(..),
   IntroSec(..), StkhldrSec(..), GSDSec(..), SSDSec(..), SSDSub(..),

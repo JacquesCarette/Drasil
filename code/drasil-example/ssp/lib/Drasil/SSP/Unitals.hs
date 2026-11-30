@@ -28,8 +28,8 @@ import Data.Drasil.Quantities.Math (area, pi_, unitVectj, surface)
 import Data.Drasil.Quantities.PhysicalProperties (density, mass, specWeight,
   vol, len)
 import Data.Drasil.Quantities.Physics (acceleration, displacement, distance,
-  force, gravitationalAccel, height, moment2D, pressure, subX, subY, subZ,
-  supMax, supMin, torque, weight, positionVec, time)
+  force, gravitationalAccel, height, moment2D, position, pressure, subX, subY, subZ,
+  supMax, supMin, torque, velocity, weight, positionVec, time)
 import Data.Drasil.Quantities.SolidMechanics (elastMod, nrmStrss, stffness)
 
 symbols :: [DefinedQuantityDict]
@@ -206,7 +206,7 @@ units = [accel, genericMass, genericF, genericA, genericM, genericV,
   porePressure, sliceHght, sliceHghtW, fx, fy, fn, ft, nrmForceSum, watForceSum,
   sliceHghtRight, sliceHghtLeft, intNormForce, shrStress, totNormStress, tangStress,
   effectiveStress, effNormStress, dryVol, satVol, rotForce, momntArm, posVec,
-  time, surface, len, distance, elastMod, nrmStrss, stffness]
+  time, surface, len, distance, elastMod, nrmStrss, stffness, position, velocity]
 
 accel, genericMass, genericF, genericA, genericM, genericV, genericW,
   genericSpWght, gravAccel, dens, genericH, genericP, genericR, genericT,

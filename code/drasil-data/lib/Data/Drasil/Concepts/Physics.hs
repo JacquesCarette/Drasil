@@ -9,21 +9,19 @@ import qualified Language.Drasil.Sentence.Combinators as S
 
 import Drasil.Metadata.Domains (mathematics, physics)
 import Data.Drasil.Concepts.Documentation (property, value)
-import Control.Lens((^.)) --need for parametrization hack
 import qualified Data.Drasil.Quantities.PhysicalProperties as QPP (mass)
 import Data.Drasil.Citations (dampingSource)
 import Data.Drasil.Concepts.Education (mechanics)
 
 -- | Collects all physics-related concepts.
 physicCon :: [ConceptChunk]
-physicCon = [acceleration, angular,
+physicCon = [angular,
   collision, compression, damping, dampingCoeff,
-  displacement, distance, elasticity, fbd, force,
+  elasticity, fbd, force,
   friction, gravity, isotropy,
   joint, linear, mechEnergy,
-  position, rectilinear,
+  rectilinear,
   rigidBody, shm, space, stiffCoeff, stress,
-  velocity,
   pendulum, body, kinematics, motion, horizontalMotion, verticalMotion]
 
 -- | Collects all physics-related common ideas (like a concept, but with no definition).
@@ -36,13 +34,13 @@ physicCon' = [oneD, twoD, threeD]
 --
 -- In alphabetical order.
 
-acceleration, angular,
-  collision, compression, damping, dampingCoeff, displacement,
-  distance, elasticity, fbd, force, friction, gravity,
+angular,
+  collision, compression, damping, dampingCoeff,
+  elasticity, fbd, force, friction, gravity,
   isotropy, joint,
-  linear, mechEnergy, position,
+  linear, mechEnergy,
   rectilinear, rigidBody, shm,
-  space, stiffCoeff, stress, velocity,
+  space, stiffCoeff, stress,
   pendulum, body,
   kinematics, motion, horizontalMotion, verticalMotion :: ConceptChunk
 
@@ -51,8 +49,6 @@ oneD   = commonIdea (mkUid "oneD")   (cn "one-dimensional")   "1D" [mathematics,
 twoD   = commonIdea (mkUid "twoD")   (cn "two-dimensional")   "2D" [mathematics, physics]
 threeD = commonIdea (mkUid "threeD") (cn "three-dimensional") "3D" [mathematics, physics]
 
-acceleration = cncpt''' (mkUid "acceleration") (cn' "acceleration")
-  (S "the rate of change of a body's" +:+ phrase velocity)
 angular = cncpt''' (mkUid "angular") (cn' "angular")
   (S "denoting physical properties or quantities measured with reference to or by means of an angle")
 body = cncpt''' (mkUid "physicsBody") (cnIES "body")
@@ -66,10 +62,6 @@ damping = cncpt''' (mkUid "damping") (pn' "damping")
   S "restricting or preventing its oscillations" +:+ fromSource dampingSource
 dampingCoeff = cncpt''' (mkUid "dampingCoeff") (cn' "damping coefficient")
  (S "Quantity that characterizes a second order system's oscillatory response")
-displacement = cncpt''' (mkUid "displacement") (cn' "displacement")
-  (S "the change in" +:+ (position ^. defn))
-distance = cncpt''' (mkUid "distance") (cn' "distance")
-  (S "the interval measured along a path connecting two locations")
 elasticity = cncpt''' (mkUid "elasticity") (cnIES "elasticity")
   (S "the ratio of the relative velocities of two colliding objects after and before a collision")
 fbd = cncpt''' (mkUid "FBD") (cn' "free body diagram")
@@ -100,8 +92,6 @@ motion = cncpt''' (mkUid "motion") (cn "motion")
 pendulum = cncpt''' (mkUid "pendulum") (cn "pendulum")
  (S "a body suspended from a fixed support so that it swings freely back and forth under the influence"
        `S.of_` phrase gravity)
-position = cncpt''' (mkUid "position") (cn' "position")
-  (S "an object's location relative to a reference point")
 rectilinear = cncpt''' (mkUid "rectilinear") (cn "rectilinear")
   (S "occurring in one dimension")
 rigidBody = cncpt''' (mkUid "rigidBody") (cnIES "rigid body")
@@ -116,7 +106,5 @@ stiffCoeff = cncpt''' (mkUid "stiffnessCoeff") (cn' "stiffness coefficient")
 stress = cncpt''' (mkUid "stress") (cn''' "stress")
   (S "the ratio of an applied force to a cross-sectional area")
   --definition of stress used in SSP, can be made clearer
-velocity = cncpt''' (mkUid "velocity") (cnIES "velocity")
-  (S "the rate of change of a body's" +:+ phrase position)
 verticalMotion = cncpt''' (mkUid "verticalMotion") (cn "vertical motion")
   (S " the movement of the object against the gravitational pull")

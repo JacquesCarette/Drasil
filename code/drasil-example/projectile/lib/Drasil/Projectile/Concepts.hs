@@ -11,7 +11,8 @@ import qualified Language.Drasil.Development as D
 import qualified Language.Drasil.Sentence.Combinators as S
 
 import Data.Drasil.Concepts.Math (angle)
-import Data.Drasil.Concepts.Physics (motion, rectilinear, velocity)
+import Data.Drasil.Concepts.Physics (motion, rectilinear)
+import Data.Drasil.Quantities.Physics (velocity)
 
 ideaDicts :: [IdeaDict]
 ideaDicts = [projMotion, launch, rectVel]

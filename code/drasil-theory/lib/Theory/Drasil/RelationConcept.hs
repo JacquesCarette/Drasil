@@ -8,7 +8,7 @@ module Theory.Drasil.RelationConcept (
 
 import Control.Lens (makeLenses, (^.), view)
 
-import Drasil.Database (HasUID(..), HasChunkRefs(..))
+import Drasil.Database (HasUID(..), HasChunkRefs(..), mkUid)
 
 import Language.Drasil
 
@@ -21,7 +21,10 @@ data RelationConcept = RC { _conc :: ConceptChunk
 makeLenses ''RelationConcept
 
 instance HasChunkRefs RelationConcept where
-  chunkRefs r = chunkRefs (r ^. conc)
+  chunkRefs r = mconcat
+    [ chunkRefs (r ^. conc)
+    , chunkRefs (r ^. rel)
+    ]
   {-# INLINABLE chunkRefs #-}
 
 -- | Finds the 'UID' of the 'ConceptChunk' used to make the 'RelationConcept'.
@@ -34,11 +37,9 @@ instance NamedIdea     RelationConcept where term = conc . term
 instance Idea          RelationConcept where getA = getA . view conc
 -- | Finds the definition contained in the 'ConceptChunk' used to make the 'RelationConcept'.
 instance Definition    RelationConcept where defn = conc . defn
--- | Finds the domain of the 'ConceptChunk' used to make the 'RelationConcept'.
-instance ConceptDomain RelationConcept where cdom = cdom . view conc
 -- | Convert the 'RelationConcept' into the model expression language.
 instance Express       RelationConcept where express = (^. rel)
 
 -- | Create a 'RelationConcept' from a given 'UID', term ('NP'), definition ('Sentence'), and 'Relation'.
 makeRC :: Express e => String -> NP -> Sentence -> e -> RelationConcept
-makeRC rID rTerm rDefn = RC (dccWDS rID rTerm rDefn) . express
+makeRC rID rTerm rDefn = RC (cncpt''' (mkUid rID) rTerm rDefn) . express

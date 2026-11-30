@@ -1,11 +1,4 @@
-{-# LANGUAGE FlexibleInstances #-}
-{-# LANGUAGE MultiParamTypeClasses #-}
-{-# LANGUAGE PostfixOperators #-}
-{-# LANGUAGE Rank2Types #-}
-{-# LANGUAGE ScopedTypeVariables #-}
 {-# LANGUAGE TemplateHaskell #-}
-{-# LANGUAGE TupleSections #-}
-
 -- | Defines types used in models and theories.
 module Theory.Drasil.ConstraintSet (
   -- * Type
@@ -28,27 +21,28 @@ data ConstraintSet e = CL {
 
 makeLenses ''ConstraintSet
 
-instance HasChunkRefs (ConstraintSet e) where
-  chunkRefs cs = chunkRefs (cs ^. con)
+instance HasChunkRefs e => HasChunkRefs (ConstraintSet e) where
+  chunkRefs cs = mconcat
+    [ chunkRefs (cs ^. con)
+    , chunkRefs (cs ^. invs)
+    ]
   {-# INLINABLE chunkRefs #-}
 
 -- | Finds the 'UID' of the 'ConstraintSet'.
 instance HasUID        (ConstraintSet e) where uid  = con . uid
 -- | Finds the term ('NP') of the 'ConstraintSet'.
-instance NamedIdea     (ConstraintSet e) where term = con . term
+instance HasChunkRefs e => NamedIdea (ConstraintSet e) where term = con . term
 -- | Finds the idea of the 'ConstraintSet'.
-instance Idea          (ConstraintSet e) where getA = getA . (^. con)
+instance HasChunkRefs e => Idea      (ConstraintSet e) where getA = getA . (^. con)
 -- | Finds the definition of the 'ConstraintSet'.
 instance Definition    (ConstraintSet e) where defn = con . defn
--- | Finds the domain of the 'ConstraintSet'.
-instance ConceptDomain (ConstraintSet e) where cdom = cdom . (^. con)
 -- | The complete 'ModelExpr' of a ConstraintSet is the logical conjunction of
 --   all the underlying relations (e.g., `a $&& b $&& ... $&& z`).
 instance Express e => Express (ConstraintSet e) where
   mexpress = mexpress . (^. invs)
 -- | Exposes all relations and an expectation of the type of a relation (Bool)
 instance RequiresChecking (ConstraintSet Expr) Expr Space where
-  requiredChecks cs = map (,Boolean) $ NE.toList (cs ^. invs)
+  requiredChecks cs = (,Boolean) <$> NE.toList (cs ^. invs)
 
 -- | Smart constructor for building ConstraintSets
 mkConstraintSet :: ConceptChunk -> NE.NonEmpty e -> ConstraintSet e

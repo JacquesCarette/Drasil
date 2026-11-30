@@ -1,13 +1,14 @@
-{-# LANGUAGE PostfixOperators #-}
 module Drasil.PDController.DataDefs (
   dataDefinitions, ddErrSig, ddCtrlVar
 ) where
 
 import Language.Drasil
+import Language.Drasil.Document
 import qualified Language.Drasil.Development as D
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Sentence.Combinators as S
 
+import Data.Drasil.Concepts.Documentation (simulation)
 import Data.Drasil.Concepts.Math (equation)
 
 import Theory.Drasil (DataDefinition, ddE)
@@ -57,7 +58,7 @@ ddPropCtrlDefn :: SimpleQDef
 ddPropCtrlDefn = mkQuantDef dqdPropControlFD ddPropCtrlEqn
 
 ddPropCtrlEqn :: Expr
-ddPropCtrlEqn = sy dqdPropGain $* sy dqdProcessErrorFD
+ddPropCtrlEqn = sy propGain $* sy dqdProcessErrorFD
 
 ddPropCtrlNote :: Sentence
 ddPropCtrlNote
@@ -79,7 +80,7 @@ ddDerivCtrlDefn = mkQuantDef dqdDerivativeControlFD ddDerivCtrlEqn
 
 ddDerivCtrlEqn :: Expr
 ddDerivCtrlEqn
-  = sy dqdDerivGain $* sy dqdProcessErrorFD $* sy dqdFreqDomain
+  = sy derGain $* sy dqdProcessErrorFD $* sy dqdFreqDomain
 
 ddDerivCtrlNote :: Sentence
 ddDerivCtrlNote
@@ -102,8 +103,8 @@ ddCtrlVarDefn = mkQuantDef dqdCtrlVarFD ddCtrlEqn
 
 ddCtrlEqn :: Expr
 ddCtrlEqn
-  = sy dqdProcessErrorFD $* (sy dqdPropGain $+
-        (sy dqdDerivGain $* sy dqdFreqDomain))
+  = sy dqdProcessErrorFD $* (sy propGain $+
+        (sy derGain $* sy dqdFreqDomain))
 
 ddCtrlNote :: Sentence
 ddCtrlNote

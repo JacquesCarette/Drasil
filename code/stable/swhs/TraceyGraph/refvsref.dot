@@ -1,10 +1,11 @@
 digraph "refvsref" {
+    "dataDefn:wMass" -> "dataDefn:wVol";
     "dataDefn:wVol" -> "dataDefn:tankVol";
+    "dataDefn:tauW" -> "dataDefn:wMass";
     "dataDefn:meltFrac" -> "dataDefn:htFusion";
     "theory:sensHeat" -> "theory:latentHtETM";
     "theory:latentHtETM" -> "dataDefn:meltFrac";
     "theory:rocTempSimpRC" -> "theory:consThermECS";
-    "theory:rocTempSimpRC" -> "theory:rocTempSimpRC";
     "theory:htFluxC" -> "theory:nwtnCoolingTM";
     "theory:htFluxP" -> "theory:nwtnCoolingTM";
     "theory:eBalanceOnWtrRC" -> "dataDefn:tauW";
@@ -12,7 +13,6 @@ digraph "refvsref" {
     "theory:eBalanceOnWtrRC" -> "theory:rocTempSimpRC";
     "theory:eBalanceOnWtrRC" -> "theory:htFluxC";
     "theory:eBalanceOnWtrRC" -> "theory:htFluxP";
-    "theory:eBalanceOnWtrRC" -> "theory:eBalanceOnWtrRC";
     "theory:eBalanceOnWtrRC" -> "theory:eBalanceOnPCMRC";
     "theory:eBalanceOnPCMRC" -> "dataDefn:tauSP";
     "theory:eBalanceOnPCMRC" -> "dataDefn:tauLP";
@@ -26,7 +26,7 @@ digraph "refvsref" {
     "theory:heatEInPCMRC" -> "theory:sensHeat";
     "theory:heatEInPCMRC" -> "theory:latentHtETM";
     "dataDefn:wMass" [shape=box, color=black, style=filled, fillcolor="paleturquoise1", label="DD:waterMass"];
-    "dataDefn:wVol" [shape=box, color=black, style=filled, fillcolor="paleturquoise1", label="DD:waterVolume.pcm"];
+    "dataDefn:wVol" [shape=box, color=black, style=filled, fillcolor="paleturquoise1", label="DD:waterVolume_pcm"];
     "dataDefn:tankVol" [shape=box, color=black, style=filled, fillcolor="paleturquoise1", label="DD:tankVolume"];
     "dataDefn:tauW" [shape=box, color=black, style=filled, fillcolor="paleturquoise1", label="DD:balanceDecayRate"];
     "dataDefn:eta" [shape=box, color=black, style=filled, fillcolor="paleturquoise1", label="DD:balanceDecayTime"];

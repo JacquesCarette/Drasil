@@ -1,4 +1,3 @@
-{-# LANGUAGE PostfixOperators #-}
 module Drasil.SglPend.GenDefs (genDefns, velocityIXGD, velocityIYGD,
          accelerationIXGD, accelerationIYGD, hForceOnPendulumGD, vForceOnPendulumGD,
          angFrequencyGD, periodPend) where
@@ -9,29 +8,29 @@ import qualified Data.List.NonEmpty as NE
 import Data.Drasil.Concepts.Math (xComp, yComp, equation, component, direction, angle)
 import Data.Drasil.Quantities.Physics (velocity, acceleration, force,
     momentOfInertia, torque, angularDisplacement, angularFrequency,
-    frequency, period, xAccel, xVel, yAccel, yVel)
-import Data.Drasil.Concepts.Physics (pendulum, weight, shm)
+    frequency, period, weight, xAccel, xVel, yAccel, yVel)
+import Data.Drasil.Concepts.Physics (pendulum, shm)
 import Data.Drasil.Quantities.PhysicalProperties (mass, len)
 import Data.Drasil.Theories.Physics (newtonSLR)
 
-import Drasil.Sentence.Combinators (definedIn, definedIn'')
 import Language.Drasil
+import Language.Drasil.Document
 import qualified Language.Drasil.Development as D
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Sentence.Combinators as S
-import qualified Language.Drasil.NaturalLanguage.English.NounPhrase.Combinators as NP
+import qualified Drasil.NaturalLanguage.English.NounPhrase.Combinators as NP
 import Theory.Drasil (GenDefn, gdNoRefs,
     Derivation, mkDerivName,
     equationalModel', equationalModelU, equationalRealmU,
     MultiDefn, mkDefiningExpr, mkMultiDefnForQuant)
-import Utils.Drasil (weave)
+import Data.List.Extras (weave)
 
 import Drasil.SglPend.DataDefs (frequencyDD, periodSHMDD, angFrequencyDD)
 import qualified Drasil.SglPend.Derivations as D
 import qualified Drasil.SglPend.Expressions as E
-import Drasil.SglPend.Unitals (lenRod, pendDisplacementAngle)
+import Drasil.SglPend.Unitals (lenRod, xForce, yForce, pendDisplacementAngle)
 import Drasil.DblPend.Concepts (arcLen, horizontalPos,
-    verticalPos, horizontalVel, verticalVel, horizontalForce, verticalForce)
+    verticalPos, horizontalVel, verticalVel)
 
 genDefns :: [GenDefn]
 genDefns = [velocityIXGD, velocityIYGD, accelerationIXGD, accelerationIYGD,
@@ -55,7 +54,7 @@ velocityIXDerivSents = [velocityDerivSent1, velocityIXDerivSent2, velocityDerivS
                         velocityDerivSent4, velocityDerivSent5]
 
 velocityIXDerivEqns :: [Sentence]
-velocityIXDerivEqns = map eS D.velocityIXDerivEqns ++ [eS' velocityIXQD]
+velocityIXDerivEqns = fmap eS D.velocityIXDerivEqns <> [eS' velocityIXQD]
 
 velocityDerivSent1, velocityIXDerivSent2, velocityDerivSent3,
     velocityDerivSent4, velocityDerivSent5 :: Sentence
@@ -82,7 +81,7 @@ velocityIYDerivSents = [velocityDerivSent1, velocityIYDerivSent2, velocityDerivS
                         velocityDerivSent4, velocityDerivSent5]
 
 velocityIYDerivEqns :: [Sentence]
-velocityIYDerivEqns = map eS D.velocityIYDerivEqns ++ [eS' velocityIYQD]
+velocityIYDerivEqns = fmap eS D.velocityIYDerivEqns <> [eS' velocityIYQD]
 
 velocityIYDerivSent2 :: Sentence
 velocityIYDerivSent2 = S "We also know the" +:+ phrase verticalPos
@@ -106,7 +105,7 @@ accelerationIXDerivSents = [accelerationDerivSent1, accelerationIXDerivSent2, ac
 
 accelerationIXDerivEqns :: [Sentence]
 accelerationIXDerivEqns = eS D.accelerationIDerivEqn1 : eS' velocityIXQD :
-    map eS [D.accelerationIXDerivEqn3, D.accelerationIXDerivEqn4] ++ [eS' accelerationIXQD]
+    fmap eS [D.accelerationIXDerivEqn3, D.accelerationIXDerivEqn4] <> [eS' accelerationIXQD]
 
 accelerationDerivSent1, accelerationIXDerivSent2, accelerationDerivSent3,
      accelerationDerivSent4, accelerationDerivSent5 :: Sentence
@@ -135,7 +134,7 @@ accelerationIYDerivSents = [accelerationDerivSent1, accelerationIYDerivSent2, ac
 
 accelerationIYDerivEqns :: [Sentence]
 accelerationIYDerivEqns = eS D.accelerationIDerivEqn1 : eS' velocityIYQD :
-    map eS [D.accelerationIYDerivEqn3, D.accelerationIYDerivEqn4] ++ [eS' accelerationIYQD]
+    fmap eS [D.accelerationIYDerivEqn3, D.accelerationIYDerivEqn4] <> [eS' accelerationIYQD]
 
 accelerationIYDerivSent2 :: Sentence
 accelerationIYDerivSent2 = S "Earlier" `sC` S "we found the" +:+ phrase verticalVel +:+ S "to be"
@@ -146,15 +145,12 @@ hForceOnPendulumGD = gdNoRefs (equationalRealmU "hForceOnPendulum" hForceOnPendu
         (getUnit force) (Just hForceOnPendulumDeriv) "hForceOnPendulum" [{-Notes-}]
 
 hForceOnPendulumMD :: MultiDefn ModelExpr
-hForceOnPendulumMD = mkMultiDefnForQuant quant EmptyS defns
-    where quant = dqd' (dccA "force" (horizontalForce `onThe` pendulum)
-                    "the horizontal force acting on the pendulum"
-                    Nothing) (symbol force) Real (getUnit force)
-          defns = NE.fromList [
+hForceOnPendulumMD = mkMultiDefnForQuant xForce EmptyS defns
+    where defns = NE.fromList [
                     mkDefiningExpr "hForceOnPendulumViaComponent"
-                      [] EmptyS $ express E.hForceOnPendulumViaComponent,
+                      EmptyS $ express E.hForceOnPendulumViaComponent,
                     mkDefiningExpr "hForceOnPendulumViaAngle"
-                      [] EmptyS $ express E.hForceOnPendulumViaAngle
+                      EmptyS $ express E.hForceOnPendulumViaAngle
                   ]
 
 hForceOnPendulumDeriv :: Derivation
@@ -166,15 +162,12 @@ vForceOnPendulumGD = gdNoRefs (equationalRealmU "vForceOnPendulum" vForceOnPendu
         (getUnit force) (Just vForceOnPendulumDeriv) "vForceOnPendulum" [{-Notes-}]
 
 vForceOnPendulumMD :: MultiDefn ModelExpr
-vForceOnPendulumMD = mkMultiDefnForQuant quant EmptyS defns
-    where quant = dqd' (dccA "force" (verticalForce `onThe` pendulum)
-                    "the vertical force acting on the pendulum"
-                    Nothing) (symbol force) Real (getUnit force)
-          defns = NE.fromList [
+vForceOnPendulumMD = mkMultiDefnForQuant yForce EmptyS defns
+    where defns = NE.fromList [
                     mkDefiningExpr "vForceOnPendulumViaComponent"
-                      [] EmptyS $ express E.vForceOnPendulumViaComponent,
+                      EmptyS $ express E.vForceOnPendulumViaComponent,
                     mkDefiningExpr "vForceOnPendulumViaAngle"
-                      [] EmptyS $ express E.vForceOnPendulumViaAngle
+                      EmptyS $ express E.vForceOnPendulumViaAngle
                   ]
 
 vForceOnPendulumDeriv :: Derivation
@@ -191,7 +184,7 @@ angFrequencyQD = mkQuantDef' angularFrequency (angularFrequency `the_ofThe` pend
 
 angFrequencyDeriv :: Derivation
 angFrequencyDeriv = mkDerivName (D.toSent $ phraseNP (angularFrequency `the_ofThe` pendulum))
-  (weave angFrequencyDerivSents $ map eS D.angFrequencyDerivEqns)
+  (weave angFrequencyDerivSents $ eS <$> D.angFrequencyDerivEqns)
 
 angFrequencyDerivSents :: [Sentence]
 angFrequencyDerivSents = [angFrequencyDerivSent1, angFrequencyDerivSent2, angFrequencyDerivSent3,
@@ -231,7 +224,7 @@ periodPendQD = mkQuantDef' period (NP.the (period `ofThe` pendulum)) $ express E
 
 periodPendDeriv :: Derivation
 periodPendDeriv = mkDerivName (D.toSent $ phraseNP (NP.the (period `ofThe` pendulum)))
-  (weave periodPendDerivSents $ map eS D.periodPendDerivEqns)
+  (weave periodPendDerivSents $ eS <$> D.periodPendDerivEqns)
 
 periodPendDerivSents :: [Sentence]
 periodPendDerivSents = [periodPendDerivSent1, periodPendDerivSent2]
@@ -245,5 +238,5 @@ periodPendDerivSent2 = S "Therefore from the data definition of the" +:+
 
 periodPendNotes :: Sentence
 periodPendNotes = D.toSent (atStartNP (NP.the (frequency `and_` period))) +:+
-  S "are defined in the data definitions for" +:+ namedRef frequencyDD (phrase frequencyDD) `S.and_`
-        namedRef periodSHMDD (phrase periodSHMDD) +:+ S "respectively"
+  S "are defined in the data definitions for" +:+ namedRef frequencyDD (phrase frequency) `S.and_`
+        namedRef periodSHMDD (phrase period) +:+ S "respectively"

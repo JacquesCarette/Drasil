@@ -1,14 +1,13 @@
-{-# LANGUAGE PostfixOperators #-}
 module Drasil.GamePhysics.IMods (iMods, instModIntro) where
 
 import Language.Drasil
+import Language.Drasil.Document
 import Language.Drasil.ShortHands (lJ)
 import Theory.Drasil
-import Utils.Drasil (weave)
+import Data.List.Extras (weave)
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Development as D
 import qualified Language.Drasil.Sentence.Combinators as S
-import Drasil.Sentence.Combinators (definedIn'')
 
 import Drasil.GamePhysics.Assumptions (assumpDI, assumpCAJI)
 import Drasil.GamePhysics.Concepts (centreMass)
@@ -42,7 +41,7 @@ transMot = imNoRefs (equationalModel' transMotQD)
   , qwC forcej             $ UpFrom (Exc, exactDbl 0)
   , qwC massj              $ UpFrom (Exc, exactDbl 0)
   ]
-  (dqdWr accj) [] (Just transMotDeriv)
+  accj [] (Just transMotDeriv)
   "transMot" [transMotDesc, transMotOutputs, rigidTwoDAssump, noDampConsAssumps]
 
 transMotQD :: SimpleQDef
@@ -55,7 +54,7 @@ transMotDesc = foldlSent [S "The above", phrase equation, S "expresses the total
   phrase acceleration, S "due to applied", phrase force, eS (apply1 forcej time) +:+.
   fromSource newtonSL, S "The resultant", plural output_ `S.are`
   S "then obtained from this", phrase equation, S "using",
-  foldlList Comma List (map refS [linDispDD, linVelDD, linAccDD])]
+  foldlList Comma List (refS <$> [linDispDD, linVelDD, linAccDD])]
 transMotOutputs = foldlSent [D.toSent (atStartNP (output_ `the_ofThe` inModel)),
  S "will be the functions" `S.of_` D.toSent (phraseNP (position `and_` velocity)),
  S "over time that satisfy the", short ode `S.for` D.toSent (phraseNP (the acceleration)) `sC`
@@ -65,7 +64,7 @@ transMotOutputs = foldlSent [D.toSent (atStartNP (output_ `the_ofThe` inModel)),
  phrase centreMass, fromSource ctrOfMassDD]
 
 transMotDeriv :: Derivation
-transMotDeriv = mkDerivName (phrase transMot)
+transMotDeriv = mkDerivName (phrase accj)
       (weave transMotDerivStmts transMotDerivEqns)
 
 transMotDerivStmts :: [Sentence]
@@ -76,7 +75,7 @@ transMotDerivStmts = [
   ]
 
 transMotDerivEqns :: [Sentence]
-transMotDerivEqns = map eS [transMotExprDeriv1, express transMotQD]
+transMotDerivEqns = eS <$> [transMotExprDeriv1, express transMotQD]
 
 {-- Rotational Motion --}
 
@@ -87,7 +86,7 @@ rotMot = imNoRefs (equationalModel' rotMotQD)
   , qwC torquej         $ UpFrom (Exc, exactDbl 0)
   , qwC momentOfInertia $ UpFrom (Exc, exactDbl 0)
   ]
-  (dqdWr angAccj) [UpFrom (Exc, exactDbl 0)]
+  angAccj [UpFrom (Exc, exactDbl 0)]
   (Just rotMotDeriv) "rotMot"
   [rotMotDesc, rigidTwoDAssump, rightHandAssump]
 
@@ -99,10 +98,10 @@ rotMotDesc = foldlSent [S "The above", phrase equation, S "for the total",
   D.toSent (phraseNP (angularAccel `ofThe` rigidBody)), P lJ `S.is`
   S "derived from", refS newtonSLR `sC` EmptyS `S.andThe` S "resultant",
   plural output_ `S.are` S "then obtained from this", phrase equation, S "using",
-  foldlList Comma List (map refS [angDispDD, angVelDD, angAccelDD])]
+  foldlList Comma List (refS <$> [angDispDD, angVelDD, angAccelDD])]
 
 rotMotDeriv :: Derivation
-rotMotDeriv = mkDerivName (phrase rotMot)
+rotMotDeriv = mkDerivName (phrase angAccj)
       (weave rotMotDerivStmts rotMotDerivEqns)
 
 rotMotDerivStmts :: [Sentence]
@@ -113,7 +112,7 @@ rotMotDerivStmts = [
   ]
 
 rotMotDerivEqns :: [Sentence]
-rotMotDerivEqns = map eS [rotMotExprDeriv1, express rotMotQD]
+rotMotDerivEqns = eS <$> [rotMotExprDeriv1, express rotMotQD]
 
 {-- 2D Collision --}
 
@@ -126,7 +125,7 @@ col2D = imNoDerivNoRefs (equationalModel "col2DIM" col2DNP col2DFD)
   ]
   -- why a constraint on velA if velA is not an output?
   -- (qw timeC) [sy velA $> 0, sy timeC $> 0] "col2D"
-  (dqdWr timeC) [UpFrom (Exc, exactDbl 0)] "col2D"
+  timeC [UpFrom (Exc, exactDbl 0)] "col2D"
   [col2DOutputs, rigidTwoDAssump, rightHandAssump, collisionAssump,
     noDampConsAssumps, impulseNote]
 
@@ -147,7 +146,7 @@ col2DOutputs = foldlSent [D.toSent (atStartNP (output_ `the_ofThe` inModel)),
   S "with the given initial", plural condition, S "for" +:+. vals, D.toSent (atStartNP (the motion)),
   S "is translational" `sC` S "so the", vals, S "functions are for the",
   phrase centreMass, fromSource ctrOfMassDD]
-    where vals = foldlList Comma List (map phrase [position, velocity,
+    where vals = foldlList Comma List (phrase <$> [position, velocity,
                                                    orientation, angularAccel])
 impulseNote = ch impulseS `S.is` definedIn'' impulseGD
 

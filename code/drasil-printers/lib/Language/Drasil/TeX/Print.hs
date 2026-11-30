@@ -1,83 +1,81 @@
 -- | Defines main LaTeX printer functions. For more information on each of the helper functions, please view the [source files](https://jacquescarette.github.io/Drasil/docs/full/drasil-printers-0.1.10.0/src/Language.Drasil.TeX.Print.html).
-module Language.Drasil.TeX.Print (genTeX, pExpr, pUnit, spec, fence,
-  OpenClose(..), pMatrix, cases) where
+module Language.Drasil.TeX.Print (genTeX, pExpr, spec, fence,
+  OpenClose(..), pMatrix, cases, printMath) where
 
 import Prelude hiding (print)
 import Data.Bifunctor (bimap)
-import Data.Foldable (foldl')
-import Data.List (transpose, partition)
+import Data.List (intercalate, transpose)
 import Text.PrettyPrint (integer, text, (<+>))
 import qualified Text.PrettyPrint as TP
 import Numeric (showEFloat)
-import Control.Arrow (second)
 
 import qualified Language.Drasil as L
-import qualified Language.Drasil.Display as LD
+import qualified Language.Drasil.Document as L
 
+import Drasil.Printers.Common (brace, brak, dquote)
 import Language.Drasil.Config (colAwidth, colBwidth, bibStyleT, bibFname)
-import Language.Drasil.Printing.AST (Spec (Tooltip), ItemType(Nested, Flat),
+import Drasil.Document.Layout.Internal (Spec (Tooltip), ItemType(Nested, Flat),
   ListType(Ordered, Unordered, Desc, Definitions, Simple),
-  Spec(Quote, EmptyS, Ref, S, Sp, HARDNL, E, (:+:)),
+  Spec(Quote, EmptyS, Ref, S, Sp, E, (:+:)),
   Fence(Norm, Abs, Curly, Paren), Expr,
   Ops(..), Spacing(Thin), Fonts(Emph, Bold),
   Expr(..), OverSymb(Hat), Label,
-  LinkType(Internal, Cite2, External))
-import Language.Drasil.Printing.Citation (HP(Verb, URL), CiteField(HowPublished,
+  LinkType(Internal, Cite2, External),
+  HP(Verb, URL), CiteField(HowPublished,
   Year, Volume, Type, Title, Series, School, Publisher, Organization, Pages,
   Month, Number, Note, Journal, Editor, Chapter, Institution, Edition, BookTitle,
-  Author, Address), Citation(Cite), BibRef)
-import Language.Drasil.Printing.Import (symbol)
-import qualified Language.Drasil.Printing.Import.Sentence as I (spec)
-import Language.Drasil.Printing.LayoutObj (Document(Document), LayoutObj(..))
-import Language.Drasil.Printing.PrintingInformation (PrintingInformation)
-import Language.Drasil.Printing.Helpers hiding (br, paren, sq, sqbrac)
-import Language.Drasil.TeX.Helpers (author, bold, br, caption, center, centering,
+  Author, Address), Citation(Cite), BibRef, CitationKind(..), Month(..),
+  People, Person(rendPersLFM), MaxWidthPercent,
+  Document(Document), LayoutObj(..))
+import Language.Drasil.Printing.Helpers
+import Language.Drasil.TeX.Helpers (author, bold, caption, center, centering,
   cite, command, command0, commandD, command2D, description, description', document,
-  empty, enumerate, externalref, figure, fraction, includegraphics, item, item',
+  empty, enumerate, externalref, figure, includegraphics, item, item',
   itemize, label, maketitle, maketoc, mathbb, mkEnv, mkEnvArgBr, mkEnvArgSq,
-  mkMinipage, newline, newpage, parens, quote, sec, snref, sq, superscript,
+  mkMinipage, newline, newpage, quote, sec, snref,
   symbDescription, texSym, title, toEqn)
 import Language.Drasil.TeX.Monad (D, MathContext(Curr, Math, Text), (%%), ($+$),
-  hpunctuate, lub, runPrint, switch, toMath, toText, unPL, vcat, vpunctuate)
+  hpunctuate, lub, runPrint, special, switch, toMath, toText, unPL, vcat,
+  vpunctuate)
 import Language.Drasil.TeX.Preamble (genPreamble)
 
 -- | Generates a LaTeX document.
-genTeX :: Document -> L.ShowTableOfContents -> PrintingInformation -> TP.Doc
-genTeX doc toC sm = runPrint (buildStd sm toC doc) Text
+genTeX :: Document -> L.ShowTableOfContents -> TP.Doc
+genTeX doc toC = runPrint (buildStd toC doc) Text
 
 -- | Helper to build the document.
-buildStd :: PrintingInformation -> L.ShowTableOfContents -> Document -> D
-buildStd sm toC (Document t a c) =
+buildStd :: L.ShowTableOfContents -> Document -> D
+buildStd toC (Document t a c) =
   genPreamble c %%
   title (spec t) %%
   author (spec a) %%
   case toC of
-    L.ToC -> document (maketitle %% maketoc %% newpage %% print sm c) -- includes ToC generation
-    _ -> document (maketitle %% newpage %% print sm c) -- omits ToC generation
+    L.ToC -> document (maketitle %% maketoc %% newpage %% print c) -- includes ToC generation
+    _ -> document (maketitle %% newpage %% print c) -- omits ToC generation
 
 -- clean until here; lo needs its sub-functions fixed first though
 -- | Helper for converting layout objects into a more printable form.
-lo :: LayoutObj -> PrintingInformation -> D
-lo (Header d t l)         _ = sec d (spec t) %% label (spec l)
-lo (HDiv _ con _)        sm = print sm con -- FIXME ignoring 2 arguments?
-lo (Paragraph contents)   _ = toText $ newline (spec contents)
-lo (EqnBlock contents)    _ = makeEquation contents
-lo (Table _ rows r bl t)  _ = toText $ makeTable rows (spec r) bl (spec t)
-lo (Definition ssPs l)   sm = toText $ makeDefn sm ssPs $ spec l
-lo (List l)               _ = toText $ makeList l
-lo (Figure r c f wp)      _ = toText $ makeFigure (spec r) (maybe empty spec c) f wp
-lo (Bib bib)             sm = toText $ makeBib sm bib
-lo (Graph ps w h c l)    _  = toText $ makeGraph
-  (map (bimap spec spec) ps)
-  (pure $ text $ maybe "" (\x -> "text width = " ++ show x ++ "em ,") w)
-  (pure $ text $ maybe "" (\x -> "minimum height = " ++ show x ++ "em, ") h)
-  (spec c) (spec l)
-lo (Cell _) _               = empty
-lo (CodeBlock _) _          = empty
+lo :: LayoutObj -> D
+lo (Header d t l)        = sec d (spec t) %% label (lspec l)
+lo (HDiv _ con _)        = print con -- FIXME ignoring 2 arguments?
+lo (Paragraph contents)  = toText $ newline (spec contents)
+lo (EqnBlock contents)   = makeEquation contents
+lo (Table _ rows r bl t) = toText $ makeTable rows (lspec r) bl (spec t)
+lo (Definition ssPs l)   = toText $ makeDefn ssPs l
+lo (List l)              = toText $ makeList l
+lo (Figure r c f wp)     = toText $ makeFigure (lspec r) (maybe empty spec c) f wp
+lo (Bib bib)             = toText $ makeBib bib
+lo (Graph ps w h c l)    = toText $ makeGraph
+  (bimap spec spec <$> ps)
+  (pure $ text $ maybe "" (\x -> "text width = " <> show x <> "em ,") w)
+  (pure $ text $ maybe "" (\x -> "minimum height = " <> show x <> "em, ") h)
+  (spec c) (lspec l)
+lo (Cell _)              = empty
+lo (CodeBlock _)         = empty
 
 -- | Converts layout objects into a document form.
-print :: PrintingInformation -> [LayoutObj] -> D
-print sm = foldr (($+$) . (`lo` sm)) empty
+print :: [LayoutObj] -> D
+print = foldr (($+$) . lo) empty
 
 -- | Determine wether braces and brackets are opening or closing.
 data OpenClose = Open | Close
@@ -106,16 +104,16 @@ pExpr (Str s)        = toText . quote . pure $ text s
 pExpr (Div n d)      = command2D "frac" (pExpr n) (pExpr d)
 pExpr (Case ps)      = mkEnv "cases" ($+$) (cases ps vpunctuate dbs pExpr)
 pExpr (Mtx a)        = mkEnv "bmatrix" ($+$) (pMatrix a vpunctuate dbs pExpr)
-pExpr (Row [x])      = br $ pExpr x -- FIXME: Hack needed for symbols with multiple subscripts, etc.
-pExpr (Row l)        = foldl1 (<>) (map pExpr l)
-pExpr (Set l)        = foldl1 (<>) (map pExpr l)
+pExpr (Row [x])      = brace $ pExpr x -- FIXME: Hack needed for symbols with multiple subscripts, etc.
+pExpr (Row l)        = foldl1 (<>) (pExpr <$> l)
+pExpr (Set l)        = foldl1 (<>) (pExpr <$> l)
 pExpr (Ident s@[_])  = pure . text . escapeIdentSymbols $ s
 pExpr (Ident s)      = commandD "mathit" (pure . text . escapeIdentSymbols $ s)
 pExpr (Label s)      = command "text" s
-pExpr (Spec s)       = pure . text $ unPL $ L.special s
+pExpr (Spec s)       = pure . text $ unPL $ special s
 --pExpr (Gr g)         = unPL $ greek g
-pExpr (Sub e)        = pure unders <> br (pExpr e)
-pExpr (Sup e)        = pure hat    <> br (pExpr e)
+pExpr (Sub e)        = pure unders <> brace (pExpr e)
+pExpr (Sup e)        = pure hat    <> brace (pExpr e)
 pExpr (Over Hat s)   = commandD "hat" (pExpr s)
 pExpr (MO o)         = pOps o
 pExpr (Fenced l r m) = fence Open l <> pExpr m <> fence Close r
@@ -153,7 +151,7 @@ pOps Cross    = texSym "times"
 pOps VAdd     = pure pls
 pOps VSub     = pure hyph -- unfortunately, hyphen and - are the same
 pOps Dot      = commandD "cdot" empty
-pOps Scale    = pure $ text " "
+pOps Scale    = pure thinSpace
 pOps Eq       = pure assign
 pOps NEq      = commandD "neq" empty
 pOps Lt       = commandD "lt" empty
@@ -170,7 +168,7 @@ pOps SRemove  = pure hyph
 pOps SContains = commandD " in " empty
 pOps SUnion   = commandD "+" empty
 pOps Add      = pure pls
-pOps Mul      = pure $ text "\\,"
+pOps Mul      = pure thinSpace
 pOps Summ     = command0 "displaystyle" <> command0 "sum"
 pOps Prod     = command0 "displaystyle" <> command0 "prod"
 pOps Inte     = texSym "int"
@@ -180,6 +178,9 @@ pOps LArrow   = commandD "leftarrow"  empty
 pOps RArrow   = commandD "rightarrow" empty
 pOps ForAll   = commandD "ForAll"     empty
 pOps Partial  = commandD "partial"    empty
+
+thinSpace :: TP.Doc
+thinSpace = text "\\,"
 
 -- | Prints fencing notation ("(),{},|,||").
 fence :: OpenClose -> Fence -> D
@@ -192,14 +193,14 @@ fence _ Norm      = pure $ text "\\|"
 
 -- | For printing a Matrix.
 pMatrix :: [[Expr]] -> (TP.Doc -> [D] -> D) -> TP.Doc -> (Expr -> D) -> D
-pMatrix e catf esc f = catf esc (map pIn e)
-  where pIn x = hpunctuate (text " & ") (map f x)
+pMatrix e catf esc f = catf esc (pIn <$> e)
+  where pIn x = hpunctuate (text " & ") (f <$> x)
 
 -- | Helper for printing case expression.
 cases :: [(Expr,Expr)] -> (TP.Doc -> [D] -> D) -> TP.Doc -> (Expr -> D) -> D
 cases [] _ _ _ = error "Attempt to create case expression without cases"
-cases e catf esc f = catf esc (map _case e)
-  where _case (x, y) = hpunctuate (text ", & ") (map f [x, y])
+cases e catf esc f = catf esc (_case <$> e)
+  where _case (x, y) = hpunctuate (text ", & ") (f <$> [x, y])
 
 -----------------------------------------------------------------
 ------------------ TABLE PRINTING---------------------------
@@ -211,8 +212,8 @@ makeTable :: [[Spec]] -> D -> Bool -> D -> D
 makeTable [] _ _ _ = error "Completely empty table (not even header)"
 makeTable [_] _ _ _ = empty -- table with no actual contents... don't error
 makeTable lls@(h:tlines) r bool t = mkEnv "longtblr" ($+$) $
-  (if bool then sq $ pure (text "caption=") <> br t else empty)
-  %% br (pure (text "colspec=") <> br (pure $ text $ unwords $ anyBig lls)
+  (if bool then brak $ pure (text "caption=") <> brace t else empty)
+  %% brace (pure (text "colspec=") <> brace (pure $ text $ unwords $ anyBig lls)
     <> pure (text ", rowhead=1, hline{1,Z}=\\heavyrulewidth, hline{2}=\\lightrulewidth"))
   %% makeHeaders h
   %% makeRows tlines
@@ -221,7 +222,7 @@ makeTable lls@(h:tlines) r bool t = mkEnv "longtblr" ($+$) $
     descr True  = "X[l]"
     descr False = "l"
     --returns "X[l]" for columns with long fields
-    anyBig = map (descr . longColumn) . transpose
+    anyBig = fmap (descr . longColumn) . transpose
     longColumn = any (\x -> specLength x > 50)
 
 -- | Determines the length of a 'Spec'.
@@ -236,7 +237,6 @@ specLength (Ref (Cite2 n)   r i ) = length r + specLength i + specLength n --may
 specLength (Ref External _ t) = specLength t
 specLength EmptyS      = 0
 specLength (Quote q)   = 4 + specLength q
-specLength HARDNL      = 0
 
 -- | Invalid characters, not included in an expression.
 dontCount :: String
@@ -244,16 +244,16 @@ dontCount = "\\/[]{}()_^$:"
 
 -- | Creates the header for a table.
 makeHeaders :: [Spec] -> D
-makeHeaders ls = hpunctuate (text " & ") (map (bold . spec) ls) %% pure dbs
+makeHeaders ls = hpunctuate (text " & ") (bold . spec <$> ls) %% pure dbs
 
 -- | Create rows for a table with a single line break between them.
 makeRows :: [[Spec]] -> D
 makeRows [] = mempty
-makeRows lls = foldr1 ((%%) . (%% pure dbs)) $ map makeColumns lls
+makeRows lls = foldr1 ((%%) . (%% pure dbs)) $ makeColumns <$> lls
 
 -- | Creates the columns for a table.
 makeColumns :: [Spec] -> D
-makeColumns ls = hpunctuate (text " & ") $ map spec ls
+makeColumns ls = hpunctuate (text " & ") $ spec <$> ls
 
 ------------------ Spec -----------------------------------
 
@@ -264,7 +264,6 @@ needs (S _)         = Text
 needs (Tooltip _ s) = needs s
 needs (E _)         = Math
 needs (Sp _)        = Math
-needs HARDNL        = Text
 needs Ref{}         = Text
 needs EmptyS        = Text
 needs (Quote _)     = Text
@@ -284,8 +283,7 @@ spec (S s)  = either error (pure . text . concatMap escapeChars) $ L.checkValidS
     escapeChars '&' = "\\&"
     escapeChars c = [c]
 spec (Tooltip _ s) = spec s
-spec (Sp s) = pure $ text $ unPL $ L.special s
-spec HARDNL = command0 "newline"
+spec (Sp s) = pure $ text $ unPL $ special s
 spec (Ref Internal r sn) = snref r (spec sn)
 spec (Ref (Cite2 n) r _) = cite r (info n)
   where
@@ -295,67 +293,35 @@ spec (Ref External r sn) = externalref r (spec sn)
 spec EmptyS              = empty
 spec (Quote q)           = quote $ spec q
 
--- | Determines the needed context of a symbol.
-symbolNeeds :: LD.Symbol -> MathContext
-symbolNeeds (LD.Variable   _) = Text
-symbolNeeds (LD.Label      _) = Text
-symbolNeeds (LD.Integ      _) = Math
-symbolNeeds (LD.Special    _) = Math
-symbolNeeds (LD.Concat    []) = Math
-symbolNeeds (LD.Concat (s:_)) = symbolNeeds s
-symbolNeeds LD.Corners{}      = Math
-symbolNeeds (LD.Atop     _ _) = Math
-symbolNeeds LD.Empty          = Curr
-
--- | Prints units.
-pUnit :: L.USymb -> D
-pUnit (L.US ls) = formatu t b
-  where
-    (t,b) = partition ((> 0) . snd) ls
-    formatu :: [(L.Symbol,Integer)] -> [(L.Symbol,Integer)] -> D
-    formatu [] l = line l
-    formatu l [] = foldr ((<>) . pow) empty l
-    formatu nu de = toMath $ fraction (line nu) $ line $ map (second negate) de
-    line :: [(L.Symbol,Integer)] -> D
-    line []  = empty
-    line [n] = pow n
-    line l   = parens $ foldr ((<>) . pow) empty l
-    pow :: (L.Symbol,Integer) -> D
-    pow (n,1) = p_symb n
-    pow (n,p) = toMath $ superscript (p_symb n) (pure $ text $ show p)
-    -- printing of unit symbols is done weirdly... FIXME?
-    p_symb (LD.Concat s) = foldl' (<>) empty $ map p_symb s
-    p_symb n = let cn = symbolNeeds n in switch (const cn) $ pExpr $ symbol n
-
 -----------------------------------------------------------------
 ------------------ DATA DEFINITION PRINTING-----------------
 -----------------------------------------------------------------
 
 -- | Prints a (data) definition.
-makeDefn :: PrintingInformation -> [(String,[LayoutObj])] -> D -> D
-makeDefn _  [] _ = error "Empty definition"
-makeDefn sm ps l = mkMinipage (makeDefTable sm ps l)
+makeDefn :: [(String,[LayoutObj])] -> Spec -> D
+makeDefn [] _ = error "Definition table has no designated rows to render!"
+makeDefn ps l = mkMinipage (makeDefTable ps l)
 
 -- | Helper that creates the definition and associated table.
-makeDefTable :: PrintingInformation -> [(String,[LayoutObj])] -> D -> D
-makeDefTable _ [] _ = error "Trying to make empty Data Defn"
-makeDefTable sm ps l = mkEnvArgBr "tabular" (col rr colAwidth ++ col (rr ++ "\\arraybackslash") colBwidth) $ vcat [
-  command0 "toprule " <> bold (pure $ text "Refname") <> pure (text " & ") <> bold l, --shortname instead of refname?
-  command0 "phantomsection ", label l,
-  makeDRows sm ps,
+makeDefTable :: [(String,[LayoutObj])] -> Spec -> D
+makeDefTable [] _ = error "Trying to make empty Data Defn"
+makeDefTable ps l = mkEnvArgBr "tabular" (col rr colAwidth <> col (rr <> "\\arraybackslash") colBwidth) $ vcat [
+  command0 "toprule " <> bold (pure $ text "Refname") <> pure (text " & ") <> bold (spec l), --shortname instead of refname?
+  command0 "phantomsection ", label (lspec l),
+  makeDRows ps,
   pure $ dbs <+> text "\\bottomrule"
   ]
   where
-    col s x = ">" ++ brace s ++ "p" ++ brace (show x ++ tw)
+    col s x = ">" <> brace s <> "p" <> brace (show x <> tw)
     rr = "\\raggedright"
     tw = "\\textwidth"
 
 -- | Helper that makes the rows of a definition table.
-makeDRows :: PrintingInformation -> [(String,[LayoutObj])] -> D
-makeDRows _  []      = error "No fields to create Defn table"
-makeDRows sm ls      = foldl1 (%%) $ map (\(f, d) ->
+makeDRows :: [(String,[LayoutObj])] -> D
+makeDRows []      = error "No fields to create Defn table"
+makeDRows ls      = foldl1 (%%) $ (\(f, d) ->
   pure (dbs <+> text "\\midrule") %%
-  pure (text (f ++ " & ")) <> print sm d) ls
+  pure (text (f <> " & ")) <> print d) <$> ls
 
 -----------------------------------------------------------------
 ------------------ EQUATION PRINTING------------------------
@@ -384,8 +350,8 @@ makeList (Ordered []   )     = empty
 makeList (Definitions []   ) = empty
 makeList (Simple items)      = description' $ vcat $ simItem items
 makeList (Desc items)        = description  $ vcat $ simItem items
-makeList (Unordered items)   = itemize      $ vcat $ map plItem items
-makeList (Ordered items)     = enumerate    $ vcat $ map plItem items
+makeList (Unordered items)   = itemize      $ vcat $ plItem <$> items
+makeList (Ordered items)     = enumerate    $ vcat $ plItem <$> items
 makeList (Definitions items) = symbDescription $ vcat $ defItem items
 
 -- | Helper that renders items in 'makeList'.
@@ -408,13 +374,13 @@ pItem (Nested t s) = vcat [item $ spec t, makeList s]
 
 -- | Helper that renders simple and descriptive items in 'makeList'.
 simItem :: [(Spec,ItemType,Maybe Label)] -> [D]
-simItem = map (\(x,y,l) -> item' (spec (x :+: S ":") <> mlref l) $ sp_item y)
+simItem = fmap (\(x,y,l) -> item' (spec (x :+: S ":") <> mlref l) $ sp_item y)
   where sp_item (Flat s) = spec s
         sp_item (Nested t s) = vcat [spec t, makeList s]
 
 -- | Helper that renders definitions in 'makeList'.
 defItem :: [(Spec, ItemType,Maybe Label)] -> [D]
-defItem = map (\(x,y,l) -> item $ mlref l <> spec (x :+: S " is the " :+: d_item y))
+defItem = fmap (\(x,y,l) -> item $ mlref l <> spec (x :+: S " is the " :+: d_item y))
   where d_item (Flat s) = s
         d_item (Nested _ _) = error "Cannot use sublists in definitions"
 -----------------------------------------------------------------
@@ -422,7 +388,7 @@ defItem = map (\(x,y,l) -> item $ mlref l <> spec (x :+: S " is the " :+: d_item
 -----------------------------------------------------------------
 
 -- | Prints figures. Takes in a label and caption along with information for 'includegraphics'.
-makeFigure :: D -> D -> String -> L.MaxWidthPercent -> D
+makeFigure :: D -> D -> String -> MaxWidthPercent -> D
 makeFigure r c f wp =
   figure (center (
   vcat [
@@ -441,94 +407,88 @@ makeGraph ps w h c l =
   mkEnv "figure" ($+$) $ centering %%
   mkEnvArgBr "adjustbox" "max width=\\textwidth" (
   mkEnvArgSq "tikzpicture" ">=latex,line join=bevel" (
-  vcat [command "tikzstyle" "n" <> pure (text " = ") <> sq (
+  vcat [command "tikzstyle" "n" <> pure (text " = ") <> brak (
           pure (text "draw, shape=rectangle, ") <> w <> h <>
           pure (text "font=\\Large, align=center]")),
         mkEnvArgSq "dot2tex" "dot, codeonly, options=-t raw" (
-        pure (text "digraph G ") <> br ( vcat (
+        pure (text "digraph G ") <> brace ( vcat (
          pure (text "graph [sep = 0. esep = 0, nodesep = 0.1, ranksep = 2];") :
          pure (text "node [style = \"n\"];") :
-         map (\(a,b) -> q a <> pure (text " -> ") <> q b <> pure (text ";")) ps)
+         fmap (\(a,b) -> dquote a <> pure (text " -> ") <> dquote b <> pure (text ";")) ps)
         ))
        ])) %% caption c %% label l
-  where q x = pure (text "\"") <> x <> pure (text "\"")
 
 ---------------------------
 -- Bibliography Printing --
 ---------------------------
 -- **THE MAIN FUNCTION** --
 -- | Prints a bibliography.
-makeBib :: PrintingInformation -> BibRef -> D
-makeBib sm bib = mkEnvArgBr "filecontents*" (bibFname ++ ".bib") (mkBibRef sm bib) %%
+makeBib :: BibRef -> D
+makeBib bib = mkEnvArgBr "filecontents*" (bibFname <> ".bib") (mkBibRef bib) %%
   command "nocite" "*" %% command "bibstyle" bibStyleT %%
-  command0 "printbibliography" <> sq (pure $ text "heading=none")
+  command0 "printbibliography" <> brak (pure $ text "heading=none")
 
 -- | Renders a bibliographical reference with a single line break between
 -- entries.
-mkBibRef :: PrintingInformation -> BibRef -> D
-mkBibRef sm = foldr ((%%) . renderF sm) mempty
+mkBibRef :: BibRef -> D
+mkBibRef = foldr ((%%) . renderF) mempty
 
 -- | Helper that renders a citation.
-renderF :: PrintingInformation -> Citation -> D
-renderF sm (Cite cid refType fields) = pure (text (showT refType)) <>
-  br (hpunctuate (text ",\n") $ pure (text cid) : map (showBibTeX sm) fields)
+renderF :: Citation -> D
+renderF (Cite cid refType fields) = pure (text (showT refType)) <>
+  brace (hpunctuate (text ",\n") $ pure (text cid) : fmap showBibTeX fields)
 
 -- | Renders different kinds of citation mediums.
-showT :: L.CitationKind -> String
-showT L.Article       = "@article"
-showT L.Book          = "@book"
-showT L.Booklet       = "@booklet"
-showT L.InBook        = "@inbook"
-showT L.InCollection  = "@incollection"
-showT L.InProceedings = "@inproceedings"
-showT L.Manual        = "@manual"
-showT L.MThesis       = "@mastersthesis"
-showT L.Misc          = "@misc"
-showT L.PhDThesis     = "@phdthesis"
-showT L.Proceedings   = "@proceedings"
-showT L.TechReport    = "@techreport"
-showT L.Unpublished   = "@unpublished"
+showT :: CitationKind -> String
+showT Article       = "@article"
+showT Book          = "@book"
+showT Booklet       = "@booklet"
+showT InBook        = "@inbook"
+showT InCollection  = "@incollection"
+showT InProceedings = "@inproceedings"
+showT Manual        = "@manual"
+showT MThesis       = "@mastersthesis"
+showT Misc          = "@misc"
+showT PhDThesis     = "@phdthesis"
+showT Proceedings   = "@proceedings"
+showT TechReport    = "@techreport"
+showT Unpublished   = "@unpublished"
 
 -- | Renders different citation fields.
-showBibTeX :: PrintingInformation -> CiteField -> D
-showBibTeX  _ (Address      s) = showField "address" s
-showBibTeX sm (Author       p) = showField "author" (rendPeople sm p)
-showBibTeX  _ (BookTitle    b) = showField "booktitle" b
-showBibTeX  _ (Chapter      c) = showField "chapter" (wrapS c)
-showBibTeX  _ (Edition      e) = showField "edition" (wrapS e)
-showBibTeX sm (Editor       e) = showField "editor" (rendPeople sm e)
-showBibTeX  _ (Institution  i) = showField "institution" i
-showBibTeX  _ (Journal      j) = showField "journal" j
-showBibTeX  _ (Month        m) = showFieldRaw "month" (bibTeXMonth m)
-showBibTeX  _ (Note         n) = showField "note" n
-showBibTeX  _ (Number       n) = showField "number" (wrapS n)
-showBibTeX  _ (Organization o) = showField "organization" o
-showBibTeX sm (Pages        p) = showField "pages" (I.spec sm $ L.foldNums "--" p)
-showBibTeX  _ (Publisher    p) = showField "publisher" p
-showBibTeX  _ (School       s) = showField "school" s
-showBibTeX  _ (Series       s) = showField "series" s
-showBibTeX  _ (Title        t) = showField "title" t
-showBibTeX  _ (Type         t) = showField "type" t
-showBibTeX  _ (Volume       v) = showField "volume" (wrapS v)
-showBibTeX  _ (Year         y) = showField "year" (wrapS y)
-showBibTeX  _ (HowPublished (URL  u)) = showFieldCom "url" "howpublished" u
-showBibTeX  _ (HowPublished (Verb v)) = showField "howpublished" v
-
---showBibTeX sm (Author p@(Person {_convention=Mono}:_)) = showField "author"
-  -- (LS.spec sm (rendPeople p)) :+: S ",\n" :+:
-  -- showField "sortkey" (LS.spec sm (rendPeople p))
--- showBibTeX sm (Author    p) = showField "author" $ LS.spec sm (rendPeople p)
+showBibTeX :: CiteField -> D
+showBibTeX (Address      s) = showField "address" s
+showBibTeX (Author       p) = showField "author" (rendPeople p)
+showBibTeX (BookTitle    b) = showField "booktitle" b
+showBibTeX (Chapter      c) = showField "chapter" (wrapS c)
+showBibTeX (Edition      e) = showField "edition" (wrapS e)
+showBibTeX (Editor       e) = showField "editor" (rendPeople e)
+showBibTeX (Institution  i) = showField "institution" i
+showBibTeX (Journal      j) = showField "journal" j
+showBibTeX (Month        m) = showFieldRaw "month" (bibTeXMonth m)
+showBibTeX (Note         n) = showField "note" n
+showBibTeX (Number       n) = showField "number" (wrapS n)
+showBibTeX (Organization o) = showField "organization" o
+showBibTeX (Pages        p) = showField "pages" (rendPages p)
+showBibTeX (Publisher    p) = showField "publisher" p
+showBibTeX (School       s) = showField "school" s
+showBibTeX (Series       s) = showField "series" s
+showBibTeX (Title        t) = showField "title" t
+showBibTeX (Type         t) = showField "type" t
+showBibTeX (Volume       v) = showField "volume" (wrapS v)
+showBibTeX (Year         y) = showField "year" (wrapS y)
+showBibTeX (HowPublished (URL  u)) = showFieldCom "url" "howpublished" u
+showBibTeX (HowPublished (Verb v)) = showField "howpublished" v
 
 -- | Citation fields may be wrapped with braces, nothing, or a command.
 data FieldWrap = Braces | NoDelimiters | Command String
 
 -- | Helper that renders citation fields with a wrapper.
 wrapField :: FieldWrap -> String -> Spec -> D
-wrapField fw f s = pure (text (f ++ "=")) <> resolve fw (spec s)
+wrapField fw f s = pure (text (f <> "=")) <> resolve fw (spec s)
   where
-    resolve Braces       = br
+    resolve Braces       = brace
     resolve NoDelimiters = id
-    resolve (Command st) = br . commandD st
+    resolve (Command st) = brace . commandD st
 
 showField, showFieldRaw :: String -> Spec -> D
 -- | Helper that renders citation fields wrapped with braces.
@@ -540,27 +500,42 @@ showFieldRaw = wrapField NoDelimiters
 showFieldCom   :: String -> String -> Spec -> D
 showFieldCom s = wrapField (Command s)
 
--- | Helper that renders people for citations.
-rendPeople :: PrintingInformation -> L.People -> Spec
-rendPeople _ []  = S "N.a." -- "No authors given"
-rendPeople sm people = I.spec sm $
-  foldl1 (\x y -> x L.+:+ L.S "and" L.+:+ y) $ map (L.S . L.rendPersLFM) people
+-- | Render a list of people separated by "and".
+rendPeople :: People -> Spec
+rendPeople []     = S "N.a." -- "No authors given"
+rendPeople people = S $ intercalate " and " $ rendPersLFM <$> people
+
+-- | Renders page numbers for citations, merging consecutive pages into ranges
+-- (e.g., "1--3, 7, and 9").
+rendPages :: [Int] -> Spec
+rendPages = S . listWithAnd . L.numList "--"
+  where
+    listWithAnd [x]    = x
+    listWithAnd [x, y] = x <> " and " <> y
+    listWithAnd xs     = commas xs
+    commas [x, y] = x <> ", and " <> y
+    commas (x:xs) = x <> ", " <> commas xs
+    commas []     = ""
 
 -- | Helper that renders months for citations.
-bibTeXMonth :: L.Month -> Spec
-bibTeXMonth L.Jan = S "jan"
-bibTeXMonth L.Feb = S "feb"
-bibTeXMonth L.Mar = S "mar"
-bibTeXMonth L.Apr = S "apr"
-bibTeXMonth L.May = S "may"
-bibTeXMonth L.Jun = S "jun"
-bibTeXMonth L.Jul = S "jul"
-bibTeXMonth L.Aug = S "aug"
-bibTeXMonth L.Sep = S "sep"
-bibTeXMonth L.Oct = S "oct"
-bibTeXMonth L.Nov = S "nov"
-bibTeXMonth L.Dec = S "dec"
+bibTeXMonth :: Month -> Spec
+bibTeXMonth Jan = S "jan"
+bibTeXMonth Feb = S "feb"
+bibTeXMonth Mar = S "mar"
+bibTeXMonth Apr = S "apr"
+bibTeXMonth May = S "may"
+bibTeXMonth Jun = S "jun"
+bibTeXMonth Jul = S "jul"
+bibTeXMonth Aug = S "aug"
+bibTeXMonth Sep = S "sep"
+bibTeXMonth Oct = S "oct"
+bibTeXMonth Nov = S "nov"
+bibTeXMonth Dec = S "dec"
 
 -- | Helper that lifts something showable into a 'Spec'.
 wrapS :: Show a => a -> Spec
 wrapS = S . show
+
+-- | Render a LaTeX D in a math context.
+printMath :: D -> TP.Doc
+printMath = (`runPrint` Math) . toMath

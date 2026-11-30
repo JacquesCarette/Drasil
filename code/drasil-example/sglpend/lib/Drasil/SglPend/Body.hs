@@ -1,30 +1,25 @@
-{-# LANGUAGE PostfixOperators #-}
 module Drasil.SglPend.Body (mkSRS, si) where
 
-import Control.Lens ((^.))
-
-import Language.Drasil hiding (organization, section)
+import Drasil.Database (ChunkDB)
+import Language.Drasil
+import Language.Drasil.Document hiding (organization)
 import qualified Language.Drasil.Development as D
-import Theory.Drasil (TheoryModel, output)
-import Drasil.SRSDocument
+import Theory.Drasil (TheoryModel)
+import Drasil.SRS hiding (genDefns)
 import Drasil.Generator (withCommonKnowledge)
-import qualified Drasil.DocLang.SRS as SRS
 import Language.Drasil.Chunk.Concept.NamedCombinators (the)
 import qualified Language.Drasil.Sentence.Combinators as S
-import Drasil.System (mkSmithEtAlICO)
 
 import Data.Drasil.People (olu)
-import Data.Drasil.Concepts.Math (mathcon')
-import Data.Drasil.Concepts.Physics (physicCon', motion, pendulum, angular, displacement, iPos, gravitationalConst, gravity, rigidBody, weight, shm)
+import Data.Drasil.Concepts.Physics (motion, pendulum, angular, displacement, gravity, rigidBody, shm, stress)
 import Data.Drasil.Concepts.PhysicalProperties (mass, physicalcon)
-import Data.Drasil.Concepts.Theory (inModel)
 import Data.Drasil.Theories.Physics (newtonSLR)
 
-import Drasil.DblPend.Body (justification, externalLinkRef, charsOfReader,
+import Drasil.DblPend.Body (justification, charsOfReader,
   sysCtxIntro, sysCtxDesc, sysCtxList, stdFields, scope, terms,
   userCharacteristicsIntro)
 import qualified Drasil.DblPend.Body as DPD (tMods)
-import Drasil.DblPend.Concepts (concepts, rod)
+import Drasil.DblPend.Concepts (ideaDicts, rod, defs)
 import Drasil.DblPend.Requirements (nonFuncReqs)
 import Drasil.DblPend.References (citations)
 
@@ -33,7 +28,7 @@ import Drasil.SglPend.Goals (goals, goalsInputs)
 import Drasil.SglPend.DataDefs (dataDefs)
 import Drasil.SglPend.IMods (iMods)
 import Drasil.SglPend.LabelledContent (figMotion, sysCtxFig1, labelledContent)
-import Drasil.SglPend.MetaConcepts (progName)
+import Drasil.SglPend.MetaConcepts (projName)
 import Drasil.SglPend.GenDefs (genDefns)
 import Drasil.SglPend.Unitals (inputs, outputs, inConstraints, outConstraints, symbols)
 import Drasil.SglPend.Requirements (funcReqs, funcReqsTables)
@@ -48,29 +43,29 @@ mkSRS = [TableOfContents, -- This creates the Table of Contents
       , TAandA          -- Add table of abbreviation and acronym section
       ],
   IntroSec $
-    IntroProg (justification progName) (phrase progName)
-      [IPurpose $ purpDoc progName Verbose,
+    IntroProg (justification projName) []
+      [IPurpose (StdPurp Verbose),
        IScope scope,
        IChar [] charsOfReader [],
-       IOrgSec inModel (SRS.inModel [] []) Nothing],
+       IOrgSec Nothing],
   GSDSec $
     GSDProg [
-      SysCntxt [sysCtxIntro progName, LlC sysCtxFig1, sysCtxDesc, sysCtxList progName],
-      UsrChars [userCharacteristicsIntro progName],
+      SysCntxt [sysCtxIntro projName, LlC sysCtxFig1, sysCtxDesc, sysCtxList projName],
+      UsrChars [userCharacteristicsIntro projName],
       SystCons [] []],
   SSDSec $
     SSDProg
       [ SSDProblem $ PDProg purp []                -- This adds a is used to define the problem your system will solve
         [ TermsAndDefs Nothing terms               -- This is used to define the terms to be defined in terminology sub section
-      , PhySysDesc progName physSystParts figMotion [] -- This defines the Physicalsystem sub-section, define the parts
+      , PhySysDesc physSystParts figMotion [] -- This defines the Physicalsystem sub-section, define the parts
                                                           -- of the system using physSysParts, figMotion is a function in figures for the image
       , Goals goalsInputs] -- This adds a goals section and goals input is defined for the preample of the goal.
       , SSDSolChSpec $ SCSProg --This creates the solution characteristics section with a preamble
         [ Assumptions
         , TMs [] (Label : stdFields)
-        , GDs [] ([Label, Units] ++ stdFields) ShowDerivation
-        , DDs [] ([Label, Symbol, Units] ++ stdFields) ShowDerivation
-        , IMs [] ([Label, Input, Output, InConstraints, OutConstraints] ++ stdFields) ShowDerivation
+        , GDs [] ([Label, Units] <> stdFields) ShowDerivation
+        , DDs [] ([Label, Symbol, Units] <> stdFields) ShowDerivation
+        , IMs [] ([Label, Input, Output, InConstraints, OutConstraints] <> stdFields) ShowDerivation
         , Constraints EmptyS inConstraints
         , CorrSolnPpties outConstraints []
        ]
@@ -79,52 +74,36 @@ mkSRS = [TableOfContents, -- This creates the Table of Contents
     [ FReqsSub funcReqsTables
     , NonFReqsSub
     ],
-  TraceabilitySec $ TraceabilityProg $ traceMatStandard si,
+  TraceabilitySec,
   AuxConstntSec $
-     AuxConsProg progName [],  -- Adds Auxilliary constraint section
+     AuxConsProg [],  -- Adds Auxilliary constraint section
   Bibliography                    -- Adds reference section
   ]
 
 si :: SmithEtAlSRS
-si = mkSmithEtAlICO progName [olu]
+si = mkSmithEtAlICO projName [olu]
   [purp] [] [] []
   tMods genDefns dataDefs iMods
-  inputs outputs inConstraints [] allSymbols
-  labelledContent' symbMap allRefs
+  inputs outputs inConstraints [] symbols
+  symbMap
 
 purp :: Sentence
 purp = foldlSent_ [S "predict the", phrase motion `S.ofA` S "single", phrase pendulum]
 
-ideaDicts :: [IdeaDict]
-ideaDicts =
-  -- Actual IdeaDicts
-  concepts ++
-  -- CIs
-  nw progName : map nw mathcon' ++ map nw physicCon'
-
 conceptChunks :: [ConceptChunk]
 conceptChunks =
-  -- ConceptChunks
-  physicalcon ++ [angular, displacement, iPos, pendulum, motion,
-  gravitationalConst, gravity, rigidBody, weight, shm]
-
-allSymbols :: [DefinedQuantityDict]
-allSymbols = map (^. output) iMods ++ symbols
+  physicalcon <> [angular, displacement, pendulum, motion,
+  gravity, rigidBody, shm, stress] <> defs
 
 symbMap :: ChunkDB
-symbMap = withCommonKnowledge [] allSymbols ideaDicts
-  conceptChunks [] dataDefs iMods genDefns tMods concIns citations
-  labelledContent'
+symbMap = withCommonKnowledge projName [] symbols ideaDicts []
+  conceptChunks [] dataDefs iMods genDefns tMods concIns citations labelledContent'
 
 labelledContent' :: [LabelledContent]
-labelledContent' = labelledContent ++ funcReqsTables
-
--- | Holds all references and links used in the document.
-allRefs :: [Reference]
-allRefs = [externalLinkRef]
+labelledContent' = labelledContent <> funcReqsTables
 
 concIns :: [ConceptInstance]
-concIns = assumpSingle ++ goals ++ funcReqs ++ nonFuncReqs
+concIns = assumpSingle <> goals <> funcReqs <> nonFuncReqs
 
 ------------------------------
 -- Section : INTRODUCTION --
@@ -182,7 +161,7 @@ concIns = assumpSingle ++ goals ++ funcReqs ++ nonFuncReqs
 -- 4.1.2 Physical System Description --
 -----------------------------------
 physSystParts :: [Sentence]
-physSystParts = map ((!.) . D.toSent . atStartNP) [the rod, the mass]
+physSystParts = (!.) . D.toSent . atStartNP <$> [the rod, the mass]
 
 -----------------------------
 -- 4.1.3 : Goal Statements --
@@ -202,7 +181,7 @@ physSystParts = map ((!.) . D.toSent . atStartNP) [the rod, the mass]
 --------------------------------
 -- Theoretical Models defined in TMs
 tMods :: [TheoryModel]
-tMods = DPD.tMods ++ [newtonSLR]
+tMods = DPD.tMods <> [newtonSLR]
 
 ---------------------------------
 -- 4.2.3 : General Definitions --

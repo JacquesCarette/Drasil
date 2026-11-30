@@ -18,21 +18,22 @@ module Language.Drasil.Development.Sentence (
 
 import Control.Lens ((^.))
 
-import Drasil.Database (HasUID(..))
+import Drasil.Database (hide)
 
 import Language.Drasil.Chunk.NamedIdea (NamedIdea(term), Idea)
 import Language.Drasil.Sentence ((+:+), sParen, sentenceTerm,
   sentencePlural, sentenceShort)
 import qualified Language.Drasil.Sentence as S
 import qualified Language.Drasil.NaturalLanguage.English.NounPhrase as NP
-import Language.Drasil.NaturalLanguage.English.NounPhrase.Core (NPStruct(..))
+import Language.Drasil.NaturalLanguage.English.NounPhrase (NPStruct)
+import Drasil.NaturalLanguage.English.NounPhrase.Core (NPStructG(SC, PC, (:-!:), (:+!:)))
 
 -- | Translate from NPStruct to Sentence
 toSent :: NPStruct -> S.Sentence
-toSent (S s) = S.S s
-toSent (s1 :-: s2) = toSent s1 S.:+: toSent s2 -- no space between noun phases
-toSent (s1 :+: s2) = toSent s1 S.+:+ toSent s2 -- insert space between noun phrases
-toSent (P p) = S.P p
+toSent (SC s) = S.S s
+toSent (s1 :-!: s2) = toSent s1 S.:+: toSent s2 -- no space between noun phases
+toSent (s1 :+!: s2) = toSent s1 S.+:+ toSent s2 -- insert space between noun phrases
+toSent (PC p) = S.P p
 
 -- | Get short form (if it exists), else get term of an 'Idea'.
 -- Uses the UID of the 'Idea' in a 'Ch' Sentence constructor to get the short
@@ -40,7 +41,7 @@ toSent (P p) = S.P p
 -- term, where lookupS is the main helper for looking up the short form of a
 -- 'Ch' Sentence.
 short :: Idea c => c -> S.Sentence
-short c = sentenceShort (c ^. uid)
+short = sentenceShort . hide
 
 -- | Introduce a noun phrase and its (parenthesized) abbreviation.
 introduceAbb :: Idea n => n -> S.Sentence
@@ -68,11 +69,11 @@ titleize' n = toSent $ NP.titleizeNP' (n ^. term)
 
 -- | Helper for getting the phrase from a 'NamedIdea' using it's UID.
 phrase :: NamedIdea n => n -> S.Sentence
-phrase n = sentenceTerm (n ^. uid)
+phrase = sentenceTerm . hide
 
 -- | Helper for getting the plural of a phrase from a 'NamedIdea'.
 plural :: NamedIdea n => n -> S.Sentence
-plural n = sentencePlural (n ^. uid)
+plural = sentencePlural . hide
 --plural n = NP.plural (n ^. term)
 
 -- | Helper for getting the possesive cases from the term of a 'NamedIdea'.

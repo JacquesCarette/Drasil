@@ -1,4 +1,3 @@
-{-# LANGUAGE PostfixOperators #-}
 module Drasil.SSP.Assumptions (
   assumptions, assumpSLH, assumpINSFL, assumpENSL, assumpSF, assumpSL,
   assumpSBSBISL, assumpFOSL, assumpSP, assumpSLI, assumpPSC, assumpWIBE,
@@ -6,9 +5,10 @@ module Drasil.SSP.Assumptions (
 ) where
 
 import Language.Drasil
+import Language.Drasil.Document
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Development as D
-import qualified Language.Drasil.NaturalLanguage.English.NounPhrase.Combinators as NP
+import qualified Drasil.NaturalLanguage.English.NounPhrase.Combinators as NP
 import qualified Language.Drasil.Sentence.Combinators as S
 
 import Drasil.SSP.Defs (plnStrn, slpSrf, slopeSrf, slope,
@@ -20,8 +20,10 @@ import Drasil.SSP.References (morgenstern1965)
 
 import Data.Drasil.Concepts.Documentation (analysis, assumpDom, assumption,
   condition, constant, effect, interface)
-import Data.Drasil.Concepts.Physics (force, position, stress, twoD)
-import Data.Drasil.Concepts.Math (surface, unit_)
+import Data.Drasil.Concepts.Physics (position, stress, twoD)
+import Data.Drasil.Concepts.Math (unit_)
+import Data.Drasil.Quantities.Math (surface)
+import Data.Drasil.Quantities.Physics (force)
 
 assumptions :: [ConceptInstance]
 assumptions = [assumpSSC, assumpFOSL, assumpSLH, assumpSP, assumpSLI,

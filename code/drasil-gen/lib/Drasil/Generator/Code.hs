@@ -1,10 +1,9 @@
 {-# LANGUAGE QuasiQuotes #-}
-
 module Drasil.Generator.Code (
   -- * Generators
   genCode, genCodeZoo,
   -- * Internal Functions
-  codedDirName
+  codedHRName, codedDirName
 ) where
 
 import Prelude hiding (id)
@@ -14,61 +13,108 @@ import Data.List (intercalate)
 import Data.Time.Clock (getCurrentTime, utctDay)
 import Data.Time.Calendar (showGregorian)
 
-import Drasil.Build.Artifacts (FileLayout, directory, ps)
-import Drasil.GOOL (unJC, unPC, unCSC, unCPPC, unSC, CodeType(..))
-import Drasil.GProc (unJLC)
-import Language.Drasil (Space(..))
+import Drasil.FileHandling (FileLayout, directory, ps)
+import Drasil.GOOL (unJC, unPC, unCSC, unCPPC, unSC, CodeType(..), ProgData,
+  OOProg, LoggingFor (unLC))
+import Drasil.GProc (unJLC, unMLC, ProcProg, NativeVector)
+import Language.Drasil (Space(..), Expr)
 import Language.Drasil.Code (getSampleData, generateCode, generateCodeProc,
-  generator, readWithDataDesc, sampleInputDD, codeSpec,
-  Architecture(impType, modularity), Choices(Choices, maps, lang,
-  architecture, optFeats, dataInfo), ConstantRepr(..),
-  ConstantStructure(..), DataInfo(constRepr, inputStructure,
-  constStructure), ImplementationType(..), LogConfig(logging), Logging,
-  Maps(spaceMatch), Modularity(..), OptionalFeatures(logConfig), SpaceMatch,
-  Structure(..), Lang(Julia, Java,
-  Python, CSharp, Cpp, Swift), HasOldCodeSpec(extInputsO))
-import Language.Drasil.GOOL (unPP, unJP, unCSP, unCPPP, unSP, unJLP)
-import Drasil.System (SmithEtAlSRS, programName)
+  generator, readWithDataDesc, sampleInputDD,
+  Architecture(impType, modularity),
+  Choices(Choices, maps, lang, architecture, optFeats, dataInfo),
+  ConstantRepr(..), ConstantStructure(..),
+  DataInfo(constRepr, inputStructure, constStructure), ImplementationType(..),
+  LogConfig(logging), Logging(LogVar), Maps(spaceMatch), Modularity(..),
+  OptionalFeatures(logConfig), SpaceMatch, Structure(..),
+  Lang(Julia, Java, Python, CSharp, Cpp, Swift, Matlab),
+  HasAbstractICOProgram(extInputs), CodeSpec, SomeProgGenerator(..))
+import Language.Drasil.GOOL (unPP, unJP, unCSP, unCPPP, unSP, unJLP, unMLP,
+  PackageData, SoftwareDossierSym)
+import Drasil.SRS (SmithEtAlSRS)
+import Drasil.System (HasProjectName(..))
+
+import Drasil.Generator.Code.CodeSpec (srs2CodeSpec)
+
+genLangCode :: Lang -> Choices -> CodeSpec -> IO FileLayout
+genLangCode Java = genCall Java unJC unJP
+genLangCode Python = genCall Python unPC unPP
+genLangCode CSharp = genCall CSharp unCSC unCSP
+genLangCode Cpp = genCall Cpp unCPPC unCPPP
+genLangCode Swift = genCall Swift unSC unSP
+genLangCode Julia = genCallProc Julia unJLC unJLP
+genLangCode Matlab = genCallProc Matlab unMLC unMLP
+
+genCall
+  ::
+    ( OOProg progRepr prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+    , SoftwareDossierSym packRepr
+    , Monad packRepr
+    )
+  => Lang
+  -> (progRepr prg -> ProgData)
+  -> (packRepr PackageData -> PackageData)
+  -> Choices
+  -> CodeSpec
+  -> IO FileLayout
+genCall lng unProgRepr unPackRepr chs spec = do
+  time <- showGregorian . utctDay <$> getCurrentTime
+  samples <- readSampleData chs spec
+  let loggingOpts = logging $ logConfig $ optFeats chs
+  let realUnProgRepr = if LogVar `elem` loggingOpts then SomeProgGenerator (unProgRepr . unLC) else SomeProgGenerator unProgRepr
+  pure $ generateCode lng realUnProgRepr unPackRepr $ generator lng time samples chs spec
+
+genCallProc
+  ::
+    ( ProcProg progRepr prg file mod mthd vis param bod block stmt var scope val binder typ
+    , NativeVector progRepr val typ
+    , SoftwareDossierSym packRepr
+    , Monad packRepr
+    )
+  => Lang
+  -> (progRepr prg -> ProgData)
+  -> (packRepr PackageData -> PackageData)
+  -> Choices
+  -> CodeSpec
+  -> IO FileLayout
+genCallProc lng unProgRepr unPackRepr chs spec = do
+  time <- showGregorian . utctDay <$> getCurrentTime
+  samples <- readSampleData chs spec
+  pure $ generateCodeProc lng unProgRepr unPackRepr $ generator lng time samples chs spec
+
+readSampleData :: Choices -> CodeSpec -> IO [Expr]
+readSampleData chs spec =
+  case getSampleData chs of
+    Just sd -> readWithDataDesc sd $ sampleInputDD (spec ^. extInputs)
+    Nothing -> pure []
 
 -- | Generate an ICO-style executable software artifact.
 genCode :: SmithEtAlSRS -> Choices -> IO FileLayout
-genCode syst chs = do
-  let spec = codeSpec syst chs
-  time <- getCurrentTime
-  sampData <- maybe (return []) (\sd -> readWithDataDesc sd $ sampleInputDD
-    (spec ^. extInputsO)) (getSampleData chs)
-  let genLangCode Java = genCall Java unJC unJP
-      genLangCode Python = genCall Python unPC unPP
-      genLangCode CSharp = genCall CSharp unCSC unCSP
-      genLangCode Cpp = genCall Cpp unCPPC unCPPP
-      genLangCode Swift = genCall Swift unSC unSP
-      genLangCode Julia = genCallProc Julia unJLC unJLP
-      genCall lng unProgRepr unPackRepr = generateCode lng unProgRepr
-        unPackRepr $ generator lng (showGregorian $ utctDay time) sampData chs spec
-      genCallProc lng unProgRepr unPackRepr = generateCodeProc lng unProgRepr
-        unPackRepr $ generator lng (showGregorian $ utctDay time) sampData chs spec
-      layout = directory [ps|src|] $ map genLangCode (lang chs)
-  return layout
+genCode syst chs = directory [ps|src|] <$> traverse (\l -> genLangCode l chs spec) (lang chs)
+  where
+    spec :: CodeSpec
+    spec = srs2CodeSpec syst chs
 
 genCodeZoo :: SmithEtAlSRS -> [Choices] -> IO [FileLayout]
 genCodeZoo syst = mapM $ \chcs -> do
-    let dir = map toLower $ codedDirName (syst ^. programName) chcs
+    let dir = codedDirName syst chcs
     layout <- genCode syst chcs
-    return $ directory [ps|{dir}|] [layout]
+    pure $ directory [ps|{dir}|] [layout]
 
--- | Find name of folders created for a "zoo" of executable softifacts.
---
--- FIXME: This is a hack. The generation phase should emit what artifacts it
--- created.
-codedDirName :: String -> Choices -> String
-codedDirName n Choices {
+-- | Human-readable name for coded variants (e.g. "Projectile_U_P_NoL_U_WI_V_D").
+codedHRName :: (HasProjectName sys) => sys -> Choices -> String
+codedHRName sys Choices {
   architecture = a,
   optFeats = o,
   dataInfo = d,
   maps = m} =
-  intercalate "_" [n, codedMod $ modularity a, codedImpTp $ impType a, codedLog $ logging $ logConfig o,
+  intercalate "_" $ sys ^. projAbrv :
+    [codedMod $ modularity a, codedImpTp $ impType a, codedLog $ logging $ logConfig o,
     codedStruct $ inputStructure d, codedConStruct $ constStructure d,
     codedConRepr $ constRepr d, codedSpaceMatch $ spaceMatch m]
+
+-- | Lowercase folder name for a "zoo" of executable softifacts (e.g. "projectile_u_p_nol_u_wi_v_d").
+codedDirName :: (HasProjectName sys) => sys -> Choices -> String
+codedDirName sys chcs = toLower <$> codedHRName sys chcs
 
 codedMod :: Modularity -> String
 codedMod Unmodular = "U"

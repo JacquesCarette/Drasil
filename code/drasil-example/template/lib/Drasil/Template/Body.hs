@@ -8,21 +8,19 @@ module Drasil.Template.Body (mkSRS, si) where
 import Data.List.NonEmpty (NonEmpty((:|)))
 import qualified Data.List.NonEmpty as NE
 
-import Drasil.System (mkSmithEtAlICO)
+import Drasil.Database (ChunkDB, mkUid)
 import Language.Drasil
+import Language.Drasil.Document
 import Language.Drasil.Display (Symbol(Atop, Integ), Decoration(..))
 import Language.Drasil.ShortHands (lT)
-import Drasil.SRSDocument
-import Drasil.DocLang (inReqWTab)
+import Drasil.SRS
 import Drasil.Generator (withCommonKnowledge)
 import Theory.Drasil (DataDefinition, GenDefn, InstanceModel, TheoryModel, ddENoRefs)
 import Data.Drasil.Concepts.Documentation (output_, funcReqDom)
 import Data.Drasil.SI_Units (second)
-
-import qualified Drasil.DocLang.SRS as SRS
 import Data.Drasil.Citations
-import Data.Drasil.Concepts.Theory (inModel)
-import Drasil.DocumentLanguage.TraceabilityGraph
+
+import Drasil.Template.MetaConcepts (projName)
 
 mkSRS :: SRSDecl
 mkSRS = [TableOfContents,
@@ -33,11 +31,11 @@ mkSRS = [TableOfContents,
     --introductory blob (TSPurpose), TypogConvention, bolds vector parameters (Vector Bold), orders the symbol, and adds units to symbols
     ],
   IntroSec $
-  IntroProg EmptyS (phrase progName)
-    [ IPurpose $ purpDoc progName Verbose,
+  IntroProg EmptyS []
+    [ IPurpose (StdPurp Verbose),
       IScope EmptyS,
       IChar [] [] [],
-      IOrgSec inModel (SRS.inModel [] []) Nothing
+      IOrgSec Nothing
     ],
   GSDSec $
     GSDProg
@@ -49,7 +47,7 @@ mkSRS = [TableOfContents,
     SSDProg
       [ SSDProblem $ PDProg EmptyS []                --  This adds a is used to define the problem your system will solve
       [ TermsAndDefs Nothing ([] :: [ConceptChunk])   -- This is used to define the terms to be defined in terminology sub section
-      , PhySysDesc progName [] figTemp [] -- This defines the Physicalsystem sub-section, define the parts
+      , PhySysDesc [] figTemp [] -- This defines the Physicalsystem sub-section, define the parts
                                                           -- of the system using physSysParts, figMotion is a function in figures for the image
       , Goals []
       ] -- This adds a goals section and goals input is defined for the preample of the goal.
@@ -71,25 +69,25 @@ mkSRS = [TableOfContents,
     ],
   LCsSec,
   UCsSec,
-  TraceabilitySec $ TraceabilityProg $ traceMatStandard si,
+  TraceabilitySec,
   AuxConstntSec $
-     AuxConsProg progName [],
+     AuxConsProg [],
   Bibliography]
 
 inputs :: NE.NonEmpty DefinedQuantityDict
-inputs = NE.map dqdWr $ t0 :| [dt]
+inputs = t0 :| [dt]
 
 outputs :: NE.NonEmpty DefinedQuantityDict
-outputs = NE.singleton (dqdWr t1)
+outputs = NE.singleton t1
 
-t0 :: UnitalChunk
-t0 = uc (dcc "t0" (cn' "start time") "the start time") (sub lT (Integ 0)) Real second
+t0 :: DefinedQuantityDict
+t0 = quant (mkUid "t0") (cn' "start time") (S "the start time") (sub lT (Integ 0)) Real second
 
-t1 :: UnitalChunk
-t1 = uc (dcc "t1" (cn' "end time") "the end time") (sub lT (Integ 1)) Real second
+t1 :: DefinedQuantityDict
+t1 = quant (mkUid "t1") (cn' "end time") (S "the end time") (sub lT (Integ 1)) Real second
 
-dt :: UnitalChunk
-dt = uc (dcc "dt" (cn' "time delta") "the time delta") (Atop Delta lT) Real second
+dt :: DefinedQuantityDict
+dt = quant (mkUid "dt") (cn' "time delta") (S "the time delta") (Atop Delta lT) Real second
 
 inputValues :: ConceptInstance
 inputValuesTable :: LabelledContent
@@ -109,20 +107,15 @@ t1QD = mkQuantDef t1 $ sy t0 $+ sy dt
 
 si :: SmithEtAlSRS
 si = mkSmithEtAlICO
-  progName [authorName]
+  projName [authorName]
   [] [] [] []
   ([] :: [TheoryModel]) ([] :: [GenDefn]) dataDefs ([] :: [InstanceModel])
   inputs outputs
   ([] :: [ConstrConcept]) ([] :: [ConstQDef]) symbols
-  [] symbMap []
+  symbMap
 
 symbols :: [DefinedQuantityDict]
 symbols = NE.toList $ inputs <> outputs
-
-ideaDicts :: [IdeaDict]
-ideaDicts =
-  -- CIs
-  [nw progName]
 
 conceptChunks :: [ConceptChunk]
 conceptChunks = []
@@ -131,22 +124,18 @@ concIns :: [ConceptInstance]
 concIns = [inputValues, outputValues]
 
 symbMap :: ChunkDB
-symbMap = withCommonKnowledge []
-  symbols ideaDicts conceptChunks
-  ([] :: [UnitDefn]) dataDefs ([] :: [InstanceModel])
-  ([] :: [GenDefn]) ([] :: [TheoryModel]) concIns
-  citations [inputValuesTable]
+symbMap = withCommonKnowledge projName [] symbols [] [] conceptChunks []
+  dataDefs [] [] [] concIns citations [inputValuesTable]
 
 citations :: BibRef
 citations = [parnasClements1986]
 
+resourcePath :: String
+resourcePath = "../../../../datafiles/dblpend/" -- FIXME: Change to your resource path!
+
 figTemp :: LabelledContent
 figTemp = llccFig "dblpend" $ figWithWidth EmptyS
-  (resourcePath ++ "dblpend.png") 60
-
--- MOVE TO CONCEPTS
-progName :: CI -- FIXME: Replace "template" with the name of your project!
-progName = commonIdeaWithDict "templateName" (pn "Template") "Template" []
+  (resourcePath <> "dblpend.png") 60
 
 -- MOVE TO DATA.PEOPLE
 authorName :: Person

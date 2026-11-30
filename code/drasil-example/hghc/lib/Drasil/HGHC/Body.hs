@@ -1,31 +1,32 @@
 module Drasil.HGHC.Body (si, mkSRS) where
 
-import Language.Drasil hiding (Manual) -- Citation name conflict. FIXME: Move to different namespace
-import Drasil.SRSDocument
+import Drasil.Database (ChunkDB)
+import Drasil.SRS
 import Drasil.Generator (withCommonKnowledge)
-import Drasil.System (mkSmithEtAlICO)
+import Language.Drasil
 
 import Drasil.HGHC.HeatTransfer (fp, dataDefs, htInputs, htOutputs,
     nuclearPhys, symbols)
-import Drasil.HGHC.MetaConcepts (progName)
+import Drasil.HGHC.MetaConcepts (projName)
 
 import Data.Drasil.People (spencerSmith)
 import Data.Drasil.Concepts.Thermodynamics as CT (heatTrans)
+import Drasil.System (projTitleS)
 
 si :: SmithEtAlSRS
 si = mkSmithEtAlICO
-  progName [spencerSmith]
+  projName [spencerSmith]
   [purp] [] [] []
   [] [] dataDefs []
   htInputs htOutputs ([] :: [ConstrConcept]) [] symbols
-  [] symbMap []
+  symbMap
 
 mkSRS :: SRSDecl
 mkSRS = [TableOfContents,
     RefSec $
-    RefProg intro [TUnits, tsymb [TSPurpose, SymbConvention [Lit $ nw nuclearPhys, Manual $ nw fp]]],
+    RefProg intro [TUnits, tsymb [TSPurpose, SymbConvention [Lit nuclearPhys, Manual fp]]],
     IntroSec $
-    IntroProg introPara (phrase progName) [],
+    IntroProg introPara [] [],
     SSDSec $ SSDProg [
       SSDSolChSpec $ SCSProg [
           TMs [] []
@@ -42,17 +43,14 @@ introPara = foldlSent [
   S "performance and safety. Engineers therefore rely on dependable calculations",
   S "of the heat transfer coefficients used for simulating the temperature.",
   S "This document describes the requirements of a program called",
-  phrase progName]
+  projTitleS projName]
 
 purp :: Sentence
 purp = foldlSent [S "describe", phrase CT.heatTrans, S "coefficients related to clad"]
 
 ideaDicts :: [IdeaDict]
-ideaDicts =
-  -- Actual IdeaDicts
-  [fp, nuclearPhys] ++
-  -- CIs
-  [nw progName]
+ideaDicts = [fp, nuclearPhys]
 
 symbMap :: ChunkDB
-symbMap = withCommonKnowledge [] symbols ideaDicts [] [] dataDefs [] [] [] [] [] []
+symbMap = withCommonKnowledge projName [] symbols ideaDicts [] [] [] dataDefs
+  [] [] [] [] [] []

@@ -1,21 +1,22 @@
-{-# LANGUAGE PostfixOperators #-}
 module Drasil.SSP.Body (si, mkSRS) where
 
 import qualified Data.List.NonEmpty as NE
 import Prelude hiding (sin, cos, tan)
 
-import Language.Drasil hiding (Verb, number, organization, section, variable)
+import Drasil.Database (ChunkDB)
+import Language.Drasil hiding (variable)
+import Language.Drasil.Document (fig, llccFig, ulcc, Contents(..),
+  LabelledContent, RawContent(..), Reference, namedRef, refS, foldlSP,
+  foldlSPCol, bulletNested, bulletFlat, ConceptInstance)
 import qualified Language.Drasil.Development as D
-import Drasil.SRSDocument
+import Drasil.SRS
 import Drasil.Generator (withCommonKnowledge)
-import qualified Drasil.DocLang.SRS as SRS (inModel, assumpt,
+import qualified Drasil.SRS.Concepts as SRS (assumpt,
   genDefn, dataDefn, datCon)
-import Drasil.Document.Contents (foldlSP, foldlSPCol)
-import Drasil.Sentence.Combinators (bulletNested, bulletFlat)
-import Drasil.System (mkSmithEtAlICO)
+import Drasil.System (projAbrvS, ProjectName)
 
 import Language.Drasil.Chunk.Concept.NamedCombinators
-import qualified Language.Drasil.NaturalLanguage.English.NounPhrase.Combinators as NP
+import qualified Drasil.NaturalLanguage.English.NounPhrase.Combinators as NP
 import qualified Language.Drasil.Sentence.Combinators as S
 
 import Data.Drasil.Concepts.Documentation as Doc (analysis, assumption,
@@ -23,12 +24,14 @@ import Data.Drasil.Concepts.Documentation as Doc (analysis, assumption,
   physical, physics, problem, software, softwareSys, symbol_,
   sysCont, system, type_, user, value, variable, datumConstraint)
 import Data.Drasil.Concepts.Education (solidMechanics, undergraduate)
-import Data.Drasil.Concepts.Math (equation, shape, surface, mathcon',
-  number)
-import Data.Drasil.Concepts.PhysicalProperties (dimension, mass, physicalcon)
+import Data.Drasil.Concepts.Math (equation, shape, number)
+import Data.Drasil.Concepts.PhysicalProperties (dimension, physicalcon)
 import Data.Drasil.Concepts.Theory (inModel)
-import Data.Drasil.Concepts.Physics (cohesion, fbd, force, gravity, isotropy,
-  strain, stress, time, twoD, physicCon', distance, friction, linear, velocity, position, threeD)
+import Data.Drasil.Concepts.Physics (fbd, gravity, isotropy,
+  stress, twoD, friction, linear, velocity, position)
+import Data.Drasil.Quantities.Math (surface)
+import Data.Drasil.Quantities.PhysicalProperties (mass)
+import Data.Drasil.Quantities.Physics (cohesion, force, strain, time)
 import Data.Drasil.Concepts.Software (program, softwarecon)
 import Data.Drasil.Concepts.SolidMechanics (mobShear, normForce, shearForce,
   shearRes, solidcon)
@@ -45,9 +48,9 @@ import Drasil.SSP.Defs (crtSlpSrf, defs, defs', effFandS, factor, fsConcept,
   soilLyr, soilMechanics, soilPrpty, ssa, stabAnalysis, waterTable)
 import Drasil.SSP.GenDefs (generalDefinitions)
 import Drasil.SSP.Goals (goals)
-import Drasil.SSP.MetaConcepts (progName)
+import Drasil.SSP.MetaConcepts (projName)
 import Drasil.SSP.IMods (instModIntro, iMods)
-import Drasil.SSP.References (citations, morgenstern1965)
+import Drasil.SSP.References (citations, sspOriginal, morgenstern1965)
 import Drasil.SSP.Requirements (funcReqs, funcReqTables, nonFuncReqs)
 import Drasil.SSP.TMods (tMods)
 import Drasil.SSP.Unitals (constrained, effCohesion, fricAngle, fs, index,
@@ -58,24 +61,24 @@ resourcePath = "../../../../datafiles/ssp/"
 
 si :: SmithEtAlSRS
 si = mkSmithEtAlICO
-  progName [henryFrankis, brooks]
+  projName [henryFrankis, brooks]
   [purp] [] [] []
   tMods generalDefinitions dataDefs iMods
   inputs outputs constrained [] symbols
-  labCon symbMap allRefs
+  symbMap
 
 mkSRS :: SRSDecl
 mkSRS = [TableOfContents,
   RefSec $ RefProg intro
   [TUnits, tsymb'' tableOfSymbIntro TAD, TAandA],
-  IntroSec $ IntroProg startIntro kSent
-    [ IPurpose $ purpDoc progName Verbose
+  IntroSec $ IntroProg startIntro [extraInfoSent]
+    [ IPurpose (StdPurp Verbose)
     , IScope scope
     , IChar []
         [phrase undergraduate +:+ S "level 4" +:+ phrase Doc.physics,
         phrase undergraduate +:+ S "level 2 or higher" +:+ phrase solidMechanics]
         [phrase soilMechanics]
-    , IOrgSec inModel (SRS.inModel [] []) (Just orgSecEnd)
+    , IOrgSec (Just orgSecEnd)
     ],
     --FIXME: issue #235
   GSDSec $ GSDProg
@@ -86,14 +89,14 @@ mkSRS = [TableOfContents,
     SSDProg
       [ SSDProblem $ PDProg purp []
         [ TermsAndDefs Nothing terms
-        , PhySysDesc progName physSystParts figPhysSyst physSystContents
+        , PhySysDesc physSystParts figPhysSyst physSystContents
         , Goals goalsInputs]
       , SSDSolChSpec $ SCSProg
         [ Assumptions
         , TMs [] (Label : stdFields)
-        , GDs [] ([Label, Units] ++ stdFields) ShowDerivation
-        , DDs [] ([Label, Symbol, Units] ++ stdFields) ShowDerivation
-        , IMs instModIntro ([Label, Input, Output, InConstraints, OutConstraints] ++ stdFields) ShowDerivation
+        , GDs [] ([Label, Units] <> stdFields) ShowDerivation
+        , DDs [] ([Label, Symbol, Units] <> stdFields) ShowDerivation
+        , IMs instModIntro ([Label, Input, Output, InConstraints, OutConstraints] <> stdFields) ShowDerivation
         , Constraints EmptyS (NE.toList inputsWUncrtn) --FIXME: issue #295
         , CorrSolnPpties (NE.toList outputs) []
         ]
@@ -104,8 +107,8 @@ mkSRS = [TableOfContents,
     ],
   LCsSec,
   UCsSec,
-  TraceabilitySec $ TraceabilityProg $ traceMatStandard si,
-  AuxConstntSec $ AuxConsProg progName [],
+  TraceabilitySec,
+  AuxConstntSec $ AuxConsProg [],
   Bibliography]
 
 purp :: Sentence
@@ -115,34 +118,30 @@ purp = foldlSent_ [S "evaluate the", phrase fs `S.ofA` phrasePoss slope,
   S "along the", phrase crtSlpSrf]
 
 concIns :: [ConceptInstance]
-concIns = goals ++ assumptions ++ funcReqs ++ nonFuncReqs ++ likelyChgs ++ unlikelyChgs
+concIns = goals <> assumptions <> funcReqs <> nonFuncReqs <> likelyChgs <> unlikelyChgs
 
 labCon :: [LabelledContent]
-labCon = [figPhysSyst, figIndexConv, figForceActing, sysCtxFig1] ++ funcReqTables
+labCon = [figPhysSyst, figIndexConv, figForceActing, sysCtxFig1] <> funcReqTables
 
 stdFields :: Fields
 stdFields = [DefiningEquation, Description Verbose IncludeUnits, Notes, Source, RefBy]
 
 ideaDicts :: [IdeaDict]
 ideaDicts =
-  -- Actual IdeaDicts
-  defs ++
-  -- CIs
-  nw progName : nw threeD : map nw mathcon' ++ map nw physicCon'
+  defs
 
 conceptChunks :: [ConceptChunk]
 conceptChunks =
-  -- ConceptChunks
-  defs' ++ softwarecon ++ solidcon ++ physicalcon ++
-  [distance, friction, linear, velocity, gravity, stress, fbd, position]
+  defs' <> softwarecon <> solidcon <> physicalcon <>
+  [friction, linear, velocity, gravity, stress, strain, fbd, position]
 
 symbMap :: ChunkDB
-symbMap = withCommonKnowledge [] symbols ideaDicts conceptChunks [degree]
-  dataDefs iMods generalDefinitions tMods concIns citations labCon
+symbMap = withCommonKnowledge projName allRefs symbols ideaDicts [] conceptChunks
+  [degree] dataDefs iMods generalDefinitions tMods concIns citations labCon
 
 -- | Holds all references and links used in the document.
 allRefs :: [Reference]
-allRefs = [externalLinkRef, weightSrc, hsPressureSrc]
+allRefs = [weightSrc, hsPressureSrc]
 
 -- SECTION 1 --
 --automatically generated in mkSRS -
@@ -162,7 +161,7 @@ tableOfSymbIntro = [TSPurpose, TypogConvention [Verb $ foldlSent_
 --automatically generated in mkSRS
 
 -- SECTION 2 --
-startIntro, kSent :: Sentence
+startIntro, extraInfoSent :: Sentence
 startIntro = foldlSent [D.toSent (atStartNP (a_ slope)), S "of geological",
   phrase mass `sC` S "composed of", phrase soil, S "and rock and sometimes",
   S "water" `sC` S "is subject" `S.toThe` S "influence" `S.of_` (D.toSent (phraseNP (gravity `onThe` mass)) !.),
@@ -176,21 +175,11 @@ startIntro = foldlSent [D.toSent (atStartNP (a_ slope)), S "of geological",
   S "assessment" `S.ofThe` S "safety" `S.ofA` phrase slope `sC`
   S "identifying the", phrase surface,
   S "most likely to experience", phrase slip `S.and_`
-  S "an index" `S.of_` S "its relative stability known as the" +:+. phrase fs]
+  S "an index" `S.of_` S "its relative stability known as the" +:+ phrase fs]
 
-kSent = keySent ssa progName
-
-keySent :: (Idea a, Idea b) => a -> b -> Sentence
-keySent probType pname = foldlSent_ [(D.toSent (phraseNP (NP.a_ (combineNINI probType problem))) !.),
-  S "The developed", phrase program, S "will be referred to as the",
-  introduceAbb pname,
-  S "based on the original, manually created version of" +:+
-  namedRef externalLinkRef (S "SSP")]
-
-externalLinkRef :: Reference
-externalLinkRef = makeURI "SSP"
-  "https://github.com/smiths/caseStudies/blob/master/CaseStudies/ssp"
-  (shortname' $ S "SSP")
+extraInfoSent = foldlSent [S "The", phrase program,
+  S "is based on the original, manually created version of",
+  S "SSP", refS sspOriginal]
 
 -- SECTION 2.1 --
 -- Purpose of Document automatically generated in IPurpose
@@ -223,11 +212,11 @@ sysCtxIntro :: Contents
 sysCtxIntro = foldlSP
   [refS sysCtxFig1 +:+ S "shows the" +:+. phrase sysCont,
    S "A circle represents an external entity outside the" +:+. phrase software, S "A rectangle represents the",
-   phrase softwareSys, S "itself" +:+. sParen (short progName),
+   phrase softwareSys, S "itself" +:+. sParen (projAbrvS projName),
    S "Arrows are used to show the data flow between the" +:+ D.toSent (phraseNP (system `andIts` environment))]
 
 sysCtxFig1 :: LabelledContent
-sysCtxFig1 = llccFig "sysCtxDiag" $ fig (titleize sysCont) (resourcePath ++ "SystemContextFigure.png")
+sysCtxFig1 = llccFig "sysCtxDiag" $ fig (titleize sysCont) (resourcePath <> "SystemContextFigure.png")
 
 sysCtxDesc :: Contents
 sysCtxDesc = foldlSPCol
@@ -238,7 +227,7 @@ sysCtxUsrResp :: [Sentence]
 sysCtxUsrResp = [S "Provide" +:+ D.toSent (phraseNP (the input_)) +:+ S "data related to" +:+
   D.toSent (phraseNP (the soilLyr)) :+: S "(s) and water table (if applicable)" `sC`
   S "ensuring conformation to" +:+ phrase input_ +:+ S "data format" +:+
-  S "required by" +:+ short progName,
+  S "required by" +:+ projAbrvS projName,
   S "Ensure that consistent units are used for" +:+ D.toSent (pluralNP (combineNINI input_ variable)),
   S "Ensure required" +:+ namedRef (SRS.assumpt [] []) (D.toSent $ pluralNP (combineNINI software assumption))
   +:+ S "are" +:+ S "appropriate for the" +:+ phrase problem +:+ S "to which the" +:+
@@ -258,24 +247,24 @@ sysCtxSysResp = [S "Detect data" +:+ phrase type_ +:+ S "mismatch, such as" +:+
 
 sysCtxResp :: [Sentence]
 sysCtxResp = [titleize user +:+ S "Responsibilities",
-  short progName +:+ S "Responsibilities"]
+  projAbrvS projName +:+ S "Responsibilities"]
 
 sysCtxList :: Contents
 sysCtxList = UlC $ ulcc $ Enumeration $ bulletNested sysCtxResp $
-  map bulletFlat [sysCtxUsrResp, sysCtxSysResp]
+  bulletFlat <$> [sysCtxUsrResp, sysCtxSysResp]
 
 -- SECTION 3.2 --
 -- User Characteristics automatically generated with the
 -- userContraints intro below
 
 userCharIntro :: Contents
-userCharIntro = userChar progName [S "Calculus", titleize Doc.physics]
+userCharIntro = userChar projName [S "Calculus", titleize Doc.physics]
   [phrase soil, plural mtrlPrpty] [phrase effCohesion, phrase fricAngle,
   S "unit weight"]
 
-userChar :: (Idea a) => a -> [Sentence] -> [Sentence] -> [Sentence] -> Contents
+userChar :: ProjectName -> [Sentence] -> [Sentence] -> [Sentence] -> Contents
 userChar pname understandings familiarities specifics = foldlSP [
-  D.toSent (atStartNP (the endUser)) `S.of_` short pname,
+  D.toSent (atStartNP (the endUser)) `S.of_` projAbrvS pname,
   S "should have an understanding" `S.of_` S "undergraduate Level 1",
   foldlList Comma List understandings `sC`
   S "and be familiar with", foldlList Comma List familiarities `sC`
@@ -310,15 +299,15 @@ terms = [fsConcept, slpSrf, crtSlpSrf, waterTable, stress, strain, normForce,
 
 -- SECTION 4.1.2 --
 physSystParts :: [Sentence]
-physSystParts = map foldlSent [
+physSystParts = foldlSent <$> [
   [D.toSent (atStartNP (a_ slope)), S "comprised of one", phrase soilLyr],
   [D.toSent (atStartNP (a_ waterTable)) `sC` S "which may or may not exist"]]
 
 figPhysSyst :: LabelledContent
 figPhysSyst = llccFig "PhysicalSystem" $
   fig (foldlSent_ [S "An example", D.toSent (phraseNP (slope `for` analysis)),
-  S "by", short progName `sC` S "where the dashed line represents the",
-  phrase waterTable]) (resourcePath ++ "PhysSyst.png")
+  S "by", projAbrvS projName `sC` S "where the dashed line represents the",
+  phrase waterTable]) (resourcePath <> "PhysSyst.png")
 
 physSystContents :: [Contents]
 physSystContents = [physSysConv, LlC figIndexConv, physSysFbd, LlC figForceActing]
@@ -336,7 +325,7 @@ physSysConv = foldlSP [atStart morPrice, phrase analysis, refS morgenstern1965
 figIndexConv :: LabelledContent
 figIndexConv = llccFig "IndexConvention" $
   fig (foldlSent_ [S "Index convention for", D.toSent (phraseNP (slice `and_`
-  intrslce)), plural value]) (resourcePath ++ "IndexConvention.png")
+  intrslce)), plural value]) (resourcePath <> "IndexConvention.png")
 
 physSysFbd :: Contents
 physSysFbd = foldlSP [D.toSent (atStartNP' (NP.a_ (fbd `ofThe` force))), S "acting on a",
@@ -347,7 +336,7 @@ physSysFbd = foldlSP [D.toSent (atStartNP' (NP.a_ (fbd `ofThe` force))), S "acti
 figForceActing :: LabelledContent
 figForceActing = llccFig "ForceDiagram" $
   fig (D.toSent (atStartNP' (fbd `of_` force)) +:+ S "acting on a" +:+
-  phrase slice) (resourcePath ++ "ForceDiagram.png")
+  phrase slice) (resourcePath <> "ForceDiagram.png")
 
 -- SECTION 4.1.3 --
 goalsInputs :: [Sentence]

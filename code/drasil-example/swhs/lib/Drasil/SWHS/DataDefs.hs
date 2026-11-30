@@ -1,6 +1,7 @@
-module Drasil.SWHS.DataDefs (module Drasil.SWHS.DataDefs) where --exports all of it
+module Drasil.SWHS.DataDefs (module Drasil.SWHS.DataDefs) where
 
 import Language.Drasil
+import Language.Drasil.Document
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Development as D
 import qualified Language.Drasil.Sentence.Combinators as S
@@ -23,11 +24,6 @@ import Drasil.SWHS.Unitals (aspectRatio, coilHTC, coilSA, diam, eta, htCapLP,
   htCapSP, htCapW, htFusion, latentEP, meltFrac, pcmHTC, pcmMass, pcmSA, pcmVol,
   tankLength, tankVol, tauLP, tauSP, tauW, wDensity, wMass, wVol)
 
-qDefs :: [SimpleQDef]
-qDefs = [waterMassQD, waterVolumeQD, tankVolumeQD, balanceDecayRateQD,
-  balanceDecayTimeQD, balanceSolidPCMQD, balanceLiquidPCMQD, ddHtFusionQD,
-  ddMeltFracQD, aspRatQD]
-
 dataDefs :: [DataDefinition]
 dataDefs = [waterMass, waterVolume, tankVolume, balanceDecayRate,
   balanceDecayTime, balanceSolidPCM, balanceLiquidPCM, ddHtFusion, ddMeltFrac,
@@ -47,7 +43,7 @@ waterMassNotes :: Sentence
 waterMassNotes = foldlSent [ch wVol, S "is defined in", refS waterVolume]
 
 waterMass :: DataDefinition
-waterMass = ddENoRefs waterMassQD Nothing "waterMass" []
+waterMass = ddENoRefs waterMassQD Nothing "waterMass" [waterMassNotes]
 
 ----
 
@@ -90,7 +86,7 @@ balanceDecayRateNotes = foldlSent [ch wMass, S "is defined in",
 
 balanceDecayRate :: DataDefinition
 balanceDecayRate = ddE balanceDecayRateQD [dRef koothoor2013]
-  Nothing "balanceDecayRate" []
+  Nothing "balanceDecayRate" [balanceDecayRateNotes]
 
 ----
 

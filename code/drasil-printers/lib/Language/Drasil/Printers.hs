@@ -1,37 +1,35 @@
 module Language.Drasil.Printers (
+  -- * Document
+    makeDocument, makeProject
   -- * HTML
   -- ** Printer
-    genHTML
-  -- ** Helpers
-  , makeCSS
-  -- * Markdown
-  -- ** Printer
-  , makeMd
-  -- ** Section Printers
-  , introInfo, verInfo, unsupOS, regularSec, instDoc, extLibSec, endNote, whatInfo
+  , HTMLGenOptions(..), defaultHTMLGO, genHTML
+  -- ** CSS
+  , genericCSS
   -- * Plain
   -- ** Types
   , SingleLine(..)
-  -- ** Functions
-  , sentenceDoc, exprDoc, codeExprDoc, symbolDoc, unitDoc, showHasSymbImpl
+  -- ** Renderers
+  , oneLineCodeSymbolDoc, oneLineSentenceDoc, oneLineExprDoc
+  , oneLineCodeExprDoc, oneLineUnitDoc
   -- * TeX
   , genTeX
   -- * Jupyter
-  , genJupyterLessonPlan, genJupyterSRS
+  , CellLayout(..), genJupyter
   -- * Markdown
   , genMDBook
   -- * Printing Information and Options
   , PrintingInformation, piSys, Notation(..)
 ) where
 
-import Language.Drasil.HTML.CSS (makeCSS)
-import Language.Drasil.HTML.Print (genHTML)
-import Language.Drasil.JSON.Print (genJupyterLessonPlan, genJupyterSRS)
+import Language.Drasil.HTML.CSS (genericCSS)
+import Language.Drasil.HTML.Render (HTMLGenOptions (..), defaultHTMLGO,
+  genHTML)
+import Language.Drasil.Jupyter.Print (CellLayout(..), genJupyter)
 import Language.Drasil.Markdown.Print (genMDBook)
-import Language.Drasil.Markdown.CreateMd (makeMd, introInfo, verInfo, unsupOS,
-  extLibSec, instDoc, regularSec, endNote, whatInfo)
-import Language.Drasil.Plain.Print (SingleLine(..), sentenceDoc, exprDoc,
-  codeExprDoc, symbolDoc, unitDoc, showHasSymbImpl)
+import Language.Drasil.Plain.Print (SingleLine(..), oneLineCodeSymbolDoc,
+  oneLineSentenceDoc, oneLineExprDoc, oneLineCodeExprDoc, oneLineUnitDoc)
 import Language.Drasil.TeX.Print (genTeX)
+import Language.Drasil.Printing.Import.Document (makeDocument, makeProject)
 import Language.Drasil.Printing.PrintingInformation (PrintingInformation,
   Notation(..), piSys)

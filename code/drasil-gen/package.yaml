@@ -7,7 +7,7 @@ github:              JacquesCarette/Drasil
 homepage:            https://jacquescarette.github.io/Drasil/
 description:         Please see the README on GitHub at <https://github.com/JacquesCarette/Drasil#readme>
 
-language: Haskell2010
+language: GHC2024
 default-extensions:
 - StrictData
 
@@ -17,21 +17,16 @@ dependencies:
 - base >= 4.7 && < 5
 - aeson
 - aeson-pretty
-- bytestring
-- pretty
 - containers
-- directory
 - time
-- drasil-build-artifacts
 - drasil-code
 - drasil-data
 - drasil-database
-- drasil-docLang
+- drasil-file-handling
 - drasil-gool
-- drasil-makefile
-- drasil-metadata
 - drasil-lang
-- drasil-printers
+- drasil-metadata
+- drasil-srs
 - drasil-system
 - drasil-theory
 - drasil-utils
@@ -41,6 +36,7 @@ ghc-options:
 - -Wall
 - -Wredundant-constraints
 - -Wmissing-export-lists
+- -Wunused-packages
 
 library:
   source-dirs: lib

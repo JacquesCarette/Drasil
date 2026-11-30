@@ -1,4 +1,3 @@
-{-# LANGUAGE GADTs #-}
 module Drasil.Code.CodeExpr.Convert (
     expr, realInterval, constraint,
     CanGenCode(..)
@@ -26,14 +25,14 @@ instance CanGenCode LD.Expr where
 -- | Render an algebraic expression into our code expression language.
 expr :: LD.Expr -> CodeExpr
 expr (LD.Lit l)                = Lit l
-expr (LD.AssocA ao es)         = AssocA ao $ map expr es
-expr (LD.AssocB bo es)         = AssocB bo $ map expr es
-expr (LD.AssocC bo es)         = AssocC bo $ map expr es
+expr (LD.AssocA ao es)         = AssocA ao $ expr <$> es
+expr (LD.AssocB bo es)         = AssocB bo $ expr <$> es
+expr (LD.AssocC bo es)         = AssocC bo $ expr <$> es
 expr (LD.C u)                  = C u
-expr (LD.FCall u es)           = FCall u (map expr es) []
-expr (LD.Case c es)            = Case c $ map (bimap expr expr) es
-expr (LD.Matrix es)            = Matrix $ map (map expr) es
-expr (LD.Set e es)             = Set e $ map expr es
+expr (LD.FCall u es)           = FCall u (expr <$> es) []
+expr (LD.Case c es)            = Case c $ bimap expr expr <$> es
+expr (LD.Matrix es)            = Matrix $ fmap expr <$> es
+expr (LD.Set e es)             = Set e $ expr <$> es
 expr (E.Variable s e)          = Variable s $ expr e
 expr (LD.UnaryOp uo e)         = UnaryOp uo (expr e)
 expr (LD.UnaryOpB uo e)        = UnaryOpB uo (expr e)
@@ -61,6 +60,7 @@ realInterval (UpFrom (i, e))             = UpFrom (i, expr e)
 constraint :: ConstraintE -> Constraint CodeExpr
 constraint (Range r ri) = Range r (realInterval ri)
 constraint (Elem r ri) = Elem r (expr ri)
+constraint (Eqn r e) = Eqn r (expr e)
 
 -- | Convert 'DomainDesc Expr Expr' into 'DomainDesc CodeExpr CodeExpr's.
 renderDomainDesc :: DiscreteDomainDesc E.Expr E.Expr -> DiscreteDomainDesc CodeExpr CodeExpr

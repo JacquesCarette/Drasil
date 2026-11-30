@@ -4,17 +4,18 @@ module Drasil.PDController.Assumptions (
 ) where
 
 import Language.Drasil
+import Language.Drasil.Document
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Development as D
 import qualified Language.Drasil.Sentence.Combinators as S
 
-import Data.Drasil.Concepts.Documentation (assumpDom)
+import Data.Drasil.Concepts.Documentation (assumpDom, simulation)
 
 import Data.Drasil.Concepts.PhysicalProperties (mass)
 import Data.Drasil.SI_Units (kilogram)
 
 import Drasil.PDController.Concepts
-
+import Drasil.PDController.Unitals (setPoint, processVariable)
 assumptions :: [ConceptInstance]
 assumptions
   = [aPwrPlant, aDecoupled, aSP, aExtDisturb, aInitialValue, aParallelEq,

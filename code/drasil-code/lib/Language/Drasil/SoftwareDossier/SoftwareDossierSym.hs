@@ -14,7 +14,7 @@ module Language.Drasil.SoftwareDossier.SoftwareDossierSym (
 
 import Text.PrettyPrint.HughesPJ (Doc)
 
-import Drasil.Build.Artifacts (FileLayout, file, ps)
+import Drasil.FileHandling (FileLayout, file, ps)
 import Drasil.GOOL (ProgData)
 import Language.Drasil.Printers (PrintingInformation)
 
@@ -23,7 +23,7 @@ import Language.Drasil.Code.DataDesc (DataDesc)
 import Language.Drasil.SoftwareDossier.FileNames (sampleInputName)
 import Language.Drasil.Choices (Comments, ImplementationType, Verbosity)
 import Language.Drasil.Code.Imperative.WriteInput (makeInputFile)
-import Language.Drasil.Code.Imperative.README (ReadMeInfo(..))
+import Language.Drasil.Code.Imperative.README.Core (ReadMeInfo(..))
 
 import Control.Lens (makeLenses)
 

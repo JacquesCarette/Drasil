@@ -1,12 +1,12 @@
-resolver: lts-22.44
+resolver: lts-24.51
 
 packages:
 - .
-- ../../drasil-build-artifacts
 - ../../drasil-code
 - ../../drasil-data
 - ../../drasil-database
-- ../../drasil-docLang
+- ../../drasil-srs
+- ../../drasil-file-handling
 - ../../drasil-gen
 - ../../drasil-gool
 - ../../drasil-lang

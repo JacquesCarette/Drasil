@@ -3,11 +3,12 @@
 module Main (main) where
 
 import Data.Maybe (fromMaybe)
-
-import Drasil.Generator (caseStudyMainDrasilWebsite)
-import Language.Drasil (Document(Document), ShowTableOfContents(NoToC),
-  namedRef, Sentence(S))
 import System.Environment (getEnv, lookupEnv)
+
+import Drasil.Generator (concretizeAndWrite, drasilMakefileReqOpts)
+import Language.Drasil (Sentence(S))
+import Language.Drasil.Document (Document(Document), ShowTableOfContents(NoToC), namedRef)
+import Drasil.Website.Core (defaultDrasilWebsiteGenOpts)
 
 import Drasil.Website.Body (FolderLocation (..), gitHubRef, sections,
   websiteTitle, webSys)
@@ -38,8 +39,8 @@ main = do
   buildId <- lookupEnv "GITHUB_RUN_ID"
 
   -- get commit root and build path
-  let repoCommitRoot = "https://github.com/" ++ repoSlug ++ "/tree/" ++ tree ++ "/"
-      buildPath = "https://github.com/" ++ repoSlug ++ "/actions" ++ maybe "" ("/runs/" ++) buildId
+  let repoCommitRoot = "https://github.com/" <> repoSlug <> "/tree/" <> tree <> "/"
+      buildPath = "https://github.com/" <> repoSlug <> "/actions" <> maybe "" ("/runs/" ++) buildId
 
       -- organize all the possible folder locations to use in functions
       allFolders =
@@ -54,16 +55,14 @@ main = do
           , buildPth = buildPath
           , typeGraphFolder = typeGFolder
           , classInstFolder = classIFolder
-          , packages = words listOfPackages ++ ["example"]
+          , packages = words listOfPackages <> ["example"]
             -- manually add example because it's not actually a package anymore,
             -- but the analysis scripts work nonetheless, so we display it here.
           }
 
-      syst = webSys allFolders
-
       --  FIXME: Author is hack for now to show up in proper spot.
       author = namedRef gitHubRef (S "Link to GitHub Repository")
       websiteDoc = Document (S websiteTitle) author NoToC $ sections allFolders
+      syst = webSys websiteDoc allFolders
 
-  -- generate the html document/website.
-  caseStudyMainDrasilWebsite syst websiteDoc
+  concretizeAndWrite syst defaultDrasilWebsiteGenOpts drasilMakefileReqOpts

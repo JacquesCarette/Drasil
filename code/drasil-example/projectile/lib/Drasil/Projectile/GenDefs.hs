@@ -1,4 +1,3 @@
-{-# LANGUAGE PostfixOperators #-}
 module Drasil.Projectile.GenDefs (genDefns, posVecGD) where
 
 import Prelude hiding (cos, sin)
@@ -12,14 +11,14 @@ import Data.Drasil.Quantities.Physics (acceleration, constAccelV, iPos, iSpeed,
   time, velocity, positionVec, speed)
 import qualified Data.Drasil.Quantities.Physics as QP (constAccel)
 import Data.Drasil.Theories.Physics (accelerationTM, velocityTM)
-import Drasil.Sentence.Combinators (fromReplace)
 import Language.Drasil
+import Language.Drasil.Document
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Sentence.Combinators as S
 import qualified Language.Drasil.Development as D
 import Theory.Drasil (GenDefn, TheoryModel, gd, gdNoRefs, equationalModel', Derivation,
   mkDerivName)
-import Utils.Drasil (weave)
+import Data.List.Extras (weave)
 
 import Drasil.Projectile.Assumptions (cartSyst, constAccel, pointMass, timeStartZero, twoDMotion)
 import Drasil.Projectile.Concepts (rectVel)
@@ -52,7 +51,7 @@ rectVelDerivSents = [rectDeriv velocity acceleration motSent iVel accelerationTM
                          S "with a", phrase QP.constAccel `sC` S "represented by", eS' QP.constAccel]
 
 rectVelDerivEqns :: [Sentence]
-rectVelDerivEqns = map eS D.rectVelDeriv ++ [eS' rectVelQD]
+rectVelDerivEqns = fmap eS D.rectVelDeriv <> [eS' rectVelQD]
 
 ----------
 rectPosGD :: GenDefn
@@ -76,7 +75,7 @@ rectPosDerivSents = [rectDeriv position velocity motSent iPos velocityTM,
       motSent = D.toSent (atStartNP (the motion)) `S.in_` refS velocityTM `S.is` S "now" +:+. phrase oneD
 
 rectPosDerivEqns :: [Sentence]
-rectPosDerivEqns = map eS D.rectPosDeriv ++ [eS' rectPosQD]
+rectPosDerivEqns = fmap eS D.rectPosDeriv <> [eS' rectPosQD]
 
 ----------
 velVecGD :: GenDefn
@@ -104,7 +103,7 @@ posVecGD = gdNoRefs (equationalModel' posVecQD) (getUnit position)
 -- TODO: this has gotten 'inlined' too much, need to re-use combinators
 posVecQD :: ModelQDef
 posVecQD = mkQuantDef' position (nounPhraseSent
-  (D.S "Position vector as a function of time for two-dimensional motion under constant acceleration"))
+  (npS "Position vector as a function of time for two-dimensional motion under constant acceleration"))
   E.posVecExpr
 
 posVecDeriv :: Derivation
@@ -115,7 +114,7 @@ posVecDerivSent =
   vecDeriv [(position, E.positionXY), (velocity, E.velocityXY), (acceleration, E.accelerationXY)] rectPosGD
 
 -- Helper for making rectilinear derivations
-rectDeriv :: UnitalChunk -> UnitalChunk -> Sentence -> UnitalChunk -> TheoryModel -> Sentence
+rectDeriv :: DefinedQuantityDict -> DefinedQuantityDict -> Sentence -> DefinedQuantityDict -> TheoryModel -> Sentence
 rectDeriv c1 c2 motSent initc ctm = foldlSent_ [
   S "Assume we have", D.toSent (phraseNP (combineNINI rectilinear motion)) `S.ofA` S "particle",
   sParen (S "of negligible size" `S.and_` S "shape" `sC` S "from" +:+ refS pointMass) :+:
@@ -138,11 +137,11 @@ rearrAndIntSent = S "Rearranging" `S.and_` S "integrating" `sC` S "we" +: S "hav
 performIntSent  = S "Performing the integration" `sC` S "we have the required" +: phrase equation
 
 -- Helper for making vector derivations
-vecDeriv :: [(UnitalChunk, ModelExpr)] -> GenDefn -> Sentence
+vecDeriv :: [(DefinedQuantityDict, ModelExpr)] -> GenDefn -> Sentence
 vecDeriv vecs gdef = foldlSentCol [
   S "For a", D.toSent $ phraseNP (combineNINI twoD cartesian), sParen (refS twoDMotion `S.and_` refS cartSyst) `sC`
   S "we can represent" +:+. foldlList Comma List
-  (map (\(c, e) -> foldlSent_ [D.toSent $ phraseNP (the c), phrase vector, S "as", eS e]) vecs),
+  ((\(c, e) -> foldlSent_ [D.toSent $ phraseNP (the c), phrase vector, S "as", eS e]) <$> vecs),
   D.toSent (atStartNP (the acceleration)) `S.is` S "assumed to be constant", sParen (refS constAccel) `S.andThe`
   phrase constAccelV `S.is` S "represented as" +:+. eS E.constAccelXY,
   D.toSent (atStartNP (the iVel)) +:+ sParen (S "at" +:+ eS (sy time $= exactDbl 0) `sC` S "from" +:+ refS timeStartZero) `S.is`

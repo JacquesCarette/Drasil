@@ -6,8 +6,8 @@ digraph "allvsall" {
     "dataDefn:l_s,i" -> "dataDefn:beta_i";
     "dataDefn:l_s,i" -> "dataDefn:b_i";
     "dataDefn:h_i" -> "instance:assumpSBSBISL";
-    "dataDefn:h_i" -> "dataDefn:h^R";
-    "dataDefn:h_i" -> "dataDefn:h^L";
+    "dataDefn:h_i" -> "qd:dataDefn:h^R";
+    "dataDefn:h_i" -> "qd:dataDefn:h^L";
     "dataDefn:Phi" -> "dataDefn:alpha_i";
     "dataDefn:Phi" -> "dataDefn:f_i";
     "dataDefn:Psi" -> "dataDefn:alpha_i";
@@ -81,14 +81,12 @@ digraph "allvsall" {
     "theory:baseWtrF" -> "instance:assumpHFSM";
     "theory:baseWtrF" -> "dataDefn:l_b,i";
     "theory:baseWtrF" -> "theory:pressure";
-    "theory:baseWtrF" -> "theory:baseWtrF";
     "theory:srfWtrF" -> "instance:assumpPSC";
     "theory:srfWtrF" -> "instance:assumpSBSBISL";
     "theory:srfWtrF" -> "instance:assumpWISE";
     "theory:srfWtrF" -> "instance:assumpHFSM";
     "theory:srfWtrF" -> "dataDefn:l_s,i";
     "theory:srfWtrF" -> "theory:pressure";
-    "theory:srfWtrF" -> "theory:srfWtrF";
     "theory:FS" -> "instance:assumpINSFL";
     "theory:FS" -> "instance:assumpES";
     "theory:FS" -> "instance:assumpSF";
@@ -101,7 +99,6 @@ digraph "allvsall" {
     "theory:FS" -> "theory:resShearWO";
     "theory:FS" -> "theory:mobShearWO";
     "theory:FS" -> "theory:X_i";
-    "theory:FS" -> "theory:FS";
     "theory:FS" -> "theory:nrmShrForIM";
     "theory:FS" -> "theory:intsliceFsRC";
     "theory:nrmShrForIM" -> "instance:assumpINSFL";
@@ -111,7 +108,6 @@ digraph "allvsall" {
     "theory:nrmShrForIM" -> "theory:X_i";
     "theory:nrmShrForIM" -> "theory:momentEql";
     "theory:nrmShrForIM" -> "theory:FS";
-    "theory:nrmShrForIM" -> "theory:nrmShrForIM";
     "theory:nrmShrForIM" -> "theory:nrmShrForNumRC";
     "theory:nrmShrForIM" -> "theory:nrmShrForDenRC";
     "theory:nrmShrForIM" -> "theory:intsliceFsRC";
@@ -132,7 +128,6 @@ digraph "allvsall" {
     "theory:intsliceFsRC" -> "theory:mobShearWO";
     "theory:intsliceFsRC" -> "theory:FS";
     "theory:intsliceFsRC" -> "theory:nrmShrForIM";
-    "theory:intsliceFsRC" -> "theory:intsliceFsRC";
     "theory:crtSlpIdIM" -> "instance:assumpSSC";
     "instance:determineCritSlip" -> "theory:FS";
     "instance:determineCritSlip" -> "theory:nrmShrForIM";
@@ -191,13 +186,13 @@ digraph "allvsall" {
     "dataDefn:f_i" [shape=box, color=black, style=filled, fillcolor="paleturquoise1", label="DD:ratioVariation"];
     "dataDefn:Phi" [shape=box, color=black, style=filled, fillcolor="paleturquoise1", label="DD:convertFunc1"];
     "dataDefn:Psi" [shape=box, color=black, style=filled, fillcolor="paleturquoise1", label="DD:convertFunc2"];
-    "dataDefn:F_x^G" [shape=box, color=black, style=filled, fillcolor="paleturquoise1", label="DD:nrmForceSumDD"];
-    "dataDefn:F_x^H" [shape=box, color=black, style=filled, fillcolor="paleturquoise1", label="DD:watForceSumDD"];
-    "dataDefn:h^R" [shape=box, color=black, style=filled, fillcolor="paleturquoise1", label="DD:sliceHghtRightDD"];
-    "dataDefn:h^L" [shape=box, color=black, style=filled, fillcolor="paleturquoise1", label="DD:sliceHghtLeftDD"];
+    "qd:dataDefn:F_x^G" [shape=box, color=black, style=filled, fillcolor="paleturquoise1", label="DD:nrmForceSumDD"];
+    "qd:dataDefn:F_x^H" [shape=box, color=black, style=filled, fillcolor="paleturquoise1", label="DD:watForceSumDD"];
+    "qd:dataDefn:h^R" [shape=box, color=black, style=filled, fillcolor="paleturquoise1", label="DD:sliceHghtRightDD"];
+    "qd:dataDefn:h^L" [shape=box, color=black, style=filled, fillcolor="paleturquoise1", label="DD:sliceHghtLeftDD"];
     subgraph "DD" {
         rank="same";
-        "dataDefn:H_i" "dataDefn:alpha_i" "dataDefn:beta_i" "dataDefn:b_i" "dataDefn:l_b,i" "dataDefn:l_s,i" "dataDefn:h_i" "dataDefn:sigma" "dataDefn:tau" "dataDefn:torque" "dataDefn:f_i" "dataDefn:Phi" "dataDefn:Psi" "dataDefn:F_x^G" "dataDefn:F_x^H" "dataDefn:h^R" "dataDefn:h^L";
+        "dataDefn:H_i" "dataDefn:alpha_i" "dataDefn:beta_i" "dataDefn:b_i" "dataDefn:l_b,i" "dataDefn:l_s,i" "dataDefn:h_i" "dataDefn:sigma" "dataDefn:tau" "dataDefn:torque" "dataDefn:f_i" "dataDefn:Phi" "dataDefn:Psi" "qd:dataDefn:F_x^G" "qd:dataDefn:F_x^H" "qd:dataDefn:h^R" "qd:dataDefn:h^L";
     }
     "theory:factOfSafetyTM" [shape=box, color=black, style=filled, fillcolor="pink", label="TM:factOfSafety"];
     "theory:equilibriumCS" [shape=box, color=black, style=filled, fillcolor="pink", label="TM:equilibrium"];

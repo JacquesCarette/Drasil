@@ -2,19 +2,22 @@
 module Data.Drasil.Quantities.PhysicalProperties where
 
 import Language.Drasil
+import Drasil.Database (mkUid)
 import Language.Drasil.ShortHands (lM, cL, cV, lGamma, lRho)
 
-import qualified Data.Drasil.Concepts.PhysicalProperties as CPP (density, specWeight, len,
-  mass, vol)
+import qualified Data.Drasil.Concepts.PhysicalProperties as CPP (len, mass)
 import Data.Drasil.SI_Units (kilogram, metre, m_3, specificWeight)
 import Data.Drasil.Units.PhysicalProperties (densityU)
 
-physicalquants :: [UnitalChunk]
+physicalquants :: [DefinedQuantityDict]
 physicalquants = [density, specWeight, mass, len, vol]
 
-density, specWeight, mass, len, vol :: UnitalChunk
-density    = uc CPP.density    lRho   Real densityU
-specWeight = uc CPP.specWeight lGamma Real specificWeight
-mass       = uc CPP.mass       lM     Real kilogram
-len        = uc CPP.len        cL     Real metre
-vol        = uc CPP.vol        cV     Real m_3
+density, specWeight, mass, len, vol :: DefinedQuantityDict
+density    = quant (mkUid "density") (cnIES "density")
+  (S "the mass per unit volume") lRho Real densityU
+specWeight = quant (mkUid "specWeight") (cn' "specific weight")
+  (S "the weight per unit volume") lGamma Real specificWeight
+mass       = dqd CPP.mass       lM     Real kilogram
+len        = dqd CPP.len        cL     Real metre
+vol        = quant (mkUid "volume") (cn' "volume")
+  (S "the amount of space that a substance or object occupies") cV Real m_3

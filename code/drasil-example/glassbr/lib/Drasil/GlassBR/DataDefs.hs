@@ -6,15 +6,15 @@ import Control.Lens ((^.))
 import Prelude hiding (log, exp, sqrt)
 
 import Language.Drasil
+import Language.Drasil.Document
 import Theory.Drasil (DataDefinition, ddE)
 import qualified Language.Drasil.Sentence.Combinators as S
-import Drasil.Sentence.Combinators (definedIn', definedIn)
 
 import Data.Drasil.Concepts.Math (parameter)
 import Data.Drasil.Concepts.PhysicalProperties (dimension)
 
 import Drasil.GlassBR.Assumptions (assumpSV, assumpLDFC)
-import Drasil.GlassBR.Concepts (annealed, fullyT, glass, heatS)
+import Drasil.GlassBR.Concepts (annealedGl, fTemperedGl, glass, hStrengthGl, glassType)
 import Drasil.GlassBR.LabelledContent (demandVsSDFig)
 import Drasil.GlassBR.References (astm2009)
 import Drasil.GlassBR.Unitals
@@ -26,7 +26,7 @@ import Drasil.GlassBR.Unitals
 dataDefs :: [DataDefinition]
 dataDefs = [hFromt, loadDFDD, glaTyFac, standOffDis, aspRat, eqTNTWDD, calofDemand]
 
-{--}
+-- ** Minimum Thickness
 
 hFromtEq :: Relation
 hFromtEq = frac 1 1000 $* incompleteCase (zipWith hFromtHelper
@@ -40,9 +40,9 @@ hFromtQD = mkQuantDef minThick hFromtEq
 
 hFromt :: DataDefinition
 hFromt = ddE hFromtQD [dRef astm2009] Nothing "minThick"
-  [hMin, S "nominal thickness t is in" +:+ eS (mkSet Rational (map dbl nominalThicknesses)) ]
+  [hMin, S "nominal thickness t is in" +:+ eS (mkSet Rational (dbl <$> nominalThicknesses)) ]
 
-{--}
+-- ** Load Duration Factor
 
 loadDFEq :: Expr
 loadDFEq = (sy loadDur $/ exactDbl 60) $^ (sy sflawParamM $/ exactDbl 16)
@@ -54,10 +54,8 @@ loadDFDD :: DataDefinition
 loadDFDD = ddE loadDFQD [dRef astm2009] Nothing "loadDurFactor"
   [stdVals [loadDur, sflawParamM], ldfConst]
 
-{--}
-
 glaTyFacEq :: Expr
-glaTyFacEq = incompleteCase (zipWith glaTyFacHelper glassTypeFactors $ map (abrv . snd) glassType)
+glaTyFacEq = incompleteCase (zipWith glaTyFacHelper glassTypeFactors $ abrv . snd <$> glassType)
 
 glaTyFacHelper :: Integer -> String -> (Expr, Relation)
 glaTyFacHelper result condition = (int result, sy glassTypeCon $= str condition)
@@ -69,7 +67,7 @@ glaTyFac :: DataDefinition
 glaTyFac = ddE glaTyFacQD [dRef astm2009] Nothing "gTF"
   [anGlass, ftGlass, hsGlass]
 
-{--}
+-- ** Standoff Distance
 
 standOffDisEq :: Expr
 standOffDisEq = sqrt (square (sy sdx) $+ square (sy sdy) $+ square (sy sdz))
@@ -80,7 +78,7 @@ standOffDisQD = mkQuantDef standOffDist standOffDisEq
 standOffDis :: DataDefinition
 standOffDis = ddE standOffDisQD [dRef astm2009] Nothing "standOffDist" []
 
-{--}
+-- ** Aspect Ratio
 
 aspRatEq :: Expr
 aspRatEq = sy plateLen $/ sy plateWidth
@@ -91,7 +89,7 @@ aspRatQD = mkQuantDef aspectRatio aspRatEq
 aspRat :: DataDefinition
 aspRat = ddE aspRatQD [dRef astm2009] Nothing "aspectRatio" [aGrtrThanB]
 
-{--}
+-- ** TNT Charge Mass
 
 eqTNTWEq :: Expr
 eqTNTWEq = sy charWeight $* sy tNT
@@ -102,7 +100,7 @@ eqTNTWQD = mkQuantDef eqTNTWeight eqTNTWEq
 eqTNTWDD :: DataDefinition
 eqTNTWDD = ddE eqTNTWQD [dRef astm2009] Nothing "eqTNTW" []
 
-{--}
+-- ** Applied Load
 
 calofDemandEq :: Expr
 calofDemandEq = apply interpY [str "TSD.txt", sy standOffDist, sy eqTNTWeight]
@@ -120,17 +118,17 @@ aGrtrThanB = ch plateLen `S.and_` ch plateWidth `S.are`
   sParen (eS $ sy plateLen $>= sy plateWidth)
 
 anGlass, ftGlass, hsGlass :: Sentence
-anGlass = glassTypeHelper annealed
-ftGlass = glassTypeHelper fullyT
-hsGlass = glassTypeHelper heatS
+anGlass = glassTypeHelper annealedGl
+ftGlass = glassTypeHelper fTemperedGl
+hsGlass = glassTypeHelper hStrengthGl
 
-glassTypeHelper :: CI -> Sentence
+glassTypeHelper :: Idea c => c -> Sentence
 glassTypeHelper t = short t `S.is` phrase t +:+. phrase glass
 
 calofDemandDesc :: Sentence
 calofDemandDesc =
-  foldlSent [ch demand `sC` EmptyS `S.or_` phrase demandq `sC` EmptyS `S.isThe`
-  (demandq ^. defn), S "obtained from", refS demandVsSDFig,
+  foldlSent [ch demand `sC` EmptyS `S.or_` phrase demand `sC` EmptyS `S.isThe`
+  (demand ^. defn), S "obtained from", refS demandVsSDFig,
   S "by interpolation using", phrase standOffDist, sParen (ch standOffDist)
   `S.and_` ch eqTNTWeight, S "as" +:+. plural parameter, ch eqTNTWeight,
   S "is defined in" +:+. refS eqTNTWDD, ch standOffDist `S.isThe`
@@ -150,7 +148,7 @@ hRef   = definedIn' hFromt (S "and is based on the nominal thicknesses")
 
 --- Helper
 stdVals :: Quantity s => [s] -> Sentence
-stdVals s = foldlList Comma List (map ch s) +:+ sent +:+. refS assumpSV
+stdVals s = foldlList Comma List (ch <$> s) +:+ sent +:+. refS assumpSV
   where sent = case s of [ ]   -> error "stdVals needs quantities"
                          [_]   -> S "comes from"
                          (_:_) -> S "come from"

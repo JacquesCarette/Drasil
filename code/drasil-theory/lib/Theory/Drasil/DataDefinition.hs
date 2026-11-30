@@ -1,4 +1,4 @@
-{-# LANGUAGE RankNTypes, NoMonomorphismRestriction, GADTs, TemplateHaskell, MultiParamTypeClasses #-}
+{-# LANGUAGE NoMonomorphismRestriction, TemplateHaskell #-}
 -- | Defines types and functions for Data Definitions.
 module Theory.Drasil.DataDefinition (
   DataDefinition,
@@ -8,8 +8,10 @@ module Theory.Drasil.DataDefinition (
 
 import Control.Lens
 
-import Drasil.Database (UID, HasUID(..), showUID, HasChunkRefs(..), nsUid)
+import Drasil.Database (UID, HasUID(..), showUID, nsUid,
+  declareHasChunkRefs, Generically(..))
 import Language.Drasil
+import Language.Drasil.Document
 import Drasil.Metadata.TheoryConcepts (dataDefn)
 import Theory.Drasil.Classes (HasOutput(..))
 import Theory.Drasil.Components.Derivation (Derivation,MayHaveDerivation(derivations))
@@ -54,13 +56,8 @@ ddPkt lpkt = lens g s
     s (DDE  qd pkt) a' = DDE  qd (pkt & lpkt .~ a')
     s (DDME qd pkt) a' = DDME qd (pkt & lpkt .~ a')
 
-instance HasChunkRefs DataDefinition where
-  chunkRefs dd = mconcat
-    [ either chunkRefs chunkRefs (qdFromDD dd)
-    , chunkRefs (dd ^. ddPkt pktSN)
-    , chunkRefs (dd ^. ddPkt pktSS)
-    ]
-  {-# INLINABLE chunkRefs #-}
+declareHasChunkRefs ''DDPkt
+declareHasChunkRefs ''DataDefinition
 
 -- | Finds the 'UID' of a 'DataDefinition where'.
 instance HasUID             DataDefinition where uid = ddPkt pktUID
@@ -77,8 +74,6 @@ instance HasOutput          DataDefinition where
   out_constraints = to (const [])
 -- | Converts the defining expression of a 'DataDefinition where' into the model expression language.
 instance Express            DataDefinition where express = either express express . qdFromDD
-{-- Finds 'Reference's contained in the 'DataDefinition where'.
-instance HasReference       DataDefinition where getReferences = rf-}
 -- | Finds 'DecRef's contained in the 'DataDefinition where'.
 instance HasDecRef          DataDefinition where getDecRefs = ddPkt pktDR
 -- | Equal if 'UID's are equal.
@@ -91,8 +86,6 @@ instance HasAdditionalNotes DataDefinition where getNotes = ddPkt pktSS
 instance HasShortName       DataDefinition where shortname = (^. ddPkt pktSN)
 -- | Finds the reference address of a 'DataDefinition where'.
 instance HasRefAddress      DataDefinition where getRefAdd l = RP (prepend $ abrv l) (l ^. ddPkt pktS)
--- | Finds the domain of the 'QDefinition' used to make the 'DataDefinition where'.
-instance ConceptDomain      DataDefinition where cdom _ = cdom dataDefn
 -- | Finds the idea of a 'DataDefinition where' (abbreviation).
 instance CommonIdea         DataDefinition where abrv _ = abrv dataDefn
 -- | Finds the reference address of a 'DataDefinition where'.
@@ -111,7 +104,7 @@ ddUid = nsUid "dataDefn" . (^. uid)
 
 -- | Smart constructor for data definitions.
 ddE :: SimpleQDef -> [DecRef] -> Maybe Derivation -> String -> [Sentence] -> DataDefinition
-ddE q []   _   _  = error $ "Source field of " ++ showUID q ++ " is empty"
+ddE q []   _   _  = error $ "Source field of " <> showUID q <> " is empty"
 ddE q refs der sn = DDE q . DDPkt (ddUid q) refs der (shortname' $ S sn) (prependAbrv dataDefn sn)
 
 -- | Smart constructor for data definitions with no references.
@@ -120,7 +113,7 @@ ddENoRefs q der sn = DDE q . DDPkt (ddUid q) [] der (shortname' $ S sn) (prepend
 
 -- | Smart constructor for data definitions.
 ddME :: ModelQDef -> [DecRef] -> Maybe Derivation -> String -> [Sentence] -> DataDefinition
-ddME q []   _   _  = error $ "Source field of " ++ showUID q ++ " is empty"
+ddME q []   _   _  = error $ "Source field of " <> showUID q <> " is empty"
 ddME q refs der sn = DDME q . DDPkt (ddUid q) refs der (shortname' $ S sn) (prependAbrv dataDefn sn)
 
 -- | Smart constructor for data definitions with no references.

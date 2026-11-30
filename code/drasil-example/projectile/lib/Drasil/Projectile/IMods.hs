@@ -7,15 +7,15 @@ import Data.Drasil.Concepts.Math (constraint, equation, xAxis)
 import Data.Drasil.Quantities.Math (pi_)
 import Data.Drasil.Quantities.Physics (gravitationalAccelConst, iSpeed, ixPos,
   ixVel, iyPos, iyVel, time, xConstAccel, xPos, yConstAccel, yPos)
-import Drasil.Sentence.Combinators (eqnWSource)
 
 import Language.Drasil
+import Language.Drasil.Document
 import qualified Language.Drasil.Development as D
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Sentence.Combinators as S
 import Theory.Drasil (InstanceModel, imNoDerivNoRefs, imNoRefs, qwC, equationalModelN,
   Derivation, mkDerivName)
-import Utils.Drasil (weave)
+import Data.List.Extras (weave)
 
 import Drasil.Projectile.Assumptions (accelXZero, accelYGravity, gravAccelValue,
   launchOrigin, posXDirection, targetXAxis, timeStartZero, yAxisGravity)
@@ -35,14 +35,14 @@ timeIM :: InstanceModel
 timeIM = imNoRefs (equationalModelN (nounPhraseSP "calculation of landing time") timeQD)
   [qwC launSpeed $ UpFrom (Exc, exactDbl 0)
   ,qwC launAngle $ Bounded (Exc, exactDbl 0) (Exc, half $ sy pi_)]
-  (dqdWr flightDur) [UpFrom (Exc, exactDbl 0)]
+  flightDur [UpFrom (Exc, exactDbl 0)]
   (Just timeDeriv) "calOfLandingTime" [angleConstraintNote, gravitationalAccelConstNote, timeConsNote]
 
 timeQD :: SimpleQDef
 timeQD = mkQuantDef flightDur E.flightDur'
 
 timeDeriv :: Derivation
-timeDeriv = mkDerivName (phrase flightDur) (weave timeDerivSents $ map eS timeDerivEqns)
+timeDeriv = mkDerivName (phrase flightDur) (weave timeDerivSents $ eS <$> timeDerivEqns)
 
 timeDerivSents :: [Sentence]
 timeDerivSents = [timeDerivSent1, timeDerivSent2, timeDerivSent3, timeDerivSent4, timeDerivSent5]
@@ -67,21 +67,21 @@ timeDerivSent5 = foldlSentCol [S "From", refS speedIY,
   sParen (S "with" +:+ eS (sy iSpeed $= E.iSpeed)), S "we can replace", ch iyVel]
 
 timeDerivEqns :: [ModelExpr]
-timeDerivEqns = D.timeDeriv ++ [express timeQD]
+timeDerivEqns = D.timeDeriv <> [express timeQD]
 
 ---
 landPosIM :: InstanceModel
 landPosIM = imNoRefs (equationalModelN (nounPhraseSP "calculation of landing position") landPosQD)
   [qwC launSpeed $ UpFrom (Exc, exactDbl 0),
    qwC launAngle $ Bounded (Exc, exactDbl 0) (Exc, half $ sy pi_)]
-  (dqdWr landPos) [UpFrom (Exc, exactDbl 0)]
+  landPos [UpFrom (Exc, exactDbl 0)]
   (Just landPosDeriv) "calOfLandingDist" [angleConstraintNote, gravitationalAccelConstNote, landPosConsNote]
 
 landPosQD :: SimpleQDef
 landPosQD = mkQuantDef landPos E.landPosExpr
 
 landPosDeriv :: Derivation
-landPosDeriv = mkDerivName (phrase landPos) (weave landPosDerivSents $ map eS landPosDerivEqns)
+landPosDeriv = mkDerivName (phrase landPos) (weave landPosDerivSents $ eS <$> landPosDerivEqns)
 
 landPosDerivSents :: [Sentence]
 landPosDerivSents = [landPosDerivSent1, landPosDerivSent2, landPosDerivSent3, landPosDerivSent4]
@@ -101,14 +101,14 @@ landPosDerivSent3 = foldlSentCol [S "From", refS speedIX,
 landPosDerivSent4 = S "Rearranging this gives us the required" +: phrase equation
 
 landPosDerivEqns :: [ModelExpr]
-landPosDerivEqns = D.landPosDeriv ++ [express landPosQD]
+landPosDerivEqns = D.landPosDeriv <> [express landPosQD]
 
 ---
 offsetIM :: InstanceModel
 offsetIM = imNoDerivNoRefs (equationalModelN (nounPhraseSP "offset") offsetQD)
   [qwC landPos $ UpFrom (Exc, exactDbl 0)
   ,qwC targPos $ UpFrom (Exc, exactDbl 0)]
-  (dqdWr offset) [] "offsetIM" [landPosNote, landAndTargPosConsNote]
+  offset [] "offsetIM" [landPosNote, landAndTargPosConsNote]
 
 offsetQD :: SimpleQDef
 offsetQD = mkQuantDef offset E.offset'

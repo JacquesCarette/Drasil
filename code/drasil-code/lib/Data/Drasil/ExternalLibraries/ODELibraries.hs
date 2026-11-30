@@ -13,17 +13,17 @@ module Data.Drasil.ExternalLibraries.ODELibraries (
 
 import Control.Lens ((^.), _1, _2, over)
 
-import Drasil.Database (HasUID(..), (+++))
+import Drasil.Database (HasUID(..), (+++), mkUid)
 import Language.Drasil (HasSymbol(symbol), MayHaveUnit(getUnit),
-  HasSpace(typ), Space (Actor, Natural, Real, Void, Boolean, String, Array, Vect), implVar, implVar',
-  compoundPhrase, nounPhrase, nounPhraseSP, label, sub, Idea(getA), NamedIdea(term), Stage(..),
-  Definition (defn), (+:+), Sentence (S), DefinedQuantityDict, dqdWr, implVarAU')
-import Language.Drasil.Display (Symbol(Label, Concat))
+  HasSpace(typ), Space (Actor, Natural, Real, Void, Boolean, String, Array,
+  Vect, Reference), compoundPhrase, nounPhrase, nounPhraseSP,
+  label, sub, Idea(getA), NamedIdea(term), Stage(..), Definition (defn), (+:+),
+  Sentence (S), DefinedQuantityDict, dqdWr)
 
 import Drasil.Code.CodeExpr
 import Drasil.Code.CodeExpr.Development
-import Language.Drasil.Chunk.Code (CodeVarChunk, CodeFuncChunk,
-  quantvar, quantfunc, listToArray)
+import Drasil.Code.CodeVar (CodeVarChunk (..), CodeFuncChunk, quantvar, quantfunc,
+  listToArray, implVar, implVar', implVarAU')
 import Language.Drasil.Chunk.NamedArgument (NamedArgument, narg)
 import Language.Drasil.Code.Lang (Lang(..))
 import Language.Drasil.Code.ExternalLibrary
@@ -43,7 +43,7 @@ scipyODE :: ExternalLibrary
 scipyODE = externalLib [
   mandatoryStep $ callStep $ libFunctionWithResult scipyImport
     odefunc [
-      functionArg f (map unnamedParam [Real, Array Real])
+      functionArg f (unnamedParam <$> [Real, Array Real])
       returnExprList] r,
   choiceStep [
     setIntegratorMethod [vode, methodArg "adams", atol, rtol],
@@ -58,20 +58,20 @@ scipyODE = externalLib [
 scipyCall :: ODEInfo -> ExternalLibraryCall
 scipyCall info = externalLibCall [
   mandatoryStepFill $ callStepFill $ libCallFill [functionArgFill
-    (map unnamedParamFill [indepVar info, depVar info])
+    (unnamedParamFill <$> [indepVar info, depVar info])
     (returnExprListFill $ odeSyst info)],
   uncurry choiceStepFill (chooseMethod $ solveMethod $ odeOpts info),
-  mandatoryStepsFill [callStepFill $ libCallFill $ map basicArgFill
-      [matrix [initVal info], tInit info],
-    initSolListWithValFill (solListVar info) (matrix [initVal info]),
+  mandatoryStepsFill [callStepFill $ libCallFill $ basicArgFill
+      <$> [matrix [initVal info], tInit info],
+    initSolListWithValFill (solListVar info False) (matrix [initVal info]),
     solveAndPopulateWhileFill (libCallFill []) (tFinal info)
     (libCallFill [basicArgFill (field r t $+ stepSize (odeOpts info))])
-    (solListVar info)]]
+    (solListVar info False)]]
   where chooseMethod Adams = (0, solveMethodFill)
         chooseMethod BDF = (1, solveMethodFill)
         chooseMethod RK45 = (2, solveMethodFill)
-        solveMethodFill = callStepFill $ libCallFill $ map basicArgFill
-          [absTol $ odeOpts info, relTol $ odeOpts info]
+        solveMethodFill = callStepFill $ libCallFill $ basicArgFill
+          <$> [absTol $ odeOpts info, relTol $ odeOpts info]
 
 scipyImport :: String
 scipyImport = "scipy.integrate"
@@ -93,79 +93,79 @@ numpyArrayT = Actor "numpyArray"
 
 -- | Collects variables needed for SciPy's ODEs as 'DefinedQuantityDict's.
 scipyODESymbols :: [DefinedQuantityDict]
-scipyODESymbols = map dqdWr [mthdArg, atolArg, rtolArg]
-  ++ map dqdWr [r, t, y, yList, xAxis, ut, transpose]
-  ++ map dqdWr [f, odefunc, setIntegrator, setInitVal, successful, integrateStep,
+scipyODESymbols = fmap dqdWr [mthdArg, atolArg, rtolArg]
+  <> fmap dqdWr [r, t, y, yList, xAxis, ut, transpose]
+  <> fmap dqdWr [f, odefunc, setIntegrator, setInitVal, successful, integrateStep,
   arange, odeintFunc]
 
 mthdArg, atolArg, rtolArg :: NamedArgument
-mthdArg = narg $ implVar "method_scipy" (nounPhrase
+mthdArg = narg $ implVar (mkUid "method_scipy") (nounPhrase
   "chosen method for solving ODE" "chosen methods for solving ODE")
   "the chosen method for solving the ODE"
   String (label "method")
-atolArg = narg $ implVar "atol_scipy" (nounPhrase
+atolArg = narg $ implVar (mkUid "atol_scipy") (nounPhrase
   "absolute tolerance for ODE solution" "absolute tolerances for ODE solution")
   "the absolute tolerance for the ODE solution"
   Real (label "atol")
-rtolArg = narg $ implVar "rtol_scipy" (nounPhrase
+rtolArg = narg $ implVar (mkUid "rtol_scipy") (nounPhrase
   "relative tolerance for ODE solution" "relative tolerances for ODE solution")
   "the relative tolerance for the ODE solution"
   Real (label "rtol")
 
 r, yList, xAxis, ut, transpose :: CodeVarChunk
-r = quantvar $ implVar "r_scipy" (nounPhrase "ODE object" "ODE objects")
+r = quantvar $ implVar (mkUid "r_scipy") (nounPhrase "ODE object" "ODE objects")
   "the ODE object"
   odeT (label "r")
-yList = quantvar $ implVar "ylist_scipy"
+yList = quantvar $ implVar (mkUid "ylist_scipy")
   (nounPhrase "current ODE solution as a Python list"
     "current ODE solutions as Python lists")
   "the current ODE solution converted to a Python list"
   (Array Real) (label "y.tolist()")
-xAxis = quantvar $ implVar "x_numpy" (nounPhrase "Numpy value" "Numpy value")
+xAxis = quantvar $ implVar (mkUid "x_numpy") (nounPhrase "Numpy value" "Numpy value")
   "the x-axis Numpy value"
   (Array Real) (label "x_axis")
-ut = quantvar $ implVar "ut_scipy"
+ut = quantvar $ implVar (mkUid "ut_scipy")
   (nounPhrase "Scipy integrated value" "Scipy integrated value")
   "the Scipy integrated value"
   numpyArrayT (label "u_t")
-transpose = quantvar $ implVar "transpose_numpy"
+transpose = quantvar $ implVar (mkUid "transpose_numpy")
   (nounPhrase "Numpy Array Transpose" "Numpy Array Transpose")
   "the Numpy Array Transpose"
   (Array Real) (label "u_t.T") -- (ccObjVar ut transpose) does not seem to work.
 
 f, odefunc, setIntegrator, setInitVal, successful,
   integrateStep, arange, odeintFunc :: CodeFuncChunk
-f = quantfunc $ implVar "f_scipy" (nounPhrase "function representing ODE system"
+f = quantfunc $ implVar (mkUid "f_scipy") (nounPhrase "function representing ODE system"
   "functions representing ODE system") "the function representing the ODE system"
   (Array Real) (label "f")
-odefunc = quantfunc $ implVar "ode_scipy" (nounPhrase
+odefunc = quantfunc $ implVar (mkUid "ode_scipy") (nounPhrase
   "function for defining an ODE for SciPy"
   "functions for defining an ODE for SciPy")
   "the function for defining an ODE for SciPy" odeT (label "ode")
-setIntegrator = quantfunc $ implVar "set_integrator_scipy" (nounPhrase
+setIntegrator = quantfunc $ implVar (mkUid "set_integrator_scipy") (nounPhrase
   "method for setting SciPy integrator" "methods for setting SciPy integrator")
   "the method for setting the SciPy integrator" Void (label "set_integrator")
-setInitVal = quantfunc $ implVar "set_initial_value_scipy" (nounPhrase
+setInitVal = quantfunc $ implVar (mkUid "set_initial_value_scipy") (nounPhrase
   "method for setting initial value for ODE for SciPy"
   "methods for setting initial value for ODE for SciPy")
   "the method for setting the initial value for the ODE for SciPy"
   Void (label "set_initial_value")
-successful = quantfunc $ implVar "successful_scipy" (nounPhrase
+successful = quantfunc $ implVar (mkUid "successful_scipy") (nounPhrase
   "method returning True if integration is current successful"
   "methods returning True if integration is current successful")
   "the method returning True if integration is currently successful"
   Boolean (label "successful")
-integrateStep = quantfunc $ implVar "integrate_scipy" (nounPhrase
+integrateStep = quantfunc $ implVar (mkUid "integrate_scipy") (nounPhrase
   "method that performs one integration step on an ODE"
   "methods that perform one integration step on an ODE")
   "the method that performs one integration step on an ODE"
   Void (label "integrate")
-arange = quantfunc $ implVar "arrange_numpy" (nounPhrase
+arange = quantfunc $ implVar (mkUid "arrange_numpy") (nounPhrase
   "method that returns evenly spaced numbers over a specified interval."
   "method that returns evenly spaced numbers over a specified interval.")
   "the method that returns evenly spaced numbers over a specified interval."
   (Array Real) (label "arange")
-odeintFunc = quantfunc $ implVar "odeint_scipy" (nounPhrase
+odeintFunc = quantfunc $ implVar (mkUid "odeint_scipy") (nounPhrase
   "method that solves a system of ODE using lsoda from the FORTRAN library odepack."
   "method that solves a system of ODE using lsoda from the FORTRAN library odepack.")
   "the method that solves a system of ODEs using lsoda from the FORTRAN library odepack."
@@ -182,10 +182,10 @@ oslo :: ExternalLibrary
 oslo = externalLib [
   mandatoryStep $ callStep $ libConstructor osloImport
     vector [inlineArg Real] initv,
-  choiceStep $ map (\s -> callStep $ libFunctionWithResult osloImport s odeArgs
-    sol) [rk547m, gearBDF],
+  choiceStep $ (\s -> callStep $ libFunctionWithResult osloImport s odeArgs
+    sol) <$> [rk547m, gearBDF],
   mandatorySteps (callStep (libMethodWithResult osloImport sol
-      solveFromToStep (map inlineArg [Real, Real, Real]) points) :
+      solveFromToStep (inlineArg <$> [Real, Real, Real]) points) :
     populateSolListOslo points sp x xTemp osloIdx)]
 
 osloCall :: ODEInfo -> ExternalLibraryCall
@@ -193,14 +193,14 @@ osloCall info = externalLibCall [
   mandatoryStepFill $ callStepFill $ libCallFill [basicArgFill $ matrix [initVal info]],
   choiceStepFill (chooseMethod $ solveMethod $ odeOpts info) $ callStepFill $
     libCallFill [basicArgFill $ tInit info,
-      functionArgFill (map unnamedParamFill [indepVar info, vecDepVar info]) $
-        callStepFill $ libCallFill $ map userDefinedArgFill (modifiedODESyst "arrayvec" info),
+      functionArgFill (unnamedParamFill <$> [indepVar info, vecDepVar info]) $
+        callStepFill $ libCallFill $ userDefinedArgFill <$> modifiedODESyst "arrayvec" info,
       recordArgFill [absTol $ odeOpts info, relTol $ odeOpts info]],
   mandatoryStepsFill [
-    callStepFill (libCallFill $ map basicArgFill
-      [tInit info, tFinal info, stepSize $ odeOpts info]),
-    StatementF [solListVar info] [],
-    StatementF [solListVar info] [int $ toInteger $ length $ initVal info]
+    callStepFill (libCallFill $ basicArgFill
+      <$> [tInit info, tFinal info, stepSize $ odeOpts info]),
+    StatementF [solListVar info False] [],
+    StatementF [solListVar info False] [int $ toInteger $ length $ initVal info]
     ]]
   where chooseMethod RK45 = 0
         chooseMethod BDF = 1
@@ -208,7 +208,7 @@ osloCall info = externalLibCall [
 
 odeArgs :: [Argument]
 odeArgs = [inlineArg Real, lockedArg (sy initv),
-  functionArg fOslo (map unnamedParam [Real, vecT])
+  functionArg fOslo (unnamedParam <$> [Real, vecT])
     (callStep $ constructAndReturn osloImport vector []),
   recordArg osloImport options opts [aTol, rTol]]
 
@@ -222,47 +222,47 @@ osloImport = "Microsoft.Research.Oslo"
 
 -- | Collects variables needed for Oslo's ODEs as 'DefinedQuantityDict's.
 osloSymbols :: [DefinedQuantityDict]
-osloSymbols = map dqdWr [initv, opts, aTol, rTol, sol, points, sp, x, xTemp, osloIdx] ++
-  map dqdWr [fOslo, options, vector, rk547m, gearBDF, solveFromToStep]
+osloSymbols = fmap dqdWr [initv, opts, aTol, rTol, sol, points, sp, x, xTemp, osloIdx] <>
+  fmap dqdWr [fOslo, options, vector, rk547m, gearBDF, solveFromToStep]
 
 initv, opts, aTol, rTol, sol, points, sp, x, xTemp, osloIdx :: CodeVarChunk
-initv = quantvar $ implVar "initv_oslo" (nounPhrase
+initv = quantvar $ implVar (mkUid "initv_oslo") (nounPhrase
   "vector containing the initial values of the dependent variables"
   "vectors containing the initial values of the dependent variables")
   "the vector containing the initial values of the dependent variables"
   vecT (label "initv")
-opts = quantvar $ implVar "opts_oslo" (nounPhrase
+opts = quantvar $ implVar (mkUid "opts_oslo") (nounPhrase
   "record containing options for ODE solving"
   "records containing options for ODE solving")
   "the record containing options for ODE solving"
   optT (label "opts")
-aTol = quantvar $ implVar "aTol_oslo" (nounPhrase
+aTol = quantvar $ implVar (mkUid "aTol_oslo") (nounPhrase
   "absolute tolerance for ODE solution" "absolute tolerances for ODE solution")
   "the absolute tolerance for the ODE solution"
   Real (label "AbsoluteTolerance")
-rTol = quantvar $ implVar "rTol_oslo" (nounPhrase
+rTol = quantvar $ implVar (mkUid "rTol_oslo") (nounPhrase
   "relative tolerance for ODE solution" "relative tolerances for ODE solution")
   "the relative tolerance for the ODE solution"
   Real (label "RelativeTolerance")
-sol = quantvar $ implVar "sol_oslo" (nounPhrase
+sol = quantvar $ implVar (mkUid "sol_oslo") (nounPhrase
   "container for ODE information" "containers for ODE information")
-  "the container for ODE information" solT(label "sol")
-points = quantvar $ implVar "points_oslo" (nounPhrase
+  "the container for ODE information" solT (label "sol")
+points = quantvar $ implVar (mkUid "points_oslo") (nounPhrase
   "container holding ODE solution" "containers holding ODE solution")
   "the container holding the ODE solution"
   solT (label "points")
-sp = quantvar $ implVar "sp_oslo" (nounPhrase "ODE solution point"
+sp = quantvar $ implVar (mkUid "sp_oslo") (nounPhrase "ODE solution point"
   "ODE solution points") "the ODE solution point"
   (Actor "SolPoint") (label "sp")
-x = quantvar $ implVar "X_oslo" (nounPhrase "dependent variable"
+x = quantvar $ implVar (mkUid "X_oslo") (nounPhrase "dependent variable"
   "dependent variables") "the dependent variable"
   (Array Real) (label "X")
-xTemp = quantvar $ implVar "xTemp_oslo" (nounPhrase
+xTemp = quantvar $ implVar (mkUid "xTemp_oslo") (nounPhrase
   "temporary list for converting Oslo Vector to list"
   "temporary lists for converting Oslo Vector to list")
   "the temporary list for converting an Oslo Vector to a list"
   (Vect Real) (label "xTemp")
-osloIdx = quantvar $ implVar "idx_oslo" (nounPhrase
+osloIdx = quantvar $ implVar (mkUid "idx_oslo") (nounPhrase
   "index for iterating over Oslo Vector entries"
   "indices for iterating over Oslo Vector entries")
   "the index for iterating over Oslo Vector entries"
@@ -289,36 +289,36 @@ populateSolListOslo arr el fld temp i =
   where popErr = "Fill for populateSolListOslo should provide one CodeChunk and one dimension Expr"
 
 fOslo, options, vector, rk547m, gearBDF, solveFromToStep :: CodeFuncChunk
-fOslo = quantfunc $ implVar "f_oslo" (nounPhrase
+fOslo = quantfunc $ implVar (mkUid "f_oslo") (nounPhrase
   "function representing ODE system" "functions representing ODE system")
   "the function representing the ODE system"
   vecT (label "f")
-options = quantfunc $ implVar "Options_oslo" (nounPhrase
+options = quantfunc $ implVar (mkUid "Options_oslo") (nounPhrase
   "constructor for Options record" "constructors for Options record")
   "the constructor for the Options record"
   optT (label "Options")
-vector = quantfunc $ implVar "Vector_oslo" (nounPhrase
+vector = quantfunc $ implVar (mkUid "Vector_oslo") (nounPhrase
   "constructor for an OSLO Vector" "constructors for an OSLO Vector")
   "the constructor for an OSLO Vector"
   vecT (label "Vector")
-rk547m = quantfunc $ implVar "RK547M_oslo" (nounPhrase
+rk547m = quantfunc $ implVar (mkUid "RK547M_oslo") (nounPhrase
   "function for initiating an ODE to be solved by Runge-Kutta method"
   "functions for initiating an ODE to be solved by Runge-Kutta method")
   "the function for initiating an ODE to be solved by the Runge-Kutta method"
   solT (label "Ode.RK547M")
-gearBDF = quantfunc $ implVar "GearBDF_oslo" (nounPhrase
+gearBDF = quantfunc $ implVar (mkUid "GearBDF_oslo") (nounPhrase
   "function for initiating an ODE to be solved by Gear's BDF method"
   "functions for initiating an ODE to be solved by Gear's BDF method")
   "the function for initiating an ODE to be solved by Gear's BDF method"
   solT (label "Ode.GearBDF")
-solveFromToStep = quantfunc $ implVar "SolveFromToStep_oslo" (nounPhrase
+solveFromToStep = quantfunc $ implVar (mkUid "SolveFromToStep_oslo") (nounPhrase
   "method for solving an ODE given a time range"
   "methods for solving an ODE given a time range")
   "the method for solving an ODE given a time range"
   solT (label "SolveFromToStep")
 
 vecDepVar :: ODEInfo -> CodeVarChunk
-vecDepVar info = quantvar $ implVar' (show $ dv ^. uid) (dv ^. term)
+vecDepVar info = quantvar $ implVar' (dv ^. uid) (dv ^. term)
   (dv ^. defn) vecT (sub (symbol dv Implementation) (label "vec"))
   where dv = depVar info
 
@@ -326,7 +326,7 @@ vecDepVar info = quantvar $ implVar' (show $ dv ^. uid) (dv ^. term)
 -- | Oslo's Vector type behaves like an array, so needs to
 -- be represented as one or else will hit type errors in GOOL.
 arrayVecDepVar :: ODEInfo -> CodeVarChunk
-arrayVecDepVar info = quantvar $ implVar' (show $ dv +++ "vec")
+arrayVecDepVar info = quantvar $ implVar' (dv +++ "vec")
   (dv ^. term) (dv ^. defn) (dv ^. typ)
   (sub (symbol dv Implementation) (label "vec"))
   where dv = listToArray $ depVar info
@@ -341,9 +341,9 @@ apacheODEPckg = mkODELib "Apache" "3.6.1" apacheODESymbols apacheODE apacheODECa
 apacheODE :: ExternalLibrary
 apacheODE = externalLib [
   choiceStep [
-    callStep $ libConstructorMultiReqs [apacheImport ++ "nonstiff." ++ adams,
+    callStep $ libConstructorMultiReqs [apacheImport <> "nonstiff." <> adams,
       foiImp] adamsC (lockedArg (int 3) : itArgs) it,
-    callStep $ libConstructorMultiReqs [apacheImport ++ "nonstiff." ++ dp54,
+    callStep $ libConstructorMultiReqs [apacheImport <> "nonstiff." <> dp54,
       foiImp] dp54C itArgs it],
   mandatorySteps [callStep $ libMethod foiImp it addStepHandler [
       customObjArg [shImp, siImp]
@@ -351,14 +351,14 @@ apacheODE = externalLib [
         stepHandler stepHandlerCtor (implementation sh [
           methodInfoNoReturn initMethod
             "initializes step handler with initial conditions"
-            (map lockedParam [t0, y0, t]) [initSolListFromArrayJava y0 y0List y0El],
+            (lockedParam <$> [t0, y0, t]) [initSolListFromArrayJava y0 y0List y0El],
           methodInfoNoReturn handleStep
             "appends solution point at each ODE solution step"
-            (map lockedParam [interpolator, isLast])
+            (lockedParam <$> [interpolator, isLast])
             [callStep $ libMethodWithResult siImp interpolator getInterpState
               [] curr,
             appendCurrSolFromArrayJava (sy curr) currList currEl]])],
-    callStep $ libMethod foiImp it integrate (customObjArg [apacheImport ++
+    callStep $ libMethod foiImp it integrate (customObjArg [apacheImport <>
       fode] "Class representing an ODE system" ode odeCtor (implementation fode
         [constructorInfo odeCtor [] [],
         methodInfo getDimension "returns the ODE system dimension"
@@ -374,138 +374,138 @@ apacheODE = externalLib [
 apacheODECall :: ODEInfo -> ExternalLibraryCall
 apacheODECall info = externalLibCall [
   choiceStepFill (chooseMethod $ solveMethod $ odeOpts info) $ callStepFill $
-    libCallFill (map (basicArgFill . ($ odeOpts info)) [stepSize, stepSize, absTol, relTol]),
+    libCallFill (basicArgFill . ($ odeOpts info) <$> [stepSize, stepSize, absTol, relTol]),
   mandatoryStepsFill [callStepFill $ libCallFill [
-      customObjArgFill [pubStateVar $ solListVar info] (implementationFill [
-        methodInfoFill [] [initSolListFromArrayFill $ solListVar info], methodInfoFill []
-          [callStepFill $ libCallFill [], appendCurrSolFill $ solListVar info]])],
+      customObjArgFill [pubStateVar $ solListVar info False] (implementationFill [
+        methodInfoFill [] [initSolListFromArrayFill $ solListVar info False], methodInfoFill []
+          [callStepFill $ libCallFill [], appendCurrSolFill $ solListVar info False]])],
     callStepFill $ libCallFill $ customObjArgFill
-      (map privStateVar $ otherVars info)
+      (privStateVar <$> otherVars info)
       (implementationFill [
-        constructorInfoFill (map userDefinedParamFill $ otherVars info)
-          (zip (otherVars info) (map sy $ otherVars info)) [],
+        constructorInfoFill (userDefinedParamFill <$> otherVars info)
+          (zip (otherVars info) (sy <$> otherVars info)) [],
         methodInfoFill [] [fixedStatementFill' $ int $ toInteger $ length $ initVal info],
-        methodInfoFill (map (unnamedParamFill . listToArray) [depVar info, ddep])
+        methodInfoFill (unnamedParamFill . listToArray <$> [depVar info, ddep])
           [assignArrayIndexFill (listToArray ddep) (modifiedODESyst "array" info)]])
-      : map basicArgFill [tInit info, matrix [initVal info], tFinal info,
+      : fmap basicArgFill [tInit info, matrix [initVal info], tFinal info,
         matrix [initVal info]],
-    assignSolFromObjFill $ solListVar info]]
+    assignSolFromObjFill $ solListVar info False]]
   where chooseMethod Adams = 0
         chooseMethod RK45 = 1
         chooseMethod _ = error odeMethodUnavailable
         ddep = diffCodeChunk $ depVar info
 
 itArgs :: [Argument]
-itArgs = map inlineArg [Real, Real, Real, Real]
+itArgs = inlineArg <$> [Real, Real, Real, Real]
 
 apacheImport, adams, dp54, foi, foiImp, sampling, sh, shImp, si, siImp, fode :: String
 apacheImport = "org.apache.commons.math3.ode."
 adams = "AdamsBashforthIntegrator"
 dp54 = "DormandPrince54Integrator"
 foi = "FirstOrderIntegrator"
-foiImp = apacheImport ++ foi
+foiImp = apacheImport <> foi
 sampling = "sampling"
 sh = "StepHandler"
-shImp = apacheImport ++ sampling ++ "." ++ sh
+shImp = apacheImport <> sampling <> "." <> sh
 si = "StepInterpolator"
-siImp = apacheImport ++ sampling ++ "." ++ si
+siImp = apacheImport <> sampling <> "." <> si
 fode = "FirstOrderDifferentialEquations"
 
 -- | Collects variables needed for Apache's ODEs as 'DefinedQuantityDict's.
 apacheODESymbols :: [DefinedQuantityDict]
-apacheODESymbols = map dqdWr [it, currVals, stepHandler, t0, y0, interpolator,
-  isLast, curr, ode, y0List, y0El, currList, currEl] ++ map dqdWr [adamsC, dp54C, stepHandlerCtor, addStepHandler,
+apacheODESymbols = fmap dqdWr [it, currVals, stepHandler, t0, y0, interpolator,
+  isLast, curr, ode, y0List, y0El, currList, currEl] <> fmap dqdWr [adamsC, dp54C, stepHandlerCtor, addStepHandler,
   initMethod, handleStep, getInterpState, integrate, odeCtor, getDimension,
   computeDerivatives]
 
 it, currVals, stepHandler, t0, y0, interpolator, isLast, curr, y0List, y0El,
   currList, currEl :: CodeVarChunk
-it = quantvar $ implVar "it_apache" (nounPhrase "integrator for solving ODEs"
+it = quantvar $ implVar (mkUid "it_apache") (nounPhrase "integrator for solving ODEs"
   "integrators for solving ODEs") "the integrator for solving ODEs"
   (Actor foi) (label "it")
-currVals = quantvar $ implVar "curr_vals_apache" (nounPhrase
+currVals = quantvar $ implVar (mkUid "curr_vals_apache") (nounPhrase
   "array holding ODE solution values for the current step"
   "arrays holding ODE solution values for the current step")
   "the array holding ODE solution values for the current step"
   (Array Real) (label "curr_vals")
-stepHandler = quantvar $ implVar "stepHandler_apache" (nounPhrase
+stepHandler = quantvar $ implVar (mkUid "stepHandler_apache") (nounPhrase
   "ODE step handler" "ODE step handlers") "the ODE step handler"
-  (Actor $ "ODE" ++ sh) (label "stepHandler")
-t0 = quantvar $ implVar "t0_apache" (nounPhrase "initial time for ODE solving"
+  (Actor $ "ODE" <> sh) (label "stepHandler")
+t0 = quantvar $ implVar (mkUid "t0_apache") (nounPhrase "initial time for ODE solving"
   "intial times for ODE solving") "the initial time for ODE solving"
    Real (label "t0")
-y0 = quantvar $ implVar "y0_apache" (nounPhrase
+y0 = quantvar $ implVar (mkUid "y0_apache") (nounPhrase
   "array of initial values for ODE solving"
   "arrays of initial values for ODE solving")
   "the array of initial values for ODE solving" (Array Real) (label "y0")
-interpolator = quantvar $ implVar "interpolator_apache" (nounPhrase
+interpolator = quantvar $ implVar (mkUid "interpolator_apache") (nounPhrase
   "step interpolator for ODE solving" "step interpolator for ODE solving")
   "the step interpolator for ODE solving" (Actor si) (label "interpolator")
-isLast = quantvar $ implVar "isLast_apache" (nounPhrase
+isLast = quantvar $ implVar (mkUid "isLast_apache") (nounPhrase
   "boolean for whether the current step is the last step"
   "booleans for whether the current step is the last step")
   "the boolean for whether the current step is the last step"
   Boolean (label "isLast")
-curr = quantvar $ implVar "curr_apache" (nounPhrase
+curr = quantvar $ implVar (mkUid "curr_apache") (nounPhrase
   "ODE solution array for current step" "ODE solution arrays for current step")
   "the ODE solution array for the current step"
   (Array Real) (label "curr")
-y0List = quantvar $ implVar "y0List_apache" (nounPhrase
+y0List = quantvar $ implVar (mkUid "y0List_apache") (nounPhrase
   "initial ODE solution list" "initial ODE solution lists")
   "the initial ODE solution converted to a Java list"
   (Vect Real) (label "y0List")
-y0El = quantvar $ implVar "y0El_apache" (nounPhrase
+y0El = quantvar $ implVar (mkUid "y0El_apache") (nounPhrase
   "initial ODE solution value" "initial ODE solution values")
   "an initial ODE solution value" Real (label "y0El")
-currList = quantvar $ implVar "currList_apache" (nounPhrase
+currList = quantvar $ implVar (mkUid "currList_apache") (nounPhrase
   "current ODE solution list" "current ODE solution lists")
   "the current ODE solution converted to a Java list"
   (Vect Real) (label "currList")
-currEl = quantvar $ implVar "currEl_apache" (nounPhrase
+currEl = quantvar $ implVar (mkUid "currEl_apache") (nounPhrase
   "current ODE solution value" "current ODE solution values")
   "a current ODE solution value" Real (label "currEl")
 
 adamsC, dp54C, stepHandlerCtor, addStepHandler, initMethod, handleStep,
   getInterpState, integrate, getDimension, computeDerivatives :: CodeFuncChunk
-adamsC = quantfunc $ implVar "adams_ctor_apache" (nounPhrase
+adamsC = quantfunc $ implVar (mkUid "adams_ctor_apache") (nounPhrase
   "constructor for an Adams-Bashforth integrator"
   "constructors for an Adams-Bashforth integrator")
   "the constructors for an Adams-Bashforth integrator"
-  (Actor adams) (Label adams)
-dp54C = quantfunc $ implVar "dp54_ctor_apache" (nounPhrase
+  (Actor adams) (label adams)
+dp54C = quantfunc $ implVar (mkUid "dp54_ctor_apache") (nounPhrase
   "constructor for a Dormand-Prince 5-4 integrator"
   "constructors for a Dormand-Prince 5-4 integrator")
   "the constructors for a Dormand-Prince 5-4 integrator"
-  (Actor dp54) (Label dp54)
-stepHandlerCtor = quantfunc $ implVar "StepHandler_ctor_apache" (nounPhrase
+  (Actor dp54) (label dp54)
+stepHandlerCtor = quantfunc $ implVar (mkUid "StepHandler_ctor_apache") (nounPhrase
   "constructor for StepHandler" "constructors for StepHandler")
   "the constructor for StepHandler"
-  (Actor $ "ODE" ++ sh) (Label $ "ODE" ++ sh)
-addStepHandler = quantfunc $ implVar "addStepHandler_apache" (nounPhrase
+  (Actor $ "ODE" <> sh) (label $ "ODE" <> sh)
+addStepHandler = quantfunc $ implVar (mkUid "addStepHandler_apache") (nounPhrase
   "method for adding a step handler to an integrator"
   "methods for adding a step handler to an integrator")
   "the method for adding a step handler to an integrator"
   Void (label "addStepHandler")
-initMethod = quantfunc $ implVar "init_apache" (nounPhrase
+initMethod = quantfunc $ implVar (mkUid "init_apache") (nounPhrase
   "method to initialize step handler" "methods to initialize step handler")
   "the method to initialize the step handler" Void (label "init")
-handleStep = quantfunc $ implVar "handleStep_apache" (nounPhrase
+handleStep = quantfunc $ implVar (mkUid "handleStep_apache") (nounPhrase
   "method to call at each ODE step" "methods to call at each ODE step")
   "the method to call at each ODE step" Void (label "handleStep")
-getInterpState = quantfunc $ implVar "getInterpolatedState_apache" (nounPhrase
+getInterpState = quantfunc $ implVar (mkUid "getInterpolatedState_apache") (nounPhrase
   "method for getting current state during ODE solving"
   "methods for getting current state during ODE solving")
   "the method for getting the current state during ODE solving"
   (Array Real) (label "getInterpolatedState")
-integrate = quantfunc $ implVar "integrate_apache" (nounPhrase
+integrate = quantfunc $ implVar (mkUid "integrate_apache") (nounPhrase
   "method for integrating an ODE" "methods for integrating an ODE")
   "the method for integrating an ODE" Void (label "integrate")
-getDimension = quantfunc $ implVar "getDimension_apache" (nounPhrase
+getDimension = quantfunc $ implVar (mkUid "getDimension_apache") (nounPhrase
   "method returning the dimension of an ODE system"
   "methods returning the dimension of an ODE system")
   "the method returning the dimension of an ODE system"
   Natural (label "getDimension")
-computeDerivatives = quantfunc $ implVar "computeDerivatives_apache" (nounPhrase
+computeDerivatives = quantfunc $ implVar (mkUid "computeDerivatives_apache") (nounPhrase
   "method encoding an ODE system" "methods encoding an ODE system")
   "the method encoding an ODE system" Void (label "computeDerivatives")
 
@@ -537,11 +537,11 @@ odeintPckg = mkODELib "odeint" "v2" odeintSymbols odeint odeintCall "." [Cpp]
 odeint :: ExternalLibrary
 odeint = externalLib [
   choiceSteps [
-    [callStep $ libConstructor (odeintImport ++ "/stepper/runge_kutta_dopri5") rkdp5C [] rk,
-    callStep $ libFunctionWithResult (odeintImport ++ "/stepper/generation") makeControlled
+    [callStep $ libConstructor (odeintImport <> "/stepper/runge_kutta_dopri5") rkdp5C [] rk,
+    callStep $ libFunctionWithResult (odeintImport <> "/stepper/generation") makeControlled
       [inlineArg Real, inlineArg Real, lockedArg (sy rk)] stepper],
-    [callStep $ libConstructor (odeintImport ++ "/stepper/adams_bashforth") adamsBashC [] stepper]],
-  mandatoryStep $ callStep $ libFunction (odeintImport ++ "/integrate/integrate_const")
+    [callStep $ libConstructor (odeintImport <> "/stepper/adams_bashforth") adamsBashC [] stepper]],
+  mandatoryStep $ callStep $ libFunction (odeintImport <> "/integrate/integrate_const")
     integrateConst [
       lockedArg (sy stepper),
       customObjArg [] "Class representing an ODE system" ode odeCtor
@@ -564,19 +564,19 @@ odeintCall :: ODEInfo -> ExternalLibraryCall
 odeintCall info = externalLibCall [
   uncurry choiceStepsFill (chooseMethod $ solveMethod $ odeOpts info),
   mandatoryStepFill $ callStepFill $ libCallFill $
-    customObjArgFill (map privStateVar $ otherVars info) (customClassFill [
-      constructorInfoFill (map userDefinedParamFill $ otherVars info)
-        (zip (otherVars info) (map sy $ otherVars info)) [],
+    customObjArgFill (privStateVar <$> otherVars info) (customClassFill [
+      constructorInfoFill (userDefinedParamFill <$> otherVars info)
+        (zip (otherVars info) (sy <$> otherVars info)) [],
       methodInfoFill [unnamedParamPBVFill $ depVar info, unnamedParamFill ddep]
         [assignArrayIndexFill ddep (odeSyst info)]]) :
-    map basicArgFill [matrix [initVal info], tInit info, tFinal info,
-      stepSize $ odeOpts info] ++ [
-    customObjArgFill [privStateVar $ solListVar info] (customClassFill [
-      constructorInfoFill [unnamedParamFill $ solListVar info]
-        [(solListVar info, sy $ solListVar info)] [],
-      methodInfoFill [] [appendCurrSolFill $ solListVar info]])]]
-  where chooseMethod RK45 = (0, map (callStepFill . libCallFill . map
-          basicArgFill) [[], [absTol $ odeOpts info, relTol $ odeOpts info]])
+    fmap basicArgFill [matrix [initVal info], tInit info, tFinal info,
+      stepSize $ odeOpts info] <> [
+    customObjArgFill [privStateVar $ solListVar info True]
+      (customClassFill [constructorInfoFill [unnamedParamFill $ solListVar info False]
+         [(solListVar info True, UnaryOp MakeRef (sy $ solListVar info False))] [],
+         methodInfoFill [] [appendCurrSolFill $ solListVar info True]])]]
+  where chooseMethod RK45 = (0, callStepFill . libCallFill . fmap
+          basicArgFill <$> [[], [absTol $ odeOpts info, relTol $ odeOpts info]])
         chooseMethod Adams = (1, [callStepFill $ libCallFill []])
         chooseMethod _ = error odeMethodUnavailable
         ddep = diffCodeChunk $ depVar info
@@ -584,70 +584,70 @@ odeintCall info = externalLibCall [
 odeintImport, odeNameSpace, rkdp5, adamsBash :: String
 odeintImport = "boost/numeric/odeint"
 odeNameSpace = "boost::numeric::odeint::"
-rkdp5 = odeNameSpace ++ "runge_kutta_dopri5<vector<double>>"
-adamsBash = odeNameSpace ++ "adams_bashforth<3,vector<double>>"
+rkdp5 = odeNameSpace <> "runge_kutta_dopri5<vector<double>>"
+adamsBash = odeNameSpace <> "adams_bashforth<3,vector<double>>"
 
 popT :: Space
 popT = Actor "Populate"
 
 -- | Collects variables needed for odeint's ODEs as 'DefinedQuantityDict's.
 odeintSymbols :: [DefinedQuantityDict]
-odeintSymbols = map dqdWr [odeintCurrVals, rk, stepper, pop] ++ map dqdWr
+odeintSymbols = fmap dqdWr [odeintCurrVals, rk, stepper, pop] <> fmap dqdWr
   [rkdp5C, makeControlled, adamsBashC, integrateConst, odeOp, popCtor,
   popOp]
 
 odeintCurrVals, rk, stepper, pop :: CodeVarChunk
-odeintCurrVals = quantvar $ implVar "currVals_odeint" (nounPhrase
+odeintCurrVals = quantvar $ implVar (mkUid "currVals_odeint") (nounPhrase
   "vector holding ODE solution values for the current step"
   "vectors holding ODE solution values for the current step")
   "the vector holding the ODE solution values for the current step"
   (Vect Real) (label "currVals")
-rk = quantvar $ implVar "rk_odeint" (nounPhrase
+rk = quantvar $ implVar (mkUid "rk_odeint") (nounPhrase
   "stepper for solving ODE system using Runge-Kutta-Dopri5 method"
   "steppers for solving ODE system using Runge-Kutta-Dopri5 method")
   "the stepper for solving the ODE system using the Runge-Kutta-Dopri5 method"
   (Actor rkdp5) (label "rk")
-stepper = quantvar $ implVar "stepper_odeint" (nounPhrase
+stepper = quantvar $ implVar (mkUid "stepper_odeint") (nounPhrase
   "stepper for solving ODE system" "steppers for solving ODE system")
   "the stepper for solving the ODE system" (Actor "auto") (label "stepper")
-pop = quantvar $ implVar"pop_odeint" (nounPhrase
+pop = quantvar $ implVar (mkUid "pop_odeint") (nounPhrase
   "object to populate ODE solution vector"
   "objects to populate ODE solution vector")
   "the object to populate the ODE solution vector" popT (label "pop")
 
 rkdp5C, makeControlled, adamsBashC, integrateConst, odeOp, popCtor,
   popOp :: CodeFuncChunk
-rkdp5C = quantfunc $ implVar "rkdp5_odeint" (nounPhrase
+rkdp5C = quantfunc $ implVar (mkUid "rkdp5_odeint") (nounPhrase
   "constructor for stepper using Runge-Kutta-Dopri5 method"
   "constructors for stepper using Runge-Kutta-Dopri5 method")
   "the constructor for stepper using the Runge-Kutta-Dopri5 method"
-  (Actor rkdp5) (Label rkdp5)
-makeControlled = quantfunc $ implVar "make_controlled_odeint" (nounPhrase
+  (Actor rkdp5) (label rkdp5)
+makeControlled = quantfunc $ implVar (mkUid "make_controlled_odeint") (nounPhrase
   "function for adding error control to a stepper"
   "functions for adding error control to a stepper")
   "the function for adding error control to a stepper"
-  (Actor "auto") (Label $ odeNameSpace ++ "make_controlled")
-adamsBashC = quantfunc $ implVar "adamsBash_odeint" (nounPhrase
+  (Actor "auto") (label $ odeNameSpace <> "make_controlled")
+adamsBashC = quantfunc $ implVar (mkUid "adamsBash_odeint") (nounPhrase
   "constructor for stepper using Adams-Bashforth method"
   "constructors for stepper using Adams-Bashforth method")
   "the constructor for stepper using the Adams-Bashforth method"
-  (Actor adamsBash) (Label adamsBash)
-integrateConst = quantfunc $ implVar "integrate_const_odeint" (nounPhrase
+  (Actor adamsBash) (label adamsBash)
+integrateConst = quantfunc $ implVar (mkUid "integrate_const_odeint") (nounPhrase
   "function for integrating with a constant step size"
   "functions for integrating with a constant step size")
   "the function for integrating with a constant step size"
-  Void (Label $ odeNameSpace ++ "integrate_const")
-odeOp = quantfunc $ implVar "ode_operator_odeint" (nounPhrase
+  Void (label $ odeNameSpace <> "integrate_const")
+odeOp = quantfunc $ implVar (mkUid "ode_operator_odeint") (nounPhrase
   "method defining override for calling ODE object"
   "methods defining override for calling ODE object")
   "the method defining override for calling an ODE object"
   Void (label "operator()")
-popCtor = quantfunc $ implVar "Populate_odeint" (nounPhrase
+popCtor = quantfunc $ implVar (mkUid "Populate_odeint") (nounPhrase
   "constructor for Populate object for ODE solving with odeint"
   "constructors for Populate object for ODE solving with odeint")
   "the constructor for the Populate object for ODE solving with odeint"
   popT (label "Populate")
-popOp = quantfunc $ implVar "pop_operator_odeint" (nounPhrase
+popOp = quantfunc $ implVar (mkUid "pop_operator_odeint") (nounPhrase
   "method defining override for calling Populate object"
   "methods defining override for calling Populate object")
   "the method defining override for calling a Populate object"
@@ -657,17 +657,17 @@ popOp = quantfunc $ implVar "pop_operator_odeint" (nounPhrase
 
 ode, t, y :: CodeVarChunk
 -- | ODE object & definition.
-ode = quantvar $ implVar "ode_obj" (nounPhrase
+ode = quantvar $ implVar (mkUid "ode_obj") (nounPhrase
   "object representing an ODE system" "objects representing an ODE system")
   "the object representing an ODE system" odeObj (label "ode")
 -- | Independent variable in an ODE.
-t = quantvar $ implVar "t_ode" (nounPhrase
+t = quantvar $ implVar (mkUid "t_ode") (nounPhrase
   "current independent variable value in ODE solution"
   "current independent variable value in ODE solution")
   "the current independent variable value in the ODE solution"
   Real (label "t")
 -- | Dependent variable in an ODE.
-y = quantvar $ implVar "y_ode" (nounPhrase
+y = quantvar $ implVar (mkUid "y_ode") (nounPhrase
   "current dependent variable value in ODE solution"
   "current dependent variable value in ODE solution")
   "the current dependent variable value in the ODE solution"
@@ -675,7 +675,7 @@ y = quantvar $ implVar "y_ode" (nounPhrase
 
 -- | ODE object constructor.
 odeCtor :: CodeFuncChunk
-odeCtor = quantfunc $ implVar "ODE_constructor" (nounPhrase
+odeCtor = quantfunc $ implVar (mkUid "ODE_constructor") (nounPhrase
   "constructor for ODE object" "constructors for ODE object")
   "the constructor for the ODE object" odeObj (label "ODE")
 
@@ -685,45 +685,50 @@ odeObj = Actor "ODE"
 
 -- | ODE method unavailable message.
 odeMethodUnavailable :: String
-odeMethodUnavailable = "Chosen ODE solving method is not available" ++
+odeMethodUnavailable = "Chosen ODE solving method is not available" <>
           " in chosen ODE solving library"
 
 -- | Solution list chunk constructor. Wraps the dependent variable's type in
 -- an extra 'Vect' so that the generated code declares a list-of-vectors
 -- (e.g. @vector<vector<double>>@) instead of a flat list.
-solListVar :: ODEInfo -> CodeVarChunk
-solListVar info = quantvar $ implVarAU' (show $ dv +++ "sol")
-  (compoundPhrase (dv ^. term) (nounPhraseSP "solution list"))
-  (S "list of solutions for" +:+ (dv ^. defn)) (getA dv)
-  (Vect (dv ^. typ)) (symbol dv Implementation) (getUnit dv)
+solListVar :: ODEInfo -> Bool -> CodeVarChunk
+solListVar info isRef =
+  let suffix  = "sol" <> if isRef then "ref" else ""
+      np      = (if isRef then "reference to the " else "") <> "solution list"
+      desc    = (if isRef then "reference to the " else "") <> "list of solutions for"
+      outerTp = if isRef then Reference . Vect else Vect
+  in quantvar $ implVarAU' (dv +++ suffix)
+    (compoundPhrase (dv ^. term) (nounPhraseSP np))
+    (S desc +:+ (dv ^. defn)) (getA dv)
+    (outerTp (dv ^. typ)) (symbol dv Implementation) (getUnit dv)
   where dv = depVar info
 
 -- | Change in @X@ chunk constructor (where @X@ is a given argument).
 diffCodeChunk :: CodeVarChunk -> CodeVarChunk
-diffCodeChunk c = quantvar $ implVarAU' (show $ c +++ "d" )
+diffCodeChunk c = quantvar $ implVarAU' (c +++ "d" )
   (compoundPhrase (nounPhraseSP "change in") (c ^. term))
   (S "the change in" +:+ (c ^. defn)) (getA c)
-  (c ^. typ) (Concat [label "d", symbol c Implementation]) (getUnit c)
+  (c ^. typ) (label "d" <> symbol c Implementation) (getUnit c)
 
 -- FIXME: This is surely a hack, but I can't think of a better way right now.
 -- | Some libraries use an array instead of a list to internally represent the ODE.
 -- So we need a way to switch the dependent variable from list to array,
 -- and the array version must have a distinct UID so it can be stored in the DB.
 modifiedODESyst :: String -> ODEInfo -> [CodeExpr]
-modifiedODESyst sufx info = map replaceDepVar (odeSyst info)
+modifiedODESyst sufx info = replaceDepVar <$> odeSyst info
   where
-    replaceDepVar cc@(C c) | c == depVar info ^. uid = C $ depVar info +++ ("_" ++ sufx)
+    replaceDepVar cc@(C c) | c == depVar info ^. uid = C $ depVar info +++ ("_" <> sufx)
                            | otherwise               = cc
-    replaceDepVar (AssocA a es)           = AssocA a (map replaceDepVar es)
-    replaceDepVar (AssocB b es)           = AssocB b (map replaceDepVar es)
-    replaceDepVar (FCall u es nes)        = FCall u (map replaceDepVar es)
-      (map (over _2 replaceDepVar) nes)
-    replaceDepVar (New u es nes)          = New u (map replaceDepVar es)
-      (map (over _2 replaceDepVar) nes)
-    replaceDepVar (Message au mu es nes)  = Message au mu (map replaceDepVar es)
-      (map (over _2 replaceDepVar) nes)
-    replaceDepVar (Case c cs)             = Case c (map (over _1 replaceDepVar) cs)
-    replaceDepVar (Matrix es)             = Matrix $ map (map replaceDepVar) es
+    replaceDepVar (AssocA a es)           = AssocA a (replaceDepVar <$> es)
+    replaceDepVar (AssocB b es)           = AssocB b (replaceDepVar <$> es)
+    replaceDepVar (FCall u es nes)        = FCall u (replaceDepVar <$> es)
+      (over _2 replaceDepVar <$> nes)
+    replaceDepVar (New u es nes)          = New u (replaceDepVar <$> es)
+      (over _2 replaceDepVar <$> nes)
+    replaceDepVar (Message au mu es nes)  = Message au mu (replaceDepVar <$> es)
+      (over _2 replaceDepVar <$> nes)
+    replaceDepVar (Case c cs)             = Case c (over _1 replaceDepVar <$> cs)
+    replaceDepVar (Matrix es)             = Matrix $ fmap replaceDepVar <$> es
     replaceDepVar (UnaryOp u e)           = UnaryOp u $ replaceDepVar e
     replaceDepVar (UnaryOpB u e)          = UnaryOpB u $ replaceDepVar e
     replaceDepVar (UnaryOpVV u e)         = UnaryOpVV u $ replaceDepVar e
@@ -752,9 +757,10 @@ modifiedODESyst sufx info = map replaceDepVar (odeSyst info)
 odeInfoChunks :: ODEInfo -> [DefinedQuantityDict]
 odeInfoChunks info =
   let dv = depVar info
-  in map dqdWr [ listToArray dv
+  in dqdWr <$> [ listToArray dv
                , arrayVecDepVar info
                , diffCodeChunk dv
                , listToArray $ diffCodeChunk dv
-               , solListVar info
+               , solListVar info False
+               , solListVar info True
                ]

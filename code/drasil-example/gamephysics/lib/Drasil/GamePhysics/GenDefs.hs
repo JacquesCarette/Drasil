@@ -1,4 +1,3 @@
-{-# LANGUAGE PostfixOperators #-}
 module Drasil.GamePhysics.GenDefs (generalDefns, accelGravityGD, impulseGD) where
 
 import Data.Drasil.Concepts.Math as CM (line, cartesian)
@@ -6,9 +5,10 @@ import qualified Data.Drasil.Quantities.Physics as QP (acceleration,
  gravitationalAccel, gravitationalConst, restitutionCoef, impulseS, force,
  fOfGravity)
 import Language.Drasil
+import Language.Drasil.Document
 import qualified Language.Drasil.Sentence.Combinators as S
 import Theory.Drasil (GenDefn, gd, equationalModel', Derivation, mkDerivName)
-import Utils.Drasil (weave)
+import Data.List.Extras (weave)
 
 import Drasil.GamePhysics.DataDefs (collisionAssump, rightHandAssump,
   rigidTwoDAssump)
@@ -80,10 +80,10 @@ accelGravityExpr = neg ((sy QP.gravitationalConst $* sy mLarger $/
   square (sy dispNorm)) $* sy dVect)
 accelGravityDeriv :: Derivation
 accelGravityDeriv = mkDerivName (phrase QP.gravitationalAccel)
-                      (weave accelGravityDerivSentences $ map eS accelGravityDerivEqns)
+                      (weave accelGravityDerivSentences $ eS <$> accelGravityDerivEqns)
 
 accelGravityDerivSentences :: [Sentence]
-accelGravityDerivSentences = map foldlSentCol [accelGravityDerivSentence1,
+accelGravityDerivSentences = foldlSentCol <$> [accelGravityDerivSentence1,
  accelGravityDerivSentence2, accelGravityDerivSentence3, accelGravityDerivSentence4,
  accelGravityDerivSentence5]
 

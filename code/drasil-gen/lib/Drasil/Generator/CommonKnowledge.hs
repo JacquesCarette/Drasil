@@ -3,9 +3,11 @@ module Drasil.Generator.CommonKnowledge (
   withCommonKnowledge
 ) where
 
-import Drasil.Database (empty, insertAll, ChunkDB, insertAllOutOfOrder12)
-import Language.Drasil (IdeaDict, nw, Citation, ConceptChunk, ConceptInstance,
-  DefinedQuantityDict, UnitDefn, LabelledContent, Reference)
+import Drasil.Database (empty, ChunkDB, insertAllOutOfOrder13, insert)
+import Language.Drasil (IdeaDict, ConceptChunk, DefinedQuantityDict,
+  UnitDefn, CI)
+import Language.Drasil.Document (ConceptInstance, LabelledContent, Reference,
+  Section, Citation)
 import Data.Drasil.Citations (cartesianWiki, lineSource, pointSource,
   smithEtAl2007, smithLai2005, smithKoothoor2016, koothoor2013)
 import Data.Drasil.Concepts.Documentation (doccon, doccon', srsDomains)
@@ -13,37 +15,61 @@ import Data.Drasil.Software.Products (prodtcon)
 import Data.Drasil.Concepts.Education (educon)
 import Data.Drasil.Concepts.Computation (compcon, algorithm)
 import Data.Drasil.Concepts.Software (errMsg, program)
-import Data.Drasil.Concepts.Math (mathcon)
+import Data.Drasil.Concepts.Math (mathcon, mathcon')
+import Data.Drasil.Concepts.Physics (physicCon')
 import Data.Drasil.SI_Units (siUnits)
-import qualified Drasil.DocLang.SRS as SRS
+import Data.Drasil.Units.PhysicalProperties (physicalPropertyUnits)
+import Data.Drasil.Units.Physics (physicsUnits)
+import Data.Drasil.Units.Thermodynamics (thermoUnits)
+import qualified Drasil.SRS.DummyChunks as SRS
 import Theory.Drasil (DataDefinition, InstanceModel, TheoryModel, GenDefn)
 import Language.Drasil.Code (codeDQDs)
+import Drasil.Metadata.Domains (compScience, softEng, mathematics, progLanguage, civilEng,
+  materialEng, documentc, knowledgemng)
+import Drasil.System (ProjectName)
 
 -- | Create a `ChunkDB` containing background knowledge common to all of
 -- Drasil's existing case studies. This means knowledge related to the
 -- SmithEtAl-esque SRS, mathematics, physics, general science, basic software,
 -- and general documentation.
-withCommonKnowledge :: [Reference] -> [DefinedQuantityDict] -> [IdeaDict] ->
-    [ConceptChunk] -> [UnitDefn] -> [DataDefinition] -> [InstanceModel] ->
-    [GenDefn] -> [TheoryModel] -> [ConceptInstance] -> [Citation] ->
-    [LabelledContent] -> ChunkDB
-withCommonKnowledge = insertAllOutOfOrder12 basisCDB
+withCommonKnowledge :: ProjectName -> [Reference] -> [DefinedQuantityDict] ->
+    [IdeaDict] -> [CI] -> [ConceptChunk] -> [UnitDefn] -> [DataDefinition] ->
+    [InstanceModel] -> [GenDefn] -> [TheoryModel] -> [ConceptInstance] ->
+    [Citation] -> [LabelledContent] -> ChunkDB
+withCommonKnowledge projN = insertAllOutOfOrder13 (insert projN basisCDB)
 
 -- | The 'basis' chunk database to all of Drasil's case studies, containing
 -- common background knowledge, including that related to the SRS, mathematics,
 -- physics, general science, basic software, and general documentation.
 basisCDB :: ChunkDB
-basisCDB =
-    insertAll basisReferences
-  $ insertAll siUnits
-  $ insertAll basisConceptChunks
-  $ insertAll basisSymbols
-  $ insertAll basisIdeaDicts
-  $ insertAll basisCitations
-    empty
+basisCDB = insertAllOutOfOrder13 empty
+  basisExternalLinks basisSymbols basisIdeaDicts basisCIs
+  basisConceptChunks basisUnits basisDDs basisIMs basisGDs
+  basisTMs basisSections basisCitations basisLCs
 
-basisReferences :: [Reference]
-basisReferences = SRS.sectionReferences
+basisExternalLinks :: [Reference]
+basisExternalLinks = []
+
+basisDDs :: [DataDefinition]
+basisDDs = []
+
+basisIMs :: [InstanceModel]
+basisIMs = []
+
+basisGDs :: [GenDefn]
+basisGDs = []
+
+basisTMs :: [TheoryModel]
+basisTMs = []
+
+basisUnits :: [UnitDefn]
+basisUnits = physicalPropertyUnits <> physicsUnits <> thermoUnits <> siUnits
+
+basisSections :: [Section]
+basisSections = SRS.sections
+
+basisLCs :: [LabelledContent]
+basisLCs = SRS.tables
 
 basisSymbols :: [DefinedQuantityDict]
 basisSymbols =
@@ -75,10 +101,14 @@ basisIdeaDicts =
   --  * compcon - Computing related IdeaDicts. Since all of the case studies are
   --              concerned with software, this is included in the basis as the
   --              computing chunks are relevant to all of them.
-  doccon ++ prodtcon ++ educon ++ compcon ++
-  -- CIs
+  doccon <> prodtcon <> educon <> compcon <> [compScience, softEng, mathematics, progLanguage, civilEng, materialEng, documentc, knowledgemng]
+
+basisCIs :: [CI]
+basisCIs =
   --  * doccon' - A list of CommonIdeas that are added for the same purpose as `doccon`.
-  map nw doccon'
+  --  * mathcon' - Math-related CommonIdeas.
+  --  * physicCon' - Physics-related CommonIdeas (1D, 2D, 3D).
+  concat [doccon', mathcon', physicCon']
 
 basisConceptChunks :: [ConceptChunk]
 basisConceptChunks =
@@ -96,7 +126,7 @@ basisConceptChunks =
   --  * mathcon - Math concepts. Math is widespread throughout all of the case studies
   --              and scientific computing software in general, so it is included
   --              in the basis.
-  [algorithm, errMsg, program] ++ srsDomains ++ mathcon
+  [algorithm, errMsg, program] <> srsDomains <> mathcon
 
 basisCitations :: [Citation]
 basisCitations = [cartesianWiki, lineSource, pointSource,

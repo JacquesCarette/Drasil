@@ -2,27 +2,35 @@
 module Data.Drasil.Quantities.Physics where
 
 import Language.Drasil
-import Language.Drasil.Display
+import Language.Drasil.Display (Symbol(Concat, Atop), Decoration(Delta))
 import Language.Drasil.ShortHands
-import qualified Data.Drasil.Concepts.Physics as CP (acceleration, angAccel,
-  angDisp, angVelo, chgInVelocity, constAccel, constAccelV, displacement,
-  distance, energy, fSpeed, fVel, force, frequency, gravitationalAccel, gravitationalConst,
-  gravitationalMagnitude, height, iPos, iSpeed, ixSpeed, iySpeed, iVel, impulseS, impulseV,
-  ixPos, ixVel, iyPos, iyVel, kEnergy, linAccel, linDisp, linVelo, momentOfInertia, position,
-  potEnergy, pressure, restitutionCoef, scalarAccel, scalarPos, speed, time, torque,
-  velocity, weight, xAccel, xConstAccel, xDist, xPos, xVel, yAccel, yConstAccel, yDist,
-  yPos, yVel, momentum, moment, moment2D, fOfGravity, positionVec, tension, angFreq, period,
-  frequency, chgMomentum)
+import qualified Language.Drasil.Sentence.Combinators as S
+import Language.Drasil.Chunk.Concept.NamedCombinators (combineNINI, inThe, of_)
+import Data.Drasil.Concepts.Math (axis, cartesian, point, xComp, xDir, yComp, yDir)
+import qualified Data.Drasil.Concepts.Physics as CP (acceleration, angular,
+  displacement, distance, force,
+  linear, position, rigidBody, stress, velocity)
+import qualified Data.Drasil.Quantities.PhysicalProperties as QPP (mass)
+import Drasil.Database (mkUid)
 
 import Data.Drasil.SI_Units (joule, metre, newton, pascal, radian, second, hertz)
 import Data.Drasil.Units.Physics (accelU, angAccelU, angVelU, gravConstU,
     impulseU, momtInertU, torqueU, velU)
 
 restitutionCoef :: DefinedQuantityDict
-restitutionCoef = dqdNoUnit CP.restitutionCoef (sub cC (label "R")) Real
+restitutionCoef = quantNoUnit' (mkUid "restitutionCoef") (cn "coefficient of restitution")
+  (S "a measure of the restitution of a collision between two objects")
+  (const $ sub cC (label "R")) Real
 
+strain, cohesion :: ConceptChunk
+strain = cncpt''' (mkUid "strain") (cn' "strain")
+  (S "a measure of deformation representing the" +:+ phrase CP.displacement +:+
+   S "between particles in the body relative to a reference length")
+  --definition of strain used in SSP, can be made clearer
+cohesion = cncpt''' (mkUid "cohesion") (cn "cohesion")
+  (S "an attractive" +:+ phrase CP.force +:+ S "between adjacent particles that holds the matter together")
 -- | Collects all physical quantities defined in this file for easy use in Drasil.
-physicscon :: [UnitalChunk]
+physicscon :: [DefinedQuantityDict]
 physicscon = [acceleration, angularAccel, angularDisplacement, angularVelocity,
   chgInVelocity, constAccel, constAccelV, displacement, distance, energy, frequency,
   fSpeed, fVel, force, gravitationalAccel, gravitationalConst, gravitationalMagnitude,
@@ -43,85 +51,184 @@ acceleration, angularAccel, angularDisplacement, angularVelocity, chgInVelocity,
   potEnergy, pressure, scalarAccel, scalarPos, speed, time, torque, velocity, weight,
   xAccel, xConstAccel, xDist, xPos, xVel, yAccel, yConstAccel, yDist, yPos,
   yVel, momentum, moment, moment2D, fOfGravity, positionVec, tension, angularFrequency,
-  period, frequency, chgMomentum :: UnitalChunk
+  period, frequency, chgMomentum :: DefinedQuantityDict
 
-acceleration           = uc CP.acceleration           (Concat [vec lA, label "(", lT, label ")"]) (Vect Real) accelU
-angularAccel           = uc CP.angAccel               lAlpha                                      Real        angAccelU
-angularDisplacement    = uc CP.angDisp                lTheta                                      Real        radian
-angularFrequency       = uc CP.angFreq                cOmega                                      Real        second
-angularVelocity        = uc CP.angVelo                lOmega                                      Real        angVelU
-chgInVelocity          = uc CP.chgInVelocity          (Atop Delta $ vec lV)                       Real        velU
-constAccel             = uc CP.constAccel             (sup lA lC)                                 Real        accelU
-displacement           = uc CP.displacement           (vec lU)                                    Real        metre
-distance               = uc CP.distance               lD                                          Real        metre
-energy                 = uc CP.energy                 cE                                          Real        joule
-force                  = uc CP.force                  (vec cF)                                    (Vect Real) newton
-frequency              = uc CP.frequency              lF                                          Real        hertz
-gravitationalAccel     = uc CP.gravitationalAccel     (vec lG)                                    Real        accelU
-gravitationalConst     = uc CP.gravitationalConst     cG                                          Real        gravConstU
-gravitationalMagnitude = uc CP.gravitationalMagnitude lG                                          Real        accelU
-height                 = uc CP.height                 lH                                          Real        metre
-impulseS               = uc CP.impulseS               lJ                                          Real        impulseU
-impulseV               = uc CP.impulseV               (vec cJ)                                    Real        impulseU
-kEnergy                = uc CP.kEnergy                (Concat [cK, cE])                           Real        joule
-linearAccel            = uc CP.linAccel               (Concat [lA, label "(", lT, label ")"])     Real        accelU
-linearDisplacement     = uc CP.linDisp                (Concat [lU, label "(", lT, label ")"])     Real        metre
-linearVelocity         = uc CP.linVelo                (Concat [lV, label "(", lT, label ")"])     Real        velU
-momentOfInertia        = uc CP.momentOfInertia        (vec cI)                                    Real        momtInertU
-chgMomentum            = uc CP.chgMomentum            (Concat [cDelta,vec cP])                    Real        impulseU
-momentum               = uc CP.momentum               (vec cP)                                    Real        impulseU
-moment                 = uc CP.moment                 (vec cM)                                    Real        torqueU
-moment2D               = uc CP.moment2D               cM                                          Real        torqueU
+acceleration           = dqd CP.acceleration           (Concat [vec lA, label "(", lT, label ")"]) (Vect Real) accelU
+angularAccel           = quant (mkUid "angularAcceleration") (combineNINI CP.angular CP.acceleration)
+                          (S "the rate of change of angular velocity")
+                          lAlpha Real angAccelU
+angularDisplacement    = quant (mkUid "angularDisplacement") (combineNINI CP.angular CP.displacement)
+                           (S "the angle through which an object moves on a circular path")
+                           lTheta Real radian
+angularFrequency       = quant (mkUid "angularFrequency") (cn "angular frequency")
+                           (S "the frequency of a periodic process, wave system etc, per unit time.")
+                           cOmega Real second
+angularVelocity        = quant (mkUid "angularVelocity") (combineNINI CP.angular CP.velocity)
+                          (S "the rate of change of angular position of a rotating body")
+                          lOmega Real angVelU
+chgInVelocity          = quant (mkUid "chgInVelocity") (cn desc)
+                           (S "the " +:+ S desc +:+ phrase CP.rigidBody)
+                           (Atop Delta $ vec lV) Real velU
+  where desc = "change in velocity"
+constAccel             = quant (mkUid "constantAcceleration") (cn "constant acceleration")
+                           (S "a one-dimensional acceleration that is constant")
+                           (sup lA lC) Real accelU
+displacement           = dqd CP.displacement           (vec lU)                                    Real        metre
+distance               = dqd CP.distance               lD                                          Real        metre
+energy                 = quant (mkUid "energy") (cn "energy")
+                           (S "power derived from the utilization of physical or chemical resources")
+                           cE Real joule
+force                  = dqd CP.force                  (vec cF)                                    (Vect Real) newton
+frequency              = quant (mkUid "frequency") (cn' "frequency")
+                           (S "the number of occurrences of a repeating event per unit of time")
+                           lF Real hertz
+gravitationalAccel     = quant (mkUid "gravitationalAccel") (cn "gravitational acceleration")
+                           (S "the approximate acceleration due to gravity on Earth at sea level")
+                           (vec lG) Real accelU
+gravitationalConst     = quant (mkUid "gravitationalConst") (cn "gravitational constant")
+                           (S "the empirical physical constant used to show the force between two objects caused by gravity")
+                           cG Real gravConstU
+gravitationalMagnitude = quant (mkUid "gravitationalMagnitude") (cn "magnitude of gravitational acceleration")
+                           (S "the magnitude of the approximate acceleration due to gravity on Earth at sea level")
+                           lG Real accelU
+height                 = quant (mkUid "height") (cn' "height")
+                           (S "the" +:+ phrase distance +:+ S "above a reference point for a point of interest")
+                           lH Real metre
+impulseS               = quant (mkUid "impulseS") (cn "impulse (scalar)")
+                           (S "a force acting briefly on a body and producing a finite change of momentum")
+                           lJ Real impulseU
+impulseV               = quant (mkUid "impulseV") (cn "impulse (vector)")
+                           (S "a force acting briefly on a body and producing a finite change of momentum in a given direction")
+                           (vec cJ) Real impulseU
+kEnergy                = quant (mkUid "kEnergy") (cn "kinetic energy")
+                           (S "measure" `S.the_ofThe` phrase energy +:+ S "a body possesses due to its motion")
+                           (cK <> cE) Real joule
+linearAccel            = quant (mkUid "linearAcceleration") (combineNINI CP.linear CP.acceleration)
+                           (S "the rate of change of velocity without a change in direction")
+                           (Concat [lA, label "(", lT, label ")"]) Real accelU
+linearDisplacement     = quant (mkUid "linearDisplacement") (combineNINI CP.linear CP.displacement)
+                           (S "movement in one direction along a single axis")
+                           (Concat [lU, label "(", lT, label ")"]) Real metre
+linearVelocity         = quant (mkUid "linearVelocity") (combineNINI CP.linear CP.velocity)
+                           (S "the speed of a moving object, dependent on the perspective taken")
+                           (Concat [lV, label "(", lT, label ")"]) Real velU
+momentOfInertia        = quant (mkUid "momentOfInertia") (cn "moment of inertia")
+                           (S "a quantity expressing a body's tendency to resist angular acceleration")
+                           (vec cI) Real momtInertU
+chgMomentum            = quant (mkUid "chgMomentum") (cn' "change in momentum")
+                           (S "The rate of change of a body's" +:+ phrase impulseV)
+                           (cDelta <> vec cP) Real impulseU
+
+momentum               = quant (mkUid "momentum") (cn "momentum")
+                           (S "the quantity of motion" `S.of_` S "a moving body, measured as a product" `S.of_`
+                             (phrase QPP.mass `S.and_` phrase CP.velocity))
+                           (vec cP) Real impulseU
+moment                 = quant (mkUid "moment") (cn' "moment")
+                           (S "A measure of the tendency of a body to rotate about a specific" +:+ phrase point `S.or_` phrase axis)
+                           (vec cM) Real torqueU
+moment2D               = quant (mkUid "moment2D") (cn' "moment")
+                           (S "A measure of the tendency of a body to rotate about a specific" +:+ phrase point `S.or_` phrase axis)
+                           cM Real torqueU
 -- FIXME: moment2D should eventually be a specialization of moment, not separately defined
-period                 = uc CP.period                 cT                                          Real        second
-position               = uc CP.position               (Concat [vec lP, label "(", lT, label ")"]) Real        metre
-positionVec            = uc CP.positionVec            (vec lR)                                    Real        metre
-potEnergy              = uc CP.potEnergy              (Concat [cP, cE])                           Real        joule
-pressure               = uc CP.pressure               lP                                          Real        pascal
-speed                  = uc CP.speed                  lV                                          Real        velU
-scalarAccel            = uc CP.scalarAccel            lA                                          Real        accelU
-scalarPos              = uc CP.scalarPos              lP                                          Real        metre
-tension                = uc CP.tension                (vec cT)                                    Real        newton
-time                   = uc CP.time                   lT                                          Real        second
-torque                 = uc CP.torque                 (vec lTau)                                  Real        torqueU
-velocity               = uc CP.velocity               (Concat [vec lV, label "(", lT, label ")"]) (Vect Real) velU
-weight                 = uc CP.weight                 cW                                          Real        newton
-fOfGravity             = uc CP.fOfGravity             (sub (vec cF) (vec lG))                     Real        newton
+period                 = quant (mkUid "period") (cn' "period")
+                           (S "the" +:+ phrase time +:+ S "required for one complete cycle of vibration to pass a given point.")
+                           cT Real second
+position               = dqd CP.position               (Concat [vec lP, label "(", lT, label ")"]) Real        metre
+positionVec            = quant (mkUid "positionVec") (cn' "position vector")
+                           (S "a vector from the origin" `S.ofThe` phrase cartesian +:+ S "defined"
+                              `S.toThe` phrase point +:+ S "where the" +:+ phrase CP.force +:+ S "is applied")
+                           (vec lR) Real metre
+potEnergy              = quant (mkUid "potEnergy") (cn "potential energy")
+                           (S "measure" `S.the_ofThe` phrase energy +:+ S "held by an object because of its" +:+ phrase CP.position)
+                           (cP <> cE) Real joule
+pressure               = quant (mkUid "pressure") (cn' "pressure")
+                           (S "a" +:+ phrase CP.force +:+ S "exerted over an area")
+                           lP Real pascal
+speed                  = quant (mkUid "speed") (cn' "speed")
+                           (S "magnitude" `S.the_ofThe` phrase velocity +:+ S "vector")
+                           lV Real velU
+scalarAccel            = quant (mkUid "scalarAccel") (cn' "scalar acceleration")
+                           (S "magnitude" `S.the_ofThe` phrase CP.acceleration +:+ S "vector")
+                           lA Real accelU
+scalarPos              = quant (mkUid "scalarPos") (cn' "scalar position")
+                           (S "magnitude" `S.the_ofThe` phrase CP.position +:+ S "vector")
+                           lP Real metre
+tension                = quant (mkUid "tension") (cn' "tension")
+                           (S "a" +:+ phrase CP.stress +:+ S "that causes displacement of the body away from its center")
+                           (vec cT) Real newton
+time                   = quant (mkUid "time") (cn' "time")
+                           (S "the indefinite continued progress of existence and events in the past, present, and future regarded as a whole")
+                           lT Real second
+torque                 = quant (mkUid "torque") (cn' "torque")
+                           (S "a twisting force that tends to cause rotation")
+                           (vec lTau) Real torqueU
+velocity               = dqd CP.velocity               (Concat [vec lV, label "(", lT, label ")"]) (Vect Real) velU
+weight                 = quant (mkUid "weight") (cn' "weight")
+                           (S "the gravitational force acting on an object")
+                           cW Real newton
+fOfGravity             = quant (mkUid "fOfGravity") (cn "force of gravity")
+                           (S "the force exerted by gravity on an object")
+                           (sub (vec cF) (vec lG)) Real newton
 
 -- Variants of distance, speed, and scalar acceleration
 -- FIXME: Add variants of vector forms?
 -- FIXME: Pull out commonalities?
 
-xDist = uc CP.xDist (subX lR) Real metre
-yDist = uc CP.yDist (subY lR) Real metre
+xDist = quant (mkUid "xDist") (CP.distance `inThe` xDir)
+  (titleize CP.distance `S.inThe` phrase xDir) (subX lR) Real metre
+yDist = quant (mkUid "yDist") (CP.distance `inThe` yDir)
+  (titleize CP.distance `S.inThe` phrase yDir) (subY lR) Real metre
 
-iPos = uc CP.iPos (sup lP initial) Real metre
-xPos = uc CP.xPos (subX lP)        Real metre
-yPos = uc CP.yPos (subY lP)        Real metre
+iPos = quant (mkUid "iPos") (cn "initial position")
+  (S "The" +:+ phrase CP.position +:+ S "at the body's initial point")
+  (sup lP initial) Real metre
+xPos = quant (mkUid "xPos") (xComp `of_` CP.position)
+  (S "The" +:+ NP (xComp `of_` CP.position)) (subX lP) Real metre
+yPos = quant (mkUid "yPos") (yComp `of_` CP.position)
+  (S "The" +:+ NP (yComp `of_` CP.position)) (subY lP) Real metre
 
-ixPos = uc CP.ixPos (sup (subX lP) initial) Real metre
-iyPos = uc CP.iyPos (sup (subY lP) initial) Real metre
+ixPos = quant (mkUid "ixPos") (xComp `of_` iPos)
+  (S "The" +:+ NP (xComp `of_` iPos)) (sup (subX lP) initial) Real metre
+iyPos = quant (mkUid "iyPos") (yComp `of_` iPos)
+  (S "The" +:+ NP (yComp `of_` iPos)) (sup (subY lP) initial) Real metre
 
-fSpeed = uc CP.fSpeed (sup lV final)   Real velU
-iSpeed = uc CP.iSpeed (sup lV initial) Real velU
+fSpeed = quant (mkUid "fSpeed") (cn "final speed")
+  (S "The" +:+ phrase speed +:+ S "at the body's final point") (sup lV final) Real velU
+iSpeed = quant (mkUid "iSpeed") (cn "initial speed")
+  (S "The" +:+ phrase speed +:+ S "at the body's initial point")
+  (sup lV initial) Real velU
 
-ixSpeed = uc CP.ixSpeed (sub lU initial) Real velU -- temporary use for avoiding having too many superscripts
-iySpeed = uc CP.iySpeed (sub lW initial) Real velU -- temporary use for avoiding having too many superscripts
+ixSpeed = quant (mkUid "ixSpeed") (xComp `of_` iSpeed)
+  (S "The" +:+ NP (xComp `of_` iSpeed)) (sub lU initial) Real velU -- temporary use for avoiding having too many superscripts
+iySpeed = quant (mkUid "iySpeed") (yComp `of_` iSpeed)
+  (S "The" +:+ NP (yComp `of_` iSpeed)) (sub lW initial) Real velU -- temporary use for avoiding having too many superscripts
 
-fVel = uc CP.fVel (sup (vec lV) final)   Real velU
-iVel = uc CP.iVel (sup (vec lV) initial) Real velU
-xVel = uc CP.xVel (subX lV)              Real velU
-yVel = uc CP.yVel (subY lV)              Real velU
+fVel = quant (mkUid "fVel") (cn "final velocity")
+  (S "The" +:+ phrase CP.velocity +:+ S "at the body's final point") (sup (vec lV) final) Real velU
+iVel = quant (mkUid "iVel") (cn "initial velocity")
+  (S "The" +:+ phrase CP.velocity +:+ S "at the body's initial point")
+  (sup (vec lV) initial) Real velU
+xVel = quant (mkUid "xVel") (xComp `of_` CP.velocity)
+  (S "The" +:+ NP (xComp `of_` CP.velocity)) (subX lV) Real velU
+yVel = quant (mkUid "yVel") (yComp `of_` CP.velocity)
+  (S "The" +:+ NP (yComp `of_` CP.velocity)) (subY lV) Real velU
 
-ixVel = uc CP.ixVel (sup (subX lV) initial) Real velU
-iyVel = uc CP.iyVel (sup (subY lV) initial) Real velU
+ixVel = quant (mkUid "ixVel") (xComp `of_` iVel)
+  (S "The" +:+ NP (xComp `of_` iVel)) (sup (subX lV) initial) Real velU
+iyVel = quant (mkUid "iyVel") (yComp `of_` iVel)
+  (S "The" +:+ NP (yComp `of_` iVel)) (sup (subY lV) initial) Real velU
 
-xAccel = uc CP.xAccel (subX lA) Real accelU
-yAccel = uc CP.yAccel (subY lA) Real accelU
+xAccel = quant (mkUid "xScalAcc") (xComp `of_` CP.acceleration)
+  (S "The" +:+ NP (xComp `of_` CP.acceleration)) (subX lA) Real accelU
+yAccel = quant (mkUid "yScalAcc") (yComp `of_` CP.acceleration)
+  (S "The" +:+ NP (yComp `of_` CP.acceleration)) (subY lA) Real accelU
 
-constAccelV = uc CP.constAccelV (sup (vec  lA) constant) Real accelU
-xConstAccel = uc CP.xConstAccel (sup (subX lA) constant) Real accelU
-yConstAccel = uc CP.yConstAccel (sup (subY lA) constant) Real accelU
+constAccelV = quant (mkUid "constAccelV") (cn "constant acceleration vector")
+  (S "The" +:+ phrase constAccel +:+ S "vector") (sup (vec lA) constant) Real accelU
+xConstAccel = quant (mkUid "xConstAccel") (xComp `of_` constAccel)
+  (S "The" +:+ NP (xComp `of_` constAccel)) (sup (subX lA) constant) Real accelU
+yConstAccel = quant (mkUid "yConstAccel") (yComp `of_` constAccel)
+  (S "The" +:+ NP (yComp `of_` constAccel)) (sup (subY lA) constant) Real accelU
 
 constant, final, initial :: Symbol
 constant = label "c"

@@ -1,4 +1,3 @@
-{-# LANGUAGE PostfixOperators #-}
 -- | The logic to render C# auxiliary files is contained in this module
 module Language.Drasil.Code.Imperative.GOOL.LanguageRenderer.CSharpRenderer (
   CSharpProject(..)
@@ -11,7 +10,7 @@ import Drasil.GOOL (csName, csVersion)
 
 import Language.Drasil.Choices (ImplementationType(..))
 import Language.Drasil.SoftwareDossier.SoftwareDossierSym (SoftwareDossierSym(..))
-import Language.Drasil.Code.Imperative.README (ReadMeInfo(..))
+import Language.Drasil.Code.Imperative.README.Core (ReadMeInfo(..))
 import qualified
   Language.Drasil.Code.Imperative.GOOL.LanguageRenderer.LanguagePolymorphic as
   G (doxConfig, readMe, makefile, noRunIfLib, doxDocConfig,
@@ -51,8 +50,8 @@ instance SoftwareDossierSym CSharpProject where
 -- | Create a build configuration for C# files. Takes in 'FilePath's and the type of implementation.
 csBuildConfig :: [FilePath] -> ImplementationType -> Maybe BuildConfig
 csBuildConfig fs it = buildAll (\i o -> [osClassDefault "CSC" "csc" "mcs"
-  : target it ++ [asFragment "-out:" P.<> o] ++ map (asFragment . ("-r:" ++)) fs
-  ++ i]) (outName it)
+  : target it P.<> [asFragment "-out:" P.<> o] P.<> fmap (asFragment . ("-r:" ++)) fs
+  P.<> i]) (outName it)
   where target Library = [asFragment "-t:library"]
         target Program = []
         outName Library = sharedLibrary

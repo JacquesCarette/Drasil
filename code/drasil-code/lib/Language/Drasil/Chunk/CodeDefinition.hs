@@ -5,11 +5,12 @@ module Language.Drasil.Chunk.CodeDefinition (
 
 import Control.Lens ((^.), makeLenses, view)
 
-import Drasil.Database (HasUID(..), HasChunkRefs(..), showUID)
+import Drasil.Database (HasUID(..), HasChunkRefs(..))
 import Language.Drasil
 
 import Drasil.Code.CodeExpr.Development (CodeExpr, expr, CanGenCode(..))
-import Language.Drasil.Chunk.Code
+import Drasil.Code.CodeVar
+import Language.Drasil.Chunk.Code () -- Importing for the instances.
 import Language.Drasil.Data.ODEInfo (ODEInfo(..), ODEOptions(..))
 
 -- | The definition may be specialized to use ODEs.
@@ -23,8 +24,15 @@ data CodeDefinition = CD { _cchunk   :: CodeChunk
                          }
 makeLenses ''CodeDefinition
 
+-- The definition type is only a tag (plain definition or ODE), so it has
+-- nothing to report.
 instance HasChunkRefs CodeDefinition where
-  chunkRefs cd = chunkRefs (cd ^. cchunk)
+  chunkRefs (CD codeChk bodyExpr otherExprs _tag) =
+    mconcat
+      [ chunkRefs codeChk
+      , chunkRefs bodyExpr
+      , chunkRefs otherExprs
+      ]
   {-# INLINABLE chunkRefs #-}
 
 -- | Finds the 'UID' of the 'CodeChunk' used to make the 'CodeDefinition'.
@@ -35,20 +43,16 @@ instance NamedIdea        CodeDefinition where term = cchunk . term
 instance Idea             CodeDefinition where getA = getA . view cchunk
 -- | Finds the Definition of the 'CodeChunk' used to make the 'CodeDefinition'.
 instance Definition       CodeDefinition where defn = cchunk . defn
--- | Finds the concept domains of the 'CodeChunk' used to make the 'CodeDefinition'
-instance ConceptDomain    CodeDefinition where cdom = cdom . view cchunk
 -- | Finds the 'Space' of the 'CodeChunk' used to make the 'CodeDefinition'.
 instance HasSpace         CodeDefinition where typ = cchunk . typ
 -- | Finds the 'Stage' dependent 'Symbol' of the 'CodeChunk' used to make the 'CodeDefinition'.
 instance HasSymbol        CodeDefinition where symbol c = symbol (c ^. cchunk)
--- | 'CodeDefinition's have a 'Quantity'.
-instance Quantity         CodeDefinition
 -- | Finds the code name of a 'CodeDefinition'.
 -- 'Function' 'CodeDefinition's are named with the function prefix to distinguish
 -- them from the corresponding variable version.
 instance CodeIdea         CodeDefinition where
   codeName (CD c@(CodeC _ Var) _ _ _) = codeName c
-  codeName (CD c@(CodeC _ Func) _ _ _) = funcPrefix ++ codeName c
+  codeName (CD c@(CodeC _ Func) _ _ _) = funcPrefix <> codeName c
   codeChunk = view cchunk
 -- | Equal if 'UID's are equal.
 instance Eq               CodeDefinition where c1 == c2 = (c1 ^. uid) == (c2 ^. uid)
@@ -68,7 +72,7 @@ qtoc :: (Quantity (q Expr), MayHaveUnit (q Expr), DefiningExpr q, Concept (q Exp
 qtoc q = CD (codeChunk $ quantfunc q) (expr $ q ^. defnExpr) [] Definition
 
 -- | Constructs a 'CodeDefinition' where the underlying 'CodeChunk' is for a variable.
-qtov :: CanGenCode e => QDefinition e -> CodeDefinition
+qtov :: (CanGenCode e, HasChunkRefs e) => QDefinition e -> CodeDefinition
 qtov q = CD (codeChunk $ quantvar q) (toCodeExpr $ q ^. defnExpr) [] Definition
 
 -- | Constructs a 'CodeDefinition' for an ODE.
@@ -77,9 +81,9 @@ odeDef info = CD
   (codeChunk $ quantfunc odeSolList)
   (matrix [odeSyst info])
   (matrix [initVal info]:
-    map ($ info) [tInit, tFinal, absTol . odeOpts, relTol . odeOpts, stepSize . odeOpts])
+    fmap ($ info) [tInit, tFinal, absTol . odeOpts, relTol . odeOpts, stepSize . odeOpts])
   ODE
   where
     dv = depVar info
-    odeSolList = implVarAU' (showUID dv) (dv ^. term) (dv ^. defn)
+    odeSolList = implVarAU' (dv ^. uid) (dv ^. term) (dv ^. defn)
       (getA dv) (Vect $ dv ^. typ) (symbol dv Implementation) (getUnit dv)

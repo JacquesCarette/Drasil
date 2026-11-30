@@ -1,5 +1,5 @@
 module Drasil.Shared.Helpers (angles, doubleQuotedText, hicat, vicat, vibcat,
-  vmap, vimap, emptyIfEmpty, emptyIfNull, toCode, toState, onCodeValue,
+  vmap, emptyIfEmpty, emptyIfNull, toCode, toState, onCodeValue,
   onStateValue, on2CodeValues, on2StateValues, on3CodeValues, on3StateValues,
   onCodeList, onStateList, on2StateLists, getInnerType, on2StateWrapped,
   getNestDegree
@@ -13,7 +13,7 @@ import Data.List (intersperse)
 import Text.PrettyPrint.HughesPJ (Doc, vcat, hcat, text, char, doubleQuotes,
   (<>), empty, isEmpty)
 
-import Drasil.Build.Artifacts.Legacy (blank)
+import Drasil.FileHandling.Legacy (blank)
 
 import qualified Drasil.Shared.CodeType as C (CodeType(..))
 
@@ -33,10 +33,7 @@ vibcat :: [Doc] -> Doc
 vibcat = vicat blank
 
 vmap :: (a -> Doc) -> [a] -> Doc
-vmap f = vcat . map f
-
-vimap :: Doc -> (a -> Doc) -> [a] -> Doc
-vimap c f = vicat c . map f
+vmap f = vcat . fmap f
 
 emptyIfEmpty :: Doc -> Doc -> Doc
 emptyIfEmpty ifDoc elseDoc = if isEmpty ifDoc then empty else elseDoc
@@ -45,10 +42,10 @@ emptyIfNull :: [a] -> Doc -> Doc
 emptyIfNull lst elseDoc = if null lst then empty else elseDoc
 
 toCode :: (Monad r) => a -> r a
-toCode = return
+toCode = pure
 
 toState :: a -> State s a
-toState = return
+toState = pure
 
 onCodeValue :: (Functor r) => (a -> b) -> r a -> r b
 onCodeValue = fmap
@@ -87,6 +84,7 @@ on2StateWrapped f a' b' = do
     f a b
 
 getInnerType :: C.CodeType -> C.CodeType
+getInnerType (C.Reference innerT) = innerT
 getInnerType (C.List innerT) = innerT
 getInnerType (C.Array innerT) = innerT
 getInnerType (C.Set innerT) = innerT

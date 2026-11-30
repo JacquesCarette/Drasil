@@ -1,4 +1,3 @@
-{-# LANGUAGE TupleSections #-}
 module Drasil.Projectile.Choices (choiceCombos) where
 
 import Language.Drasil (Space(..))
@@ -15,7 +14,7 @@ import Data.Drasil.Quantities.Math (piConst)
 choiceCombos :: [Choices]
 choiceCombos = [
   baseChoices {
-    lang = [Python, Cpp, CSharp, Java, Swift, Julia]
+    lang = [Python, Cpp, CSharp, Java, Swift, Julia, Matlab]
   },
   baseChoices {
     architecture = makeArchit Modular Program,
@@ -46,7 +45,7 @@ choiceCombos = [
   }]
 
 matchToFloats :: SpaceMatch
-matchToFloats = matchSpaces (map (,[Float, Double]) [Real, Rational])
+matchToFloats = matchSpaces ((,[Float, Double]) <$> [Real, Rational])
 
 baseChoices :: Choices
 baseChoices = defaultChoices {

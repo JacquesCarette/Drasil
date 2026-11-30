@@ -6,7 +6,7 @@ module Language.Drasil.Code.Imperative.GOOL.LanguageRenderer.LanguagePolymorphic
 
 import Text.PrettyPrint.HughesPJ (Doc)
 
-import Drasil.Build.Artifacts (FileLayout)
+import Drasil.FileHandling (FileLayout)
 import Drasil.GOOL (ProgData)
 
 import Language.Drasil.Choices (Comments, ImplementationType(..), Verbosity)
@@ -18,7 +18,7 @@ import Language.Drasil.SoftwareDossier.FileNames (doxConfigName, makefileName,
   readMeName)
 import Language.Drasil.SoftwareDossier.SoftwareDossierSym (
     SoftwareDossierSym(unReprDoc), sdsFromData, SoftwareDossierState)
-import Language.Drasil.Code.Imperative.README (ReadMeInfo(..), makeReadMe)
+import Language.Drasil.Code.Imperative.README.Core (ReadMeInfo(..), makeReadMe)
 
 -- | Defines a Doxygen configuration file.
 doxConfig :: (SoftwareDossierSym r, Applicative r) => r Doc -> String ->

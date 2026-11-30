@@ -7,7 +7,7 @@ synopsis:     Using the Drasil generators to create Drasil's website
 homepage:     https://jacquescarette.github.io/Drasil/
 description:  Please see the README on GitHub at <https://github.com/JacquesCarette/Drasil#readme>
 
-language: Haskell2010
+language: GHC2024
 default-extensions:
 - StrictData
 
@@ -15,38 +15,40 @@ ghc-options:
 - -Wall
 - -Wredundant-constraints
 - -Wmissing-export-lists
+- -Wunused-packages
 
 extra-source-files: []
 
 dependencies:
 - base >= 4.7 && < 5
-- lens
-- split
-- directory
-- drasil-data
-- drasil-database
-- drasil-docLang
-- drasil-code
-- drasil-gool
 - drasil-gen
 - drasil-lang
-- drasil-printers
-- drasil-system
-- drasil-theory
-- drasil-utils
-- sglpend
-- dblpend
-- gamephysics
-- glassbr
-- hghc
-- swhsnopcm
-- pdcontroller
-- projectile
-- ssp
-- swhs
-- template
 
 library:
+  dependencies:
+  - containers
+  - lens
+  - prettyprinter
+  - drasil-code
+  - drasil-data
+  - drasil-database
+  - drasil-file-handling
+  - drasil-gool
+  - drasil-printers
+  - drasil-srs
+  - drasil-system
+  - drasil-data-formats
+  - sglpend
+  - dblpend
+  - gamephysics
+  - glassbr
+  - hghc
+  - swhsnopcm
+  - pdcontroller
+  - projectile
+  - ssp
+  - swhs
+  - bss
   source-dirs: lib
 
 executables:

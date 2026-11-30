@@ -1,10 +1,3 @@
-{-# LANGUAGE DataKinds             #-}
-{-# LANGUAGE FlexibleContexts      #-}
-{-# LANGUAGE FlexibleInstances     #-}
-{-# LANGUAGE GADTs                 #-}
-{-# LANGUAGE KindSignatures        #-}
-{-# LANGUAGE MultiParamTypeClasses #-}
-
 -- | Number space types and functions.
 module Language.Drasil.Space (
   -- * Types
@@ -25,6 +18,8 @@ import qualified Data.List.NonEmpty        as NE
 
 import           Control.Lens              (Getter)
 import           Language.Drasil.Symbol    (Symbol)
+import           Drasil.Database           (HasChunkRefs(..))
+import qualified Data.Set                  as S (union)
 
 -- FIXME: These need to be spaces and not just types.
 
@@ -46,6 +41,7 @@ data Space =
   | Array Space
   | Actor String
   | Function (NE.NonEmpty Primitive) Primitive
+  | Reference Space
   | Void
   deriving (Eq, Show)
 
@@ -84,6 +80,14 @@ data RealInterval a b where
   UpTo    :: (Inclusive, a) -> RealInterval a b                   -- ^ Interval from (-infinity .. x).
   UpFrom  :: (Inclusive, b) -> RealInterval a b                   -- ^ Interval from (x .. infinity).
 
+-- | An interval refers to whatever its bounds refer to. Whether a bound is
+-- inclusive or exclusive is only a marker, not a reference.
+instance (HasChunkRefs a, HasChunkRefs b) => HasChunkRefs (RealInterval a b) where
+  chunkRefs (Bounded (_, lo) (_, hi)) = chunkRefs lo `S.union` chunkRefs hi
+  chunkRefs (UpTo (_, hi))            = chunkRefs hi
+  chunkRefs (UpFrom (_, lo))          = chunkRefs lo
+  {-# INLINABLE chunkRefs #-}
+
 -- | Gets the name of an 'Actor'.
 getActorName :: Space -> String
 getActorName (Actor n) = n
@@ -93,24 +97,26 @@ getActorName _         = error "getActorName called on non-actor space"
 getInnerSpace :: Space -> Space
 getInnerSpace (Vect s) = s
 getInnerSpace (Set s) = s
+getInnerSpace (Reference s) = s
 getInnerSpace _        = error "getInnerSpace called on non-vector space"
 
 -- | Is this Space a basic numeric space?
 isBasicNumSpace :: Space -> Bool
-isBasicNumSpace Integer     = True
-isBasicNumSpace Rational    = True
-isBasicNumSpace Real        = True
-isBasicNumSpace Natural     = True
-isBasicNumSpace Boolean     = False
-isBasicNumSpace Char        = False
-isBasicNumSpace String      = False
-isBasicNumSpace Set {}      = False
-isBasicNumSpace Vect {}     = False
-isBasicNumSpace Matrix {}   = False
-isBasicNumSpace Array {}    = False
-isBasicNumSpace Actor {}    = False
-isBasicNumSpace Function {} = False
-isBasicNumSpace Void        = False
+isBasicNumSpace Integer      = True
+isBasicNumSpace Rational     = True
+isBasicNumSpace Real         = True
+isBasicNumSpace Natural      = True
+isBasicNumSpace Reference {} = False
+isBasicNumSpace Boolean      = False
+isBasicNumSpace Char         = False
+isBasicNumSpace String       = False
+isBasicNumSpace Set {}       = False
+isBasicNumSpace Vect {}      = False
+isBasicNumSpace Matrix {}    = False
+isBasicNumSpace Array {}     = False
+isBasicNumSpace Actor {}     = False
+isBasicNumSpace Function {}  = False
+isBasicNumSpace Void         = False
 
 -- | Assert that a 'Space' is 'Real' or return a formatted error message.
 assertReal :: Space -> (String -> String) -> Either String ()

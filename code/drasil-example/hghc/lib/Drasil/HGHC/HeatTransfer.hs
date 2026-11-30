@@ -3,16 +3,15 @@ module Drasil.HGHC.HeatTransfer (module Drasil.HGHC.HeatTransfer) where --whole 
 import Data.List.NonEmpty (NonEmpty ((:|)))
 import qualified Data.List.NonEmpty as NE
 
+import Drasil.Database (mkUid)
 import Language.Drasil
 import Language.Drasil.ShortHands
 import Theory.Drasil (DataDefinition, ddENoRefs)
 
 import Data.Drasil.Units.Thermodynamics (heatTransferCoef)
 
-{--}
-
 symbols :: [DefinedQuantityDict]
-symbols = NE.toList htOutputs ++ NE.toList htInputs
+symbols = NE.toList htOutputs <> NE.toList htInputs
 
 dataDefs :: [DataDefinition]
 dataDefs = [htTransCladFuelDD, htTransCladCoolDD]
@@ -24,21 +23,21 @@ htVars :: NE.NonEmpty DefinedQuantityDict
 htVars = cladThick :| [coolFilmCond, gapFilmCond, cladCond]
 
 htInputs, htOutputs :: NE.NonEmpty DefinedQuantityDict
-htInputs = NE.map dqdWr htVars
-htOutputs = NE.map dqdWr qDefs
+htInputs = htVars
+htOutputs = dqdWr <$> qDefs
 
 cladThick, coolFilmCond, gapFilmCond, cladCond :: DefinedQuantityDict
-cladThick    = dqdNoUnit (dcc "cladThick"    (cn''' "clad thickness")
-  "the clad thickness")
+cladThick    = quantNoUnit (mkUid "cladThick")    (cn''' "clad thickness")
+  (S "the clad thickness")
   (sub lTau lClad) Real
-coolFilmCond = dqdNoUnit (dcc "coolFilmCond" (cn' "initial coolant film conductance")
-  "the initial coolant film conductance")
+coolFilmCond = quantNoUnit (mkUid "coolFilmCond") (cn' "initial coolant film conductance")
+  (S "the initial coolant film conductance")
   (sub lH lCoolant) Real
-gapFilmCond  = dqdNoUnit (dcc "gapFilmCond"  (cn' "initial gap film conductance")
-  "the initial gap film conductance")
+gapFilmCond  = quantNoUnit (mkUid "gapFilmCond")  (cn' "initial gap film conductance")
+  (S "the initial gap film conductance")
   (sub lH lGap) Real
-cladCond     = dqdNoUnit (dcc "cladCond"     (cnIES "clad conductivity")
-  "the clad conductivity")
+cladCond     = quantNoUnit (mkUid "cladCond")     (cnIES "clad conductivity")
+  (S "the clad conductivity")
   (sub lK lClad) Real
 
 htTransCladCoolEq, htTransCladFuelEq :: Expr
@@ -74,8 +73,8 @@ htTransCladFuelEq = (exactDbl 2 $* sy cladCond $* sy gapFilmCond) $/ (exactDbl 2
 ---
 
 nuclearPhys, fp :: IdeaDict
-nuclearPhys = nc "nuclearPhys" (nounPhraseSP "nuclear physics")
-fp = nc "fp" (cn "FP")
+nuclearPhys = idea' (mkUid "nuclearPhys") (nounPhraseSP "nuclear physics")
+fp = idea' (mkUid "fp") (cn "FP")
 
 lCoolant, lClad, lEffective, lGap :: Symbol
 lCoolant   = label "b"

@@ -385,11 +385,12 @@ delimiterText Asterisk = "*"
 delimiterText Underscore = "_"
 
 escapePlain :: Text -> Text
-escapePlain = T.concatMap escapeChar
-  where
-    escapeChar c
-      | isAscii c && (isPunctuation c || isSymbol c) = "\\" <> T.singleton c
-      | otherwise = T.singleton c
+escapePlain = T.concatMap escapePlainChar
+
+escapePlainChar :: Char -> Text
+escapePlainChar c
+  | isAscii c && (isPunctuation c || isSymbol c) = "\\" <> T.singleton c
+  | otherwise = T.singleton c
 
 escapeDestination :: Text -> Text
 escapeDestination = T.concatMap escapeChar
@@ -425,10 +426,20 @@ protectTrailingWhitespace text = case T.unsnoc text of
   Just (rest, '\t') -> rest <> "&#9;"
   _ -> text
 
-protectLineIndentation :: (Text -> Text) -> Text -> Text
-protectLineIndentation protect text = case T.splitOn "\n" text of
-  first : rest -> T.intercalate "\n" (first : fmap protect rest)
-  [] -> text
+protectHTMLWhitespace :: Text -> Text
+protectHTMLWhitespace =
+  T.intercalate "\n" . protectLines . T.splitOn "\n"
+  where
+    protectLines [] = []
+    protectLines [line] = [line]
+    protectLines (line : next : rest) =
+      beforeBreak : protectLines (afterBreak : rest)
+      where
+        beforeBreak = case T.stripSuffix " " line of
+          Just prefix -> prefix <> "&#32;"
+          Nothing -> line
+
+        afterBreak = protectLeadingWhitespace next
 
 protectTrailingSpaces :: Text -> Text
 protectTrailingSpaces contents =
@@ -442,7 +453,7 @@ protectTrailingSpaces contents =
 renderInlineHTML :: CommonMarkRenderOptions -> HTML.HTMLBody -> Text
 renderInlineHTML opt body = guardOpeningLine rendered
   where
-    rendered = protectLineIndentation protectLeadingWhitespace $ T.replace " \n" "&#32;\n" $ normalizeLineEndings $
+    rendered = protectHTMLWhitespace $ normalizeLineEndings $
       renderHTMLText inlineOptions [protectText body]
     inlineOptions = opt
       {htmlRenderOptions = (htmlRenderOptions opt) {HTML.htmlLayout = HTML.InlineLayout}}
@@ -454,7 +465,7 @@ renderInlineHTML opt body = guardOpeningLine rendered
     -- These characters are already protected by HTML character references.
     escapeChar c
       | c `elem` ("<>&\"'" :: String) = T.singleton c
-      | otherwise = escapePlain (T.singleton c)
+      | otherwise = escapePlainChar c
     guardOpeningLine t =
       let (first, rest) = T.breakOn "\n" t
       in if ">" `T.isSuffixOf` T.stripEnd first && not ("<!--" `T.isPrefixOf` first) && not (T.null rest)

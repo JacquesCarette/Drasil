@@ -12,7 +12,7 @@ where
 
 import Data.Char (GeneralCategory (Space), generalCategory, isAlphaNum, isAscii,
   isPunctuation, isSpace, isSymbol, ord)
-import Data.List (intercalate)
+import Data.List (dropWhileEnd, intercalate)
 import Data.Maybe (listToMaybe, mapMaybe)
 import Data.Text (Text)
 import Data.Text qualified as T
@@ -113,7 +113,7 @@ renderBlock opt (Paragraph contents)
   | otherwise = Just rendered
   where
     rendered = protectStart <$> trimLines (T.splitOn "\n" (renderParagraph opt contents))
-    trimLines = reverse . dropWhile T.null . reverse . dropWhile T.null
+    trimLines = dropWhileEnd T.null . dropWhile T.null
     protectStart original = case T.uncons unindented of
       -- A comment can interrupt a paragraph even when another tag follows it.
       Just ('<', _) | T.isPrefixOf "<!--" unindented -> indentation <> "<span></span>" <> unindented
@@ -203,8 +203,22 @@ renderParagraph opt contents =
   where
     nodes = normalizeInlines contents
     (prefix, afterStart) = leading nodes
-    (suffix, reversedMiddle) = leading (reverse afterStart)
-    middle = reverse reversedMiddle
+    (middle, suffix, _) = foldr trailing ([], [], True) afterStart
+
+    -- Scan from the right; True means we are still in the trailing boundary.
+    -- Once ordinary content is found, preserve all nodes to its left.
+    trailing node (body, breaks, False) =
+      (node : body, breaks, False)
+    trailing node (spaces, breaks, True) = case node of
+      SoftBreak ->
+        (spaces, breaks, True)
+      -- Discard whitespace to the right of this boundary hard break.
+      HardBreak ->
+        ([], "<br />" : breaks, True)
+      Plain{} | paragraphWhitespace node ->
+        (node : spaces, breaks, True)
+      _ ->
+        (node : spaces, breaks, False)
     leading (SoftBreak : remaining) = leading remaining
     leading (HardBreak : remaining) =
       let (breaks, rest) = leading remaining

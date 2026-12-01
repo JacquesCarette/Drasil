@@ -22,12 +22,12 @@ import qualified Data.Drasil.Concepts.Documentation as Doc (physics, variable)
 import Data.Drasil.Concepts.Math (cartesian)
 import Data.Drasil.Concepts.PhysicalProperties (mass)
 import Data.Drasil.Concepts.Physics (gravity,
-  rectilinear, twoD, motion, collision, force)
+  rectilinear, twoD, motion, collision)
 import Data.Drasil.Concepts.Software (program)
 
 import Data.Drasil.Quantities.Math (pi_, piConst)
 import Data.Drasil.Quantities.Physics (acceleration, constAccel, distance,
-  gravitationalAccelConst, iPos, iSpeed, iVel, ixPos, iyPos, ixVel, iyVel,
+  force, gravitationalAccelConst, iPos, iSpeed, iVel, ixPos, iyPos, ixVel, iyVel,
   position, positionVec, scalarPos, time, velocity, xAccel, xConstAccel, xPos,
   xVel, yAccel, yConstAccel, yPos, yVel, speed, scalarAccel, constAccelV)
 
@@ -145,7 +145,7 @@ tMods = [accelerationTM, velocityTM]
 
 conceptChunks :: [ConceptChunk]
 conceptChunks =
-  [mass] <> defs <> [motion, gravity, collision, rectilinear, force]
+  [mass] <> defs <> [motion, gravity, collision, rectilinear]
 
 symbMap :: ChunkDB
 symbMap = withCommonKnowledge projName [] symbols ideaDicts []
@@ -252,7 +252,7 @@ symbols = pi_ : unitalQuants <> [dqdWr gravitationalAccelConst] <>
   [acceleration, constAccel, iPos, iSpeed, iVel, ixPos,
   iyPos, ixVel, iyVel, position, scalarPos, time, velocity, xAccel,
   xConstAccel, xPos, xVel, yAccel, yConstAccel, yPos, yVel, speed, scalarAccel,
-  constAccelV, positionVec, projPos, projSpeed, distance]
+  constAccelV, positionVec, projPos, projSpeed, distance, force]
 
 constants :: [ConstQDef]
 constants = [gravitationalAccelConst, piConst]

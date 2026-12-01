@@ -3,7 +3,7 @@ module Data.Drasil.Concepts.SolidMechanics where
 
 import Drasil.Database (mkUid)
 import Language.Drasil
-import Data.Drasil.Concepts.Physics (force)
+import Data.Drasil.Quantities.Physics (force)
 
 --FIXME: add "shear stress" and "shear strain" when we have adjectives
 --       to make a combined "mobilized shear force" for example

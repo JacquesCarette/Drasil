@@ -10,8 +10,8 @@ import Drasil.System (mkSystemMeta)
 import qualified Data.Drasil.Quantities.Physics as Qs (iSpeed, ixSpeed, iySpeed,
   speed, constAccel, gravitationalAccel, xAccel, yAccel, time, ixPos, iyPos,
   xPos, yPos, ixVel, iyVel, xVel, yVel, scalarPos, iPos, height, acceleration,
-  velocity, position, distance)
-import qualified Data.Drasil.Concepts.Physics as CCs (motion, force,
+  velocity, position, distance, force)
+import qualified Data.Drasil.Concepts.Physics as CCs (motion,
   verticalMotion, gravity)
 
 import Data.Drasil.People (spencerSmith)
@@ -43,13 +43,14 @@ symbMap = withCommonKnowledge projName [] symbols ideaDicts [] conceptChunks [] 
   [] [] [] [] labelledContent
 
 conceptChunks :: [ConceptChunk]
-conceptChunks = defs <> [CCs.motion, CCs.force, CCs.verticalMotion, CCs.gravity]
+conceptChunks = defs <> [CCs.motion, CCs.verticalMotion, CCs.gravity]
 
 symbols :: [DefinedQuantityDict]
 symbols = [horiz_velo, Qs.iSpeed, Qs.ixSpeed, Qs.iySpeed, Qs.speed, Qs.constAccel,
   Qs.gravitationalAccel, Qs.xAccel, Qs.yAccel, Qs.time, Qs.ixPos, Qs.iyPos,
   Qs.xPos, Qs.yPos, Qs.ixVel, Qs.iyVel, Qs.xVel, Qs.yVel, Qs.scalarPos,
-  Qs.iPos, Qs.height, Qs.acceleration, Qs.velocity, Qs.position, Qs.distance]
+  Qs.iPos, Qs.height, Qs.acceleration, Qs.velocity, Qs.position, Qs.distance,
+  Qs.force]
 
 labelledContent :: [LabelledContent]
 labelledContent = equations <> figures

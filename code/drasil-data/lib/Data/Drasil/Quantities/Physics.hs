@@ -8,7 +8,7 @@ import Language.Drasil.ShortHands
 import qualified Language.Drasil.Sentence.Combinators as S
 import Language.Drasil.Chunk.Concept.NamedCombinators (combineNINI, inThe, of_)
 import Data.Drasil.Concepts.Math (axis, cartesian, point, xComp, xDir, yComp, yDir)
-import qualified Data.Drasil.Concepts.Physics as CP (angular, force,
+import qualified Data.Drasil.Concepts.Physics as CP (angular,
   linear, rigidBody, stress)
 import qualified Data.Drasil.Quantities.PhysicalProperties as QPP (mass)
 import Drasil.Database (mkUid)
@@ -28,7 +28,7 @@ strain = cncpt''' (mkUid "strain") (cn' "strain")
    S "between particles in the body relative to a reference length")
   --definition of strain used in SSP, can be made clearer
 cohesion = cncpt''' (mkUid "cohesion") (cn "cohesion")
-  (S "an attractive" +:+ phrase CP.force +:+ S "between adjacent particles that holds the matter together")
+  (S "an attractive" +:+ phrase force +:+ S "between adjacent particles that holds the matter together")
 -- | Collects all physical quantities defined in this file for easy use in Drasil.
 physicscon :: [DefinedQuantityDict]
 physicscon = [acceleration, angularAccel, angularDisplacement, angularVelocity,
@@ -84,7 +84,9 @@ distance               = quant (mkUid "distance") (cn' "distance")
 energy                 = quant (mkUid "energy") (cn "energy")
                            (S "power derived from the utilization of physical or chemical resources")
                            cE Real joule
-force                  = dqd CP.force                  (vec cF)                                    (Vect Real) newton
+force                  = quant (mkUid "force") (cn' "force")
+                           (S "an interaction that tends to produce change in the motion of an object")
+                           (vec cF) (Vect Real) newton
 frequency              = quant (mkUid "frequency") (cn' "frequency")
                            (S "the number of occurrences of a repeating event per unit of time")
                            lF Real hertz
@@ -144,13 +146,13 @@ position               = quant (mkUid "position") (cn' "position")
                            (Concat [vec lP, label "(", lT, label ")"]) Real metre
 positionVec            = quant (mkUid "positionVec") (cn' "position vector")
                            (S "a vector from the origin" `S.ofThe` phrase cartesian +:+ S "defined"
-                              `S.toThe` phrase point +:+ S "where the" +:+ phrase CP.force +:+ S "is applied")
+                              `S.toThe` phrase point +:+ S "where the" +:+ phrase force +:+ S "is applied")
                            (vec lR) Real metre
 potEnergy              = quant (mkUid "potEnergy") (cn "potential energy")
                            (S "measure" `S.the_ofThe` phrase energy +:+ S "held by an object because of its" +:+ phrase position)
                            (cP <> cE) Real joule
 pressure               = quant (mkUid "pressure") (cn' "pressure")
-                           (S "a" +:+ phrase CP.force +:+ S "exerted over an area")
+                           (S "a" +:+ phrase force +:+ S "exerted over an area")
                            lP Real pascal
 speed                  = quant (mkUid "speed") (cn' "speed")
                            (S "magnitude" `S.the_ofThe` phrase velocity +:+ S "vector")

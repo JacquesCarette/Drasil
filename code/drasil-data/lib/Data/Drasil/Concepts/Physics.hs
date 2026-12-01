@@ -17,7 +17,7 @@ import Data.Drasil.Concepts.Education (mechanics)
 physicCon :: [ConceptChunk]
 physicCon = [angular,
   collision, compression, damping, dampingCoeff,
-  elasticity, fbd, force,
+  elasticity, fbd,
   friction, gravity, isotropy,
   joint, linear, mechEnergy,
   rectilinear,
@@ -36,7 +36,7 @@ physicCon' = [oneD, twoD, threeD]
 
 angular,
   collision, compression, damping, dampingCoeff,
-  elasticity, fbd, force, friction, gravity,
+  elasticity, fbd, friction, gravity,
   isotropy, joint,
   linear, mechEnergy,
   rectilinear, rigidBody, shm,
@@ -67,8 +67,6 @@ elasticity = cncpt''' (mkUid "elasticity") (cnIES "elasticity")
 fbd = cncpt''' (mkUid "FBD") (cn' "free body diagram")
   (S ("a graphical illustration used to visualize the applied forces, movements, and resulting " <>
    "reactions on a body in a steady state condition"))
-force = cncpt''' (mkUid "force") (cn' "force")
-  (S "an interaction that tends to produce change in the motion of an object")
 friction = cncpt''' (mkUid "friction") (cn' "friction")
   (S "the force resisting the relative motion of two surfaces")
 gravity = cncpt''' (mkUid "gravity") (cn "gravity")

@@ -2,7 +2,7 @@ module Drasil.Projectile.Lesson.CaseProb (
   caseProbCont, caseProbSecs, figures
 ) where
 
-import qualified Data.Drasil.Concepts.Physics as CP (motion, force,
+import qualified Data.Drasil.Concepts.Physics as CP (motion,
   verticalMotion, gravity)
 import Data.Drasil.Units.Physics (accelU)
 import Data.Drasil.Concepts.Math (component, direction, equation, xDir, yAxis)
@@ -13,7 +13,8 @@ import Drasil.Projectile.Lesson.Figures (figCSandA)
 import Drasil.Projectile.Lesson.Example (horiz_velo)
 import Data.Drasil.Quantities.Physics (iSpeed, ixSpeed, iySpeed, speed,
   constAccel, gravitationalAccel, xAccel, yAccel, time,
-  ixPos, iyPos, xPos, yPos, ixVel, iyVel, xVel, yVel, acceleration, velocity, position)
+  ixPos, iyPos, xPos, yPos, ixVel, iyVel, xVel, yVel, acceleration, velocity,
+  position, force)
 import Data.Drasil.Concepts.Documentation (coordinate, procedure)
 import Language.Drasil
 import Language.Drasil.Document
@@ -114,7 +115,7 @@ motionContextP1
        S "The path" `S.is` S "defined in the", P lX `sDash` P lY, S "plane such that the initial",
          phrase velocity, S "is", eS (sy iSpeed) :+: S ", having components",
          eS (sy ixSpeed) `S.and_` eS (sy iySpeed),
-       S "When air resistance is neglected, the only", phrase CP.force, S "acting on the",
+       S "When air resistance is neglected, the only", phrase force, S "acting on the",
          phrase projectile, S"is its weight" `sC` S "which causes the", phrase projectile,
          S "to have a *constant downward acceleration* of approximately",
          eS (sy constAccel $= sy gravitationalAccel $= dbl 9.81), Sy (usymb accelU) `S.or_`

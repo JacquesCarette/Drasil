@@ -22,7 +22,8 @@ import Drasil.Website.Example (exampleSec, exampleRefs, allExampleProjNames)
 import Drasil.Website.Documentation (docsSec, docRefs)
 import Drasil.Website.Analysis (analysisSec, analysisRefs, graphsTable, dependencyGraph)
 import Drasil.Website.GettingStarted (gettingStartedSec)
-import Data.Drasil.Concepts.Physics (pendulum, motion, rigidBody, force, gravity)
+import Data.Drasil.Concepts.Physics (pendulum, motion, rigidBody, gravity)
+import Data.Drasil.Quantities.Physics (force)
 import Drasil.GlassBR.Concepts (glaSlab, glass, blast)
 import Data.Drasil.Concepts.Thermodynamics (heatTrans)
 import Drasil.SWHS.Concepts (sWHT, water, phsChgMtrl)
@@ -110,10 +111,10 @@ cis = [phsChgMtrl]
 conceptChunks :: [ConceptChunk]
 conceptChunks = [pendulum, motion, rigidBody, blast, heatTrans, sWHT, water,
   pidC, target, projectile, crtSlpSrf, shearForce, normForce, slpSrf, fsConcept,
-  gravity, force, mobShear, shearRes]
+  gravity, mobShear, shearRes]
 
 symbMap :: ChunkDB
-symbMap = withCommonKnowledge projName [] [] ideaDicts cis conceptChunks [] [] [] [] [] [] [] []
+symbMap = withCommonKnowledge projName [] [force] ideaDicts cis conceptChunks [] [] [] [] [] [] [] []
 
 -- | Holds all references and links used in the website.
 allRefs :: FolderLocation -> [Reference]

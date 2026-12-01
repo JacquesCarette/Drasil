@@ -18,7 +18,6 @@ import Drasil.GlassBR.DataDefs (aGrtrThanB, arRef, calofDemand, glaTyFac,
 import Drasil.GlassBR.LabelledContent (dimlessloadVsARFig)
 import Drasil.GlassBR.Goals (willBreakGS)
 import Drasil.GlassBR.References (astm2009, beasonEtAl1998)
-import Drasil.GlassBR.Concepts (demandq)
 import Drasil.GlassBR.Unitals
 
 iMods :: [InstanceModel]
@@ -40,7 +39,7 @@ probConstraint = Bounded (Inc, exactDbl 0) (Inc, exactDbl 1)
 risk :: InstanceModel
 risk = imNoDeriv (equationalModelN (riskFun ^. term) riskQD)
   (qwUC modElas : qwUC loadDF : qwUC stressDistFac :
-    map qwUC [sflawParamK, sflawParamM, minThick] ++ abInputConstraints)
+    fmap qwUC [sflawParamK, sflawParamM, minThick] <> abInputConstraints)
     riskFun [] [dRef astm2009, dRefInfo beasonEtAl1998 $ Equation [4, 5],
     dRefInfo campidelli $ Equation [14]] "riskFun" [aGrtrThanB, hRef, ldfRef, jRef]
 
@@ -54,7 +53,7 @@ riskQD = mkQuantDef riskFun ((sy sflawParamK $/
 
 strDisFac :: InstanceModel
 strDisFac = imNoDeriv (equationalModelN (stressDistFac ^. term) strDisFacQD)
-  (qwC aspectRatio aspectRatioConstraint : [qwUC dimlessLoad]) (dqdWr stressDistFac)
+  (qwC aspectRatio aspectRatioConstraint : [qwUC dimlessLoad]) stressDistFac
   [Bounded (Inc, sy stressDistFacMin) (Inc, sy stressDistFacMax)]
   [dRef astm2009] "stressDistFac"
   [interpolating stressDistFac dimlessloadVsARFig, arRef, qHtRef]
@@ -116,8 +115,8 @@ tolPreQD = mkQuantDef tolLoad tolPreEq
 
 tolStrDisFac :: InstanceModel
 tolStrDisFac = imNoDeriv (equationalModelN (sdfTol ^. term) tolStrDisFacQD)
-  ((loadDF, Nothing) : qwC pbTol probConstraint : qwUC modElas : abInputConstraints ++
-    map qwUC [sflawParamM, sflawParamK, minThick]) sdfTol []
+  ((loadDF, Nothing) : qwC pbTol probConstraint : qwUC modElas : abInputConstraints <>
+    fmap qwUC [sflawParamM, sflawParamK, minThick]) sdfTol []
   [dRef astm2009] "sdfTol" [pbTolUsr, aGrtrThanB, stdVals [sflawParamM,
       sflawParamK, modElas], hRef, ldfRef]
 
@@ -131,7 +130,7 @@ tolStrDisFacQD = mkQuantDef sdfTol $ ln (ln (recip_ (exactDbl 1 $- sy pbTol))
 
 probOfBreak :: InstanceModel
 probOfBreak = imNoDeriv (equationalModelN (probBr ^. term) probOfBreakQD)
-  [qwUC $ risk ^. output] (dqdWr probBr) [probConstraint] (map dRef [astm2009, beasonEtAl1998]) "probOfBreak"
+  [qwUC $ risk ^. output] probBr [probConstraint] (dRef <$> [astm2009, beasonEtAl1998]) "probOfBreak"
   [riskRef]
 
 probOfBreakQD :: SimpleQDef
@@ -187,7 +186,7 @@ pbTolUsr :: Sentence
 pbTolUsr = ch pbTol `S.is` S "entered by the" +:+. phrase user
 
 qRef :: Sentence
-qRef = ch demand `S.isThe` (demandq ^. defn) `sC` S "as given in" +:+. refS calofDemand
+qRef = ch demand `S.isThe` (demand ^. defn) `sC` S "as given in" +:+. refS calofDemand
 
 lrIsSafeDesc :: Sentence
 lrIsSafeDesc = iModDesc isSafeLR

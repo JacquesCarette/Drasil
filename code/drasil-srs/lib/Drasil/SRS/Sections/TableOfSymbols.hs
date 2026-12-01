@@ -1,5 +1,5 @@
 -- | Standard code to make a table of symbols.
-module Drasil.SRS.Sections.TableOfSymbols (table, symbTableRef, tsymb, tsymb', tsymb'', tsIntro) where
+module Drasil.SRS.Sections.TableOfSymbols (table, symbTableRef, tsymb, tsymb', tsymb'', tsContents) where
 
 -- Generic Haskell
 import Data.List (nub, (\\))
@@ -17,9 +17,9 @@ import Drasil.Metadata.Documentation (symbol_, description, tOfSymb)
 import Drasil.Metadata.Concepts.Math (unit_)
 
 -- other docLang
-import Drasil.SRS.Sections.ReferenceMaterial(emptySectSentPlu)
 import Drasil.SRS.DocumentLanguage.Units (toSentence) -- suspicious
 import Drasil.SRS.DocumentLanguage.Core (Literature(..), TConvention(..), TSIntro(..), LFunc(..), RefTab(..))
+import Drasil.SRS.Sections.ReferenceMaterial (refSecContents)
 
 --Removed SymbolForm Constraint
 -- | Table of Symbols creation function. Takes in a 'Stage', 'Symbol's, and something that turns
@@ -33,18 +33,18 @@ table st ls f
     | otherwise = error errorMessage
     where
         filteredChunks = filter (`hasStageSymbol` st) ls
-        symbolsCol     = map (`symbol` st) filteredChunks
-        uidCol         = map (view uid)    filteredChunks
+        symbolsCol     = (`symbol` st) <$> filteredChunks
+        uidCol         = view uid <$> filteredChunks
         symUidPair     = zip symbolsCol uidCol
         symDuplicates  = nub (symbolsCol \\ nub symbolsCol)
         noDuplicate    = null symDuplicates
         -- If there are duplicates then the following will extract the UID's of duplicates symbols
         extractPairs symb = filter (\x -> fst x == symb) symUidPair
-        extractUid  = map snd
+        extractUid  = fmap snd
         extractUidFromPairs = text . show . extractUid . extractPairs
-        errSymUidDuplicates = vcat $ map (\symb ->
-          extractUidFromPairs symb <+> text "all have the same symbol") symDuplicates
-        errorMessage = "Same symbols for different quantities found: " ++ render errSymUidDuplicates
+        errSymUidDuplicates = vcat $ (\symb ->
+          extractUidFromPairs symb <+> text "all have the same symbol") <$> symDuplicates
+        errorMessage = "Same symbols for different quantities found: " <> render errSymUidDuplicates
 
 -- | Makes a reference to the Table of Symbols.
 symbTableRef :: Reference
@@ -63,26 +63,25 @@ tsymb' = TSymb' Defn
 tsymb'' :: [TSIntro] -> LFunc -> RefTab
 tsymb'' intro lfunc = TSymb' lfunc intro
 
--- | Table of symbols introduction builder. Used by 'mkRefSec'.
-tsIntro :: [TSIntro] -> Contents
-tsIntro [] = mkParagraph $ emptySectSentPlu [symbol_]
-tsIntro x = mkParagraph $ foldr ((+:+) . tsI) EmptyS x
-
--- | Table of symbols intro writer. Translates a 'TSIntro' to a list in a 'Sentence'.
-tsI :: TSIntro -> Sentence
-tsI (TypogConvention ts) = typogConvention ts
-tsI SymbOrder = S "The symbols are listed in alphabetical order."
-tsI (SymbConvention ls) = symbConvention ls
-tsI TSPurpose = S "The symbols used in this document are summarized in the" +:+
-  namedRef symbTableRef (titleize' tOfSymb) +:+. S "along with their units"
-tsI VectorUnits = S "For vector quantities, the units shown are for each component of the vector."
+-- | Table of symbols section contents. Takes the introduction, then the table
+-- it introduces. Used by 'mkRefSec'.
+tsContents :: [TSIntro] -> LabelledContent -> [Contents]
+tsContents x tbl = refSecContents [symbol_] tsI x tbl
+  where
+    tsI :: TSIntro -> Sentence
+    tsI (TypogConvention ts) = typogConvention ts
+    tsI SymbOrder = S "The symbols are listed in alphabetical order."
+    tsI (SymbConvention ls) = symbConvention ls
+    tsI TSPurpose = S "The symbols used in this document are summarized in the" +:+
+      namedRef tbl (titleize' tOfSymb) +:+. S "along with their units"
+    tsI VectorUnits = S "For vector quantities, the units shown are for each component of the vector."
 
 -- | Typographic convention writer. Translates a list of typographic conventions ('TConvention's)
 -- to a 'Sentence'.
 typogConvention :: [TConvention] -> Sentence
 typogConvention [] = error "No arguments given for typographic conventions"
-typogConvention ts = S "Throughout the document," +:+. foldlList Comma List (map tcon ts)
-  where tcon (Vector emph) = S ("symbols in " ++ show emph ++
+typogConvention ts = S "Throughout the document," +:+. foldlList Comma List (tcon <$> ts)
+  where tcon (Vector emph) = S ("symbols in " <> show emph <>
                                 " will represent vectors, and scalars otherwise")
         tcon (Verb s) = s
 
@@ -90,7 +89,7 @@ typogConvention ts = S "Throughout the document," +:+. foldlList Comma List (map
 symbConvention :: [Literature] -> Sentence
 symbConvention [] = error "Attempting to reference no literature for SymbConvention"
 symbConvention scs = S "The choice of symbols was made to be consistent with the" +:+.
-                      makeSentence (map scon scs)
+                      makeSentence (scon <$> scs)
   where makeSentence [x,y] = x +:+ S "and with" +:+ y
         makeSentence xs    = foldlList Comma List xs
         scon (Lit x)       = phrase x +:+ S "literature"

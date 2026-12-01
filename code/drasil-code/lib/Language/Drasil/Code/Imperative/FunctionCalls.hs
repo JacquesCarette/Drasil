@@ -25,7 +25,7 @@ import Language.Drasil.Chunk.CodeDefinition (CodeDefinition)
 import Language.Drasil.Mod (Name)
 import Language.Drasil.Choices (InternalConcept(..))
 
-import Drasil.GOOL (SValue, MS, VS, TypeSym(..), OOTypeSym, ScopeSym, ValueSym,
+import Drasil.GOOL (MS, VS, TypeSym(..), OOTypeSym, ScopeSym, ValueSym,
   OOVariableSym, VariableValue(..), ValueStatement(valStmt), DeclStatement(..),
   convType, convTypeOO, FuncAppStatement, TypeElim, VariableSym,
   VariableElim, Argument, Set, ValueExpression, Comparison, BooleanExpression,
@@ -38,30 +38,30 @@ import Drasil.GProc (NativeVector, Reference, NumericExpression)
 -- inputs, then the function for checking input constraints.
 genAllInputCalls
   ::
-    ( ValueSym r typ
-    , Argument r
-    , Literal r typ
-    , MathConstant r
+    ( ValueSym r val typ
+    , Argument r val
+    , Literal r val typ
+    , MathConstant r val
     , TypeSym r typ
     , OOTypeSym r typ
-    , VariableSym r typ
-    , OOVariableSym r typ
-    , VariableValue r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , SelfSym r
-    , InternalValueExp r typ
-    , OOValueExpression r typ
-    , List r
-    , Reference r
-    , Set r
-    , ValueStatement r stmt
-    , FuncAppStatement r stmt
-    , OOFuncAppStatement r stmt
+    , VariableSym r var typ
+    , OOVariableSym r var val typ
+    , VariableValue r var val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , SelfSym r var
+    , InternalValueExp r var val typ
+    , OOValueExpression r var val typ
+    , List r val
+    , Reference r val
+    , Set r val
+    , ValueStatement r stmt val
+    , FuncAppStatement r stmt var val
+    , OOFuncAppStatement r stmt var val
     , TypeElim r typ
-    , VariableElim r typ
+    , VariableElim r var typ
     )
   => GenState [MS (r stmt)]
 genAllInputCalls = do
@@ -75,13 +75,13 @@ genInputCall
   ::
     ( TypeSym r typ
     , OOTypeSym r typ
-    , VariableSym r typ
-    , OOVariableSym r typ
-    , VariableValue r
-    , SelfSym r
-    , FuncAppStatement r stmt
-    , OOFuncAppStatement r stmt
-    , VariableElim r typ
+    , VariableSym r var typ
+    , OOVariableSym r var val typ
+    , VariableValue r var val
+    , SelfSym r var
+    , FuncAppStatement r stmt var val
+    , OOFuncAppStatement r stmt var val
+    , VariableElim r var typ
     )
   => GenState (Maybe (MS (r stmt)))
 genInputCall = do
@@ -93,13 +93,13 @@ genDerivedCall
   ::
     ( TypeSym r typ
     , OOTypeSym r typ
-    , VariableSym r typ
-    , OOVariableSym r typ
-    , VariableValue r
-    , SelfSym r
-    , FuncAppStatement r stmt
-    , OOFuncAppStatement r stmt
-    , VariableElim r typ
+    , VariableSym r var typ
+    , OOVariableSym r var val typ
+    , VariableValue r var val
+    , SelfSym r var
+    , FuncAppStatement r stmt var val
+    , OOFuncAppStatement r stmt var val
+    , VariableElim r var typ
     )
   => GenState (Maybe (MS (r stmt)))
 genDerivedCall = do
@@ -109,62 +109,62 @@ genDerivedCall = do
 -- | Generates a call to the function for checking constraints on the input.
 genConstraintCall
   ::
-    ( ValueSym r typ
-    , Argument r
-    , Literal r typ
-    , MathConstant r
+    ( ValueSym r val typ
+    , Argument r val
+    , Literal r val typ
+    , MathConstant r val
     , TypeSym r typ
     , OOTypeSym r typ
-    , VariableSym r typ
-    , OOVariableSym r typ
-    , VariableValue r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , SelfSym r
-    , InternalValueExp r typ
-    , OOValueExpression r typ
-    , List r
-    , Reference r
-    , Set r
-    , ValueStatement r stmt
+    , VariableSym r var typ
+    , OOVariableSym r var val typ
+    , VariableValue r var val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , SelfSym r var
+    , InternalValueExp r var val typ
+    , OOValueExpression r var val typ
+    , List r val
+    , Reference r val
+    , Set r val
+    , ValueStatement r stmt val
     , TypeElim r typ
-    , VariableElim r typ
+    , VariableElim r var typ
     )
   => GenState (Maybe (MS (r stmt)))
 genConstraintCall = do
   icName <- genICName InputConstraintsFn
   val <- genFuncCall icName void getConstraintParams
-  pure $ fmap valStmt val
+  pure $ valStmt <$> val
 
 -- | Generates a call to a calculation function, given the 'CodeDefinition' for the
 -- value being calculated.
 genCalcCall
   ::
-    ( ValueSym r typ
-    , Argument r
-    , Literal r typ
-    , MathConstant r
+    ( ValueSym r val typ
+    , Argument r val
+    , Literal r val typ
+    , MathConstant r val
     , TypeSym r typ
     , OOTypeSym r typ
-    , VariableSym r typ
-    , OOVariableSym r typ
-    , ScopeSym r
-    , VariableValue r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , SelfSym r
-    , InternalValueExp r typ
-    , OOValueExpression r typ
-    , List r
-    , Reference r
-    , Set r
-    , DeclStatement r stmt bod
+    , VariableSym r var typ
+    , OOVariableSym r var val typ
+    , ScopeSym r scope
+    , VariableValue r var val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , SelfSym r var
+    , InternalValueExp r var val typ
+    , OOValueExpression r var val typ
+    , List r val
+    , Reference r val
+    , Set r val
+    , DeclStatement r bod stmt var scope val
     , TypeElim r typ
-    , VariableElim r typ
+    , VariableElim r var typ
     )
   => CodeDefinition -> GenState (Maybe (MS (r stmt)))
 genCalcCall c = do
@@ -173,70 +173,70 @@ genCalcCall c = do
   t <- codeType c
   val <- genFuncCall (codeName c) (convTypeOO t) (getCalcParams c)
   v <- mkVar (quantvar c)
-  pure $ fmap (varDecDef v scp) val
+  pure $ varDecDef v scp <$> val
 
 -- | Generates a call to the function for printing outputs.
 genOutputCall
   ::
-    ( ValueSym r typ
-    , Argument r
-    , Literal r typ
-    , MathConstant r
+    ( ValueSym r val typ
+    , Argument r val
+    , Literal r val typ
+    , MathConstant r val
     , TypeSym r typ
     , OOTypeSym r typ
-    , VariableSym r typ
-    , OOVariableSym r typ
-    , VariableValue r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , SelfSym r
-    , InternalValueExp r typ
-    , OOValueExpression r typ
-    , List r
-    , Reference r
-    , Set r
-    , ValueStatement r stmt
+    , VariableSym r var typ
+    , OOVariableSym r var val typ
+    , VariableValue r var val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , SelfSym r var
+    , InternalValueExp r var val typ
+    , OOValueExpression r var val typ
+    , List r val
+    , Reference r val
+    , Set r val
+    , ValueStatement r stmt val
     , TypeElim r typ
-    , VariableElim r typ
+    , VariableElim r var typ
     )
   => GenState (Maybe (MS (r stmt)))
 genOutputCall = do
   woName <- genICName WriteOutput
   val <- genFuncCall woName void getOutputParams
-  pure $ fmap valStmt val
+  pure $ valStmt <$> val
 
 -- | Generates a function call given the name, return type, and arguments to
 -- the function.
 genFuncCall
   ::
-    ( ValueSym r typ
-    , Argument r
-    , Literal r typ
-    , MathConstant r
+    ( ValueSym r val typ
+    , Argument r val
+    , Literal r val typ
+    , MathConstant r val
     , TypeSym r typ
     , OOTypeSym r typ
-    , VariableSym r typ
-    , OOVariableSym r typ
-    , VariableValue r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , SelfSym r
-    , InternalValueExp r typ
-    , OOValueExpression r typ
-    , List r
-    , Reference r
-    , Set r
+    , VariableSym r var typ
+    , OOVariableSym r var val typ
+    , VariableValue r var val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , SelfSym r var
+    , InternalValueExp r var val typ
+    , OOValueExpression r var val typ
+    , List r val
+    , Reference r val
+    , Set r val
     , TypeElim r typ
-    , VariableElim r typ
+    , VariableElim r var typ
     )
   => Name
   -> VS (r typ)
   -> GenState [CodeVarChunk]
-  -> GenState (Maybe (SValue r))
+  -> GenState (Maybe (VS (r val)))
 genFuncCall n t funcPs = do
   mm <- genCall n
   let genFuncCall' Nothing = pure Nothing
@@ -253,13 +253,13 @@ genInOutCall
   ::
     ( TypeSym r typ
     , OOTypeSym r typ
-    , VariableSym r typ
-    , OOVariableSym r typ
-    , VariableValue r
-    , SelfSym r
-    , FuncAppStatement r stmt
-    , OOFuncAppStatement r stmt
-    , VariableElim r typ
+    , VariableSym r var typ
+    , OOVariableSym r var val typ
+    , VariableValue r var val
+    , SelfSym r var
+    , FuncAppStatement r stmt var val
+    , OOFuncAppStatement r stmt var val
+    , VariableElim r var typ
     )
   => Name
   -> GenState [CodeVarChunk]
@@ -274,7 +274,7 @@ genInOutCall n inFunc outFunc = do
         ins <- mapM mkVar (ins' \\ outs')
         outs <- mapM mkVar (outs' \\ ins')
         both <- mapM mkVar (ins' `intersect` outs')
-        stmt <- fAppInOut m n (map valueOf ins) outs both
+        stmt <- fAppInOut m n (valueOf <$> ins) outs both
         pure $ Just stmt
   genInOutCall' mm
 
@@ -292,7 +292,7 @@ genCall n = do
       genCallExported m = pure m
       genCallInClass Nothing = pure Nothing
       genCallInClass (Just c) = if c == currc then pure $ Map.lookup c (eMap
-        g) <|> error (c ++ " class missing from export map")
+        g) <|> error (c <> " class missing from export map")
         else pure Nothing
   genCallExported $ Map.lookup n (eMap g)
 
@@ -304,22 +304,22 @@ genCall n = do
 genAllInputCallsProc
   ::
     ( TypeSym r typ
-    , ValueSym r typ
-    , Literal r typ
-    , MathConstant r
-    , VariableSym r typ
-    , VariableValue r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , NativeVector r typ
-    , FuncAppStatement r stmt
-    , Argument r
-    , List r
-    , Reference r
-    , Set r
-    , ValueStatement r stmt
+    , ValueSym r val typ
+    , Literal r val typ
+    , MathConstant r val
+    , VariableSym r var typ
+    , VariableValue r var val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , NativeVector r val typ
+    , FuncAppStatement r stmt var val
+    , Argument r val
+    , List r val
+    , Reference r val
+    , Set r val
+    , ValueStatement r stmt val
     , TypeElim r typ
     )
   => GenState [MS (r stmt)]
@@ -331,7 +331,12 @@ genAllInputCallsProc = do
 
 -- | Generates a call to the function for reading inputs from a file.
 genInputCallProc
-  :: (FuncAppStatement r stmt, TypeSym r typ, VariableSym r typ, VariableValue r)
+  ::
+    ( FuncAppStatement r stmt var val
+    , TypeSym r typ
+    , VariableSym r var typ
+    , VariableValue r var val
+    )
   => GenState (Maybe (MS (r stmt)))
 genInputCallProc = do
   giName <- genICName GetInput
@@ -339,7 +344,12 @@ genInputCallProc = do
 
 -- | Generates a call to the function for calculating derived inputs.
 genDerivedCallProc
-  :: (FuncAppStatement r stmt, TypeSym r typ, VariableSym r typ, VariableValue r)
+  ::
+    ( FuncAppStatement r stmt var val
+    , TypeSym r typ
+    , VariableSym r var typ
+    , VariableValue r var val
+    )
   => GenState (Maybe (MS (r stmt)))
 genDerivedCallProc = do
   dvName <- genICName DerivedValuesFn
@@ -349,50 +359,50 @@ genDerivedCallProc = do
 genConstraintCallProc
   ::
     ( TypeSym r typ
-    , ValueSym r typ
-    , Literal r typ
-    , MathConstant r
-    , VariableSym r typ
-    , VariableValue r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , NativeVector r typ
-    , Argument r
-    , List r
-    , Reference r
-    , Set r
-    , ValueStatement r stmt
+    , ValueSym r val typ
+    , Literal r val typ
+    , MathConstant r val
+    , VariableSym r var typ
+    , VariableValue r var val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , NativeVector r val typ
+    , Argument r val
+    , List r val
+    , Reference r val
+    , Set r val
+    , ValueStatement r stmt val
     , TypeElim r typ
     )
   => GenState (Maybe (MS (r stmt)))
 genConstraintCallProc = do
   icName <- genICName InputConstraintsFn
   val <- genFuncCallProc icName void getConstraintParams
-  pure $ fmap valStmt val
+  pure $ valStmt <$> val
 
 -- | Generates a call to a calculation function, given the 'CodeDefinition' for the
 -- value being calculated.
 genCalcCallProc
   ::
     ( TypeSym r typ
-    , ValueSym r typ
-    , Literal r typ
-    , MathConstant r
-    , VariableValue r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , VariableSym r typ
-    , ScopeSym r
-    , ValueExpression r typ
-    , DeclStatement r stmt bod
-    , Argument r
-    , List r
-    , NativeVector r typ
-    , Reference r
-    , Set r
+    , ValueSym r val typ
+    , Literal r val typ
+    , MathConstant r val
+    , VariableValue r var val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , VariableSym r var typ
+    , ScopeSym r scope
+    , ValueExpression r var val binder typ
+    , DeclStatement r bod stmt var scope val
+    , Argument r val
+    , List r val
+    , NativeVector r val typ
+    , Reference r val
+    , Set r val
     , TypeElim r typ
     )
   => CodeDefinition -> GenState (Maybe (MS (r stmt)))
@@ -402,60 +412,60 @@ genCalcCallProc c = do
   t <- codeType c
   val <- genFuncCallProc (codeName c) (convType t) (getCalcParams c)
   v <- mkVarProc (quantvar c)
-  pure $ fmap ((`varDecDef` scp) v) val
+  pure $ (`varDecDef` scp) v <$> val
 
 -- | Generates a call to the function for printing outputs.
 genOutputCallProc
   ::
     ( TypeSym r typ
-    , ValueSym r typ
-    , Literal r typ
-    , MathConstant r
-    , VariableSym r typ
-    , VariableValue r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , Argument r
-    , List r
-    , NativeVector r typ
-    , Reference r
-    , Set r
-    , ValueStatement r stmt
+    , ValueSym r val typ
+    , Literal r val typ
+    , MathConstant r val
+    , VariableSym r var typ
+    , VariableValue r var val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , Argument r val
+    , List r val
+    , NativeVector r val typ
+    , Reference r val
+    , Set r val
+    , ValueStatement r stmt val
     , TypeElim r typ
     )
   => GenState (Maybe (MS (r stmt)))
 genOutputCallProc = do
   woName <- genICName WriteOutput
   val <- genFuncCallProc woName void getOutputParams
-  pure $ fmap valStmt val
+  pure $ valStmt <$> val
 
 -- | Generates a function call given the name, return type, and arguments to
 -- the function.
 genFuncCallProc
   ::
     ( TypeSym r typ
-    , ValueSym r typ
-    , Literal r typ
-    , MathConstant r
-    , VariableSym r typ
-    , VariableValue r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , Argument r
-    , List r
-    , NativeVector r typ
-    , Reference r
-    , Set r
+    , ValueSym r val typ
+    , Literal r val typ
+    , MathConstant r val
+    , VariableSym r var typ
+    , VariableValue r var val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , Argument r val
+    , List r val
+    , NativeVector r val typ
+    , Reference r val
+    , Set r val
     , TypeElim r typ
     )
   => Name
   -> VS (r typ)
   -> GenState [CodeVarChunk]
-  -> GenState (Maybe (SValue r))
+  -> GenState (Maybe (VS (r val)))
 genFuncCallProc n t funcPs = do
   mm <- genCall n
   let genFuncCall' Nothing = pure Nothing
@@ -469,7 +479,12 @@ genFuncCallProc n t funcPs = do
 -- | Generates a function call given the name, inputs, and outputs for the
 -- function.
 genInOutCallProc
-  :: (FuncAppStatement r stmt, TypeSym r typ, VariableSym r typ, VariableValue r)
+  ::
+    ( FuncAppStatement r stmt var val
+    , TypeSym r typ
+    , VariableSym r var typ
+    , VariableValue r var val
+    )
   => Name
   -> GenState [CodeVarChunk]
   -> GenState [CodeVarChunk]
@@ -483,6 +498,6 @@ genInOutCallProc n inFunc outFunc = do
         ins <- mapM mkVarProc (ins' \\ outs')
         outs <- mapM mkVarProc (outs' \\ ins')
         both <- mapM mkVarProc (ins' `intersect` outs')
-        stmt <- fAppInOutProc m n (map valueOf ins) outs both
+        stmt <- fAppInOutProc m n (valueOf <$> ins) outs both
         pure $ Just stmt
   genInOutCall' mm

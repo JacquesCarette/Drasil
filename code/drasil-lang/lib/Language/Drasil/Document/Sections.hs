@@ -2,7 +2,7 @@
 -- | Document Description Language.
 module Language.Drasil.Document.Sections (
   section, fig, figNoCap, figWithWidth, figNoCapWithWidth, Section(..),
-  SecCons(..) , llcc, llccFig, llccTab, llccEqn, llccFig', llccTab', llccEqn',
+  llcc, llccFig, llccTab, llccEqn, llccFig', llccTab', llccEqn',
   ulcc, Document(..), mkParagraph, mkFig, mkRawLC, ShowTableOfContents(..),
   checkToC, makeTabRef, makeFigRef, makeSecRef, makeEqnRef, makeURI,
   makeTabRef', makeFigRef', makeSecRef', makeEqnRef', makeURI'
@@ -24,13 +24,8 @@ import Language.Drasil.Sentence (Sentence(..))
 
 -- * Section Types
 
--- | Section Contents are split into subsections or contents, where contents
--- are standard layout objects (see 'Contents').
-data SecCons = Sub Section
-             | Con Contents
-
--- | Sections have a title ('Sentence'), a list of contents ('SecCons')
--- and a shortname ('Reference').
+-- | Sections have a title ('Sentence'), introductory contents ('Contents'),
+-- a list of subsections ('Section') and a shortname ('Reference').
 data Section = Section
              { tle  :: Title
              , prelimCont :: [Contents]
@@ -43,9 +38,11 @@ makeLenses ''Section
 instance HasUID        Section where uid = lab . uid
 
 instance HasChunkRefs Section where
-  chunkRefs sec = Set.unions
-    [ chunkRefs (tle sec)
-    , chunkRefs (sec ^. lab)
+  chunkRefs (Section ttl intro subs reference) = Set.unions
+    [ chunkRefs ttl
+    , chunkRefs intro
+    , chunkRefs subs
+    , chunkRefs reference
     ]
   {-# INLINABLE chunkRefs #-}
 -- | 'Section's are equal if 'UID's are equal.
@@ -92,27 +89,27 @@ llcc u lbl sn = LblC u (Reference u lbl sn)
 
 -- | Helper for creating labelled content with a figure reference.
 llccFig :: String -> RawContent -> LabelledContent
-llccFig rs = llcc (docUid rs) (RP (prepend "Fig") ("Figure:" ++ rs)) (shortname' (S rs))
+llccFig rs = llcc (docUid rs) (RP (prepend "Fig") ("Figure:" <> rs)) (shortname' (S rs))
 
 -- | Helper for creating labelled content with a table reference.
 llccTab :: String -> RawContent -> LabelledContent
-llccTab rs = llcc (docUid rs) (RP (prepend "Tab") ("Table:" ++ rs)) (shortname' (S rs))
+llccTab rs = llcc (docUid rs) (RP (prepend "Tab") ("Table:" <> rs)) (shortname' (S rs))
 
 -- | Helper for creating labelled content with an equation reference.
 llccEqn :: String -> RawContent -> LabelledContent
-llccEqn rs = llcc (docUid rs) (RP (prepend "Eqn") ("Equation:" ++ rs)) (shortname' (S rs))
+llccEqn rs = llcc (docUid rs) (RP (prepend "Eqn") ("Equation:" <> rs)) (shortname' (S rs))
 
 -- | Helper for creating labelled content with a UID-based figure reference.
 llccFig' :: UID -> RawContent -> LabelledContent
-llccFig' rs = llcc (docNs rs) (RP (prepend "Fig") ("Figure:" ++ show rs)) (shortname' (S $ show rs))
+llccFig' rs = llcc (docNs rs) (RP (prepend "Fig") ("Figure:" <> show rs)) (shortname' (S $ show rs))
 
 -- | Helper for creating labelled content with a UID-based table reference.
 llccTab' :: UID -> RawContent -> LabelledContent
-llccTab' rs = llcc (docNs rs) (RP (prepend "Tab") ("Table:" ++ show rs)) (shortname' (S $ show rs))
+llccTab' rs = llcc (docNs rs) (RP (prepend "Tab") ("Table:" <> show rs)) (shortname' (S $ show rs))
 
 -- | Helper for creating labelled content with a UID-based equation reference.
 llccEqn' :: UID -> RawContent -> LabelledContent
-llccEqn' rs = llcc (docNs rs) (RP (prepend "Eqn") ("Equation:" ++ show rs)) (shortname' (S $ show rs))
+llccEqn' rs = llcc (docNs rs) (RP (prepend "Eqn") ("Equation:" <> show rs)) (shortname' (S $ show rs))
 
 -- | Smart constructor for unlabelled content chunks (no 'Reference').
 ulcc :: RawContent -> UnlabelledContent
@@ -174,20 +171,20 @@ docUid = docNs . mkUid
 
 -- | Create a reference for a table. Takes in the name of a table (which will also be used for its shortname).
 makeTabRef :: String -> Reference
-makeTabRef rs = Reference (docUid rs) (RP (prepend "Tab") ("Table:" ++ rs)) (shortname' (S rs))
+makeTabRef rs = Reference (docUid rs) (RP (prepend "Tab") ("Table:" <> rs)) (shortname' (S rs))
 
 -- | Create a reference for a figure. Takes in the name of a figure (which will also be used for its shortname).
 makeFigRef :: String -> Reference
-makeFigRef rs = Reference (docUid rs) (RP (prepend "Fig") ("Figure:" ++ rs)) (shortname' (S rs))
+makeFigRef rs = Reference (docUid rs) (RP (prepend "Fig") ("Figure:" <> rs)) (shortname' (S rs))
 
 -- | Create a reference for a section. Takes in the name of a section and a shortname for the section.
 makeSecRef :: String -> Sentence -> Reference
-makeSecRef r s = Reference (mkUid $ r ++ "Label") (RP (prepend "Sec") ("Sec:" ++ r))
+makeSecRef r s = Reference (mkUid $ r <> "Label") (RP (prepend "Sec") ("Sec:" <> r))
   (shortname' s)
 
 -- | Create a reference for a equation. Takes in the name of the equation (which will also be used for its shortname).
 makeEqnRef :: String -> Reference
-makeEqnRef rs = Reference (docUid rs) (RP (prepend "Eqn") ("Equation:" ++ rs)) (shortname' (S rs))
+makeEqnRef rs = Reference (docUid rs) (RP (prepend "Eqn") ("Equation:" <> rs)) (shortname' (S rs))
 
 -- | Create a reference for a 'URI'. Takes in a 'UID' (as a 'String'), a reference address, and a shortname.
 makeURI :: String -> String -> ShortName -> Reference
@@ -195,20 +192,20 @@ makeURI = makeURI' . mkUid
 
 -- | Variants of 'makeTabRef' that takes a 'UID' instead of a 'String'.
 makeTabRef' :: UID -> Reference
-makeTabRef' rs = Reference (docNs rs) (RP (prepend "Tab") ("Table:" ++ show rs)) (shortname' (S $ show rs))
+makeTabRef' rs = Reference (docNs rs) (RP (prepend "Tab") ("Table:" <> show rs)) (shortname' (S $ show rs))
 
 -- | Variants of 'makeFigRef' that takes a 'UID' instead of a 'String'.
 makeFigRef' :: UID -> Reference
-makeFigRef' rs = Reference (docNs rs) (RP (prepend "Fig") ("Figure:" ++ show rs)) (shortname' (S $ show rs))
+makeFigRef' rs = Reference (docNs rs) (RP (prepend "Fig") ("Figure:" <> show rs)) (shortname' (S $ show rs))
 
 -- | Variants of 'makeSecRef' that takes a 'UID' instead of a 'String'.
 makeSecRef' :: UID -> Sentence -> Reference
-makeSecRef' r s = Reference (r +++. "Label") (RP (prepend "Sec") ("Sec:" ++ show r))
+makeSecRef' r s = Reference (r +++. "Label") (RP (prepend "Sec") ("Sec:" <> show r))
   (shortname' s)
 
 -- | Variants of 'makeEqnRef' that takes a 'UID' instead of a 'String'.
 makeEqnRef' :: UID -> Reference
-makeEqnRef' rs = Reference (docNs rs) (RP (prepend "Eqn") ("Equation:" ++ show rs)) (shortname' (S $ show rs))
+makeEqnRef' rs = Reference (docNs rs) (RP (prepend "Eqn") ("Equation:" <> show rs)) (shortname' (S $ show rs))
 
 -- | Variants of 'makeURI' that takes a 'UID' instead of a 'String'.
 makeURI' :: UID -> String -> ShortName -> Reference

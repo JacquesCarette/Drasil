@@ -12,7 +12,7 @@ import Language.Drasil
 import Language.Drasil.Document
 import qualified Language.Drasil.Development as D
 import Language.Drasil.Chunk.Concept.NamedCombinators
-import qualified Language.Drasil.NaturalLanguage.English.NounPhrase.Combinators as NP
+import qualified Drasil.NaturalLanguage.English.NounPhrase.Combinators as NP
 import qualified Language.Drasil.Sentence.Combinators as S
 
 import Drasil.SRS.Concepts as SRS (physSyst)
@@ -20,13 +20,13 @@ import Drasil.SRS.Concepts as SRS (physSyst)
 import Data.Drasil.SI_Units (metre, newton)
 import Data.Drasil.Concepts.Documentation (analysis, assumption, component,
   constant, definition, method_, value)
-import Data.Drasil.Concepts.Math (area, equation, zDir)
-import Data.Drasil.Concepts.PhysicalProperties (len)
-import Data.Drasil.Concepts.Physics (twoD, weight)
+import Data.Drasil.Concepts.Math (equation, zDir)
+import Data.Drasil.Concepts.Physics (twoD)
 import Data.Drasil.Concepts.SolidMechanics (normForce, shearForce)
-import Data.Drasil.Quantities.PhysicalProperties (specWeight)
+import Data.Drasil.Quantities.Math (area)
+import Data.Drasil.Quantities.PhysicalProperties (len, specWeight)
 import Data.Drasil.Quantities.Physics (displacement, force, height,
-  pressure, torque)
+  pressure, torque, weight)
 import Data.Drasil.Theories.Physics (weightGD, hsPressureGD, torqueDD)
 
 import Theory.Drasil
@@ -75,9 +75,9 @@ mobShrGD     = gd (othModel' mobShr)     (getUnit mobShrI)       (Just mobShrDer
 effNormFGD   = gd (othModel' effNormF)   (getUnit nrmFSubWat)    (Just effNormFDeriv)
   [dRef chen2005]                      "effNormF"    [effNormFDesc]
 resShearWOGD = gd (othModel' resShearWO) (getUnit shearRNoIntsl) Nothing
-  (map dRef[chen2005, karchewski2012]) "resShearWO"  [resShearWODesc]
+  (dRef <$> [chen2005, karchewski2012]) "resShearWO"  [resShearWODesc]
 mobShearWOGD = gd (othModel' mobShearWO) (getUnit shearFNoIntsl) Nothing
-  (map dRef[chen2005, karchewski2012]) "mobShearWO"  [mobShearWODesc]
+  (dRef <$> [chen2005, karchewski2012]) "mobShearWO"  [mobShearWODesc]
 normShrRGD   = gd (equationalModel' normShrR)   (getUnit intShrForce)   Nothing
   [dRef chen2005]                      "normShrR"    [nmShrRDesc]
 momentEqlGD  = gd momentEqlModel        (Just newton)            (Just momEqlDeriv)
@@ -274,7 +274,7 @@ momEqlDeriv :: Derivation
 momEqlDeriv = mkDerivNoHeader (weave momEqlDerivSentences momEqlDerivEqns)
 
 momEqlDerivSentences :: [Sentence]
-momEqlDerivSentences = map foldlSentCol [momEqlDerivTorqueSentence,
+momEqlDerivSentences = foldlSentCol <$> [momEqlDerivTorqueSentence,
   momEqlDerivMomentSentence, momEqlDerivNormaliSentence,
   momEqlDerivNormaliM1Sentence, momEqlDerivWateriSentence,
   momEqlDerivWateriM1Sentence, momEqlDerivSheariSentence,
@@ -283,7 +283,7 @@ momEqlDerivSentences = map foldlSentCol [momEqlDerivTorqueSentence,
   momEqlDerivHydroSentence, momEqlDerivExtSentence, momEqlDerivFinalSentence]
 
 momEqlDerivEqns :: [Sentence]
-momEqlDerivEqns = map eS [momEqlDerivTorqueEqn, momEqlDerivMomentEqn,
+momEqlDerivEqns = eS <$> [momEqlDerivTorqueEqn, momEqlDerivMomentEqn,
   momEqlDerivNormaliEqn, momEqlDerivNormaliM1Eqn, momEqlDerivWateriEqn,
   momEqlDerivWateriM1Eqn, momEqlDerivSheariEqn,
   momEqlDerivSheariM1Eqn, momEqlDerivSeismicIntEqn,
@@ -489,13 +489,13 @@ sliceWghtDeriv :: Derivation
 sliceWghtDeriv = mkDerivNoHeader (weave sliceWghtDerivSentences sliceWghtDerivEqns)
 
 sliceWghtDerivEqns :: [Sentence]
-sliceWghtDerivEqns = map eS [sliceWghtDerivSatCaseWeightEqn,
+sliceWghtDerivEqns = eS <$> [sliceWghtDerivSatCaseWeightEqn,
   sliceWghtDerivSatCaseSliceEqn, sliceWghtDerivDryCaseWeightEqn,
   sliceWghtDerivDryCaseSliceEqn, sliceWghtDerivMixCaseWeightEqn,
   sliceWghtDerivMixCaseSliceEqn]
 
 sliceWghtDerivSentences :: [Sentence]
-sliceWghtDerivSentences = map foldlSentCol [sliceWghtDerivSatCaseIntroSentence,
+sliceWghtDerivSentences = foldlSentCol <$> [sliceWghtDerivSatCaseIntroSentence,
   sliceWghtDerivSatCase2DSentence, sliceWghtDerivDryCaseIntroSentence,
   sliceWghtDerivDryCase2DSentence, sliceWghtDerivMixCaseIntroSentence,
   sliceWghtDerivMixCase2DSentence]
@@ -609,15 +609,15 @@ bsWtrFNotes = foldlSent [S "This", phrase equation, S "is based on the",
   baseLngth `definedIn'''` lengthLb]
 
 bsWtrFDeriv :: Derivation
-bsWtrFDeriv = mkDerivNoHeader (weave bsWtrFDerivSentences bsWtrFDerivEqns ++
+bsWtrFDeriv = mkDerivNoHeader (weave bsWtrFDerivSentences bsWtrFDerivEqns <>
   bsWtrFDerivEndSentence)
 
 bsWtrFDerivEqns :: [Sentence]
-bsWtrFDerivEqns = map eS [bsWtrFDerivWeightEqn, bsWtrFDerivHeightEqn,
+bsWtrFDerivEqns = eS <$> [bsWtrFDerivWeightEqn, bsWtrFDerivHeightEqn,
   bsWtrFDerivSliceEqn]
 
 bsWtrFDerivSentences :: [Sentence]
-bsWtrFDerivSentences = map foldlSentCol [bsWtrFDerivIntroSentence,
+bsWtrFDerivSentences = foldlSentCol <$> [bsWtrFDerivIntroSentence,
   bsWtrFDerivHeightSentence, bsWtrFDeriv2DSentence]
 
 bsWtrFDerivIntroSentence, bsWtrFDerivHeightSentence, bsWtrFDeriv2DSentence,
@@ -657,7 +657,7 @@ bsWtrFDeriv2DSentence = [S "Due to", refS assumpPSC `sC`
   D.toSent (phraseNP (the baseHydroForce)), S "are defined as"]
 
 bsWtrFDerivEndSentence = [foldlSent [S "This", phrase equation `S.is`
-  S "the non-zero case of" +:+. refS baseWtrFGD,
+  S "the non-zero case of" +:+. S "this general definition",
   S "The zero case is when", D.toSent (phraseNP (height `the_ofThe` waterTable)),
   S "is below", D.toSent (phraseNP (height `the_ofThe` slpSrf)) `sC` S "so there is no",
   S "hydrostatic", phrase force]]
@@ -692,15 +692,15 @@ srfWtrFNotes = foldlSent [S "This", phrase equation, S "is based on the",
   surfLngth `definedIn'''` lengthLs]
 
 srfWtrFDeriv :: Derivation
-srfWtrFDeriv = mkDerivNoHeader (weave srfWtrFDerivSentences srfWtrFDerivEqns ++
+srfWtrFDeriv = mkDerivNoHeader (weave srfWtrFDerivSentences srfWtrFDerivEqns <>
   srfWtrFDerivEndSentence)
 
 srfWtrFDerivEqns :: [Sentence]
-srfWtrFDerivEqns = map eS [srfWtrFDerivWeightEqn, srfWtrFDerivHeightEqn,
+srfWtrFDerivEqns = eS <$> [srfWtrFDerivWeightEqn, srfWtrFDerivHeightEqn,
   srfWtrFDerivSliceEqn]
 
 srfWtrFDerivSentences :: [Sentence]
-srfWtrFDerivSentences = map foldlSentCol [srfWtrFDerivIntroSentence,
+srfWtrFDerivSentences = foldlSentCol <$> [srfWtrFDerivIntroSentence,
   srfWtrFDerivHeightSentence, srfWtrFDeriv2DSentence]
 
 srfWtrFDerivIntroSentence, srfWtrFDerivHeightSentence, srfWtrFDeriv2DSentence,
@@ -740,7 +740,7 @@ srfWtrFDeriv2DSentence = [S "Due to", refS assumpPSC `sC`
   D.toSent(phraseNP (the surfHydroForce)), S "are defined as"]
 
 srfWtrFDerivEndSentence = [foldlSent [S "This" +:+ phrase equation `S.is`
-  S "the non-zero case of" +:+. refS srfWtrFGD,
+  S "the non-zero case.",
   S "The zero case is when", D.toSent (phraseNP (height `the_ofThe` waterTable)),
   S "is below", D.toSent (phraseNP (height `the_ofThe` slopeSrf)) `sC` S "so there is no",
   S "hydrostatic", phrase force]]

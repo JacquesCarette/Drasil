@@ -7,7 +7,7 @@ import qualified Language.Drasil.Development as D
 import Drasil.SRS hiding (constants, genDefns)
 import Drasil.Generator (withCommonKnowledge)
 import Language.Drasil.Chunk.Concept.NamedCombinators
-import qualified Language.Drasil.NaturalLanguage.English.NounPhrase.Combinators as NP
+import qualified Drasil.NaturalLanguage.English.NounPhrase.Combinators as NP
 import qualified Language.Drasil.Sentence.Combinators as S
 import qualified Drasil.SRS.Concepts as SRS
 import Theory.Drasil (TheoryModel)
@@ -22,13 +22,13 @@ import qualified Data.Drasil.Concepts.Documentation as Doc (physics, variable)
 import Data.Drasil.Concepts.Math (cartesian)
 import Data.Drasil.Concepts.PhysicalProperties (mass)
 import Data.Drasil.Concepts.Physics (gravity,
-  rectilinear, twoD, motion, distance, collision, positionVec)
+  rectilinear, twoD, motion, collision)
 import Data.Drasil.Concepts.Software (program)
 
 import Data.Drasil.Quantities.Math (pi_, piConst)
-import Data.Drasil.Quantities.Physics (acceleration, constAccel,
-  gravitationalAccelConst, iPos, iSpeed, iVel, ixPos, iyPos, ixVel, iyVel,
-  position, scalarPos, time, velocity, xAccel, xConstAccel, xPos,
+import Data.Drasil.Quantities.Physics (acceleration, constAccel, distance,
+  force, gravitationalAccelConst, iPos, iSpeed, iVel, ixPos, iyPos, ixVel, iyVel,
+  position, positionVec, scalarPos, time, velocity, xAccel, xConstAccel, xPos,
   xVel, yAccel, yConstAccel, yPos, yVel, speed, scalarAccel, constAccelV)
 
 import Data.Drasil.People (brooks, samCrawford, spencerSmith)
@@ -41,13 +41,12 @@ import Drasil.Projectile.Changes (likelyChgs)
 import Drasil.Projectile.Concepts (launcher, projectile, target, defs,
   ideaDicts)
 import Drasil.Projectile.DataDefs (dataDefs)
-import Drasil.Projectile.Expressions (equations)
 import Drasil.Projectile.GenDefs (genDefns)
 import Drasil.Projectile.Goals (goals)
 import Drasil.Projectile.IMods (iMods)
 import Drasil.Projectile.LabelledContent (figLaunch, sysCtxFig1, labelledContent)
 import Drasil.Projectile.MetaConcepts (projName)
-import Drasil.Projectile.References (citations)
+import Drasil.Projectile.References (citations, projectileOriginal)
 import Drasil.Projectile.Requirements (funcReqs, nonfuncReqs, funcReqsTables)
 import Drasil.Projectile.Unitals
 
@@ -80,9 +79,9 @@ mkSRS = [TableOfContents,
       , SSDSolChSpec $ SCSProg
         [ Assumptions
         , TMs [] (Label : stdFields)
-        , GDs [] ([Label, Units] ++ stdFields) ShowDerivation
-        , DDs [] ([Label, Symbol, Units] ++ stdFields) ShowDerivation
-        , IMs [] ([Label, Input, Output, InConstraints, OutConstraints] ++ stdFields) ShowDerivation
+        , GDs [] ([Label, Units] <> stdFields) ShowDerivation
+        , DDs [] ([Label, Symbol, Units] <> stdFields) ShowDerivation
+        , IMs [] ([Label, Input, Output, InConstraints, OutConstraints] <> stdFields) ShowDerivation
         , Constraints EmptyS inConstraints
         , CorrSolnPpties outConstraints []
         ]
@@ -93,7 +92,7 @@ mkSRS = [TableOfContents,
       , NonFReqsSub
       ],
   LCsSec,
-  TraceabilitySec $ TraceabilityProg $ traceMatStandard si,
+  TraceabilitySec,
   AuxConstntSec $
     AuxConsProg constants,
   Bibliography
@@ -107,15 +106,10 @@ justification = foldlSent [atStart projectile, phrase motion, S "is a common" +:
   S "include" +:+. foldlList Comma List projectileExamples,
   S "The document describes the program called", projTitleS projName,
   S ", which is based" `S.onThe` S "original, manually created version of" +:+
-  namedRef externalLinkRef (S "Projectile")]
+  S "Projectile" +:+ refS projectileOriginal]
 scope = foldlSent_ [D.toSent $ phraseNP (NP.the (analysis `ofA` twoD)),
   sParen (short twoD), D.toSent $ phraseNP (combineNINI projectile motion), phrase problem,
   S "with", phrase constAccel]
-
-externalLinkRef :: Reference
-externalLinkRef = makeURI "projectileSRSLink"
-  "https://github.com/smiths/caseStudies/tree/master/CaseStudies/projectile"
-  (shortname' $ S "projectileSRSLink")
 
 projectileExamples :: [Sentence]
 projectileExamples = [S "ballistics" +:+ plural problem +:+ sParen (S "missiles" `sC`
@@ -132,7 +126,7 @@ si = mkSmithEtAlICO projName
   symbMap
 
 labelledContent' :: [LabelledContent]
-labelledContent' = labelledContent ++ funcReqsTables ++ equations
+labelledContent' = labelledContent <> funcReqsTables
 
 purp :: Sentence
 purp = foldlSent_ [S "predict whether a launched", phrase projectile, S "hits its", phrase target]
@@ -151,23 +145,18 @@ tMods = [accelerationTM, velocityTM]
 
 conceptChunks :: [ConceptChunk]
 conceptChunks =
-  [mass] ++ defs ++ [distance, motion, gravity, collision, rectilinear,
-  positionVec]
+  [mass] <> defs <> [motion, gravity, collision, rectilinear]
 
 symbMap :: ChunkDB
-symbMap = withCommonKnowledge projName allRefs symbols ideaDicts []
+symbMap = withCommonKnowledge projName [] symbols ideaDicts []
   conceptChunks [] dataDefs iMods genDefns tMods concIns citations
   labelledContent'
-
--- | Holds all references and links used in the document.
-allRefs :: [Reference]
-allRefs = [externalLinkRef]
 
 stdFields :: Fields
 stdFields = [DefiningEquation, Description Verbose IncludeUnits, Notes, Source, RefBy]
 
 concIns :: [ConceptInstance]
-concIns = assumptions ++ funcReqs ++ goals ++ likelyChgs ++ nonfuncReqs
+concIns = assumptions <> funcReqs <> goals <> likelyChgs <> nonfuncReqs
 
 ----------------------------------------
 -- Characteristics of Intended Reader --
@@ -197,7 +186,7 @@ sysCtxDesc = foldlSPCol [S "The interaction between the", D.toSent $ phraseNP (p
    `andThe` system)), S "are as follows"]
 
 sysCtxUsrResp :: [Sentence]
-sysCtxUsrResp = map foldlSent [[S "Provide initial", D.toSent $ pluralNP (condition `ofThePS`
+sysCtxUsrResp = foldlSent <$> [[S "Provide initial", D.toSent $ pluralNP (condition `ofThePS`
   physical), S "state" `S.ofThe` phrase motion `S.andThe` plural inDatum, S "related" `S.toThe`
   projTitleS projName `sC` S "ensuring no errors" `S.inThe` plural datum, S "entry"],
   [S "Ensure that consistent units" `S.are` S "used for",
@@ -207,19 +196,19 @@ sysCtxUsrResp = map foldlSent [[S "Provide initial", D.toSent $ pluralNP (condit
   phrase problem, phrase input_ `S.toThe` phrase software]]
 
 sysCtxSysResp :: [Sentence]
-sysCtxSysResp = map foldlSent [[S "Detect data type mismatch" `sC` S "such as a string of characters",
+sysCtxSysResp = foldlSent <$> [[S "Detect data type mismatch" `sC` S "such as a string of characters",
   phrase input_, S "instead of a floating point number"],
   [S "Determine if the", plural input_, S "satisfy the required",
   D.toSent $ pluralNP (physical `and_` softwareConstraint)],
   [S "Calculate the required", plural output_]]
 
 sysCtxResp :: [Sentence]
-sysCtxResp = map (\x -> x +:+ S "Responsibilities")
-  [titleize user, projAbrvS projName]
+sysCtxResp = (\x -> x +:+ S "Responsibilities")
+  <$> [titleize user, projAbrvS projName]
 
 sysCtxList :: Contents
 sysCtxList = UlC $ ulcc $ Enumeration $ bulletNested sysCtxResp $
-  map bulletFlat [sysCtxUsrResp, sysCtxSysResp]
+  bulletFlat <$> [sysCtxUsrResp, sysCtxSysResp]
 
 -------------------------
 --User Characteristics --
@@ -250,8 +239,8 @@ terms = [launcher, projectile, target, gravity, cartesian, rectilinear]
 ---------------------------------
 
 physSystParts :: [Sentence]
-physSystParts = map (!.)
-  [D.toSent $ atStartNP (the launcher),
+physSystParts = (!.)
+  <$> [D.toSent $ atStartNP (the launcher),
   D.toSent (atStartNP (the projectile)) +:+ sParen (S "with" +:+ getTandS iVel `S.and_` getTandS launAngle),
   D.toSent $ atStartNP (the target)]
 
@@ -259,17 +248,17 @@ physSystParts = map (!.)
 -- Various gathered data that should be automated --
 ----------------------------------------------------
 symbols :: [DefinedQuantityDict]
-symbols = pi_ : unitalQuants ++ [dqdWr gravitationalAccelConst] ++
+symbols = pi_ : unitalQuants <> [dqdWr gravitationalAccelConst] <>
   [acceleration, constAccel, iPos, iSpeed, iVel, ixPos,
   iyPos, ixVel, iyVel, position, scalarPos, time, velocity, xAccel,
   xConstAccel, xPos, xVel, yAccel, yConstAccel, yPos, yVel, speed, scalarAccel,
-  constAccelV, projPos, projSpeed]
+  constAccelV, positionVec, projPos, projSpeed, distance, force]
 
 constants :: [ConstQDef]
 constants = [gravitationalAccelConst, piConst]
 
 unitalQuants :: [DefinedQuantityDict]
-unitalQuants = map dqdWr constrained
+unitalQuants = [flightDur, landPos, launAngle, launSpeed, offset, targPos]
 
 inConstraints :: [UncertQ]
 inConstraints = [launAngleUnc, launSpeedUnc, targPosUnc]
@@ -278,4 +267,4 @@ outConstraints :: [UncertQ]
 outConstraints = [landPosUnc, offsetUnc, flightDurUnc]
 
 constrained :: [ConstrConcept]
-constrained = [flightDur, landPos, launAngle, launSpeed, offset, targPos]
+constrained = [flightDurCon, landPosCon, launAngleCon, launSpeedCon, offsetCon, targPosCon]

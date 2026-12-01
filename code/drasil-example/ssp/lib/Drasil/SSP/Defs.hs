@@ -1,7 +1,7 @@
 module Drasil.SSP.Defs (
   plnStrn, slpSrf, slopeSrf, slope,
   soil, soilPrpty, intrslce, slice, waterTable,
-  crtSlpSrf, defs, defs', effFandS, factor, fsConcept,
+  crtSlpSrf, defs, defs', effFandS, factor, fs,
   layer, morPrice, mtrlPrpty, slip,
   soilLyr, soilMechanics, ssa, stabAnalysis, factorOfSafety, minim,maxim, xCoords,yCoords,
 ) where
@@ -13,14 +13,17 @@ import Language.Drasil
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Development as D
 import qualified Language.Drasil.Sentence.Combinators as S
-import Language.Drasil.ShortHands (lX,lY)
+import Language.Drasil.ShortHands (cF, lX, lY)
 
 import Data.Drasil.Concepts.Documentation (analysis, property, safety)
 import Data.Drasil.Concepts.Education (mechanics)
 import Data.Drasil.Concepts.Math (surface)
-import Data.Drasil.Concepts.Physics (threeD, force, stress)
-import Data.Drasil.Concepts.PhysicalProperties (dimension, len)
-import Data.Drasil.Concepts.SolidMechanics (mobShear, normForce, nrmStrss,shearRes)
+import Data.Drasil.Concepts.Physics (threeD, stress)
+import Data.Drasil.Concepts.PhysicalProperties (dimension)
+import Data.Drasil.Quantities.PhysicalProperties (len)
+import Data.Drasil.Quantities.Physics (force)
+import Data.Drasil.Concepts.SolidMechanics (mobShear, normForce, shearRes)
+import Data.Drasil.Quantities.SolidMechanics (nrmStrss)
 
 defs :: [IdeaDict]
 defs = [factor, soil, intrslce, layer, slip, slope, slice, morPrice,
@@ -58,7 +61,7 @@ soilMechanics = compoundNC soil mechanics
 stabAnalysis = compoundNC stability analysis
 ssa = compoundNC slope stabAnalysis
 
-effFandS, slpSrf, crtSlpSrf, plnStrn, fsConcept, waterTable :: ConceptChunk
+effFandS, slpSrf, crtSlpSrf, plnStrn, waterTable :: ConceptChunk
 effFandS = cncpt''' (mkUid "effective forces and stresses")
   (cn "effective forces and stresses")
   (D.toSent (atStartNP (the normForce)) `S.or_` phrase nrmStrss +:+
@@ -83,17 +86,19 @@ plnStrn = cncpt''' (mkUid "plane strain") (cn' "plane strain")
 
 crtSlpSrf = cncpt''' (mkUid "critical slip surface") (cn' "critical slip surface")
   (D.toSent (atStartNP (slpSrf `ofThe` slope)) +:+
-  S "that has the lowest" +:+ phrase fsConcept `sC`
+  S "that has the lowest" +:+ phrase fs `sC`
   S "and is therefore most likely to experience failure")
 
-fsConcept = cncpt''' (mkUid "FS") factorOfSafety
+fs :: DefinedQuantityDict
+fs = quantNoUnit (mkUid "FS") factorOfSafety
   (S "The global stability metric" `S.ofA` D.toSent (phraseNP (slpSrf `ofA` slope)) `sC`
   S "defined as the ratio" `S.of_` phrase shearRes +:+
   S "to" +:+ phrase mobShear)
+  (sub cF (label "S")) Real
 -- OLD DEFN: Stability metric. How likely a slip surface is to
 -- experience failure through slipping.
 
-waterTable = cncpt''' (mkUid "water table") (cn' "water table") (S ("The upper boundary of a" ++
+waterTable = cncpt''' (mkUid "water table") (cn' "water table") (S ("The upper boundary of a" <>
   " saturated zone in the ground"))
 
 --

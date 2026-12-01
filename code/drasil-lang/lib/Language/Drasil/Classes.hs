@@ -7,7 +7,6 @@ module Language.Drasil.Classes (
   , CommonIdea(abrv)
   , Concept
   , Definition(defn)
-  , ConceptDomain(cdom)
   , Quantity
   , HasUnitSymbol(usymb)
   , HasReasVal(reasVal)
@@ -15,7 +14,6 @@ module Language.Drasil.Classes (
   , HasAdditionalNotes(getNotes)
     -- the unsorted rest
   , IsUnit(udefn, getUnits)
-  , UnitEq(uniteq)
     -- ** Expr and expressions
   , Express(express, mexpress)
   , DefiningExpr(defnExpr)
@@ -36,34 +34,19 @@ import Language.Drasil.ReasonableValue (ReasonableValue)
 import Language.Drasil.Space (HasSpace)
 import Language.Drasil.Sentence (Sentence)
 
--- TODO: conceptual typeclass?
--- TODO: I was thinking of splitting QDefinitions into Definitions with 2 type variables
---       Can we change this name from "Definition" to anything else? "NaturalDefinition"?
 -- | Defines a chunk.
 class Definition c where
   -- | Provides (a 'Lens' to) the definition for a chunk.
   defn :: Lens' c Sentence
 
--- TODO: conceptual typeclass?
 -- Temporary hack to avoid loss of information
 -- | Records any additional notes needed to avoid losing information
 class HasAdditionalNotes c where
   -- | Provides a 'Lens' to the notes.
   getNotes :: Lens' c [Sentence]
 
--- TODO: `drasil-database`-related typeclass? UIDs should be  moved to `drasil-database` too.
--- | Some concepts have a domain (related information encoded in 'UID's to other chunks).
-class ConceptDomain c where
-  -- | Provides Getter for the concept domain tags for a chunk
-  cdom :: c -> [UID]
-  -- ^ /cdom/ should be exported for use by the
-  -- Drasil framework, but should not be exported beyond that.
-
--- TODO: conceptual type synonym?
--- | Concepts are 'Idea's with definitions and domains.
+-- | Concepts are 'Idea's with definitions.
 type Concept c = (Idea c, Definition c)
--- TODO: Would the below make this a bit better to work with?
---        type Concept = forall c. (Idea c, Definition c, ConceptDomain c) => c
 
 -- | CommonIdea is a 'NamedIdea' with the additional
 -- constraint that it __must__ have an abbreviation. This is the main
@@ -89,10 +72,6 @@ class HasReasVal c where
 -- all sorts of import cycles (or lots of orphans).
 type Quantity c = (Idea c, HasSpace c, HasSymbol c)
 
--- TODO: potential alternative design for "Quantity"?
---
---      type Quantity2 = forall c. (Idea c, HasSpace c, HasSymbol c) => c
-
 --  An UncertainQuantity is just a Quantity with some uncertainty associated to it.
 -- This uncertainty is represented as a decimal value between 0 and 1 (percentage).
 --
@@ -114,12 +93,6 @@ class (Idea u, Definition u, HasUnitSymbol u) => IsUnit u where
   udefn :: u -> Maybe UDefn
   -- | Holds units as a list of 'UID'.
   getUnits :: u -> [UID]
-
--- Investigate (TODO): is this really needed?
--- | Contains a 'UDefn'
-class UnitEq u where
-  -- | Provides the 'Lens' to a unit definition.
-  uniteq :: Lens' u UDefn
 
 -----------------------------------------------------
 

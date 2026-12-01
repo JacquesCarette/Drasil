@@ -6,7 +6,7 @@ import Language.Drasil
 import Language.Drasil.Document
 import qualified Language.Drasil.Development as D
 import Language.Drasil.Chunk.Concept.NamedCombinators
-import qualified Language.Drasil.NaturalLanguage.English.NounPhrase.Combinators as NP
+import qualified Drasil.NaturalLanguage.English.NounPhrase.Combinators as NP
 import qualified Language.Drasil.Sentence.Combinators as S
 
 import Data.Drasil.Concepts.Computation (inValue)
@@ -65,11 +65,11 @@ inputValuesTable :: LabelledContent
 sysSetValsFollowingAssumpsTable :: LabelledContent
 sysSetValsFollowingAssumpsTable =
   mkValsSourceTable
-    (mkQRTupleRef r2AQs r2ARs ++ mkQRTuple r2DDs)
+    (mkQRTupleRef r2AQs r2ARs <> mkQRTuple r2DDs)
     "ReqAssignments"
     (S "Required Assignments")
   where
-    r2AQs = loadSF : map dqdWr (take 4 assumptionConstants)
+    r2AQs = loadSF : fmap dqdWr (take 4 assumptionConstants)
     r2ARs = assumpGL : replicate 4 assumpSV
     r2DDs = [loadDFDD, hFromt, glaTyFac, standOffDis, aspRat]
 
@@ -95,7 +95,7 @@ outputValuesDesc :: Sentence
 outputValuesDesc = foldlSent [titleize output_, D.toSent $ pluralNP (the value), S "from the table for", namedRef outputValuesTable (S "Required Outputs")]
 
 outputValuesTable :: LabelledContent
-outputValuesTable = mkValsSourceTable (mkQRTuple iMods ++ mkQRTuple r6DDs) "ReqOutputs"
+outputValuesTable = mkValsSourceTable (mkQRTuple iMods <> mkQRTuple r6DDs) "ReqOutputs"
                               (S "Required" +:+ titleize' output_)
   where
     r6DDs :: [DataDefinition]

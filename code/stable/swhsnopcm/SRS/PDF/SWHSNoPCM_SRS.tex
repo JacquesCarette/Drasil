@@ -218,7 +218,7 @@ Uncert. & Typical Uncertainty
 \label{Sec:Intro}
 Due to increasing costs, diminishing availability, and negative environmental impact of fossil fuels, the demand is high for renewable energy sources and energy storage technology. Solar Water Heating System with no Phase Change Material provide a novel way of storing energy.
 
-The following section provides an overview of the software requirements specification (SRS) for SWHSNoPCM. The program is based on the original, manually created version of \hyperref{https://github.com/smiths/caseStudies/blob/master/CaseStudies/noPCM}{}{}{SWHSNoPCM}. This section explains the purpose of this document, the scope of the requirements, the characteristics of the intended reader, and the organization of the document.
+The following section provides an overview of the software requirements specification (SRS) for SWHSNoPCM. The program is based on the original, manually created version of SWHSNoPCM \cite{swhsNoPCMOriginal}. This section explains the purpose of this document, the scope of the requirements, the characteristics of the intended reader, and the organization of the document.
 
 \subsection{Purpose of Document}
 \label{Sec:DocPurpose}
@@ -493,7 +493,7 @@ Description & \begin{symbDescription}
 Source & --
          
 \\ \midrule
-RefBy & \hyperref[GD:rocTempSimp]{GD:rocTempSimp} and \hyperref[IM:eBalanceOnWtr]{IM:eBalanceOnWtr}
+RefBy & \hyperref[IM:eBalanceOnWtr]{IM:eBalanceOnWtr}
         
 \\ \bottomrule
 \end{tabular}
@@ -516,7 +516,7 @@ We consider an arbitrary volume. The volumetric heat generation per unit volume 
 \begin{displaymath}
 \resizeExpression{{q_{\text{in}}}\,{A_{\text{in}}}-{q_{\text{out}}}\,{A_{\text{out}}}+g\,V=\int_{V}{ρ\,C\,\frac{\,\partial{}T}{\,\partial{}t}}\,dV}
 \end{displaymath}
-Where ${q_{\text{in}}}$, ${q_{\text{out}}}$, ${A_{\text{in}}}$, and ${A_{\text{out}}}$ are explained in \hyperref[GD:rocTempSimp]{GD:rocTempSimp}. Assuming $ρ$, $C$, and $T$ are constant over the volume, which is true in our case by \hyperref[assumpCWTAT]{A:Constant-Water-Temp-Across-Tank}, \hyperref[assumpDWCoW]{A:Density-Water-Constant-over-Volume}, and \hyperref[assumpSHECoW]{A:Specific-Heat-Energy-Constant-over-Volume}, we have:
+Where ${q_{\text{in}}}$, ${q_{\text{out}}}$, ${A_{\text{in}}}$, and ${A_{\text{out}}}$ are defined in the description row above. Assuming $ρ$, $C$, and $T$ are constant over the volume, which is true in our case by \hyperref[assumpCWTAT]{A:Constant-Water-Temp-Across-Tank}, \hyperref[assumpDWCoW]{A:Density-Water-Constant-over-Volume}, and \hyperref[assumpSHECoW]{A:Specific-Heat-Energy-Constant-over-Volume}, we have:
 
 \begin{displaymath}
 \resizeExpression{ρ\,C\,V\,\frac{\,dT}{\,dt}={q_{\text{in}}}\,{A_{\text{in}}}-{q_{\text{out}}}\,{A_{\text{out}}}+g\,V}
@@ -597,10 +597,13 @@ Description & \begin{symbDescription}
               \item{${ρ_{\text{W}}}$ is the density of water ($\frac{\text{kg}}{\text{m}^{3}}$)}
               \end{symbDescription}
 \\ \midrule
+Notes & ${V_{\text{W}}}$ is defined in \hyperref[DD:waterVolume_nopcm]{DD:waterVolume\_nopcm}.
+        
+\\ \midrule
 Source & --
          
 \\ \midrule
-RefBy & \hyperref[findMass]{FR:Find-Mass}
+RefBy & \hyperref[findMass]{FR:Find-Mass} and \hyperref[DD:balanceDecayRate]{DD:balanceDecayRate}
         
 \\ \bottomrule
 \end{tabular}
@@ -638,7 +641,7 @@ Notes & Based on \hyperref[assumpVCN]{A:Volume-Coil-Negligible}. ${V_{\text{tank
 Source & --
          
 \\ \midrule
-RefBy & \hyperref[findMass]{FR:Find-Mass}
+RefBy & \hyperref[findMass]{FR:Find-Mass} and \hyperref[DD:waterMass]{DD:waterMass}
         
 \\ \bottomrule
 \end{tabular}
@@ -709,6 +712,9 @@ Description & \begin{symbDescription}
               \item{${h_{\text{C}}}$ is the convective heat transfer coefficient between coil and water ($\frac{\text{W}}{\text{m}^{2}{}^{\circ}\text{C}}$)}
               \item{${A_{\text{C}}}$ is the heating coil surface area (${\text{m}^{2}}$)}
               \end{symbDescription}
+\\ \midrule
+Notes & ${m_{\text{W}}}$ is defined in \hyperref[DD:waterMass]{DD:waterMass}.
+        
 \\ \midrule
 Source & \cite{koothoor2013}
          
@@ -1071,13 +1077,13 @@ The purpose of the traceability matrices is to provide easy references on what h
 {colspec={l l l l l l l l l l l l}, rowhead=1, hline{1,Z}=\heavyrulewidth, hline{2}=\lightrulewidth}
 \textbf{} & \textbf{\hyperref[DD:waterMass]{DD:waterMass}} & \textbf{\hyperref[DD:waterVolume_nopcm]{DD:waterVolume\_nopcm}} & \textbf{\hyperref[DD:tankVolume]{DD:tankVolume}} & \textbf{\hyperref[DD:balanceDecayRate]{DD:balanceDecayRate}} & \textbf{\hyperref[TM:consThermE]{TM:consThermE}} & \textbf{\hyperref[TM:sensHtE]{TM:sensHtE}} & \textbf{\hyperref[TM:nwtnCooling]{TM:nwtnCooling}} & \textbf{\hyperref[GD:rocTempSimp]{GD:rocTempSimp}} & \textbf{\hyperref[GD:htFluxWaterFromCoil]{GD:htFluxWaterFromCoil}} & \textbf{\hyperref[IM:eBalanceOnWtr]{IM:eBalanceOnWtr}} & \textbf{\hyperref[IM:heatEInWtr]{IM:heatEInWtr}}
 \\
-\hyperref[DD:waterMass]{DD:waterMass} &  &  &  &  &  &  &  &  &  &  & 
+\hyperref[DD:waterMass]{DD:waterMass} &  & X &  &  &  &  &  &  &  &  & 
 \\
 \hyperref[DD:waterVolume_nopcm]{DD:waterVolume\_nopcm} &  &  & X &  &  &  &  &  &  &  & 
 \\
 \hyperref[DD:tankVolume]{DD:tankVolume} &  &  &  &  &  &  &  &  &  &  & 
 \\
-\hyperref[DD:balanceDecayRate]{DD:balanceDecayRate} &  &  &  &  &  &  &  &  &  &  & 
+\hyperref[DD:balanceDecayRate]{DD:balanceDecayRate} & X &  &  &  &  &  &  &  &  &  & 
 \\
 \hyperref[TM:consThermE]{TM:consThermE} &  &  &  &  &  &  &  &  &  &  & 
 \\
@@ -1085,7 +1091,7 @@ The purpose of the traceability matrices is to provide easy references on what h
 \\
 \hyperref[TM:nwtnCooling]{TM:nwtnCooling} &  &  &  &  &  &  &  &  &  &  & 
 \\
-\hyperref[GD:rocTempSimp]{GD:rocTempSimp} &  &  &  &  & X &  &  & X &  &  & 
+\hyperref[GD:rocTempSimp]{GD:rocTempSimp} &  &  &  &  & X &  &  &  &  &  & 
 \\
 \hyperref[GD:htFluxWaterFromCoil]{GD:htFluxWaterFromCoil} &  &  &  &  &  &  & X &  &  &  & 
 \\
@@ -1216,6 +1222,10 @@ publisher={John Wiley and Sons},
 year={2007},
 edition={6},
 address={Hoboken, New Jersey}}
+@misc{swhsNoPCMOriginal,
+author={Jegatheesan, Thulasi and Smith, W. Spencer},
+title={Software Requirements Specification for Solar Water Heating Systems},
+howpublished={\url{https://github.com/smiths/caseStudies/blob/master/CaseStudies/noPCM}}}
 @mastersthesis{koothoor2013,
 author={Koothoor, Nirmitha},
 title={A Document Driven Approach to Certifying Scientific Computing Software},

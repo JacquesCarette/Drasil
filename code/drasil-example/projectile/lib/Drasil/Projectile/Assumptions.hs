@@ -5,7 +5,7 @@ module Drasil.Projectile.Assumptions (accelYGravity, accelXZero, cartSyst,
 import Language.Drasil
 import Language.Drasil.Document
 import Language.Drasil.Chunk.Concept.NamedCombinators
-import qualified Language.Drasil.NaturalLanguage.English.NounPhrase.Combinators as NP
+import qualified Drasil.NaturalLanguage.English.NounPhrase.Combinators as NP
 import qualified Language.Drasil.Development as D
 import qualified Language.Drasil.Sentence.Combinators as S
 
@@ -14,7 +14,8 @@ import qualified Drasil.SRS.Concepts as SRS (valsOfAuxCons)
 import Data.Drasil.Concepts.Documentation (assumpDom, value, consVals)
 import Data.Drasil.Concepts.Math (cartesian, xAxis, xDir, yAxis, yDir, direction, positive)
 import Data.Drasil.Concepts.PhysicalProperties (mass)
-import Data.Drasil.Concepts.Physics (acceleration, collision, distance, gravity, time, twoD)
+import Data.Drasil.Concepts.Physics (collision, gravity, twoD)
+import Data.Drasil.Quantities.Physics (acceleration, distance, time)
 
 import Drasil.Projectile.Concepts (launcher, projectile, target, projMotion)
 

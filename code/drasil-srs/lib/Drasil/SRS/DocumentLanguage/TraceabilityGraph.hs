@@ -1,6 +1,7 @@
 -- | Defines functions to create traceability graphs in SRS documents.
 module Drasil.SRS.DocumentLanguage.TraceabilityGraph
-  (traceMGF, traceyGraphGetRefs, genTraceGraphLabCons, mkGraphInfo, resourcePath) where
+  (traceMGF, traceyGraphGetRefs, genTraceGraphLabCons, mkGraphInfo,
+  emptyGraphInfo, resourcePath) where
 
 -- Haskell stuff
 import Control.Lens ((^.))
@@ -10,8 +11,7 @@ import Data.Maybe (fromMaybe)
 import Language.Drasil hiding (Space(..))
 import Language.Drasil.Document
 import qualified Language.Drasil.Sentence.Combinators as S
-import Drasil.Database (UID, find, isRegistered, mkUid, ChunkDB)
-import Drasil.Database.SearchTools (termResolve', shortForm)
+import Drasil.Database (UID, find, isRegistered, mkUid, unhideOrErr, ChunkDB)
 import Drasil.System (systemdb)
 import Drasil.SRS.SmithEtAlSRS (SmithEtAlSRS)
 import Theory.Drasil (DataDefinition, InstanceModel, GenDefn, TheoryModel)
@@ -23,8 +23,8 @@ import Drasil.Metadata.TraceabilityGraphs (GraphInfo(..), NodeFamily(..))
 
 -- from docLang itself, i.e. other Document information
 import Drasil.SRS.DocumentLanguage.Definitions (TraceViewCat)
-import Drasil.SRS.DocumentLanguage.TraceabilityMatrix (traceMReferees, traceMReferrers,
-  traceMColumns, layoutUIDs, traceMIntro)
+import Drasil.SRS.DocumentLanguage.TraceabilityMatrix (traceMColumns, layoutUIDs,
+  traceMIntro)
 import qualified Drasil.SRS.Concepts as SRS
 import Drasil.SRS.Sections.TraceabilityMandGs (tvAssumps,
   tvDataDefns, tvGenDefns, tvTheoryModels, tvInsModels, tvGoals, tvReqs,
@@ -39,11 +39,11 @@ import Drasil.SRS.Sections.ReferenceMaterial (emptySectSentPlu)
 traceMGF :: [LabelledContent] -> [Sentence] -> [Contents] -> [Section] -> Section
 traceMGF [] [] [] = SRS.traceyMandG [mkParagraph $ emptySectSentPlu [traceyMatrix, traceyGraph]]
 traceMGF refs trailing otherContents = SRS.traceyMandG (traceMIntro refs trailing : otherContents
-  ++ map UlC (traceGIntro traceGUIDs (trailing ++ [allvsallDesc])) ++ traceGCon)
+  <> fmap UlC (traceGIntro genTraceGraphLabCons (trailing <> [allvsallDesc])) <> traceGCon)
 
 -- | Generalized traceability graph introduction: appends references to the traceability graphs in 'Sentence' form
 -- and wraps in 'Contents'. Usually references the five graphs as defined in 'GraphInfo'.
-traceGIntro :: [UID] -> [Sentence] -> [UnlabelledContent]
+traceGIntro :: [LabelledContent] -> [Sentence] -> [UnlabelledContent]
 traceGIntro refs trailings = [ulcc $ Para [foldlSent
         [phrase purpose `S.the_ofTheC` plural traceyGraph,
         S "is also to provide easy", plural reference, S "on what has to be",
@@ -73,29 +73,40 @@ mkGraphInfo si = GI {
     , edgesAllvsAll = mkGraphEdges [tvAssumps, tvDataDefns, tvTheoryModels, tvGenDefns, tvInsModels, tvReqs, tvGoals, tvChanges] [tvAssumps, tvDataDefns, tvTheoryModels, tvGenDefns, tvInsModels, tvReqs, tvGoals, tvChanges] si
 }
 
+-- | Traceability graph information without any nodes or edges, for documents
+-- without a traceability section.
+emptyGraphInfo :: GraphInfo
+emptyGraphInfo = GI
+  { assumpNF = noNodes, ddNF = noNodes, gdNF = noNodes, tmNF = noNodes
+  , imNF = noNodes, reqNF = noNodes, gsNF = noNodes, chgNF = noNodes
+  , edgesAvsA = [], edgesAvsAll = [], edgesRefvsRef = [], edgesAllvsR = []
+  , edgesAllvsAll = []
+  }
+  where
+    noNodes = NF {nodeUIDs = [], nodeLabels = [], nfLabel = "", nfColour = ""}
+
 -- * Helper Functions
 
 -- | Gets the node family of a graph based on the given section
 -- and system information. Also applies a given colour to the node family.
 mkGraphNodes :: TraceViewCat -> SmithEtAlSRS -> String -> NodeFamily
 mkGraphNodes entry si col = NF {nodeUIDs = nodeContents,
-  nodeLabels = map (checkUIDRefAdd s) nodeContents, nfLabel = checkNodeContents nodeContents,
+  nodeLabels = checkUIDRefAdd s <$> nodeContents, nfLabel = checkNodeContents nodeContents,
   nfColour = col}
     where
         checkNodeContents :: [UID] -> String
         checkNodeContents [] = ""
         checkNodeContents (x:_) = checkUIDAbbrev s x
-        nodeContents = traceMReferees entryF si
-        entryF = layoutUIDs [entry] si
+        nodeContents = entry si
         s = si ^. systemdb
 
 -- | Creates the graph edges based on the relation of the first list of sections to the second.
 -- Also needs the system information. Return value is of the form (Section, [Dependencies]).
 mkGraphEdges :: [TraceViewCat] -> [TraceViewCat] -> SmithEtAlSRS -> [(UID, [UID])]
-mkGraphEdges cols rows si = makeTGraph (traceGRowHeader rowf si) (traceMColumns colf rowf si) $ traceMReferees colf si
+mkGraphEdges cols rows si = makeTGraph (traceGRowHeader rowUIDs si) (traceMColumns colUIDs rowUIDs si) colUIDs
     where
-        colf = layoutUIDs cols si
-        rowf = layoutUIDs rows si
+        colUIDs = layoutUIDs cols si
+        rowUIDs = layoutUIDs rows si
 
 -- | Helper for making graph edges. Taken from Utils.Drasil's traceability matrix relation finder.
 -- But, instead of marking "X" on two related ideas, it makes them an edge.
@@ -109,7 +120,7 @@ makeTGraph rowName rows cols = zip rowName [zipFTable' x cols | x <- rows]
 checkUID :: UID -> ChunkDB -> UID
 checkUID t s
   | isRegistered t s = t
-  | otherwise = error $ show t ++ "Caught."
+  | otherwise = error $ show t <> "Caught."
 
 -- | Similar to 'checkUID' but prepends domain for labelling.
 checkUIDAbbrev :: ChunkDB -> UID -> String
@@ -118,10 +129,10 @@ checkUIDAbbrev s t
   | Just x <- find t s :: Maybe InstanceModel   = abrv x
   | Just x <- find t s :: Maybe GenDefn         = abrv x
   | Just x <- find t s :: Maybe TheoryModel     = abrv x
-  | Just x <- find t s :: Maybe ConceptInstance = fromMaybe "" $ shortForm $ termResolve' s $ sDom $ cdom x
-  | otherwise = error $ "`" ++ show t
-    ++ "` is neither a DD/IM/GD/TM/ConceptInstance or non-existent. It should "
-    ++ "not have been attempted to be displayed in a traceability graph."
+  | Just x <- find t s :: Maybe ConceptInstance = fromMaybe "" $ getA $ unhideOrErr (x ^. conceptType) s
+  | otherwise = error $ "`" <> show t
+    <> "` is neither a DD/IM/GD/TM/ConceptInstance or non-existent. It should "
+    <> "not have been attempted to be displayed in a traceability graph."
 
 -- | Similar to 'checkUID' but gets reference addresses for display.
 checkUIDRefAdd :: ChunkDB -> UID -> String
@@ -130,26 +141,19 @@ checkUIDRefAdd s t
   | Just x <- find t s :: Maybe InstanceModel   = getAdd $ getRefAdd x
   | Just x <- find t s :: Maybe GenDefn         = getAdd $ getRefAdd x
   | Just x <- find t s :: Maybe TheoryModel     = getAdd $ getRefAdd x
-  | Just x <- find t s :: Maybe ConceptInstance = fromMaybe "" (shortForm $ termResolve' s $ sDom $ cdom x) ++ ":" ++ getAdd (getRefAdd x)
-  | otherwise = error $ "`" ++ show t
-    ++ "` is neither a DD/IM/GD/TM/ConceptInstance or non-existent. It should "
-    ++ "not have been attempted to be displayed in a traceability graph."
+  | Just x <- find t s :: Maybe ConceptInstance = fromMaybe "" (getA $ unhideOrErr (x ^. conceptType) s) <> ":" <> getAdd (getRefAdd x)
+  | otherwise = error $ "`" <> show t
+    <> "` is neither a DD/IM/GD/TM/ConceptInstance or non-existent. It should "
+    <> "not have been attempted to be displayed in a traceability graph."
 
--- | Helper that finds the header of a traceability matrix.
--- However, here we use this to get a list of 'UID's for a traceability graph instead.
-traceGHeader :: (SmithEtAlSRS -> [UID]) -> SmithEtAlSRS -> [UID]
-traceGHeader f c = map (`checkUID` (c ^. systemdb)) $ f c
-
--- | Helper that finds the headers of the traceability matrix rows.
--- However, here we use this to get a list of 'UID's for a traceability graph instead.
+-- | Helper that checks the row 'UID's of a traceability graph are registered.
 -- This is then used to create the graph edges.
-traceGRowHeader :: ([UID] -> [UID]) -> SmithEtAlSRS -> [UID]
-traceGRowHeader f = traceGHeader (traceMReferrers f)
+traceGRowHeader :: [UID] -> SmithEtAlSRS -> [UID]
+traceGRowHeader us c = (`checkUID` (c ^. systemdb)) <$> us
 
--- FIXME: Should take a Reference instead of just a Reference UID
--- | Helper that makes references of the form "@reference@ shows the dependencies of @something@". Only takes a reference `UID` instead of a `Reference`.
-graphShows :: UID -> Sentence -> Sentence
-graphShows r end = refS (makeFigRef' r) +:+ S "shows the" +:+ plural dependency `S.of_` (end !.)
+-- | Helper that makes references of the form "@graph@ shows the dependencies of @something@".
+graphShows :: LabelledContent -> Sentence -> Sentence
+graphShows r end = refS r +:+ S "shows the" +:+ plural dependency `S.of_` (end !.)
 
 -- * Functions to Create a Traceability Graphs
 --
@@ -163,11 +167,11 @@ allvsallDesc = S "dependencies of assumptions, models, definitions, requirements
 
 -- | The Traceability Graph contents.
 traceGCon :: [Contents] -- FIXME: HACK: We're generating "LlC"s of the traceability graphs multiple times... See DocumentLanguage.hs' mkTraceabilitySec for the other spot.
-traceGCon = map LlC genTraceGraphLabCons ++ [mkParagraph $ S
+traceGCon = fmap LlC genTraceGraphLabCons <> [mkParagraph $ S
   "For convenience, the following graphs can be found at the links below:", traceGLst]
   where
     traceGLst = UlC $ ulcc $ Enumeration $ Bullet $
-      map ((, Nothing) . Flat . refS) traceyGraphGetRefs
+      (, Nothing) . Flat . refS <$> traceyGraphGetRefs
 
 -- | Generate the `LabelledContent` chunks
 genTraceGraphLabCons :: [LabelledContent]
@@ -189,11 +193,11 @@ traceyGraphGetRefs :: [Reference]
 traceyGraphPath :: String -> String
 
 traceGFiles = ["avsa", "avsall", "refvsref", "allvsr", "allvsall"]
-traceGUIDs = map mkUid ["TraceGraphAvsA", "TraceGraphAvsAll", "TraceGraphRefvsRef", "TraceGraphAllvsR", "TraceGraphAllvsAll"]
-traceyGraphPaths = map (\x -> resourcePath ++ "/" ++ x ++ ".svg") traceGFiles
+traceGUIDs = mkUid <$> ["TraceGraphAvsA", "TraceGraphAvsAll", "TraceGraphRefvsRef", "TraceGraphAllvsR", "TraceGraphAllvsAll"]
+traceyGraphPaths = (\x -> resourcePath <> "/" <> x <> ".svg") <$> traceGFiles
 traceyGraphGetRefs = zipWith (\x y -> makeURI' x y (shortname' $ S $ show x)) traceGUIDs traceyGraphPaths
 -- for actual use in creating the graph figures
-traceyGraphPath f = resourcePath ++ "/" ++ f ++ ".svg"
+traceyGraphPath f = resourcePath <> "/" <> f <> ".svg"
 
 -- | Traceability graphs reference path.
 resourcePath :: String

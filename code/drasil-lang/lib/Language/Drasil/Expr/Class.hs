@@ -6,13 +6,14 @@ module Language.Drasil.Expr.Class (
   oneHalf, oneThird,
   apply1, apply2,
   m2x2, vec2D, dgnl2x2, rowVec, columnVec, mkSet,
+  syUID,
   PExpr
 ) where
 
 import Prelude hiding (sqrt, log, sin, cos, tan, exp)
 import Control.Lens ((^.))
 
-import Drasil.Database (HasUID(..), IsChunk)
+import Drasil.Database (HasUID(..), IsChunk, UID)
 import Data.List.Extras (toColumn)
 
 import Language.Drasil.Symbol
@@ -21,6 +22,10 @@ import Language.Drasil.Literal.Lang
 import Language.Drasil.Space (DomainDesc(..), RTopology(..), RealInterval, Space)
 import qualified Language.Drasil.ModelExpr.Lang as M
 import Language.Drasil.Literal.Class (LiteralC(..))
+
+-- | Variable expression from a bare 'UID'.
+syUID :: UID -> Expr
+syUID = C
 
 -- | Smart constructor for fractions.
 frac :: (ExprC r, LiteralC r) => Integer -> Integer -> r
@@ -251,8 +256,8 @@ instance ExprC Expr where
   ($+) l (Lit (Dbl 0)) = l
   ($+) l (Lit (ExactDbl 0)) = l
   ($+) (Lit (ExactDbl 0)) r = r
-  ($+) (AssocA Add l) (AssocA Add r) = AssocA Add (l ++ r)
-  ($+) (AssocA Add l) r = AssocA Add (l ++ [r])
+  ($+) (AssocA Add l) (AssocA Add r) = AssocA Add (l <> r)
+  ($+) (AssocA Add l) r = AssocA Add (l <> [r])
   ($+) l (AssocA Add r) = AssocA Add (l : r)
   ($+) l r = AssocA Add [l, r]
 
@@ -263,8 +268,8 @@ instance ExprC Expr where
   ($*) l (Lit (Dbl 1.0)) = l
   ($*) l (Lit (ExactDbl 1)) = l
   ($*) (Lit (ExactDbl 1)) r = r
-  ($*) (AssocA Mul l) (AssocA Mul r) = AssocA Mul (l ++ r)
-  ($*) (AssocA Mul l) r = AssocA Mul (l ++ [r])
+  ($*) (AssocA Mul l) (AssocA Mul r) = AssocA Mul (l <> r)
+  ($*) (AssocA Mul l) r = AssocA Mul (l <> [r])
   ($*) l (AssocA Mul r) = AssocA Mul (l : r)
   ($*) l r = AssocA Mul [l, r]
 
@@ -363,7 +368,7 @@ instance ExprC Expr where
 
   -- TODO: Move euclidean to smart constructor
   -- | Euclidean function : takes a vector and returns the sqrt of the sum-of-squares.
-  euclidean = sqrt . foldr1 ($+) . map square
+  euclidean = sqrt . foldr1 ($+) . fmap square
 
   -- | Smart constructor to cross product two expressions.
   cross = VVVBinaryOp Cross
@@ -416,8 +421,8 @@ instance ExprC M.ModelExpr where
   ($+) l (M.Lit (Dbl 0)) = l
   ($+) l (M.Lit (ExactDbl 0)) = l
   ($+) (M.Lit (ExactDbl 0)) r = r
-  ($+) (M.AssocA Add l) (M.AssocA Add r) = M.AssocA Add (l ++ r)
-  ($+) (M.AssocA Add l) r = M.AssocA Add (l ++ [r])
+  ($+) (M.AssocA Add l) (M.AssocA Add r) = M.AssocA Add (l <> r)
+  ($+) (M.AssocA Add l) r = M.AssocA Add (l <> [r])
   ($+) l (M.AssocA Add r) = M.AssocA Add (l : r)
   ($+) l r = M.AssocA Add [l, r]
 
@@ -428,8 +433,8 @@ instance ExprC M.ModelExpr where
   ($*) l (M.Lit (Dbl 1.0)) = l
   ($*) l (M.Lit (ExactDbl 1)) = l
   ($*) (M.Lit (ExactDbl 1)) r = r
-  ($*) (M.AssocA Mul l) (M.AssocA Mul r) = M.AssocA Mul (l ++ r)
-  ($*) (M.AssocA Mul l) r = M.AssocA Mul (l ++ [r])
+  ($*) (M.AssocA Mul l) (M.AssocA Mul r) = M.AssocA Mul (l <> r)
+  ($*) (M.AssocA Mul l) r = M.AssocA Mul (l <> [r])
   ($*) l (M.AssocA Mul r) = M.AssocA Mul (l : r)
   ($*) l r = M.AssocA Mul [l,r]
   -- | Smart constructor for subtracting two expressions.
@@ -524,7 +529,7 @@ instance ExprC M.ModelExpr where
   realInterval c = M.RealI (c ^. uid)
 
   -- | Euclidean function : takes a vector and returns the sqrt of the sum-of-squares.
-  euclidean = sqrt . foldr1 ($+) . map square
+  euclidean = sqrt . foldr1 ($+) . fmap square
 
   -- | Smart constructor to cross product two expressions.
   cross = M.VVVBinaryOp Cross

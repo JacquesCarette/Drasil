@@ -8,7 +8,8 @@ import Drasil.Database (mkUid)
 import Language.Drasil
 import Data.Drasil.Concepts.Documentation (first, second_, object)
 import Language.Drasil.Chunk.Concept.NamedCombinators (compoundNC)
-import Data.Drasil.Concepts.Physics (pendulum, motion, position, velocity, force, acceleration)
+import Data.Drasil.Concepts.Physics (pendulum, motion)
+import Data.Drasil.Quantities.Physics (acceleration, force, position, velocity)
 
 ideaDicts :: [IdeaDict]
 ideaDicts = [rod, horizontal, vertical,

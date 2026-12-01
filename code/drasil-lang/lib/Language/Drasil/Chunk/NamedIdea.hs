@@ -1,18 +1,20 @@
 {-# LANGUAGE TemplateHaskell #-}
 -- | The lowest level of chunks in Drasil. It all starts with an identifier and a term.
 module Language.Drasil.Chunk.NamedIdea (
-  -- * Type
-  IdeaDict,
+  -- * Types
+  IdeaDict, IdeaUIDRef(..),
   -- * Classes
   NamedIdea(..), Idea(..),
   -- * Constructors
-  idea, idea'
+  idea, idea',
+  -- * Reference Helpers
+  hideIdea, unhideIdea
 ) where
 
 import Control.Lens ((^.), makeLenses, Lens')
 
-import Drasil.Database (UID, HasUID(..), declareHasChunkRefs, Generically(..),
-  IsChunk)
+import Drasil.Database (ChunkDB, UID, UIDRef, HasUID(..), HasChunkRefs(..),
+  declareHasChunkRefs, Generically(..), IsChunk, hide, raw, unhide)
 import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
 
 -- | A NamedIdea is a 'term' that we've identified (has a 'UID') as being worthy
@@ -27,7 +29,25 @@ class NamedIdea c => Idea c where
   -- | Get the acronym/abbreviation.
   getA :: c -> Maybe String
 
--- Don't export the record accessors.
+-- | A reference to any chunk that is an 'Idea', retaining its 'Idea' constraint.
+data IdeaUIDRef where
+  IdeaUIDRef :: Idea t => UIDRef t -> IdeaUIDRef
+
+-- | Create an 'IdeaUIDRef' directly from an 'Idea' chunk.
+hideIdea :: Idea t => t -> IdeaUIDRef
+hideIdea = IdeaUIDRef . hide
+
+-- | Unhide an 'IdeaUIDRef's short and full names.
+unhideIdea :: IdeaUIDRef -> ChunkDB -> Maybe (String, NP)
+unhideIdea (IdeaUIDRef u) db = do
+  c <- unhide u db
+  sh <- getA c
+  pure (sh, c ^. term)
+
+instance Eq           IdeaUIDRef where IdeaUIDRef a == IdeaUIDRef b = raw a == raw b
+instance Ord          IdeaUIDRef where compare (IdeaUIDRef a) (IdeaUIDRef b) = compare (raw a) (raw b)
+instance HasChunkRefs IdeaUIDRef where chunkRefs (IdeaUIDRef u) = chunkRefs u
+
 -- | 'IdeaDict' is the canonical dictionary associated to an 'Idea'.
 -- Contains a 'UID' and a term that could have an abbreviation ('Maybe' 'String').
 --

@@ -2,8 +2,7 @@
 module Drasil.Shared.LanguageRenderer.CLike (charRender, float, double, char,
   listType, setType, void, notOp, andOp, orOp, self, litTrue, litFalse, litFloat,
   inlineIf, libFuncAppMixedArgs, libNewObjMixedArgs, listSize, listSize',
-  increment, increment1, decrement1, varDec, varDecDef, setDecDef, listDec,
-  extObjDecNew, switch, for, while, multiAssignError, multiReturnError,
+  statement, extObjDecNew, for, while, multiAssignError, multiReturnError,
   multiTypeError
 ) where
 
@@ -11,33 +10,30 @@ import Drasil.FileHandling.Legacy (indent)
 
 import Drasil.Shared.CodeType (CodeType(..))
 import Drasil.Shared.InterfaceCommon (UnRepr(..), Library, TypeElim(..),
-  SVariable, Value, SValue, MixedCall, MixedCtorCall, VariableSym(..),
-  VariableValue(..), VariableElim(..), ValueSym(valueType), getCodeType,
-  getTypeString)
+  MixedCall, MixedCtorCall, VariableSym(..), VariableValue(..), VariableElim(..),
+  ValueSym(valueType), getCodeType, getTypeString)
 import qualified Drasil.Shared.InterfaceCommon as IC
 import Drasil.GOOL.InterfaceGOOL (extNewObj, objMethodCallNoParams, ($->))
 import qualified Drasil.GOOL.InterfaceGOOL as IG
-import Drasil.Shared.RendererClassesCommon (InternalVarElim(variableBind),
-  RenderValue(valFromData), ValueElim(valuePrec), ScopeElim(scopeData))
+import Drasil.Shared.RendererClassesCommon (RenderValue(valFromData),
+  ValueElim(valuePrec))
 import qualified Drasil.Shared.RendererClassesCommon as RC
 import Drasil.GOOL.Renderers (renderType)
-import qualified Drasil.GOOL.RendererClassesOO as RO
-import Drasil.Shared.AST (AttachmentTag(..), Terminator(..), ScopeData,
-  TypeData)
+import Drasil.Shared.AST (TypeData)
 import Drasil.Shared.Helpers (angles, toState, onStateValue)
-import Drasil.Shared.LanguageRenderer (forLabel, whileLabel, containing)
+import Drasil.Shared.LanguageRenderer (forLabel, whileLabel, containing, getTerm)
 import qualified Drasil.Shared.LanguageRenderer as R
-import Drasil.Shared.LanguageRenderer.Constructors (typeFromData, mkStmt,
-  mkStmtNoEnd, mkStateVal, mkStateVar, VSOp, unOpPrec, andPrec, orPrec)
-import Drasil.Shared.State (MS, VS, lensMStoVS, lensVStoMS, addLibImportVS,
-  getClassName, useVarName, setVarScope)
+import Drasil.Shared.LanguageRenderer.Constructors (typeFromData, mkStateVal,
+  mkStateVar, VSOp, unOpPrec, andPrec, orPrec)
+import Drasil.Shared.State (MS, VS, lensVStoMS, addLibImportVS,
+  getClassName)
 
 import Prelude hiding (break,(<>))
+import qualified Prelude as P ((<>))
 import Control.Applicative ((<|>))
 import Control.Monad.State (modify)
 import Control.Lens.Zoom (zoom)
-import Text.PrettyPrint.HughesPJ (Doc, text, (<>), (<+>), parens, vcat, semi,
-  equals, empty)
+import Text.PrettyPrint.HughesPJ (Doc, text, (<>), (<+>), parens, vcat, semi)
 import qualified Text.PrettyPrint.HughesPJ as D
 
 -- Types --
@@ -90,25 +86,25 @@ orOp :: (Monad r) => VSOp r
 orOp = orPrec "||"
 -- Variables --
 
-self :: (IG.OOTypeSym r typ, RC.RenderVariable r typ) => SVariable r
+self :: (IG.OOTypeSym r typ, RC.RenderVariable r var typ) => VS (r var)
 self = do
   l <- zoom lensVStoMS getClassName
   mkStateVar R.this (IG.obj l) R.this'
 
 -- Values --
 
-litTrue :: (RenderValue r typ, IC.TypeSym r typ) => SValue r
+litTrue :: (RenderValue r var val typ, IC.TypeSym r typ) => VS (r val)
 litTrue = mkStateVal IC.bool (text "true")
 
-litFalse :: (RenderValue r typ, IC.TypeSym r typ) => SValue r
+litFalse :: (RenderValue r var val typ, IC.TypeSym r typ) => VS (r val)
 litFalse = mkStateVal IC.bool (text "false")
 
-litFloat :: (RenderValue r typ, IC.TypeSym r typ) => Float -> SValue r
+litFloat :: (RenderValue r var val typ, IC.TypeSym r typ) => Float -> VS (r val)
 litFloat f = mkStateVal IC.float (D.float f <> text "f")
 
 inlineIf
-  :: (RenderValue r typ, ValueElim r, ValueSym r typ)
-  => SValue r -> SValue r -> SValue r -> SValue r
+  :: (RenderValue r var val typ, ValueElim r val, ValueSym r val typ)
+  => VS (r val) -> VS (r val) -> VS (r val) -> VS (r val)
 inlineIf c' v1' v2' = do
   c <- c'
   v1 <- v1'
@@ -117,190 +113,71 @@ inlineIf c' v1' v2' = do
     (RC.value c <+> text "?" <+> RC.value v1 <+> text ":" <+> RC.value v2)
   where prec cd = valuePrec cd <|> Just 0
 
-libFuncAppMixedArgs :: (IC.ValueExpression r typ) => Library -> MixedCall r typ
+libFuncAppMixedArgs
+  :: (IC.ValueExpression r var val binder typ)
+  => Library -> MixedCall r var val typ
 libFuncAppMixedArgs l n t vs ns = modify (addLibImportVS l) >>
   IC.funcAppMixedArgs n t vs ns
 
 libNewObjMixedArgs
-  :: (IG.OOValueExpression r typ)
-  => Library -> MixedCtorCall r typ
+  :: (IG.OOValueExpression r var val typ)
+  => Library -> MixedCtorCall r var val typ
 libNewObjMixedArgs l tp vs ns = modify (addLibImportVS l) >>
   IG.newObjMixedArgs tp vs ns
 
 -- Functions --
 
 listSize
-  :: (IC.TypeSym r typ, IG.InternalValueExp r typ)
-  => String -> SValue r -> SValue r
+  :: (IC.TypeSym r typ, IG.InternalValueExp r var val typ)
+  => String -> VS (r val) -> VS (r val)
 listSize fnName list = objMethodCallNoParams IC.int list fnName
 
 listSize'
   ::
     ( IC.TypeSym r typ
-    , VariableSym r typ
-    , IG.OOVariableSym r typ
-    , VariableValue r
+    , VariableSym r var typ
+    , IG.OOVariableSym r var val typ
+    , VariableValue r var val
     )
-  => String -> SValue r -> SValue r
+  => String -> VS (r val) -> VS (r val)
 listSize' lengthName list = valueOf $ list $-> var lengthName IC.int
 
 -- Statements --
 
-increment
-  :: (InternalVarElim r, RC.RenderStatement r stmt, ValueElim r)
-  => SVariable r -> SValue r -> MS (r stmt)
-increment vr' v'= do
-  vr <- zoom lensMStoVS vr'
-  v <- zoom lensMStoVS v'
-  mkStmt $ R.addAssign vr v
-
-increment1 :: (InternalVarElim r, RC.RenderStatement r stmt) => SVariable r -> MS (r stmt)
-increment1 vr' = do
-  vr <- zoom lensMStoVS vr'
-  (mkStmt . R.increment) vr
-
-decrement1 :: (InternalVarElim r, RC.RenderStatement r stmt) => SVariable r -> MS (r stmt)
-decrement1 vr' = do
-  vr <- zoom lensMStoVS vr'
-  (mkStmt . R.decrement) vr
-
-varDec
-  :: ( InternalVarElim r
-     , RO.PermElim r attch
-     , RC.RenderStatement r stmt
-     , ScopeElim r
-     , UnRepr r TypeData
-     , TypeElim r TypeData
-     , VariableElim r TypeData
-     )
-  => r attch -> r attch -> Doc -> SVariable r -> r ScopeData -> MS (r stmt)
-varDec s d pdoc v' scp = do
-  v <- zoom lensMStoVS v'
-  modify $ useVarName (variableName v)
-  modify $ setVarScope (variableName v) (scopeData scp)
-  mkStmt (RO.perm (bind $ variableBind v)
-    <+> renderType (variableType v) <+> (ptrdoc (getCodeType (variableType v)) <>
-    RC.variable v))
-  where bind ClassLevel = s
-        bind InstanceLevel = d
-        ptrdoc (List _) = pdoc
-        ptrdoc (Set _) = pdoc
-        ptrdoc _ = empty
-
-varDecDef
-  :: ( IC.DeclStatement r stmt bod
-     , RC.RenderStatement r stmt
-     , RC.StatementElim r stmt
-     , ValueElim r
-     )
-  => Terminator -> SVariable r -> r ScopeData -> SValue r -> MS (r stmt)
-varDecDef t vr scp vl' = do
-  vd <- IC.varDec vr scp
-  vl <- zoom lensMStoVS vl'
-  let stmtCtor Empty = mkStmtNoEnd
-      stmtCtor Semi = mkStmt
-  stmtCtor t (RC.statement vd <+> equals <+> RC.value vl)
-
-setDecDef
-  :: ( IC.DeclStatement r stmt bod
-     , RC.RenderStatement r stmt
-     , RC.StatementElim r stmt
-     , ValueElim r
-     )
-  => Terminator -> SVariable r -> r ScopeData -> SValue r -> MS (r stmt)
-setDecDef t vr scp vl' = do
-  vd <- IC.setDec vr scp
-  vl <- zoom lensMStoVS vl'
-  let stmtCtor Empty = mkStmtNoEnd
-      stmtCtor Semi = mkStmt
-  stmtCtor t (RC.statement vd <+> equals <+> RC.value vl)
-
-listDec
-  ::
-    ( IC.DeclStatement r stmt bod
-    , RC.RenderStatement r stmt
-    , RC.StatementElim r stmt
-    )
-  => (r Value -> Doc) -> SValue r -> SVariable r -> r ScopeData -> MS (r stmt)
-listDec f vl v scp = do
-  sz <- zoom lensMStoVS vl
-  vd <- IC.varDec v scp
-  mkStmt (RC.statement vd <> f sz)
+statement :: (RC.StatementElim r stmt, RC.StatementTerm r stmt) => r stmt -> Doc
+statement st = RC.preStatement st <> getTerm (RC.statementTerm st)
 
 extObjDecNew
   ::
-    ( IC.DeclStatement r stmt bod
-    , IG.OOValueExpression r typ
-    , VariableElim r typ
+    ( IC.DeclStatement r bod stmt var scope val
+    , IG.OOValueExpression r var val typ
+    , VariableElim r var typ
     )
-  => Library -> SVariable r -> r ScopeData -> [SValue r] -> MS (r stmt)
+  => Library -> VS (r var) -> r scope -> [VS (r val)] -> MS (r stmt)
 extObjDecNew l v scp vs = IC.varDecDef v scp
   (extNewObj l (onStateValue variableType v) vs)
 
--- 1st parameter is a Doc function to apply to the render of the control value (i.e. parens)
--- 2nd parameter is a statement to end every case with
-switch
-  :: ( RC.BodyElim r bod
-     , RC.RenderStatement r stmt
-     , RC.StatementElim r stmt
-     , ValueElim r
-     )
-  => (Doc -> Doc)
-  -> MS (r stmt)
-  -> SValue r
-  -> [(SValue r, MS (r bod))]
-  -> MS (r bod)
-  -> MS (r stmt)
-switch f st v cs bod = do
-  s <- RC.stmt st
-  val <- zoom lensMStoVS v
-  vals <- mapM (zoom lensMStoVS . fst) cs
-  bods <- mapM snd cs
-  dflt <- bod
-  mkStmt $ R.switch f s val dflt (zip vals bods)
+for :: Doc -> Doc -> Doc -> Doc -> Doc
+for initial guard update bod = vcat
+  [ forLabel <+> parens (initial <> semi <+> guard <> semi <+> update) <+> R.bodyStart
+  , indent bod
+  , R.bodyEnd
+  ]
 
-for
-  :: ( RC.BodyElim r bod
-     , RC.RenderStatement r stmt
-     , RC.StatementElim r stmt
-     , ValueElim r
-     )
-  => Doc
-  -> Doc
-  -> MS (r stmt)
-  -> SValue r
-  -> MS (r stmt)
-  -> MS (r bod)
-  -> MS (r stmt)
-for bStart bEnd sInit vGuard sUpdate b = do
-  initl <- RC.loopStmt sInit
-  guard <- zoom lensMStoVS vGuard
-  upd <- RC.loopStmt sUpdate
-  bod <- b
-  mkStmtNoEnd $ vcat [
-    forLabel <+> parens (RC.statement initl <> semi <+> RC.value guard <>
-      semi <+> RC.statement upd) <+> bStart,
-    indent $ RC.body bod,
-    bEnd]
-
--- Doc function parameter is applied to the render of the while-condition
-while
-  :: (RC.BodyElim r bod, RC.RenderStatement r stmt, ValueElim r)
-  => (Doc -> Doc) -> Doc -> Doc -> SValue r -> MS (r bod) -> MS (r stmt)
-while f bStart bEnd v' b'= do
-  v <- zoom lensMStoVS v'
-  b <- b'
-  mkStmtNoEnd (vcat [whileLabel <+> f (RC.value v) <+> bStart,
-    indent $ RC.body b,
-    bEnd])
+while :: (Doc -> Doc) -> Doc -> Doc -> Doc -> Doc -> Doc
+while f bStart bEnd val bod = vcat
+  [ whileLabel <+> f val <+> bStart
+  , indent bod
+  , bEnd
+  ]
 
 -- Error Messages --
 
 multiAssignError :: String -> String
-multiAssignError l = "No multiple assignment statements in " ++ l
+multiAssignError l = "No multiple assignment statements in " P.<> l
 
 multiReturnError :: String -> String
-multiReturnError l = "Cannot return multiple values in " ++ l
+multiReturnError l = "Cannot return multiple values in " P.<> l
 
 multiTypeError :: String -> String
-multiTypeError l = "Multi-types not supported in " ++ l
+multiTypeError l = "Multi-types not supported in " P.<> l

@@ -199,7 +199,7 @@ ratioVarEqn = completeCase [case1, case2]
 --DD convertFunc1: first function for incorporating interslice forces into shear force
 
 convertFunc1 :: DataDefinition
-convertFunc1 = ddE convertFunc1QD (map dRef [chen2005, karchewski2012]) Nothing
+convertFunc1 = ddE convertFunc1QD (dRef <$> [chen2005, karchewski2012]) Nothing
   "convertFunc1" [convertFunc1Notes]
 
 convertFunc1QD :: SimpleQDef
@@ -217,7 +217,7 @@ convertFunc1Notes = foldlSent [scalFunc `definedIn'''` ratioVariation `S.and_` (
 --DD convertFunc2: second function for incorporating interslice forces into shear force
 
 convertFunc2 :: DataDefinition
-convertFunc2 = ddE convertFunc2QD (map dRef [chen2005, karchewski2012]) Nothing
+convertFunc2 = ddE convertFunc2QD (dRef <$> [chen2005, karchewski2012]) Nothing
   "convertFunc2" [convertFunc2Notes]
 
 convertFunc2QD :: SimpleQDef
@@ -293,16 +293,16 @@ sliceHghtLeftDD = ddE sliceHghtLeftQD [dRef fredlund1977] Nothing
   "sliceHghtLeftDD" []--Notes
 
 nrmForceSumQD :: SimpleQDef
-nrmForceSumQD = ec nrmForceSum (inxi intNormForce $+ inxiM1 intNormForce)
+nrmForceSumQD = mkQuantDefQd nrmForceSum EmptyS (inxi intNormForce $+ inxiM1 intNormForce)
 
 watForceSumQD :: SimpleQDef
-watForceSumQD = ec watForceSum (inxi watrForce $+ inxiM1 watrForce)
+watForceSumQD = mkQuantDefQd watForceSum EmptyS (inxi watrForce $+ inxiM1 watrForce)
 
 sliceHghtRightQD :: SimpleQDef
-sliceHghtRightQD = ec sliceHghtRight (inxi slopeHght $- inxi slipHght)
+sliceHghtRightQD = mkQuantDefQd sliceHghtRight EmptyS (inxi slopeHght $- inxi slipHght)
 
 sliceHghtLeftQD :: SimpleQDef
-sliceHghtLeftQD = ec sliceHghtLeft (inxiM1 slopeHght $- inxiM1 slipHght)
+sliceHghtLeftQD = mkQuantDefQd sliceHghtLeft EmptyS (inxiM1 slopeHght $- inxiM1 slipHght)
 
 --------------------------
 -- Derivation Sentences --

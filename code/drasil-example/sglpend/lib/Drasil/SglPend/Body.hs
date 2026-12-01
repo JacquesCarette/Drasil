@@ -11,11 +11,11 @@ import Language.Drasil.Chunk.Concept.NamedCombinators (the)
 import qualified Language.Drasil.Sentence.Combinators as S
 
 import Data.Drasil.People (olu)
-import Data.Drasil.Concepts.Physics (motion, pendulum, angular, displacement, iPos, gravitationalConst, gravity, rigidBody, weight, shm)
+import Data.Drasil.Concepts.Physics (motion, pendulum, angular, gravity, rigidBody, shm, stress)
 import Data.Drasil.Concepts.PhysicalProperties (mass, physicalcon)
 import Data.Drasil.Theories.Physics (newtonSLR)
 
-import Drasil.DblPend.Body (justification, externalLinkRef, charsOfReader,
+import Drasil.DblPend.Body (justification, charsOfReader,
   sysCtxIntro, sysCtxDesc, sysCtxList, stdFields, scope, terms,
   userCharacteristicsIntro)
 import qualified Drasil.DblPend.Body as DPD (tMods)
@@ -63,9 +63,9 @@ mkSRS = [TableOfContents, -- This creates the Table of Contents
       , SSDSolChSpec $ SCSProg --This creates the solution characteristics section with a preamble
         [ Assumptions
         , TMs [] (Label : stdFields)
-        , GDs [] ([Label, Units] ++ stdFields) ShowDerivation
-        , DDs [] ([Label, Symbol, Units] ++ stdFields) ShowDerivation
-        , IMs [] ([Label, Input, Output, InConstraints, OutConstraints] ++ stdFields) ShowDerivation
+        , GDs [] ([Label, Units] <> stdFields) ShowDerivation
+        , DDs [] ([Label, Symbol, Units] <> stdFields) ShowDerivation
+        , IMs [] ([Label, Input, Output, InConstraints, OutConstraints] <> stdFields) ShowDerivation
         , Constraints EmptyS inConstraints
         , CorrSolnPpties outConstraints []
        ]
@@ -74,7 +74,7 @@ mkSRS = [TableOfContents, -- This creates the Table of Contents
     [ FReqsSub funcReqsTables
     , NonFReqsSub
     ],
-  TraceabilitySec $ TraceabilityProg $ traceMatStandard si,
+  TraceabilitySec,
   AuxConstntSec $
      AuxConsProg [],  -- Adds Auxilliary constraint section
   Bibliography                    -- Adds reference section
@@ -92,22 +92,18 @@ purp = foldlSent_ [S "predict the", phrase motion `S.ofA` S "single", phrase pen
 
 conceptChunks :: [ConceptChunk]
 conceptChunks =
-  physicalcon ++ [angular, displacement, iPos, pendulum, motion,
-  gravitationalConst, gravity, rigidBody, weight, shm] ++ defs
+  physicalcon <> [angular, pendulum, motion,
+  gravity, rigidBody, shm, stress] <> defs
 
 symbMap :: ChunkDB
-symbMap = withCommonKnowledge projName allRefs symbols ideaDicts []
+symbMap = withCommonKnowledge projName [] symbols ideaDicts []
   conceptChunks [] dataDefs iMods genDefns tMods concIns citations labelledContent'
 
 labelledContent' :: [LabelledContent]
-labelledContent' = labelledContent ++ funcReqsTables
-
--- | Holds all references and links used in the document.
-allRefs :: [Reference]
-allRefs = [externalLinkRef]
+labelledContent' = labelledContent <> funcReqsTables
 
 concIns :: [ConceptInstance]
-concIns = assumpSingle ++ goals ++ funcReqs ++ nonFuncReqs
+concIns = assumpSingle <> goals <> funcReqs <> nonFuncReqs
 
 ------------------------------
 -- Section : INTRODUCTION --
@@ -165,7 +161,7 @@ concIns = assumpSingle ++ goals ++ funcReqs ++ nonFuncReqs
 -- 4.1.2 Physical System Description --
 -----------------------------------
 physSystParts :: [Sentence]
-physSystParts = map ((!.) . D.toSent . atStartNP) [the rod, the mass]
+physSystParts = (!.) . D.toSent . atStartNP <$> [the rod, the mass]
 
 -----------------------------
 -- 4.1.3 : Goal Statements --
@@ -185,7 +181,7 @@ physSystParts = map ((!.) . D.toSent . atStartNP) [the rod, the mass]
 --------------------------------
 -- Theoretical Models defined in TMs
 tMods :: [TheoryModel]
-tMods = DPD.tMods ++ [newtonSLR]
+tMods = DPD.tMods <> [newtonSLR]
 
 ---------------------------------
 -- 4.2.3 : General Definitions --

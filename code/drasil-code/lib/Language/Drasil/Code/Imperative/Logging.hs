@@ -9,10 +9,10 @@ import Control.Monad.State (get)
 import Language.Drasil.Code.Imperative.DrasilState (GenState, HasChoices(..))
 import Language.Drasil.Choices (Logging(..))
 
-import Drasil.GOOL (Label, block, SVariable, SValue, MS, BodySym(..),
-  BlockSym(..), TypeSym(..), var, VariableElim(..), Literal(..),
-  VariableValue(..), MultiStatement(..), DeclStatement(..), FileHandling(..),
-  PrintFile(..), lensMStoVS, ScopeSym(..), VariableSym)
+import Drasil.GOOL (Label, block, VS, MS, BodySym(..), BlockSym(..), TypeSym(..),
+  var, VariableElim(..), Literal(..), VariableValue(..), MultiStatement(..),
+  DeclStatement(..), FileHandling(..), PrintFile(..), lensMStoVS, ScopeSym(..),
+  VariableSym)
 
 -- | Generates the body of a function with the given name, list of parameters,
 -- and blocks to include in the body. If the user chose to turn on logging of
@@ -21,23 +21,23 @@ import Drasil.GOOL (Label, block, SVariable, SValue, MS, BodySym(..),
 logBody
   ::
     ( TypeSym r typ
-    , Literal r typ
-    , VariableSym r typ
-    , VariableValue r
-    , ScopeSym r
+    , Literal r val typ
+    , VariableSym r var typ
+    , VariableValue r var val
+    , ScopeSym r scope
     , MultiStatement r stmt
-    , DeclStatement r stmt bod
-    , FileHandling r stmt
-    , PrintFile r stmt
+    , DeclStatement r bod stmt var scope val
+    , FileHandling r stmt var val
+    , PrintFile r stmt val
     , BlockSym r block stmt
     , BodySym r bod block
-    , VariableElim r typ
+    , VariableElim r var typ
     )
-  => Label -> [SVariable r] -> [MS (r block)] -> GenState (MS (r bod))
+  => Label -> [VS (r var)] -> [MS (r block)] -> GenState (MS (r bod))
 logBody n vars b = do
   g <- get
   pure $ body $
-    [loggedMethod (g ^. logName) n vars | LogFunc `elem` g ^. logKind] ++ b
+    [loggedMethod (g ^. logName) n vars | LogFunc `elem` g ^. logKind] <> b
 
 -- | Generates a block that logs, to the given 'FilePath', the name of a function,
 -- and the names and values of the passed list of variables. Intended to be
@@ -46,41 +46,43 @@ logBody n vars b = do
 loggedMethod
   ::
     ( TypeSym r typ
-    , Literal r typ
-    , VariableSym r typ
-    , VariableValue r
-    , ScopeSym r
+    , Literal r val typ
+    , VariableSym r var typ
+    , VariableValue r var val
+    , ScopeSym r scope
     , MultiStatement r stmt
-    , DeclStatement r stmt bod
-    , FileHandling r stmt
-    , PrintFile r stmt
+    , DeclStatement r bod stmt var scope val
+    , FileHandling r stmt var val
+    , PrintFile r stmt val
     , BlockSym r block stmt
-    , VariableElim r typ
+    , VariableElim r var typ
     )
-  => FilePath -> Label -> [SVariable r] -> MS (r block)
+  => FilePath -> Label -> [VS (r var)] -> MS (r block)
 loggedMethod lName n vars = block [
       varDec varLogFile local,
       openFileA varLogFile (litString lName),
-      printFileStrLn valLogFile ("function " ++ n ++ " called with inputs: {"),
+      printFileStrLn valLogFile ("function " <> n <> " called with inputs: {"),
       multi $ printInputs vars,
       printFileStrLn valLogFile "  }",
       closeFile valLogFile]
   where
     printInputs [] = []
     printInputs [v] = [
-      zoom lensMStoVS v >>= (\v' -> printFileStr valLogFile ("  " ++
-        variableName v' ++ " = ")),
+      zoom lensMStoVS v >>= (\v' -> printFileStr valLogFile ("  " <>
+        variableName v' <> " = ")),
       printFileLn valLogFile (valueOf v)]
     printInputs (v:vs) = [
-      zoom lensMStoVS v >>= (\v' -> printFileStr valLogFile ("  " ++
-        variableName v' ++ " = ")),
+      zoom lensMStoVS v >>= (\v' -> printFileStr valLogFile ("  " <>
+        variableName v' <> " = ")),
       printFile valLogFile (valueOf v),
-      printFileStrLn valLogFile ", "] ++ printInputs vs
+      printFileStrLn valLogFile ", "] <> printInputs vs
 
 -- | The variable representing the log file in write mode.
-varLogFile :: (TypeSym r typ, VariableSym r typ) => SVariable r
+varLogFile :: (TypeSym r typ, VariableSym r var typ) => VS (r var)
 varLogFile = var "outfile" outfile
 
 -- | The value of the variable representing the log file in write mode.
-valLogFile :: (TypeSym r typ, VariableSym r typ, VariableValue r) => SValue r
+valLogFile
+  :: (TypeSym r typ, VariableSym r var typ, VariableValue r var val)
+  => VS (r val)
 valLogFile = valueOf varLogFile

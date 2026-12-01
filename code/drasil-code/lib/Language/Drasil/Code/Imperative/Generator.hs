@@ -1,4 +1,4 @@
-{-# LANGUAGE PatternSynonyms, QuasiQuotes #-}
+{-# LANGUAGE QuasiQuotes #-}
 -- | Defines generation functions for SCS code packages.
 module Language.Drasil.Code.Imperative.Generator (
   SomeProgGenerator(..),
@@ -45,15 +45,15 @@ import Language.Drasil.Code.Imperative.DrasilState (GenState, DrasilState(..),
 import Language.Drasil.SoftwareDossier.SoftwareDossierSym (makeSds,
   SoftwareDossierSym(..))
 import Language.Drasil.Code.Imperative.README.Core (ReadMeInfo(..))
-import Language.Drasil.Code.PackageData (PackageData(..), pattern PackageData,
-  package)
+import Language.Drasil.Code.PackageData (PackageData(..), package)
 import Language.Drasil.SoftwareDossier.FileNames(sampleInputName)
 import Language.Drasil.Code.ExtLibImport (auxMods, imports, modExports)
 import Language.Drasil.Code.Lang (Lang(..))
 import Language.Drasil.Choices (Choices(..), Modularity(..), Architecture(..),
   Visibility(..), DataInfo(..), Constraints(..), choicesSent, DocConfig(..),
   LogConfig(..), OptionalFeatures(..), InternalConcept(..))
-import Language.Drasil.CodeSpec (CodeSpec, HasCodeSpec(..), getODE)
+import Language.Drasil.CodeSpec (CodeSpec, HasCodeSpec(..), getODE,
+  HasAbstractICOProgram(..))
 
 -- | Initializes the generator's 'DrasilState'.
 -- 'String' parameter is a string representing the date.
@@ -89,7 +89,7 @@ generator l dt sd chs cs = let
   eMap = mem,
   libEMap = lem,
   clsMap = cdm,
-  defSet = Set.fromList $ keys mem ++ keys cdm,
+  defSet = Set.fromList $ keys mem <> keys cdm,
   getVal = folderVal chs,
   _softwareDossierInfo = sdsInfo,
   -- stateful
@@ -104,21 +104,22 @@ generator l dt sd chs cs = let
         showDate Show = dt
         showDate Hide = ""
         ((pth, elmap, lname), libLog) = runState (chooseODELib l $ getODE $ extLibs chs) []
-        els = map snd elmap
+        els = snd <$> elmap
         nms = [lname]
         mem = modExportMap cs chs modules'
         lem = fromList (concatMap (^. modExports) els)
         cdm = clsDefMap cs chs modules'
-        modules' = (cs ^. mods) ++ concatMap (^. auxMods) els
+        modules' = (cs ^. mods) <> concatMap (^. auxMods) els
         nonPrefChs = choicesSent chs
         des = vcat $
-          map (oneLineSentenceDoc pinfo) (nonPrefChs ++ concLog ++ libLog)
+          oneLineSentenceDoc pinfo <$> (nonPrefChs <> concLog <> libLog)
 
 -- OO Versions --
 
 data SomeProgGenerator where
   SomeProgGenerator
-    :: forall repr vis typ stmt mthd stvr attch prg file mod bod block. (OOProg repr vis typ stmt mthd stvr attch prg file mod bod block)
+    :: forall repr prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+       . (OOProg repr prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
     => (repr prg -> ProgData) -> SomeProgGenerator
 
 -- | Generates a package with the given 'DrasilState'. The passed
@@ -134,8 +135,8 @@ generateCode l (SomeProgGenerator unReprProg) unReprPack g =
       designLogFile = [file [ps|designLog.txt|] (ds ^. designLog) |
                         not $ isEmpty $ ds ^. designLog]
       initFile = [exactFile [ps|__init__.py|] empty | l == Python]
-      packageFiles = toFileLayout (progMods prog) ++ progDossier
-        ++ designLogFile ++ initFile
+      packageFiles = toFileLayout (progMods prog) <> progDossier
+        <> designLogFile <> initFile
   in
     directory
       [ps|{dirName}|]
@@ -148,9 +149,9 @@ toFileLayout fc =
     root = foldl (\m f -> insertFile (filePath f, modDoc $ fileMod f) m) M.empty fc
 
     entryToLayout (n, File d) = file [ps|{n}|] d
-    entryToLayout (n, Folder m) = directory [ps|{n}|] $ map entryToLayout $ M.assocs m
+    entryToLayout (n, Folder m) = directory [ps|{n}|] $ entryToLayout <$> M.assocs m
   in
-    map entryToLayout (M.assocs root)
+    entryToLayout <$> M.assocs root
 
 data Entry a = File a | Folder (M.Map String (Entry a))
   deriving (Show)
@@ -166,7 +167,7 @@ insertFile (p, d) m =
       in M.insert fname (Folder $ insertFile (drop 1 rest, d) folderM) m
     else M.insertWith (\_ -> dupError p) p (File d) m
   where
-    dupError fname = error $ "A file or folder with name '" ++ fname ++ "' already exists."
+    dupError fname = error $ "A file or folder with name '" <> fname <> "' already exists."
 
 -- | Generates a package, including a Makefile, sample input file, and Doxygen
 -- configuration file (all subject to the user's choices).
@@ -176,7 +177,7 @@ insertFile (p, d) m =
 -- used by the language renderer.
 genPackage
   ::
-    ( OOProg progRepr vis typ stmt mthd stvr attch prg file mod bod block
+    ( OOProg progRepr prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
     , SoftwareDossierSym packRepr
     , Monad packRepr
     )
@@ -191,7 +192,7 @@ genPackage unRepr = do
       fileInfoState = makeSds (s ^. headers) (s ^. sources) (s ^. mainMod)
       pd = unRepr reprPD
       m = makefile (libPaths g) (g ^. implType) (g ^. commented) fileInfoState pd
-      as = map fullName (g ^. authors)
+      as = fullName <$> (g ^. authors)
       cfp = g ^. configFiles
       pinfo = printfo g
       -- FIXME: The below code does `Doc -> String` conversion.
@@ -221,7 +222,7 @@ genPackage unRepr = do
 
 -- | Generates an SCS program based on the problem and the user's design choices.
 genProgram
-  :: (OOProg r vis typ stmt mthd stvr attch prg file mod bod block)
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => GenState (OO.GSProgram r prg)
 genProgram = do
   g <- get
@@ -234,14 +235,14 @@ genProgram = do
 -- | Generates either a single module or many modules, based on the users choice
 -- of modularity.
 chooseModules
-  :: (OOProg r vis typ stmt mthd stvr attch prg file mod bod block)
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => Modularity -> GenState [FS (r file)]
 chooseModules Unmodular = liftS genUnmodular
 chooseModules Modular = genModules
 
 -- | Generates an entire SCS program as a single module.
 genUnmodular
-  :: (OOProg r vis typ stmt mthd stvr attch prg file mod bod block)
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => GenState (FS (r file))
 genUnmodular = do
   g <- get
@@ -253,16 +254,16 @@ genUnmodular = do
       cls = any (`member` clsMap g) [giName, dvName, icName]
   genModuleWithImports n umDesc (concatMap (^. imports) (elems $ extLibMap g))
     (genMainFunc
-      : map (fmap Just) (map genCalcFunc (g ^. execOrder)
-        ++ concatMap genModFuncs (modules g))
-      ++ ((if cls then [] else [genInputFormat Pub, genInputDerived Pub,
-        genInputConstraints Pub]) ++ [genOutputFormat]))
+      : fmap (fmap Just) (fmap genCalcFunc (g ^. execOrder)
+        <> concatMap genModFuncs (modules g))
+      <> ((if cls then [] else [genInputFormat Pub, genInputDerived Pub,
+        genInputConstraints Pub]) <> [genOutputFormat]))
     ([genInputClass Auxiliary, genConstClass Auxiliary]
-      ++ map (fmap Just) (concatMap genModClasses $ modules g))
+      <> fmap (fmap Just) (concatMap genModClasses $ modules g))
 
 -- | Generates all modules for an SCS program.
 genModules
-  :: (OOProg r vis typ stmt mthd stvr attch prg file mod bod block)
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => GenState [FS (r file)]
 genModules = do
   g <- get
@@ -272,7 +273,7 @@ genModules = do
   cal    <- genCalcMod
   out    <- genOutputMod
   moddef <- traverse genModDef (modules g) -- hack ?
-  pure $ mn : inp ++ con ++ cal : out ++ moddef
+  pure $ mn : inp <> con <> (cal : out <> moddef)
 
 -- Procedural Versions --
 
@@ -281,8 +282,8 @@ genModules = do
 -- be generated in.
 generateCodeProc
   ::
-    ( NativeVector progRepr typ
-    , ProcProg progRepr vis typ stmt mthd prg file mod bod block
+    ( NativeVector progRepr val typ
+    , ProcProg progRepr prg file mod mthd vis param bod block stmt var scope val binder typ
     , SoftwareDossierSym packRepr
     , Monad packRepr
     )
@@ -297,8 +298,8 @@ generateCodeProc l unReprProg unReprPack g =
       (PackageData prog progDossier) = unReprPack pckg
       designLogFile = [file [ps|designLog.txt|] (ds ^. designLog) |
                         not $ isEmpty $ ds ^. designLog]
-      packageFiles = toFileLayout (progMods prog) ++ progDossier
-        ++ designLogFile
+      packageFiles = toFileLayout (progMods prog) <> progDossier
+        <> designLogFile
   in
     directory
       [ps|{dirName}|]
@@ -312,8 +313,8 @@ generateCodeProc l unReprProg unReprPack g =
 -- used by the language renderer.
 genPackageProc
   ::
-    ( NativeVector progRepr typ
-    , ProcProg progRepr vis typ stmt mthd prg file mod bod block
+    ( NativeVector progRepr val typ
+    , ProcProg progRepr prg file mod mthd vis param bod block stmt var scope val binder typ
     , SoftwareDossierSym packRepr
     , Monad packRepr
     )
@@ -326,7 +327,7 @@ genPackageProc unRepr = do
       fileInfoState = makeSds (s ^. headers) (s ^. sources) (s ^. mainMod)
       pd = unRepr reprPD
       m = makefile (libPaths g) (g ^. implType) (g ^. commented) fileInfoState pd
-      as = map fullName (g ^. authors)
+      as = fullName <$> (g ^. authors)
       cfp = g ^. configFiles
       pinfo = printfo g
       prps = show $ oneLineSentenceDoc pinfo (foldlSent $ g ^. purpose)
@@ -355,7 +356,10 @@ genPackageProc unRepr = do
 
 -- | Generates an SCS program based on the problem and the user's design choices.
 genProgramProc
-  :: (NativeVector r typ, ProcProg r vis typ stmt mthd prg file mod bod block)
+  ::
+    ( NativeVector r val typ
+    , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
+    )
   => GenState (Proc.GSProgram r prg)
 genProgramProc = do
   g <- get
@@ -367,14 +371,20 @@ genProgramProc = do
 -- | Generates either a single module or many modules, based on the users choice
 -- of modularity.
 chooseModulesProc
-  :: (NativeVector r typ, ProcProg r vis typ stmt mthd prg file mod bod block)
+  ::
+    ( NativeVector r val typ
+    , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
+    )
   => Modularity -> GenState [FS (r file)]
 chooseModulesProc Unmodular = liftS genUnmodularProc
 chooseModulesProc Modular = genModulesProc
 
 -- | Generates an entire SCS program as a single module.
 genUnmodularProc
-  :: (NativeVector r typ, ProcProg r vis typ stmt mthd prg file mod bod block)
+  ::
+    ( NativeVector r val typ
+    , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
+    )
   => GenState (FS (r file))
 genUnmodularProc = do
   g <- get
@@ -387,14 +397,17 @@ genUnmodularProc = do
   if cls then error "genUnmodularProc: Procedural renderers do not support classes"
   else genModuleWithImportsProc n umDesc (concatMap (^. imports) (elems $ extLibMap g))
         (genMainFuncProc
-          : map (fmap Just) (map genCalcFuncProc (g ^. execOrder)
-            ++ concatMap genModFuncsProc (modules g))
-          ++ ([genInputFormatProc Pub, genInputDerivedProc Pub,
-              genInputConstraintsProc Pub] ++ [genOutputFormatProc]))
+          : fmap (fmap Just) (fmap genCalcFuncProc (g ^. execOrder)
+            <> concatMap genModFuncsProc (modules g))
+          <> ([genInputFormatProc Pub, genInputDerivedProc Pub,
+              genInputConstraintsProc Pub] <> [genOutputFormatProc]))
 
 -- | Generates all modules for an SCS program.
 genModulesProc
-  :: ( NativeVector r typ, ProcProg r vis typ stmt mthd prg file mod bod block)
+  ::
+    ( NativeVector r val typ
+    , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
+    )
   => GenState [FS (r file)]
 genModulesProc = do
   g <- get
@@ -405,7 +418,7 @@ genModulesProc = do
   out    <- genOutputModProc
   moddef <- traverse genModDefProc (modules g) -- hack ?
   if con then error "genModulesProc: Procedural renderers do not support classes"
-  else pure $ mn : inp ++ cal : out ++ moddef
+  else pure $ mn : inp <> (cal : out <> moddef)
 
 -- | Private utilities used in 'generateCode'.
 getDir :: Lang -> String

@@ -87,20 +87,19 @@ displayShear = cic "displayShear" ( foldlSent [
 
 writeToFile = cic "writeToFile" ( foldlSent [
   S "Provide the option of writing the output result data, as given in",
-  foldlList Comma List (map refS [displayInput, displayGraph, displayFS,
+  foldlList Comma List (refS <$> [displayInput, displayGraph, displayFS,
   displayNormal, displayShear]) `sC` S "to a file"]) "Write-Results-To-File"
   funcReqDom
 
 usingIMs :: Sentence
-usingIMs = foldlList Comma List $ map refS [fctSfty, nrmShrFor, intsliceFs]
+usingIMs = foldlList Comma List $ refS <$> [fctSfty, nrmShrFor, intsliceFs]
 
 ------------------
 inputDataTable :: LabelledContent
-inputDataTable = mkInputPropsTable (dqdWr coords NE.<| inputs)
-  --FIXME: this has to be seperate since coords is a different type
+inputDataTable = mkInputPropsTable (coords NE.<| inputs)
 
 inputsToOutput :: [DefinedQuantityDict]
-inputsToOutput = constF : map dqdWr [xMaxExtSlip, xMaxEtrSlip, xMinExtSlip,
+inputsToOutput = [constF, xMaxExtSlip, xMaxEtrSlip, xMinExtSlip,
   xMinEtrSlip, yMaxSlip, yMinSlip]
 
 inputsToOutputTable :: LabelledContent

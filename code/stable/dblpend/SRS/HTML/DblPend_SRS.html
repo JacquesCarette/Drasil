@@ -408,7 +408,7 @@
     <section id="Sec:Intro" class="section">
       <h1>Introduction</h1>
       <p class="paragraph">
-        A pendulum consists of mass attached to the end of a rod and its moving curve is highly sensitive to initial conditions. Therefore, it is useful to have a program to simulate the motion of the pendulum to exhibit its chaotic characteristics. The document describes the program called Double Pendulum , which is based on the original, manually created version of <a href="https://github.com/Zhang-Zhi-ZZ/CAS741Project/tree/master/Double%20Pendulum">Double Pendulum</a>.
+        A pendulum consists of mass attached to the end of a rod and its moving curve is highly sensitive to initial conditions. Therefore, it is useful to have a program to simulate the motion of the pendulum to exhibit its chaotic characteristics. The document describes the program called Double Pendulum , which is based on the original, manually created version of Double Pendulum <a href="#dblPendOriginal">dblPendOriginal</a>.
       </p>
       <p class="paragraph">
         The following section provides an overview of the software requirements specification (<span title="software requirements specification">SRS</span>) for <span title="Double Pendulum">DblPend</span>. This section explains the purpose of this document, the scope of the requirements, the characteristics of the intended reader, and the organization of the document.
@@ -1824,7 +1824,7 @@
             <tr>
               <th>RefBy</th>
               <td><p class="paragraph">
-                <a href="#IM:calOfAngle2">IM:calOfAngle2</a>, <a href="#IM:calOfAngle1">IM:calOfAngle1</a>, <a href="#outputValues">FR:Output-Values</a>, and <a href="#calcAng">FR:Calculate-Angle-Of-Rod</a>
+                <a href="#IM:calOfAngle1">IM:calOfAngle1</a>, <a href="#outputValues">FR:Output-Values</a>, and <a href="#calcAng">FR:Calculate-Angle-Of-Rod</a>
               </p></td>
             </tr>
           </table>
@@ -1857,7 +1857,7 @@
             </p>
             \[\sin\left({θ_{2}}\right)\,\left({m_{2}}\,{a_{\text{y}2}}+{m_{2}}\,g\right)=-\cos\left({θ_{2}}\right)\,{m_{2}}\,{a_{\text{x}2}}\]
             <p class="paragraph">
-              By giving equations <a href="#GD:accelerationX1">GD:accelerationX1</a> and <a href="#GD:accelerationX2">GD:accelerationX2</a> and <a href="#GD:accelerationY1">GD:accelerationY1</a> and <a href="#GD:accelerationY2">GD:accelerationY2</a> plus additional two equations, 3 and 4, we can get <a href="#IM:calOfAngle1">IM:calOfAngle1</a> and <a href="#IM:calOfAngle2">IM:calOfAngle2</a> via a computer algebra program:
+              Giving equations <a href="#GD:accelerationX1">GD:accelerationX1</a> and <a href="#GD:accelerationX2">GD:accelerationX2</a> and <a href="#GD:accelerationY1">GD:accelerationY1</a> and <a href="#GD:accelerationY2">GD:accelerationY2</a> plus additional two equations, 3 and 4, to a computer algebra program, we get the following formulas:
             </p>
           </section>
         </section>
@@ -2831,7 +2831,7 @@
             <td>X</td>
             <td>X</td>
             <td>X</td>
-            <td>X</td>
+            <td></td>
           </tr>
         </table>
         <p class="caption">
@@ -3181,6 +3181,10 @@
         <dt id="velocityWiki">[<b>velocityWiki</b>]</dt>
         <dd>
           Wikipedia Contributors. <em>Velocity</em>. June, 2019. <a href="https://en.wikipedia.org/wiki/Velocity">https://en.wikipedia.org/wiki/Velocity</a>. 
+        </dd>
+        <dt id="dblPendOriginal">[<b>dblPendOriginal</b>]</dt>
+        <dd>
+          Zhang, Zhi. <em>Software Requirements Specification for Double Pendulum</em>. <a href="https://github.com/Zhang-Zhi-ZZ/CAS741Project">https://github.com/Zhang-Zhi-ZZ/CAS741Project</a>. 
         </dd>
       </dl>
     </section>

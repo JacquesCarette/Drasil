@@ -24,8 +24,15 @@ data CodeDefinition = CD { _cchunk   :: CodeChunk
                          }
 makeLenses ''CodeDefinition
 
+-- The definition type is only a tag (plain definition or ODE), so it has
+-- nothing to report.
 instance HasChunkRefs CodeDefinition where
-  chunkRefs cd = chunkRefs (cd ^. cchunk)
+  chunkRefs (CD codeChk bodyExpr otherExprs _tag) =
+    mconcat
+      [ chunkRefs codeChk
+      , chunkRefs bodyExpr
+      , chunkRefs otherExprs
+      ]
   {-# INLINABLE chunkRefs #-}
 
 -- | Finds the 'UID' of the 'CodeChunk' used to make the 'CodeDefinition'.
@@ -45,7 +52,7 @@ instance HasSymbol        CodeDefinition where symbol c = symbol (c ^. cchunk)
 -- them from the corresponding variable version.
 instance CodeIdea         CodeDefinition where
   codeName (CD c@(CodeC _ Var) _ _ _) = codeName c
-  codeName (CD c@(CodeC _ Func) _ _ _) = funcPrefix ++ codeName c
+  codeName (CD c@(CodeC _ Func) _ _ _) = funcPrefix <> codeName c
   codeChunk = view cchunk
 -- | Equal if 'UID's are equal.
 instance Eq               CodeDefinition where c1 == c2 = (c1 ^. uid) == (c2 ^. uid)
@@ -65,7 +72,7 @@ qtoc :: (Quantity (q Expr), MayHaveUnit (q Expr), DefiningExpr q, Concept (q Exp
 qtoc q = CD (codeChunk $ quantfunc q) (expr $ q ^. defnExpr) [] Definition
 
 -- | Constructs a 'CodeDefinition' where the underlying 'CodeChunk' is for a variable.
-qtov :: CanGenCode e => QDefinition e -> CodeDefinition
+qtov :: (CanGenCode e, HasChunkRefs e) => QDefinition e -> CodeDefinition
 qtov q = CD (codeChunk $ quantvar q) (toCodeExpr $ q ^. defnExpr) [] Definition
 
 -- | Constructs a 'CodeDefinition' for an ODE.
@@ -74,7 +81,7 @@ odeDef info = CD
   (codeChunk $ quantfunc odeSolList)
   (matrix [odeSyst info])
   (matrix [initVal info]:
-    map ($ info) [tInit, tFinal, absTol . odeOpts, relTol . odeOpts, stepSize . odeOpts])
+    fmap ($ info) [tInit, tFinal, absTol . odeOpts, relTol . odeOpts, stepSize . odeOpts])
   ODE
   where
     dv = depVar info

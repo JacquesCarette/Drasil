@@ -1,14 +1,14 @@
 module Drasil.DblPend.Body (
-  mkSRS, si, justification, externalLinkRef, charsOfReader,
+  mkSRS, si, justification, charsOfReader,
   sysCtxIntro, sysCtxDesc, sysCtxList, stdFields, scope, terms,
   userCharacteristicsIntro, tMods
 ) where
 
 import Drasil.Database (ChunkDB)
 import Language.Drasil
-import Language.Drasil.Document (makeURI, ulcc, Section, Contents(..),
-  LabelledContent, RawContent(..), Reference, namedRef, refS, foldlSP,
-  foldlSPCol, bulletNested, bulletFlat, ConceptInstance, shortname')
+import Language.Drasil.Document (ulcc, Section, Contents(..),
+  LabelledContent, RawContent(..), namedRef, refS, foldlSP,
+  foldlSPCol, bulletNested, bulletFlat, ConceptInstance)
 import qualified Language.Drasil.Development as D
 import Theory.Drasil (TheoryModel)
 import Drasil.SRS hiding (constants, genDefns)
@@ -16,7 +16,7 @@ import Drasil.Generator (withCommonKnowledge)
 import qualified Drasil.SRS.Concepts as SRS
 
 import Language.Drasil.Chunk.Concept.NamedCombinators
-import qualified Language.Drasil.NaturalLanguage.English.NounPhrase.Combinators as NP
+import qualified Drasil.NaturalLanguage.English.NounPhrase.Combinators as NP
 import qualified Language.Drasil.Sentence.Combinators as S
 
 import Data.Drasil.People (dong)
@@ -29,8 +29,9 @@ import Data.Drasil.Concepts.Documentation (assumption, condition, endUser,
   system, user, analysis)
 import Data.Drasil.Concepts.Education (highSchoolPhysics, highSchoolCalculus, calculus, undergraduate)
 import Data.Drasil.Concepts.Math (cartesian, ode, graph)
-import Data.Drasil.Concepts.Physics (gravity, pendulum, twoD, motion, angAccel, angular, angVelo, gravitationalConst)
-import Data.Drasil.Concepts.PhysicalProperties (mass, physicalcon)
+import Data.Drasil.Concepts.Physics (gravity, pendulum, twoD, motion, angular)
+import Data.Drasil.Concepts.PhysicalProperties (physicalcon)
+import Data.Drasil.Quantities.PhysicalProperties (mass)
 import Data.Drasil.Concepts.Software (program)
 import Data.Drasil.Theories.Physics (newtonSL, accelerationTM, velocityTM)
 
@@ -45,7 +46,7 @@ import Drasil.DblPend.MetaConcepts (projName)
 import Drasil.DblPend.Unitals (lenRod_1, lenRod_2, symbols, inputs, outputs,
   inConstraints, outConstraints, constants)
 import Drasil.DblPend.Requirements (funcReqs, nonFuncReqs, funcReqsTables)
-import Drasil.DblPend.References (citations)
+import Drasil.DblPend.References (citations, dblPendOriginal)
 import Drasil.System (projTitleS, projAbrvS, ProjectName)
 
 mkSRS :: SRSDecl
@@ -78,9 +79,9 @@ mkSRS = [TableOfContents, -- This creates the Table of Contents
       , SSDSolChSpec $ SCSProg --This creates the solution characteristics section with a preamble
         [ Assumptions
         , TMs [] (Label : stdFields)
-        , GDs [] ([Label, Units] ++ stdFields) ShowDerivation
-        , DDs [] ([Label, Symbol, Units] ++ stdFields) ShowDerivation
-        , IMs [] ([Label, Input, Output, InConstraints, OutConstraints] ++ stdFields) ShowDerivation
+        , GDs [] ([Label, Units] <> stdFields) ShowDerivation
+        , DDs [] ([Label, Symbol, Units] <> stdFields) ShowDerivation
+        , IMs [] ([Label, Input, Output, InConstraints, OutConstraints] <> stdFields) ShowDerivation
         , Constraints EmptyS inConstraints
         , CorrSolnPpties outConstraints []
         ]
@@ -89,7 +90,7 @@ mkSRS = [TableOfContents, -- This creates the Table of Contents
     [ FReqsSub funcReqsTables
     , NonFReqsSub
     ],
-  TraceabilitySec $ TraceabilityProg $ traceMatStandard si,
+  TraceabilitySec,
   AuxConstntSec $
      AuxConsProg [], -- Adds Auxilliary constraint section
   Bibliography                -- Adds reference section
@@ -116,25 +117,20 @@ background = foldlSent_ [D.toSent $ phraseNP (a_ pendulum), S "consists" `S.of_`
 
 conceptChunks :: [ConceptChunk]
 conceptChunks =
-  physicalcon ++ [angAccel, angular, angVelo, pendulum, motion,
-  gravitationalConst, gravity] ++ defs
+  physicalcon <> [angular, pendulum, motion, gravity] <> defs
 
 symbMap :: ChunkDB
-symbMap = withCommonKnowledge projName allRefs symbols ideaDicts [] conceptChunks []
+symbMap = withCommonKnowledge projName [] symbols ideaDicts [] conceptChunks []
   dataDefs iMods genDefns tMods concIns citations labelledContent'
 
 labelledContent' :: [LabelledContent]
-labelledContent' = labelledContent ++ funcReqsTables
-
--- | Holds all references and links used in the document.
-allRefs :: [Reference]
-allRefs = [externalLinkRef]
+labelledContent' = labelledContent <> funcReqsTables
 
 stdFields :: Fields
 stdFields = [DefiningEquation, Description Verbose IncludeUnits, Notes, Source, RefBy]
 
 concIns :: [ConceptInstance]
-concIns = assumpDouble ++ goals ++ funcReqs ++ nonFuncReqs
+concIns = assumpDouble <> goals <> funcReqs <> nonFuncReqs
 -- ++ likelyChgs ++ unlikelyChgs
 
 ------------------------------
@@ -150,12 +146,8 @@ justification projN = foldlSent
    (S "to exhibit its chaotic characteristics" !.),
     S "The document describes the program called", projTitleS projN,
     S ", which is based on the original, manually created version of" +:+
-    namedRef externalLinkRef (S "Double Pendulum")]
+    S "Double Pendulum" +:+ refS dblPendOriginal]
 
-externalLinkRef :: Reference
-externalLinkRef = makeURI "DblPendSRSLink"
-  "https://github.com/Zhang-Zhi-ZZ/CAS741Project/tree/master/Double%20Pendulum"
-  (shortname' $ S "DblPendSRSLink")
 -------------------------------
 -- 2.1 : Purpose of Document --
 -------------------------------
@@ -231,7 +223,7 @@ sysCtxResp projN = [titleize user +:+ S "Responsibilities",
 
 sysCtxList :: ProjectName -> Contents
 sysCtxList projN = UlC $ ulcc $ Enumeration $ bulletNested (sysCtxResp projN) $
-  map bulletFlat [sysCtxUsrResp projN, sysCtxSysResp]
+  bulletFlat <$> [sysCtxUsrResp projN, sysCtxSysResp]
 
 --------------------------------
 -- 3.2 : User Characteristics --
@@ -267,8 +259,8 @@ terms = [gravity, cartesian]
 -- 4.1.2 Physical System Description --
 -----------------------------------
 physSystParts :: [Sentence]
-physSystParts = map (!.)
-  [D.toSent (atStartNP (the firstRod)) +:+ sParen (S "with" +:+ getTandS lenRod_1),
+physSystParts = (!.)
+  <$> [D.toSent (atStartNP (the firstRod)) +:+ sParen (S "with" +:+ getTandS lenRod_1),
    D.toSent (atStartNP (the secondRod)) +:+ sParen (S "with" +:+ getTandS lenRod_2),
    D.toSent $ atStartNP (the firstObject),
    D.toSent $ atStartNP (the secondObject)]

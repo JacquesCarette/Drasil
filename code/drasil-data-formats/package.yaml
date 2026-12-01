@@ -12,11 +12,11 @@ language: GHC2024
 default-extensions:
 - StrictData
 
-extra-source-files: []
+extra-source-files:
+- test/golden/jupyter/*.ipynb
 
 dependencies:
 - base >= 4.7 && < 5
-- prettyprinter
 - scientific
 - text
 - containers
@@ -25,13 +25,17 @@ ghc-options:
 - -Wall
 - -Wredundant-constraints
 - -Wmissing-export-lists
+- -Wunused-packages
 
 library:
+  dependencies:
+  - prettyprinter
   source-dirs: lib
   exposed-modules:
   - Drasil.Data.Formats.CSV
   - Drasil.Data.Formats.JSON
   - Drasil.Data.Formats.HTML
+  - Drasil.Data.Formats.Jupyter
 
 tests:
   drasil-data-formats-test:

@@ -5,18 +5,19 @@ import Data.Bifunctor (second)
 import Data.List (partition)
 
 import Language.Drasil (USymb(..))
+import qualified Language.Drasil as L (Special(..))
 import Language.Drasil.ShortHands (cDelta)
 import Language.Drasil.Display (Decoration(..), Symbol(..))
-import qualified Language.Drasil.Printing.AST as P
+import qualified Drasil.Document.Layout.Internal as P
 
 -- | Converts a symbol into an expression.
 symbol :: Symbol -> P.Expr
 symbol (Variable s) = P.Ident s
 symbol (Label    s) = P.Label s
 symbol (Integ    n) = P.Int (toInteger n)
-symbol (Special  s) = P.Spec s
+symbol (Special  s) = P.Spec $ laySpecial s
 --symbol (Greek g)    = P.Gr g
-symbol (Concat  sl) = P.Row $ map symbol sl
+symbol (Concat  sl) = P.Row $ symbol <$> sl
 --
 -- Handle the special cases first, then general case
 symbol (Corners [] [] [x] [] s) = P.Row [P.Row [symbol s, P.Sup $ symbol x]]
@@ -26,6 +27,10 @@ symbol (Corners [] [_] [] [] _) = error "rendering of ll prescript"
 symbol Corners{}                = error "rendering of Corners (general)"
 symbol (Atop f s)               = sFormat f s
 symbol Empty                    = P.Row []
+
+-- | Converts a special character into the layout language's.
+laySpecial :: L.Special -> P.Special
+laySpecial L.Circle = P.Circle
 
 -- | Helper that adds decoration to symbols (for vectors, derivatives, etc.).
 sFormat :: Decoration -> Symbol -> P.Expr
@@ -42,12 +47,12 @@ pUnit (US ls) = formatu t b
     (t, b) = partition ((> 0) . snd) ls
     formatu :: [(Symbol, Integer)] -> [(Symbol, Integer)] -> P.Expr
     formatu [] l = line l
-    formatu l [] = P.Row $ map powu l
-    formatu nu de = P.Div (line nu) $ line $ map (second negate) de
+    formatu l [] = P.Row $ powu <$> l
+    formatu nu de = P.Div (line nu) $ line $ second negate <$> de
     line :: [(Symbol, Integer)] -> P.Expr
     line []  = P.Row [] -- should not happen ?
     line [n] = powu n
-    line l   = P.Row $ map powu l
+    line l   = P.Row $ powu <$> l
     powu :: (Symbol, Integer) -> P.Expr
     powu (n, 1) = symbol n
     powu (n, p) = P.Row [symbol n, P.Sup $ P.Int p]

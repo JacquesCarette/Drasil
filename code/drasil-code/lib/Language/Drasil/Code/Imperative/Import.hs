@@ -25,7 +25,7 @@ import Drasil.Code.CodeExpr.Development (CodeExpr(..), ArithBinOp(..),
 import Drasil.Database (UID, HasUID(..), IsChunk)
 import Language.Drasil (HasSymbol, HasSpace(..),
   Space (Rational, Real), RealInterval(..), Constraint(..), Inclusive (..))
-import Language.Drasil.Code.Imperative.Comments (getCommentBrief)
+import Language.Drasil.Code.Imperative.Comments (renderTermAndUnit)
 import Language.Drasil.Code.Imperative.ConceptMatch (conceptToGOOL)
 import Language.Drasil.Code.Imperative.GenerateGOOL (auxClass, fApp, fAppProc,
   ctorCall, genModuleWithImports, genModuleWithImportsProc, primaryClass)
@@ -38,7 +38,7 @@ import Language.Drasil.Chunk.Parameter (ParameterChunk(..), PassBy(..), pcAuto)
 import Language.Drasil.Code.CodeQuantityDicts (inFileName, inParams, consts)
 import Language.Drasil.Choices (Comments(..), ConstantRepr(..),
   ConstantStructure(..), Structure(..), InternalConcept(..))
-import Language.Drasil.CodeSpec (HasCodeSpec(..))
+import Language.Drasil.CodeSpec (HasCodeSpec(..), HasAbstractICOProgram (..))
 import Language.Drasil.Code.DataDesc (DataItem, LinePattern(Repeat, Straight),
   Data(Line, Lines, JunkData, Singleton), DataDesc, isLine, isLines, getInputs,
   getPatternInputs)
@@ -46,22 +46,22 @@ import Language.Drasil.Literal.Development
 import Language.Drasil.Mod (Func(..), FuncData(..), FuncDef(..), FuncStmt(..),
   Mod(..), Name, Description, StateVariable(..), fstdecl)
 import qualified Language.Drasil.Mod as M (Class(..))
-import Language.Drasil.Printers (showHasSymbImpl)
+import Language.Drasil.Printers (oneLineCodeSymbolDoc)
 
-import Drasil.GOOL (Label, SVariable, SValue, Class, CSStateVar, NamedArgs,
-  Initializers, OOProg, CS, FS, MS, VS, AttachmentSym(..), bodyStatements,
-  BlockSym(..), TypeSym(..), OOTypeSym(..), VariableSym(..), VariableElim(..),
-  VariableValue(..), ScopeSym(..), ScopeData, OOVariableSym(..), SelfSym(..),
-  instanceVarSelf, VariableElim(..), ($->), ValueSym(..), Literal(..),
-  VariableValue(..), NumericExpression(..), BooleanExpression(..),
-  Comparison(..), ValueExpression(..), OOValueExpression(..),
-  objMethodCallMixedArgs, Reference(..), Array(..), List(..), ListStatement(..),
-  MultiStatement(..), ValueStatement(..), AssignStatement(..), DeclStatement(..),
-  FileHandling(..), ReadFile(..), StringStatement(..), ControlStatement(..),
-  ifNoElse, VisibilitySym(..), ParameterSym(..), MethodSym(..), OOMethodSym(..),
-  pubDVar, privDVar, nonInitConstructor, convType, convTypeOO, VisibilityTag(..),
-  CodeType(..), onStateValue, ParamData, TypeElim, OODeclStatement, MathConstant,
-  Argument, PrintFile, BodySym, InternalValueExp)
+import Drasil.GOOL (Label, CSStateVar, NamedArgs, Initializers, OOProg, CS, FS,
+  MS, VS, AttachmentSym(..), bodyStatements, BlockSym(..), TypeSym(..),
+  OOTypeSym(..), VariableSym(..), VariableElim(..), VariableValue(..),
+  ScopeSym(..), OOVariableSym(..), SelfSym(..), instanceVarSelf,
+  VariableElim(..), ($->), ValueSym(..), Literal(..), VariableValue(..),
+  NumericExpression(..), BooleanExpression(..), Comparison(..),
+  ValueExpression(..), OOValueExpression(..), objMethodCallMixedArgs,
+  Reference(..), Array(..), List(..), ListStatement(..), MultiStatement(..),
+  ValueStatement(..), AssignStatement(..), DeclStatement(..), FileHandling(..),
+  ReadFile(..), StringStatement(..), ControlStatement(..), ifNoElse,
+  VisibilitySym(..), ParameterSym(..), MethodSym(..), OOMethodSym(..), pubDVar,
+  privDVar, nonInitConstructor, convType, convTypeOO, VisibilityTag(..),
+  CodeType(..), onStateValue, TypeElim, OODeclStatement, MathConstant, Argument,
+  PrintFile, BodySym, InternalValueExp)
 import qualified Drasil.GOOL as OO (CodeType(List, Array), Set(..), Literal)
 import Drasil.GProc (ProcProg, NativeVector(..))
 import Drasil.System (systemdb)
@@ -85,29 +85,29 @@ spaceCodeType s = do
 -- call 'valueOf' to reference its value.
 value
   ::
-    ( ValueSym r typ
-    , Argument r
-    , OO.Literal r typ
-    , MathConstant r
+    ( ValueSym r val typ
+    , Argument r val
+    , OO.Literal r val typ
+    , MathConstant r val
     , TypeSym r typ
     , OOTypeSym r typ
-    , VariableSym r typ
-    , OOVariableSym r typ
-    , VariableValue r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , SelfSym r
-    , InternalValueExp r typ
-    , ValueExpression r typ
-    , OOValueExpression r typ
-    , List r
-    , Reference r
-    , OO.Set r
+    , VariableSym r var typ
+    , OOVariableSym r var val typ
+    , VariableValue r var val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , SelfSym r var
+    , InternalValueExp r var val typ
+    , ValueExpression r var val binder typ
+    , OOValueExpression r var val typ
+    , List r val
+    , Reference r val
+    , OO.Set r val
     , TypeElim r typ
-    , VariableElim r typ
+    , VariableElim r var typ
     )
-  => UID -> Name -> VS (r typ) -> GenState (SValue r)
+  => UID -> Name -> VS (r typ) -> GenState (VS (r val))
 value u s t = do
   g <- get
   let cs = g
@@ -132,21 +132,21 @@ variable
   ::
     ( TypeSym r typ
     , OOTypeSym r typ
-    , VariableSym r typ
-    , OOVariableSym r typ
-    , SelfSym r
-    , VariableElim r typ
-    , VariableValue r
+    , VariableSym r var typ
+    , OOVariableSym r var val typ
+    , SelfSym r var
+    , VariableElim r var typ
+    , VariableValue r var val
     )
-  => Name -> VS (r typ) -> GenState (SVariable r)
+  => Name -> VS (r typ) -> GenState (VS (r var))
 variable s t = do
   g <- get
   let cs = g
       defFunc Var = var
       defFunc Const = classConst
-  if s `elem` map codeName (cs ^. inputs)
+  if s `elem` fmap codeName (cs ^. inputs)
     then inputVariable (g ^. inStruct) Var (var s t)
-    else if s `elem` map codeName (cs ^. constDefns)
+    else if s `elem` fmap codeName (cs ^. constDefns)
       then constVariable (g ^. conStruct) (g ^. conRepr)
               ((defFunc $ g ^. conRepr) s t)
       else pure $ var s t
@@ -162,13 +162,13 @@ inputVariable
   ::
     ( TypeSym r typ
     , OOTypeSym r typ
-    , VariableSym r typ
-    , OOVariableSym r typ
-    , SelfSym r
-    , VariableElim r typ
-    , VariableValue r
+    , VariableSym r var typ
+    , OOVariableSym r var val typ
+    , SelfSym r var
+    , VariableElim r var typ
+    , VariableValue r var val
     )
-  => Structure -> ConstantRepr -> SVariable r -> GenState (SVariable r)
+  => Structure -> ConstantRepr -> VS (r var) -> GenState (VS (r var))
 inputVariable Unbundled _ v = pure v
 inputVariable Bundled Var v = do
   g <- get
@@ -191,13 +191,13 @@ constVariable
   ::
     ( TypeSym r typ
     , OOTypeSym r typ
-    , VariableSym r typ
-    , OOVariableSym r typ
-    , SelfSym r
-    , VariableElim r typ
-    , VariableValue r
+    , VariableSym r var typ
+    , OOVariableSym r var val typ
+    , SelfSym r var
+    , VariableElim r var typ
+    , VariableValue r var val
     )
-  => ConstantStructure -> ConstantRepr -> SVariable r -> GenState (SVariable r)
+  => ConstantStructure -> ConstantRepr -> VS (r var) -> GenState (VS (r var))
 constVariable (Store Unbundled) _ v = pure v
 constVariable (Store Bundled) Var v = do
   cs <- mkVar (quantvar consts)
@@ -208,7 +208,7 @@ constVariable (Store Bundled) Const v = do
 constVariable WithInputs cr v = do
   g <- get
   inputVariable (g ^. inStruct) cr v
-constVariable Inline _ _ = error $ "mkVar called on a constant, but user " ++
+constVariable Inline _ _ = error $ "mkVar called on a constant, but user " <>
   "chose to Inline constants. Generator has a bug."
 
 -- | For generating GOOL for a variable that is accessed through a class.
@@ -217,43 +217,43 @@ constVariable Inline _ _ = error $ "mkVar called on a constant, but user " ++
 -- If the variable is exported by the current module, use 'classVarAccess'.
 -- If the variable is exported by a different module, use 'extClassVarAccess'.
 classVariable
-  :: (OOVariableSym r typ, VariableElim r typ)
-  => SVariable r -> SVariable r -> GenState (SVariable r)
+  :: (OOVariableSym r var val typ, VariableElim r var typ)
+  => VS (r var) -> VS (r var) -> GenState (VS (r var))
 classVariable c v = do
   g <- get
   let checkCurrent m = if currentModule g == m then classVarAccess else extClassVarAccess
   pure $ do
     v' <- v
     let nm = variableName v'
-    maybe (error $ "Variable " ++ nm ++ " missing from export map")
+    maybe (error $ "Variable " <> nm <> " missing from export map")
       checkCurrent (Map.lookup nm (eMap g)) (onStateValue variableType c) v
 
 -- | Generates a GOOL Value for a variable represented by a 'CodeVarChunk'.
 mkVal
   ::
-    ( ValueSym r typ
-    , Argument r
-    , OO.Literal r typ
-    , MathConstant r
+    ( ValueSym r val typ
+    , Argument r val
+    , OO.Literal r val typ
+    , MathConstant r val
     , TypeSym r typ
     , OOTypeSym r typ
-    , VariableSym r typ
-    , OOVariableSym r typ
-    , VariableValue r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , SelfSym r
-    , InternalValueExp r typ
-    , OOValueExpression r typ
-    , List r
-    , Reference r
-    , OO.Set r
+    , VariableSym r var typ
+    , OOVariableSym r var val typ
+    , VariableValue r var val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , SelfSym r var
+    , InternalValueExp r var val typ
+    , OOValueExpression r var val typ
+    , List r val
+    , Reference r val
+    , OO.Set r val
     , TypeElim r typ
-    , VariableElim r typ
+    , VariableElim r var typ
     )
-  => CodeVarChunk -> GenState (SValue r)
+  => CodeVarChunk -> GenState (VS (r val))
 mkVal v = do
   t <- codeType v
   let toGOOLVal Nothing = value (v ^. uid) (codeName v) (convTypeOO t)
@@ -268,13 +268,13 @@ mkVar
   ::
     ( TypeSym r typ
     , OOTypeSym r typ
-    , VariableSym r typ
-    , OOVariableSym r typ
-    , SelfSym r
-    , VariableElim r typ
-    , VariableValue r
+    , VariableSym r var typ
+    , OOVariableSym r var val typ
+    , SelfSym r var
+    , VariableElim r var typ
+    , VariableValue r var val
     )
-  => CodeVarChunk -> GenState (SVariable r)
+  => CodeVarChunk -> GenState (VS (r var))
 mkVar v = do
   t <- codeType v
   let toGOOLVar Nothing = variable (codeName v) (convTypeOO t)
@@ -289,14 +289,14 @@ mkParam
   ::
     ( TypeSym r typ
     , OOTypeSym r typ
-    , VariableSym r typ
-    , OOVariableSym r typ
-    , VariableValue r
-    , SelfSym r
-    , ParameterSym r
-    , VariableElim r typ
+    , VariableSym r var typ
+    , OOVariableSym r var val typ
+    , VariableValue r var val
+    , SelfSym r var
+    , ParameterSym r param var
+    , VariableElim r var typ
     )
-  => ParameterChunk -> GenState (MS (r ParamData))
+  => ParameterChunk -> GenState (MS (r param))
 mkParam p = do
   v <- mkVar (quantvar p)
   pure $ paramFunc (passBy p) v
@@ -305,7 +305,7 @@ mkParam p = do
 
 -- | Generates a public function.
 publicFunc
-  :: (OOProg r vis typ stmt mthd stvr attch prg file mod bod block)
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => Label
   -> VS (r typ)
   -> Description
@@ -319,7 +319,7 @@ publicFunc n t desc ps r b = do
 
 -- | Generates a public method.
 publicMethod
-  :: (OOProg r vis typ stmt mthd stvr attch prg file mod bod block)
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => Label
   -> VS (r typ)
   -> Description
@@ -332,7 +332,7 @@ publicMethod n t = do
 
 -- | Generates a private method.
 privateMethod
-  :: (OOProg r vis typ stmt mthd stvr attch prg file mod bod block)
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => Label
   -> VS (r typ)
   -> Description
@@ -345,7 +345,7 @@ privateMethod n t = do
 
 -- | Generates a public function, defined by its inputs and outputs.
 publicInOutFunc
-  :: (OOProg r vis typ stmt mthd stvr attch prg file mod bod block)
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => Label
   -> Description
   -> [CodeVarChunk]
@@ -356,7 +356,7 @@ publicInOutFunc n = genInOutFunc (inOutFunc n public) (docInOutFunc n public) n
 
 -- | Generates a private method, defined by its inputs and outputs.
 privateInOutMethod
-  :: (OOProg r vis typ stmt mthd stvr attch prg file mod bod block)
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => Label
   -> Description
   -> [CodeVarChunk]
@@ -368,7 +368,7 @@ privateInOutMethod n = genInOutFunc (inOutMethod n private instanceLevel)
 
 -- | Generates a constructor.
 genConstructor
-  :: (OOProg r vis typ stmt mthd stvr attch prg file mod bod block)
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => Label
   -> Description
   -> [ParameterChunk]
@@ -379,11 +379,11 @@ genConstructor n desc p = do
 
 -- | Generates a constructor that includes initialization of variables.
 genInitConstructor
-  :: (OOProg r vis typ stmt mthd stvr attch prg file mod bod block)
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => Label
   -> Description
   -> [ParameterChunk]
-  -> Initializers r
+  -> Initializers r var val
   -> [MS (r block)]
   -> GenState (MS (r mthd))
 genInitConstructor n desc p is = genMethod (`constructor` is) n desc p
@@ -393,8 +393,8 @@ genInitConstructor n desc p is = genMethod (`constructor` is) n desc p
 -- parameters are the method's name, description, list of parameters,
 -- description of what is returned (if applicable), and body.
 genMethod
-  :: (OOProg r vis typ stmt mthd stvr attch prg file mod bod block)
-  => ([MS (r ParamData)] -> MS (r bod) -> MS (r mthd))
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => ([MS (r param)] -> MS (r bod) -> MS (r mthd))
   -> Label
   -> Description
   -> [ParameterChunk]
@@ -407,7 +407,7 @@ genMethod f n desc p r b = do
   ps <- mapM mkParam p
   bod <- logBody n vars b
   let fn = f ps bod
-  pComms <- mapM getCommentBrief p
+  pComms <- mapM renderTermAndUnit p
   pure $ if CommentFunc `elem` g ^. commented
     then docFunc desc pComms r fn else fn
 
@@ -417,24 +417,24 @@ genMethod f n desc p r b = do
 -- list of inputs, list of outputs, and body.
 genInOutFunc
   ::
-    ( OO.Literal r typ
+    ( OO.Literal r val typ
     , TypeSym r typ
     , OOTypeSym r typ
-    , VariableSym r typ
-    , OOVariableSym r typ
-    , VariableValue r
-    , SelfSym r
-    , ScopeSym r
+    , VariableSym r var typ
+    , OOVariableSym r var val typ
+    , VariableValue r var val
+    , SelfSym r var
+    , ScopeSym r scope
     , MultiStatement r stmt
-    , DeclStatement r stmt bod
-    , FileHandling r stmt
-    , PrintFile r stmt
+    , DeclStatement r bod stmt var scope val
+    , FileHandling r stmt var val
+    , PrintFile r stmt val
     , BlockSym r block stmt
     , BodySym r bod block
-    , VariableElim r typ
+    , VariableElim r var typ
     )
-  => ([SVariable r] -> [SVariable r] -> [SVariable r] -> MS (r bod) -> MS (r mthd))
-  -> (String -> [(String, SVariable r)] -> [(String, SVariable r)] -> [(String, SVariable r)] -> MS (r bod) -> MS (r mthd))
+  => ([VS (r var)] -> [VS (r var)] -> [VS (r var)] -> MS (r bod) -> MS (r mthd))
+  -> (String -> [(String, VS (r var))] -> [(String, VS (r var))] -> [(String, VS (r var))] -> MS (r bod) -> MS (r mthd))
   -> Label
   -> Description
   -> [CodeVarChunk]
@@ -450,10 +450,10 @@ genInOutFunc f docf n desc ins' outs' b = do
   inVs <- mapM mkVar ins
   outVs <- mapM mkVar outs
   bothVs <- mapM mkVar both
-  bod <- logBody n (bothVs ++ inVs) b
-  pComms <- mapM getCommentBrief ins
-  oComms <- mapM getCommentBrief outs
-  bComms <- mapM getCommentBrief both
+  bod <- logBody n (bothVs <> inVs) b
+  pComms <- mapM renderTermAndUnit ins
+  oComms <- mapM renderTermAndUnit outs
+  bComms <- mapM renderTermAndUnit both
   pure $ if CommentFunc `elem` g ^. commented
     then docf desc (zip pComms inVs) (zip oComms outVs) (zip
     bComms bothVs) bod else f inVs outVs bothVs bod
@@ -461,29 +461,29 @@ genInOutFunc f docf n desc ins' outs' b = do
 -- | Converts an 'Expr' to a GOOL Value.
 convExpr
   ::
-    ( ValueSym r typ
-    , Argument r
-    , MathConstant r
+    ( ValueSym r val typ
+    , Argument r val
+    , MathConstant r val
     , TypeSym r typ
     , OOTypeSym r typ
-    , VariableSym r typ
-    , OOVariableSym r typ
-    , VariableValue r
-    , OO.Literal r typ
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , SelfSym r
-    , InternalValueExp r typ
-    , OOValueExpression r typ
-    , List r
-    , Reference r
-    , OO.Set r
+    , VariableSym r var typ
+    , OOVariableSym r var val typ
+    , VariableValue r var val
+    , OO.Literal r val typ
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , SelfSym r var
+    , InternalValueExp r var val typ
+    , OOValueExpression r var val typ
+    , List r val
+    , Reference r val
+    , OO.Set r val
     , TypeElim r typ
-    , VariableElim r typ
+    , VariableElim r var typ
     )
-  => CodeExpr -> GenState (SValue r)
+  => CodeExpr -> GenState (VS (r val))
 convExpr (Lit (Dbl d)) = do
   sm <- spaceCodeType Real
   let getLiteral Double = litDouble d
@@ -524,10 +524,10 @@ convExpr (Field o f) = do
       fld = quantvar (lookupC g f)
   v <- mkVar (ccObjVar ob fld)
   pure $ valueOf v
-convExpr (UnaryOp o u)    = fmap (unop o) (convExpr u)
-convExpr (UnaryOpB o u)   = fmap (unopB o) (convExpr u)
-convExpr (UnaryOpVV o u)  = fmap (unopVV o) (convExpr u)
-convExpr (UnaryOpVN o u)  = fmap (unopVN o) (convExpr u)
+convExpr (UnaryOp o u)    = unop o <$> convExpr u
+convExpr (UnaryOpB o u)   = unopB o <$> convExpr u
+convExpr (UnaryOpVV o u)  = unopVV o <$> convExpr u
+convExpr (UnaryOpVN o u)  = unopVN o <$> convExpr u
 convExpr (ArithBinaryOp Frac (Lit (Int a)) (Lit (Int b))) = do -- hack to deal with integer division
   sm <- spaceCodeType Rational
   let getLiteral Double = litDouble (fromIntegral a) #/ litDouble (fromIntegral b)
@@ -552,7 +552,7 @@ convExpr (Case c l)            = doit l -- FIXME this is sub-optimal
 convExpr (Matrix [l]) = do
   ar <- mapM convExpr l
                                     -- hd will never fail here
-  pure $ litArray (fmap valueType (head ar)) ar
+  pure $ litArray (valueType <$> head ar) ar
 convExpr Matrix{} = error "convExpr: Matrix"
 convExpr (S.Set s l) = do
   ar <- mapM convExpr l
@@ -574,34 +574,34 @@ convExpr (RealI c ri)  = do
 -- call generator (used if the function is in the library export map).
 convCall
   ::
-    ( ValueSym r typ
-    , Argument r
-    , MathConstant r
+    ( ValueSym r val typ
+    , Argument r val
+    , MathConstant r val
     , TypeSym r typ
     , OOTypeSym r typ
-    , VariableSym r typ
-    , OOVariableSym r typ
-    , VariableValue r
-    , OO.Literal r typ
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , SelfSym r
-    , InternalValueExp r typ
-    , OOValueExpression r typ
-    , List r
-    , Reference r
-    , OO.Set r
+    , VariableSym r var typ
+    , OOVariableSym r var val typ
+    , VariableValue r var val
+    , OO.Literal r val typ
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , SelfSym r var
+    , InternalValueExp r var val typ
+    , OOValueExpression r var val typ
+    , List r val
+    , Reference r val
+    , OO.Set r val
     , TypeElim r typ
-    , VariableElim r typ
+    , VariableElim r var typ
     )
   => UID
   -> [CodeExpr]
   -> [(UID, CodeExpr)]
-  -> (Name -> Name -> VS (r typ) -> [SValue r] -> NamedArgs r -> GenState (SValue r))
-  -> (Name -> Name -> VS (r typ) -> [SValue r] -> NamedArgs r -> SValue r)
-  -> GenState (SValue r)
+  -> (Name -> Name -> VS (r typ) -> [VS (r val)] -> NamedArgs r var val -> GenState (VS (r val)))
+  -> (Name -> Name -> VS (r typ) -> [VS (r val)] -> NamedArgs r var val -> VS (r val))
+  -> GenState (VS (r val))
 convCall c x ns f libf = do
   g <- get
   let mem = eMap g
@@ -612,7 +612,7 @@ convCall c x ns f libf = do
   args <- mapM convExpr x
   nms <- mapM (mkVar . quantvar . lookupC g . fst) ns
   nargs <- mapM (convExpr . snd) ns
-  maybe (maybe (error $ "Call to non-existent function " ++ funcNm)
+  maybe (maybe (error $ "Call to non-existent function " <> funcNm)
       (\m -> pure $ libf m funcNm (convTypeOO funcTp) args (zip nms nargs))
       (Map.lookup funcNm lem))
     (\m -> f m funcNm (convTypeOO funcTp) args (zip nms nargs))
@@ -622,6 +622,7 @@ convCall c x ns f libf = do
 renderC :: (IsChunk c, HasSymbol c) => c -> Constraint CodeExpr -> CodeExpr
 renderC s (Range _ rr)         = renderRealInt s rr
 renderC s (Elem _ rr)          = renderSet s rr
+renderC _ (Eqn _ e)           = e
 
 -- | Converts an interval ('RealInterval') to a 'CodeExpr'.
 renderRealInt :: (IsChunk c, HasSymbol c) => c -> RealInterval CodeExpr CodeExpr -> CodeExpr
@@ -635,10 +636,12 @@ renderRealInt s (UpFrom  (Inc, a))          = sy s $>= a
 renderRealInt s (UpFrom  (Exc, a))          = sy s $>  a
 
 renderSet :: (IsChunk c, HasSymbol c) => c -> CodeExpr -> CodeExpr
-renderSet e s = in' (Variable ("set_" ++ showHasSymbImpl e) s) (sy e)
+renderSet e s = in' (Variable ("set_" <> oneLineCodeSymbolDoc e) s) (sy e)
 
 -- | Maps a 'UFunc' to the corresponding GOOL unary function.
-unop :: (NumericExpression r, Reference r) => UFunc -> (SValue r -> SValue r)
+unop
+  :: (NumericExpression r val, Reference r val)
+  => UFunc -> (VS (r val) -> VS (r val))
 unop Sqrt = (#/^)
 unop Log  = log
 unop Ln   = ln
@@ -657,101 +660,109 @@ unop Neg  = (#~)
 unop MakeRef = makeRef
 
 -- | Similar to 'unop', but for the 'Not' constructor.
-unopB :: (BooleanExpression r) => UFuncB -> (SValue r -> SValue r)
+unopB :: (BooleanExpression r val) => UFuncB -> (VS (r val) -> VS (r val))
 unopB Not = (?!)
 
 -- | Similar to 'unop', but for vectors.
-unopVN :: (List r) => UFuncVN -> (SValue r -> SValue r)
+unopVN :: (List r val) => UFuncVN -> (VS (r val) -> VS (r val))
 unopVN Dim = listSize
 unopVN Norm = error "unop: Norm not implemented" -- TODO
 
 -- | Similar to 'unop', but for vectors.
-unopVV :: (ValueSym r typ) => UFuncVV -> (SValue r -> SValue r)
+unopVV :: (ValueSym r val typ) => UFuncVV -> (VS (r val) -> VS (r val))
 unopVV NegV = error "unop: Negation on Vectors not implemented" -- TODO
 
 -- Maps an 'ArithBinOp' to it's corresponding GOOL binary function.
-arithBfunc :: (NumericExpression r) => ArithBinOp -> (SValue r -> SValue r -> SValue r)
+arithBfunc
+  :: (NumericExpression r val)
+  => ArithBinOp -> (VS (r val) -> VS (r val) -> VS (r val))
 arithBfunc Pow  = (#^)
 arithBfunc Subt = (#-)
 arithBfunc Frac = (#/)
 
 -- Maps an 'EqBinOp' to it's corresponding GOOL binary function.
-eqBfunc :: (Comparison r) => EqBinOp -> (SValue r -> SValue r -> SValue r)
+eqBfunc
+  :: (Comparison r val)
+  => EqBinOp -> (VS (r val) -> VS (r val) -> VS (r val))
 eqBfunc Eq  = (?==)
 eqBfunc NEq = (?!=)
 
 -- Maps an 'LABinOp' to it's corresponding GOOL binary function.
-laBfunc :: (List r) => LABinOp -> (SValue r -> SValue r -> SValue r)
+laBfunc
+  :: (List r val)
+  => LABinOp -> (VS (r val) -> VS (r val) -> VS (r val))
 laBfunc Index = listAccess
 laBfunc IndexOf = indexOf
 
 -- Maps an 'OrdBinOp' to it's corresponding GOOL binary function.
-ordBfunc :: (Comparison r) => OrdBinOp -> (SValue r -> SValue r -> SValue r)
+ordBfunc
+  :: (Comparison r val)
+  => OrdBinOp -> (VS (r val) -> VS (r val) -> VS (r val))
 ordBfunc Gt  = (?>)
 ordBfunc Lt  = (?<)
 ordBfunc LEq = (?<=)
 ordBfunc GEq = (?>=)
 
 -- Maps a 'VVVBinOp' to it's corresponding GOOL binary function.
-vecVecVecBfunc :: VVVBinOp -> (SValue r -> SValue r -> SValue r)
+vecVecVecBfunc :: VVVBinOp -> (VS (r val) -> VS (r val) -> VS (r val))
 vecVecVecBfunc Cross = error "bfunc: Cross not implemented"
 vecVecVecBfunc VAdd = error "bfunc: Vector addition not implemented"
 vecVecVecBfunc VSub = error "bfunc: Vector subtraction not implemented"
 
 -- Maps a 'VVNBinOp' to it's corresponding GOOL binary function.
-vecVecNumBfunc :: VVNBinOp -> (SValue r -> SValue r -> SValue r)
+vecVecNumBfunc :: VVNBinOp -> (VS (r val) -> VS (r val) -> VS (r val))
 vecVecNumBfunc Dot = error "convExpr DotProduct"
 
 -- Maps a 'NVVBinOp' to it's corresponding GOOL binary function.
-numVecVecBfunc :: NVVBinOp -> (SValue r -> SValue r -> SValue r)
+numVecVecBfunc :: NVVBinOp -> (VS (r val) -> VS (r val) -> VS (r val))
 numVecVecBfunc Scale = error "convExpr Scaling of Vectors"
 
 -- Maps a 'ESSBinOp' to its corresponding GOOL binary function.
-elementSetSetBfunc :: (OO.Set r) => ESSBinOp -> (SValue r -> SValue r -> SValue r)
+elementSetSetBfunc :: (OO.Set r val) => ESSBinOp -> (VS (r val) -> VS (r val) -> VS (r val))
 elementSetSetBfunc SAdd = OO.setAdd
 elementSetSetBfunc SRemove = OO.setRemove
 
 -- Maps a 'ESSBinOp' to it's corresponding GOOL binary function.
-elementSetBoolBfunc :: (OO.Set r) => ESBBinOp -> (SValue r -> SValue r -> SValue r)
+elementSetBoolBfunc :: (OO.Set r val) => ESBBinOp -> (VS (r val) -> VS (r val) -> VS (r val))
 elementSetBoolBfunc SContains = OO.contains
 
 -- medium hacks --
 
 -- | Converts a 'Mod' to GOOL.
 genModDef
-  :: (OOProg r vis typ stmt mthd stvr attch prg file mod bod block)
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => Mod -> GenState (FS (r file))
-genModDef (Mod n desc is cs fs) = genModuleWithImports n desc is (map (fmap
-  Just . genFunc publicFunc []) fs)
+genModDef (Mod n desc is cs fs) = genModuleWithImports n desc is (fmap
+  Just . genFunc publicFunc [] <$> fs)
   (case cs of [] -> []
               (cl:cls) -> fmap Just (genClass primaryClass cl) :
-                map (fmap Just . genClass auxClass) cls)
+                fmap (fmap Just . genClass auxClass) cls)
 
 -- | Converts a 'Mod'\'s functions to GOOL.
 genModFuncs
-  :: (OOProg r vis typ stmt mthd stvr attch prg file mod bod block)
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => Mod -> [GenState (MS (r mthd))]
-genModFuncs (Mod _ _ _ _ fs) = map (genFunc publicFunc []) fs
+genModFuncs (Mod _ _ _ _ fs) = genFunc publicFunc [] <$> fs
 
 -- | Converts a 'Mod'\'s classes to GOOL.
 genModClasses
-  :: (OOProg r vis typ stmt mthd stvr attch prg file mod bod block)
-  => Mod -> [GenState (CS (r Class))]
-genModClasses (Mod _ _ _ cs _) = map (genClass auxClass) cs
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => Mod -> [GenState (CS (r cls))]
+genModClasses (Mod _ _ _ cs _) = genClass auxClass <$> cs
 
 -- | Converts a Class (from the Mod AST) to GOOL.
 -- The class generator to use is passed as a parameter.
 genClass
-  :: (OOProg r vis typ stmt mthd stvr attch prg file mod bod block)
-  => (Name -> Maybe Name -> Description -> [CSStateVar r stvr] -> GenState [MS (r mthd)] -> GenState [MS (r mthd)] -> GenState (CS (r Class)))
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => (Name -> Maybe Name -> Description -> [CSStateVar r stvr] -> GenState [MS (r mthd)] -> GenState [MS (r mthd)] -> GenState (CS (r cls)))
   -> M.Class
-  -> GenState (CS (r Class))
+  -> GenState (CS (r cls))
 genClass f (M.ClassDef n i desc svs cs ms) = let svar Pub = pubDVar
                                                  svar Priv = privDVar
   in do
   modify (\st -> st {currentScope = Local})
-  svrs <- mapM (\(SV s v) -> fmap (svar s . var (codeName v) .
-                convTypeOO) (codeType v)) svs
+  svrs <- mapM (\(SV s v) -> svar s . var (codeName v) .
+                convTypeOO <$> codeType v) svs
   f n i desc svrs (mapM (genFunc publicMethod svs) cs)
                   (mapM (genFunc publicMethod svs) ms)
 
@@ -761,7 +772,7 @@ genClass f (M.ClassDef n i desc svs cs ms) = let svar Pub = pubDVar
 -- the list of StateVariables is needed so they can be included in the list of
 -- declared variables.
 genFunc
-  :: (OOProg r vis typ stmt mthd stvr attch prg file mod bod block)
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => (Name -> VS (r typ) -> Description -> [ParameterChunk] -> Maybe Description -> [MS (r block)] -> GenState (MS (r mthd)))
   -> [StateVariable]
   -> Func
@@ -771,20 +782,20 @@ genFunc f svs (FDef (FuncDef n desc parms o rd s)) = do
   modify (\st -> st {currentScope = Local})
   stmts <- mapM convStmt s
   vars <- mapM mkVar (fstdecl (g ^. systemdb) s
-    \\ (map quantvar parms ++ map stVar svs))
+    \\ (fmap quantvar parms <> fmap stVar svs))
   t <- spaceCodeType o
-  f n (convTypeOO t) desc parms rd [block $ map (`varDec` local) vars, block stmts]
+  f n (convTypeOO t) desc parms rd [block $ (`varDec` local) <$> vars, block stmts]
 genFunc _ svs (FDef (CtorDef n desc parms i s)) = do
   g <- get
   modify (\st -> st {currentScope = Local})
   inits <- mapM (convExpr . snd) i
-  initvars <- mapM ((\iv -> fmap (var (codeName iv) . convTypeOO)
-    (codeType iv)) . fst) i
+  initvars <- mapM ((\iv -> var (codeName iv) . convTypeOO
+    <$> codeType iv) . fst) i
   stmts <- mapM convStmt s
   vars <- mapM mkVar (fstdecl (g ^. systemdb) s
-    \\ (map quantvar parms ++ map stVar svs))
+    \\ (fmap quantvar parms <> fmap stVar svs))
   genInitConstructor n desc parms (zip initvars inits)
-    [block $ map (`varDec` local) vars, block stmts]
+    [block $ (`varDec` local) <$> vars, block stmts]
 genFunc _ _ (FData (FuncData n desc ddef)) = do
   modify (\st -> st {currentScope = Local})
   genDataFunc n desc ddef
@@ -794,35 +805,35 @@ convStmt
   ::
     ( BlockSym r block stmt
     , BodySym r bod block
-    , ValueSym r typ
-    , Argument r
-    , MathConstant r
+    , ValueSym r val typ
+    , Argument r val
+    , MathConstant r val
     , TypeSym r typ
     , OOTypeSym r typ
-    , VariableSym r typ
-    , OOVariableSym r typ
-    , VariableValue r
-    , OO.Literal r typ
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , SelfSym r
-    , InternalValueExp r typ
-    , OOValueExpression r typ
-    , Array r
-    , List r
-    , ListStatement r stmt
-    , Reference r
-    , OO.Set r
-    , ScopeSym r
+    , VariableSym r var typ
+    , OOVariableSym r var val typ
+    , VariableValue r var val
+    , OO.Literal r val typ
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , SelfSym r var
+    , InternalValueExp r var val typ
+    , OOValueExpression r var val typ
+    , Array r var val
+    , List r val
+    , ListStatement r stmt val
+    , Reference r val
+    , OO.Set r val
+    , ScopeSym r scope
     , MultiStatement r stmt
-    , ValueStatement r stmt
-    , AssignStatement r stmt
-    , ControlStatement r stmt bod
-    , DeclStatement r stmt bod
+    , ValueStatement r stmt val
+    , AssignStatement r stmt var val
+    , ControlStatement r bod stmt var val
+    , DeclStatement r bod stmt var scope val
     , TypeElim r typ
-    , VariableElim r typ
+    , VariableElim r var typ
     )
   => FuncStmt -> GenState (MS (r stmt))
 convStmt (FAsg v (Matrix [es])) = do
@@ -832,7 +843,7 @@ convStmt (FAsg v (Matrix [es])) = do
   let listFunc (OO.List _) = litList
       listFunc (OO.Array _) = litArray
       listFunc _ = error "Type mismatch between variable and value in assignment FuncStmt"
-  pure $ assign v' (listFunc t (innerType $ fmap variableType v') els)
+  pure $ assign v' (listFunc t (innerType $ variableType <$> v') els)
 convStmt (FAsg v e) = do
   e' <- convExpr e
   v' <- mkVar v
@@ -886,7 +897,7 @@ convStmt (FDecDef v (Matrix [[]])) = do
   let convDec (OO.List _) = listDec 0 vari
       convDec (OO.Array _) = arrayDec 0 undefined vari
       convDec _ = varDec vari
-  fmap (`convDec` scp) (codeType v)
+  (`convDec` scp) <$> codeType v
 convStmt (FDecDef v e) = do
   g <- get
   let scp = convScope $ currentScope g
@@ -923,12 +934,12 @@ convStmt (FAppend a b) = do
 -- | Generates a function that reads a file whose format is based on the passed
 -- 'DataDesc'.
 genDataFunc
-  :: (OOProg r vis typ stmt mthd stvr attch prg file mod bod block)
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => Name -> Description -> DataDesc -> GenState (MS (r mthd))
 genDataFunc nameTitle desc ddef = do
   let parms = getInputs ddef
   bod <- readData ddef
-  publicFunc nameTitle void desc (map pcAuto $ quantvar inFileName : parms)
+  publicFunc nameTitle void desc (pcAuto <$> quantvar inFileName : parms)
     Nothing bod
 
 -- this is really ugly!!
@@ -937,35 +948,35 @@ readData
   ::
     ( BlockSym r block stmt
     , BodySym r bod block
-    , ValueSym r typ
-    , Argument r
-    , OO.Literal r typ
-    , MathConstant r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , SelfSym r
+    , ValueSym r val typ
+    , Argument r val
+    , OO.Literal r val typ
+    , MathConstant r val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , SelfSym r var
     , TypeSym r typ
     , OOTypeSym r typ
-    , VariableSym r typ
-    , OOVariableSym r typ
-    , VariableValue r
-    , InternalValueExp r typ
-    , ValueExpression r typ
-    , OOValueExpression r typ
-    , List r
-    , ListStatement r stmt
-    , Reference r
-    , OO.Set r
-    , ScopeSym r
-    , DeclStatement r stmt bod
-    , OODeclStatement r stmt
-    , ControlStatement r stmt bod
-    , StringStatement r stmt
-    , FileHandling r stmt
-    , ReadFile r stmt
+    , VariableSym r var typ
+    , OOVariableSym r var val typ
+    , VariableValue r var val
+    , InternalValueExp r var val typ
+    , ValueExpression r var val binder typ
+    , OOValueExpression r var val typ
+    , List r val
+    , ListStatement r stmt val
+    , Reference r val
+    , OO.Set r val
+    , ScopeSym r scope
+    , DeclStatement r bod stmt var scope val
+    , OODeclStatement r stmt var scope val
+    , ControlStatement r bod stmt var val
+    , StringStatement r stmt var val
+    , FileHandling r stmt var val
+    , ReadFile r stmt var val
     , TypeElim r typ
-    , VariableElim r typ
+    , VariableElim r var typ
     )
   => DataDesc -> GenState [MS (r block)]
 readData ddef = do
@@ -976,31 +987,31 @@ readData ddef = do
   pure [block $
     varDec var_infile localScope :
     (if any (\d -> isLine d || isLines d) ddef then [varDec var_line localScope,
-    listDec 0 var_linetokens localScope ] else []) ++
-    [listDec 0 var_lines localScope | any isLines ddef] ++ openFileR var_infile
-    v_filename : concat inD ++ [closeFile v_infile]]
+    listDec 0 var_linetokens localScope ] else []) <>
+    [listDec 0 var_lines localScope | any isLines ddef] <> (openFileR var_infile
+    v_filename : concat inD <> [closeFile v_infile])]
   where inData
           ::
             ( BlockSym r block stmt
             , BodySym r bod block
-            , OO.Literal r typ
-            , SelfSym r
+            , OO.Literal r val typ
+            , SelfSym r var
             , TypeSym r typ
             , OOTypeSym r typ
-            , VariableSym r typ
-            , OOVariableSym r typ
-            , VariableValue r
-            , List r
-            , ListStatement r stmt
-            , ScopeSym r
-            , DeclStatement r stmt bod
-            , OODeclStatement r stmt
-            , ControlStatement r stmt bod
-            , StringStatement r stmt
-            , ReadFile r stmt
-            , VariableElim r typ
+            , VariableSym r var typ
+            , OOVariableSym r var val typ
+            , VariableValue r var val
+            , List r val
+            , ListStatement r stmt val
+            , ScopeSym r scope
+            , DeclStatement r bod stmt var scope val
+            , OODeclStatement r stmt var scope val
+            , ControlStatement r bod stmt var val
+            , StringStatement r stmt var val
+            , ReadFile r stmt var val
+            , VariableElim r var typ
             )
-          => Data -> r ScopeData -> GenState [MS (r stmt)]
+          => Data -> r scope -> GenState [MS (r stmt)]
         inData (Singleton v) _ = do
             vv <- mkVar v
             pure [getFileInput v_infile vv]
@@ -1008,7 +1019,7 @@ readData ddef = do
         inData (Line lp d) scp = do
           lnI <- lineData Nothing lp scp
           pure $ [getFileInputLine v_infile var_line,
-            stringSplit d var_linetokens v_line] ++ lnI
+            stringSplit d var_linetokens v_line] <> lnI
         inData (Lines lp ls d) scp = do
           lnV <- lineData (Just "_temp") lp scp
           let readLines Nothing = [getFileInputAll v_infile var_lines,
@@ -1020,98 +1031,98 @@ readData ddef = do
                 (bodyStatements $
                   [getFileInputLine v_infile var_line,
                    stringSplit d var_linetokens v_line
-                  ] ++ lnV)]
+                  ] <> lnV)]
           pure $ readLines ls
         ---------------
         lineData
           ::
-            ( SelfSym r
+            ( SelfSym r var
             , TypeSym r typ
             , OOTypeSym r typ
-            , ScopeSym r
-            , VariableSym r typ
-            , OOVariableSym r typ
-            , VariableValue r
-            , ListStatement r stmt
-            , DeclStatement r stmt bod
-            , OODeclStatement r stmt
-            , StringStatement r stmt
-            , VariableElim r typ
+            , ScopeSym r scope
+            , VariableSym r var typ
+            , OOVariableSym r var val typ
+            , VariableValue r var val
+            , ListStatement r stmt val
+            , DeclStatement r bod stmt var scope val
+            , OODeclStatement r stmt var scope val
+            , StringStatement r stmt var val
+            , VariableElim r var typ
             )
-          => Maybe String -> LinePattern -> r ScopeData -> GenState [MS (r stmt)]
+          => Maybe String -> LinePattern -> r scope -> GenState [MS (r stmt)]
         lineData s p@(Straight _) _ = do
           vs <- getEntryVars s p
           pure [stringListVals vs v_linetokens]
         lineData s p@(Repeat ds) scp = do
           vs <- getEntryVars s p
-          sequence $ clearTemps s ds scp ++ pure
-            (stringListLists vs v_linetokens) : appendTemps s ds
+          sequence $ clearTemps s ds scp <> (pure
+            (stringListLists vs v_linetokens) : appendTemps s ds)
         ---------------
         clearTemps
           ::
             ( TypeSym r typ
             , OOTypeSym r typ
-            , ScopeSym r
-            , VariableSym r typ
-            , DeclStatement r stmt bod
-            , OODeclStatement r stmt
+            , ScopeSym r scope
+            , VariableSym r var typ
+            , DeclStatement r bod stmt var scope val
+            , OODeclStatement r stmt var scope val
             )
-          => Maybe String -> [DataItem] -> r ScopeData -> [GenState (MS (r stmt))]
+          => Maybe String -> [DataItem] -> r scope -> [GenState (MS (r stmt))]
         clearTemps Nothing    _  _   = []
-        clearTemps (Just sfx) es scp = map (\v -> clearTemp sfx v scp) es
+        clearTemps (Just sfx) es scp = (\v -> clearTemp sfx v scp) <$> es
         ---------------
         clearTemp
           ::
             ( TypeSym r typ
             , OOTypeSym r typ
-            , ScopeSym r
-            , VariableSym r typ
-            , DeclStatement r stmt bod
-            , OODeclStatement r stmt
+            , ScopeSym r scope
+            , VariableSym r var typ
+            , DeclStatement r bod stmt var scope val
+            , OODeclStatement r stmt var scope val
             )
-          => String -> DataItem -> r ScopeData -> GenState (MS (r stmt))
-        clearTemp sfx v scp = fmap (\t -> listDecDef (var (codeName v ++ sfx)
-          (innerType $ convTypeOO t)) scp []) (codeType v)
+          => String -> DataItem -> r scope -> GenState (MS (r stmt))
+        clearTemp sfx v scp = (\t -> listDecDef (var (codeName v <> sfx)
+          (innerType $ convTypeOO t)) scp []) <$> codeType v
         ---------------
         appendTemps
           ::
-            ( ListStatement r stmt
-            , VariableSym r typ
-            , VariableValue r
+            ( ListStatement r stmt val
+            , VariableSym r var typ
+            , VariableValue r var val
             , TypeSym r typ
             , OOTypeSym r typ
             )
           => Maybe String -> [DataItem] -> [GenState (MS (r stmt))]
         appendTemps Nothing _ = []
-        appendTemps (Just sfx) es = map (appendTemp sfx) es
+        appendTemps (Just sfx) es = appendTemp sfx <$> es
         ---------------
         appendTemp
           ::
-            ( ListStatement r stmt
-            , VariableSym r typ
-            , VariableValue r
+            ( ListStatement r stmt val
+            , VariableSym r var typ
+            , VariableValue r var val
             , TypeSym r typ
             , OOTypeSym r typ
             )
           => String -> DataItem -> GenState (MS (r stmt))
-        appendTemp sfx v = fmap (\t -> listAppend
+        appendTemp sfx v = (\t -> listAppend
           (valueOf $ var (codeName v) (convTypeOO t))
-          (valueOf $ var (codeName v ++ sfx) (convTypeOO t))) (codeType v)
+          (valueOf $ var (codeName v <> sfx) (convTypeOO t))) <$> codeType v
 
 -- | Get entry variables.
 getEntryVars
   ::
     ( TypeSym r typ
     , OOTypeSym r typ
-    , VariableSym r typ
-    , OOVariableSym r typ
-    , SelfSym r
-    , VariableElim r typ
-    , VariableValue r
+    , VariableSym r var typ
+    , OOVariableSym r var val typ
+    , SelfSym r var
+    , VariableElim r var typ
+    , VariableValue r var val
     )
-  => Maybe String -> LinePattern -> GenState [SVariable r]
+  => Maybe String -> LinePattern -> GenState [VS (r var)]
 getEntryVars s lp = mapM (maybe mkVar (\st v -> codeType v >>=
-  (variable (codeName v ++ st) . innerType . convTypeOO))
+  (variable (codeName v <> st) . innerType . convTypeOO))
     s) (getPatternInputs lp)
 
 -- Procedural Versions --
@@ -1125,23 +1136,23 @@ getEntryVars s lp = mapM (maybe mkVar (\st v -> codeType v >>=
 valueProc
   ::
     ( TypeSym r typ
-    , ValueSym r typ
-    , OO.Literal r typ
-    , NativeVector r typ
-    , MathConstant r
-    , VariableSym r typ
-    , VariableValue r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , Argument r
-    , List r
-    , Reference r
-    , OO.Set r
+    , ValueSym r val typ
+    , OO.Literal r val typ
+    , NativeVector r val typ
+    , MathConstant r val
+    , VariableSym r var typ
+    , VariableValue r var val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , Argument r val
+    , List r val
+    , Reference r val
+    , OO.Set r val
     , TypeElim r typ
     )
-  => UID -> Name -> VS (r typ) -> GenState (SValue r)
+  => UID -> Name -> VS (r typ) -> GenState (VS (r val))
 valueProc u s t = do
   g <- get
   let cs = g
@@ -1164,16 +1175,16 @@ valueProc u s t = do
 -- construct it with 'constant' and pass to 'constVariable'.
 -- If variable is neither, just construct it with 'var' and return it.
 variableProc
-  :: (VariableSym r typ)
-  => Name -> VS (r typ) -> GenState (SVariable r)
+  :: (VariableSym r var typ)
+  => Name -> VS (r typ) -> GenState (VS (r var))
 variableProc s t = do
   g <- get
   let cs = g
       defFunc Var = var
       defFunc Const = constant -- This might be wrong
-  if s `elem` map codeName (cs ^. inputs)
+  if s `elem` fmap codeName (cs ^. inputs)
     then inputVariableProc (g ^. inStruct) Var (var s t)
-    else if s `elem` map codeName (cs ^. constDefns)
+    else if s `elem` fmap codeName (cs ^. constDefns)
       then constVariableProc (g ^. conStruct) (g ^. conRepr)
               ((defFunc $ g ^. conRepr) s t)
       else pure $ var s t
@@ -1182,8 +1193,8 @@ variableProc s t = do
 -- If 'Bundled' inputs, throw an error, since procedural renderers
 -- don't support 'Bundled' inputs yet.
 inputVariableProc
-  :: (VariableSym r typ)
-  => Structure -> ConstantRepr -> SVariable r -> GenState (SVariable r)
+  :: (VariableSym r var typ)
+  => Structure -> ConstantRepr -> VS (r var) -> GenState (VS (r var))
 inputVariableProc Unbundled _ v = pure v
 inputVariableProc Bundled _ _ = error "inputVariableProc: Procedural renderers do not support bundled inputs"
 
@@ -1194,37 +1205,40 @@ inputVariableProc Bundled _ _ = error "inputVariableProc: Procedural renderers d
 -- If constants are 'Inline'd, the generator should not be attempting to make a
 -- variable for one of the constants.
 constVariableProc
-  :: (VariableSym r typ)
-  => ConstantStructure -> ConstantRepr -> SVariable r -> GenState (SVariable r)
+  :: (VariableSym r var typ)
+  => ConstantStructure
+  -> ConstantRepr
+  -> VS (r var)
+  -> GenState (VS (r var))
 constVariableProc (Store Unbundled) _ v = pure v
 constVariableProc (Store Bundled) _ _ = error "constVariableProc: Procedural renderers do not support bundled constants"
 constVariableProc WithInputs cr v = do
   g <- get
   inputVariableProc (g ^. inStruct) cr v
-constVariableProc Inline _ _ = error $ "mkVar called on a constant, but user " ++
+constVariableProc Inline _ _ = error $ "mkVar called on a constant, but user " <>
   "chose to Inline constants. Generator has a bug."
 
 -- | Generates a GOOL Value for a variable represented by a 'CodeVarChunk'.
 mkValProc
   ::
-    ( NativeVector r typ
+    ( NativeVector r val typ
     , TypeSym r typ
-    , ValueSym r typ
-    , OO.Literal r typ
-    , MathConstant r
-    , VariableSym r typ
-    , VariableValue r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , Argument r
-    , List r
-    , Reference r
-    , OO.Set r
+    , ValueSym r val typ
+    , OO.Literal r val typ
+    , MathConstant r val
+    , VariableSym r var typ
+    , VariableValue r var val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , Argument r val
+    , List r val
+    , Reference r val
+    , OO.Set r val
     , TypeElim r typ
     )
-  => CodeVarChunk -> GenState (SValue r)
+  => CodeVarChunk -> GenState (VS (r val))
 mkValProc v = do
   t <- codeType v
   let toGOOLVal Nothing = valueProc (v ^. uid) (codeName v) (convType t)
@@ -1233,8 +1247,8 @@ mkValProc v = do
 
 -- | Generates a GOOL Variable for a variable represented by a 'CodeVarChunk'.
 mkVarProc
-  :: (TypeSym r typ, VariableSym r typ)
-  => CodeVarChunk -> GenState (SVariable r)
+  :: (TypeSym r typ, VariableSym r var typ)
+  => CodeVarChunk -> GenState (VS (r var))
 mkVarProc v = do
   t <- codeType v
   let toGOOLVar Nothing = variableProc (codeName v) (convType t)
@@ -1244,38 +1258,38 @@ mkVarProc v = do
 -- | Converts a 'Mod' to GOOL.
 genModDefProc
   ::
-    ( NativeVector r typ
-    , MathConstant r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , VariableValue r
-    , DeclStatement r stmt bod
-    , AssignStatement r stmt
-    , ControlStatement r stmt bod
-    , StringStatement r stmt
-    , FileHandling r stmt
-    , ReadFile r stmt
-    , PrintFile r stmt
-    , Argument r
-    , Array r
-    , List r
-    , Reference r
-    , OO.Set r
-    , ProcProg r vis typ stmt mthd prg file mod bod block
+    ( NativeVector r val typ
+    , MathConstant r val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , VariableValue r var val
+    , DeclStatement r bod stmt var scope val
+    , AssignStatement r stmt var val
+    , ControlStatement r bod stmt var val
+    , StringStatement r stmt var val
+    , FileHandling r stmt var val
+    , ReadFile r stmt var val
+    , PrintFile r stmt val
+    , Argument r val
+    , Array r var val
+    , List r val
+    , Reference r val
+    , OO.Set r val
+    , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
     , TypeElim r typ
     )
   => Mod -> GenState (FS (r file))
 genModDefProc (Mod n desc is cs fs) = case cs of
   [] -> genModuleWithImportsProc n desc is
-          (map (fmap Just . genFuncProc publicFuncProc []) fs)
+          (fmap Just . genFuncProc publicFuncProc [] <$> fs)
   _  -> error "genModDefProc: Procedural renderers do not support classes"
 
 -- | Generates a GOOL Parameter for a parameter represented by a 'ParameterChunk'.
 mkParamProc
-  :: (TypeSym r typ, VariableSym r typ, ParameterSym r)
-  => ParameterChunk -> GenState (MS (r ParamData))
+  :: (TypeSym r typ, VariableSym r var typ, ParameterSym r param var)
+  => ParameterChunk -> GenState (MS (r param))
 mkParamProc p = do
   v <- mkVarProc (quantvar p)
   pure $ paramFunc (passBy p) v
@@ -1286,20 +1300,20 @@ mkParamProc p = do
 publicFuncProc
   ::
     ( TypeSym r typ
-    , OO.Literal r typ
-    , VariableSym r typ
-    , VariableValue r
-    , ParameterSym r
+    , OO.Literal r val typ
+    , VariableSym r var typ
+    , VariableValue r var val
+    , ParameterSym r param var
     , VisibilitySym r vis
-    , ScopeSym r
+    , ScopeSym r scope
     , MultiStatement r stmt
-    , DeclStatement r stmt bod
-    , FileHandling r stmt
-    , PrintFile r stmt
+    , DeclStatement r bod stmt var scope val
+    , FileHandling r stmt var val
+    , PrintFile r stmt val
     , BlockSym r block stmt
     , BodySym r bod block
-    , MethodSym r vis typ mthd bod
-    , VariableElim r typ
+    , MethodSym r mthd vis param bod var typ
+    , VariableElim r var typ
     )
   => Label
   -> VS (r typ)
@@ -1316,20 +1330,20 @@ publicFuncProc n t desc ps r b = do
 privateFuncProc
   ::
     ( TypeSym r typ
-    , OO.Literal r typ
-    , VariableSym r typ
-    , VariableValue r
-    , ParameterSym r
+    , OO.Literal r val typ
+    , VariableSym r var typ
+    , VariableValue r var val
+    , ParameterSym r param var
     , VisibilitySym r vis
-    , ScopeSym r
+    , ScopeSym r scope
     , MultiStatement r stmt
-    , DeclStatement r stmt bod
-    , FileHandling r stmt
-    , PrintFile r stmt
+    , DeclStatement r bod stmt var scope val
+    , FileHandling r stmt var val
+    , PrintFile r stmt val
     , BlockSym r block stmt
     , BodySym r bod block
-    , MethodSym r vis typ mthd bod
-    , VariableElim r typ
+    , MethodSym r mthd vis param bod var typ
+    , VariableElim r var typ
     )
   => Label
   -> VS (r typ)
@@ -1348,21 +1362,21 @@ privateFuncProc n t desc ps r b = do
 genMethodProc
   ::
     ( TypeSym r typ
-    , OO.Literal r typ
-    , VariableSym r typ
-    , VariableValue r
-    , ParameterSym r
-    , ScopeSym r
+    , OO.Literal r val typ
+    , VariableSym r var typ
+    , VariableValue r var val
+    , ParameterSym r param var
+    , ScopeSym r scope
     , MultiStatement r stmt
-    , DeclStatement r stmt bod
-    , FileHandling r stmt
-    , PrintFile r stmt
+    , DeclStatement r bod stmt var scope val
+    , FileHandling r stmt var val
+    , PrintFile r stmt val
     , BlockSym r block stmt
     , BodySym r bod block
-    , MethodSym r vis typ mthd bod
-    , VariableElim r typ
+    , MethodSym r mthd vis param bod var typ
+    , VariableElim r var typ
     )
-  => ([MS (r ParamData)] -> MS (r bod) -> MS (r mthd))
+  => ([MS (r param)] -> MS (r bod) -> MS (r mthd))
   -> Label
   -> Description
   -> [ParameterChunk]
@@ -1375,7 +1389,7 @@ genMethodProc f n desc p r b = do
   ps <- mapM mkParamProc p
   bod <- logBody n vars b
   let fn = f ps bod
-  pComms <- mapM getCommentBrief p
+  pComms <- mapM renderTermAndUnit p
   pure $ if CommentFunc `elem` (g ^. commented)
     then docFunc desc pComms r fn else fn
 
@@ -1389,37 +1403,37 @@ genFuncProc
     ( BlockSym r block stmt
     , BodySym r bod block
     , TypeSym r typ
-    , ValueSym r typ
-    , NativeVector r typ
-    , OO.Literal r typ
-    , MathConstant r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , VariableSym r typ
-    , VariableValue r
-    , ParameterSym r
+    , ValueSym r val typ
+    , NativeVector r val typ
+    , OO.Literal r val typ
+    , MathConstant r val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , VariableSym r var typ
+    , VariableValue r var val
+    , ParameterSym r param var
     , VisibilitySym r vis
-    , ScopeSym r
+    , ScopeSym r scope
     , MultiStatement r stmt
-    , ValueStatement r stmt
-    , DeclStatement r stmt bod
-    , AssignStatement r stmt
-    , ControlStatement r stmt bod
-    , StringStatement r stmt
-    , FileHandling r stmt
-    , ReadFile r stmt
-    , PrintFile r stmt
-    , Argument r
-    , Array r
-    , List r
-    , ListStatement r stmt
-    , Reference r
-    , MethodSym r vis typ mthd bod
-    , OO.Set r
+    , ValueStatement r stmt val
+    , DeclStatement r bod stmt var scope val
+    , AssignStatement r stmt var val
+    , ControlStatement r bod stmt var val
+    , StringStatement r stmt var val
+    , FileHandling r stmt var val
+    , ReadFile r stmt var val
+    , PrintFile r stmt val
+    , Argument r val
+    , Array r var val
+    , List r val
+    , ListStatement r stmt val
+    , Reference r val
+    , MethodSym r mthd vis param bod var typ
+    , OO.Set r val
     , TypeElim r typ
-    , VariableElim r typ
+    , VariableElim r var typ
     )
   => (Name -> VS (r typ) -> Description -> [ParameterChunk] -> Maybe Description -> [MS (r block)] -> GenState (MS (r mthd)))
   -> [StateVariable]
@@ -1430,9 +1444,9 @@ genFuncProc f svs (FDef (FuncDef n desc parms o rd s)) = do
   modify (\st -> st {currentScope = Local})
   stmts <- mapM convStmtProc s
   vars <- mapM mkVarProc (fstdecl (g ^. systemdb) s
-    \\ (map quantvar parms ++ map stVar svs))
+    \\ (fmap quantvar parms <> fmap stVar svs))
   t <- spaceCodeType o
-  f n (convType t) desc parms rd [block $ map (`varDec` local) vars, block stmts]
+  f n (convType t) desc parms rd [block $ (`varDec` local) <$> vars, block stmts]
 genFuncProc _ _ (FDef (CtorDef {})) = error "genFuncProc: Procedural renderers do not support constructors"
 genFuncProc _ _ (FData (FuncData n desc ddef)) = genDataFuncProc n desc ddef
 
@@ -1442,40 +1456,40 @@ genModFuncsProc
     ( BlockSym r block stmt
     , BodySym r bod block
     , TypeSym r typ
-    , ValueSym r typ
-    , OO.Literal r typ
-    , NativeVector r typ
-    , MathConstant r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , VariableSym r typ
-    , VariableValue r
-    , ParameterSym r
+    , ValueSym r val typ
+    , OO.Literal r val typ
+    , NativeVector r val typ
+    , MathConstant r val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , VariableSym r var typ
+    , VariableValue r var val
+    , ParameterSym r param var
     , VisibilitySym r vis
-    , ScopeSym r
+    , ScopeSym r scope
     , MultiStatement r stmt
-    , ValueStatement r stmt
-    , DeclStatement r stmt bod
-    , AssignStatement r stmt
-    , ControlStatement r stmt bod
-    , StringStatement r stmt
-    , FileHandling r stmt
-    , ReadFile r stmt
-    , PrintFile r stmt
-    , Argument r
-    , Array r
-    , List r
-    , ListStatement r stmt
-    , Reference r
-    , MethodSym r vis typ mthd bod
-    , OO.Set r
+    , ValueStatement r stmt val
+    , DeclStatement r bod stmt var scope val
+    , AssignStatement r stmt var val
+    , ControlStatement r bod stmt var val
+    , StringStatement r stmt var val
+    , FileHandling r stmt var val
+    , ReadFile r stmt var val
+    , PrintFile r stmt val
+    , Argument r val
+    , Array r var val
+    , List r val
+    , ListStatement r stmt val
+    , Reference r val
+    , MethodSym r mthd vis param bod var typ
+    , OO.Set r val
     , TypeElim r typ
-    , VariableElim r typ
+    , VariableElim r var typ
     )
   => Mod -> [GenState (MS (r mthd))]
-genModFuncsProc (Mod _ _ _ _ fs) = map (genFuncProc publicFuncProc []) fs
+genModFuncsProc (Mod _ _ _ _ fs) = genFuncProc publicFuncProc [] <$> fs
 
 -- this is really ugly!!
 -- | Read from a data description into an 'MS block' of 'MS Statement's.
@@ -1484,27 +1498,27 @@ readDataProc
     ( BlockSym r block stmt
     , BodySym r bod block
     , TypeSym r typ
-    , ValueSym r typ
-    , OO.Literal r typ
-    , NativeVector r typ
-    , MathConstant r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , VariableSym r typ
-    , VariableValue r
-    , ScopeSym r
-    , DeclStatement r stmt bod
-    , ControlStatement r stmt bod
-    , StringStatement r stmt
-    , FileHandling r stmt
-    , ReadFile r stmt
-    , Argument r
-    , List r
-    , ListStatement r stmt
-    , Reference r
-    , OO.Set r
+    , ValueSym r val typ
+    , OO.Literal r val typ
+    , NativeVector r val typ
+    , MathConstant r val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , VariableSym r var typ
+    , VariableValue r var val
+    , ScopeSym r scope
+    , DeclStatement r bod stmt var scope val
+    , ControlStatement r bod stmt var val
+    , StringStatement r stmt var val
+    , FileHandling r stmt var val
+    , ReadFile r stmt var val
+    , Argument r val
+    , List r val
+    , ListStatement r stmt val
+    , Reference r val
+    , OO.Set r val
     , TypeElim r typ
     )
   => DataDesc -> GenState [MS (r block)]
@@ -1516,27 +1530,27 @@ readDataProc ddef = do
   pure [block $
     varDec var_infile localScope :
     (if any (\d -> isLine d || isLines d) ddef then [varDec var_line localScope,
-    listDec 0 var_linetokens localScope] else []) ++
-    [listDec 0 var_lines localScope | any isLines ddef] ++ openFileR var_infile
-    v_filename : concat inD ++ [closeFile v_infile]]
+    listDec 0 var_linetokens localScope] else []) <>
+    [listDec 0 var_lines localScope | any isLines ddef] <> (openFileR var_infile
+    v_filename : concat inD <> [closeFile v_infile])]
   where inData
           ::
             ( BlockSym r block stmt
             , BodySym r bod block
             , TypeSym r typ
-            , OO.Literal r typ
-            , VariableSym r typ
-            , VariableValue r
-            , ScopeSym r
-            , NativeVector r typ
-            , List r
-            , ListStatement r stmt
-            , DeclStatement r stmt bod
-            , ControlStatement r stmt bod
-            , StringStatement r stmt
-            , ReadFile r stmt
+            , OO.Literal r val typ
+            , VariableSym r var typ
+            , VariableValue r var val
+            , ScopeSym r scope
+            , NativeVector r val typ
+            , List r val
+            , ListStatement r stmt val
+            , DeclStatement r bod stmt var scope val
+            , ControlStatement r bod stmt var val
+            , StringStatement r stmt var val
+            , ReadFile r stmt var val
             )
-          => Data -> r ScopeData -> GenState [MS (r stmt)]
+          => Data -> r scope -> GenState [MS (r stmt)]
         inData (Singleton v) _ = do
             vv <- mkVarProc v
             pure [getFileInput v_infile vv]
@@ -1544,7 +1558,7 @@ readDataProc ddef = do
         inData (Line lp d) scp = do
           lnI <- lineData Nothing lp scp
           pure $ [getFileInputLine v_infile var_line,
-            stringSplit d var_linetokens v_line] ++ lnI
+            stringSplit d var_linetokens v_line] <> lnI
         inData (Lines lp ls d) scp = do
           lnV <- lineData (Just "_temp") lp scp
           let readLines Nothing = [getFileInputAll v_infile var_lines,
@@ -1556,103 +1570,103 @@ readDataProc ddef = do
                 (bodyStatements $
                   [getFileInputLine v_infile var_line,
                    stringSplit d var_linetokens v_line
-                  ] ++ lnV)]
+                  ] <> lnV)]
           pure $ readLines ls
         ---------------
         lineData
           ::
             ( TypeSym r typ
-            , VariableSym r typ
-            , VariableValue r
-            , NativeVector r typ
-            , ScopeSym r
-            , ListStatement r stmt
-            , DeclStatement r stmt bod
-            , StringStatement r stmt
+            , VariableSym r var typ
+            , VariableValue r var val
+            , NativeVector r val typ
+            , ScopeSym r scope
+            , ListStatement r stmt val
+            , DeclStatement r bod stmt var scope val
+            , StringStatement r stmt var val
             )
-          => Maybe String -> LinePattern -> r ScopeData -> GenState [MS (r stmt)]
+          => Maybe String -> LinePattern -> r scope -> GenState [MS (r stmt)]
         lineData s p@(Straight _) _ = do
           vs <- getEntryVarsProc s p
           pure [stringListVals vs v_linetokens]
         lineData s p@(Repeat ds) scp = do
           vs <- getEntryVarsProc s p
-          sequence $ clearTemps s ds scp ++ pure
-            (stringListLists vs v_linetokens) : appendTemps s ds
+          sequence $ clearTemps s ds scp <> (pure
+            (stringListLists vs v_linetokens) : appendTemps s ds)
         ---------------
         clearTemps
           ::
             ( TypeSym r typ
-            , VariableSym r typ
-            , ScopeSym r
-            , DeclStatement r stmt bod
+            , VariableSym r var typ
+            , ScopeSym r scope
+            , DeclStatement r bod stmt var scope val
             )
-          => Maybe String -> [DataItem] -> r ScopeData -> [GenState (MS (r stmt))]
+          => Maybe String -> [DataItem] -> r scope -> [GenState (MS (r stmt))]
         clearTemps Nothing    _  _   = []
-        clearTemps (Just sfx) es scp = map (\v -> clearTemp sfx v scp) es
+        clearTemps (Just sfx) es scp = (\v -> clearTemp sfx v scp) <$> es
         ---------------
         clearTemp
           ::
             ( TypeSym r typ
-            , VariableSym r typ
-            , ScopeSym r
-            , DeclStatement r stmt bod
+            , VariableSym r var typ
+            , ScopeSym r scope
+            , DeclStatement r bod stmt var scope val
             )
-          => String -> DataItem -> r ScopeData -> GenState (MS (r stmt))
-        clearTemp sfx v scp = fmap (\t -> listDecDef (var (codeName v ++ sfx)
-          (innerType $ convType t)) scp []) (codeType v)
+          => String -> DataItem -> r scope -> GenState (MS (r stmt))
+        clearTemp sfx v scp = (\t -> listDecDef (var (codeName v <> sfx)
+          (innerType $ convType t)) scp []) <$> codeType v
         ---------------
         appendTemps
           ::
             ( TypeSym r typ
-            , ListStatement r stmt
-            , VariableSym r typ
-            , VariableValue r
+            , ListStatement r stmt val
+            , VariableSym r var typ
+            , VariableValue r var val
             )
           => Maybe String -> [DataItem] -> [GenState (MS (r stmt))]
         appendTemps Nothing _ = []
-        appendTemps (Just sfx) es = map (appendTemp sfx) es
+        appendTemps (Just sfx) es = appendTemp sfx <$> es
         ---------------
         appendTemp
           ::
             ( TypeSym r typ
-            , ListStatement r stmt
-            , VariableSym r typ
-            , VariableValue r
+            , ListStatement r stmt val
+            , VariableSym r var typ
+            , VariableValue r var val
             )
           => String -> DataItem -> GenState (MS (r stmt))
-        appendTemp sfx v = fmap (\t -> listAppend
+        appendTemp sfx v = (\t -> listAppend
           (valueOf $ var (codeName v) (convType t))
-          (valueOf $ var (codeName v ++ sfx) (convType t))) (codeType v)
+          (valueOf $ var (codeName v <> sfx) (convType t))) <$> codeType v
 
 -- | Get entry variables.
 getEntryVarsProc
-  :: (TypeSym r typ, VariableSym r typ)
-  => Maybe String -> LinePattern -> GenState [SVariable r]
+  :: (TypeSym r typ, VariableSym r var typ)
+  => Maybe String -> LinePattern -> GenState [VS (r var)]
 getEntryVarsProc s lp = mapM (maybe mkVarProc (\st v -> codeType v >>=
-  (variableProc (codeName v ++ st) . innerType . convType))
+  (variableProc (codeName v <> st) . innerType . convType))
     s) (getPatternInputs lp)
 
 -- | Converts an 'Expr' to a GOOL Value.
 convExprProc
   ::
     ( TypeSym r typ
-    , ValueSym r typ
-    , OO.Literal r typ
-    , MathConstant r
-    , VariableSym r typ
-    , VariableValue r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , Argument r
-    , NativeVector r typ
-    , Reference r
-    , OO.Set r
-    , List r
+    , ValueSym r val typ
+    , OO.Literal r val typ
+    , MathConstant r val
+    , VariableSym r var typ
+    , VariableValue r var val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , Argument r val
+    , NativeVector r val typ
+    , Reference r val
+    , OO.Set r val
+    , List r val
     , TypeElim r typ
     )
-  => CodeExpr -> GenState (SValue r)
+  => CodeExpr -> GenState (VS (r val))
 convExprProc (Lit (Dbl d)) = do
   sm <- spaceCodeType Real
   let getLiteral Double = litDouble d
@@ -1681,11 +1695,11 @@ convExprProc (FCall c x ns) = convCallProc c x ns fAppProc libFuncAppMixedArgs
 convExprProc (New {}) = error "convExprProc: Procedural renderers do not support object creation"
 convExprProc (Message {}) = error "convExprProc: Procedural renderers do not support methods"
 convExprProc (Field _ _) = error "convExprProc: Procedural renderers do not support object field access"
-convExprProc (UnaryOp o u)    = fmap (unop o) (convExprProc u)
-convExprProc (UnaryOpB o u)   = fmap (unopB o) (convExprProc u)
-convExprProc (UnaryOpVV NegV u) = fmap (vecScale (litDouble (-1))) (convExprProc u)
-convExprProc (UnaryOpVN Dim u)  = fmap listSize (convExprProc u)
-convExprProc (UnaryOpVN Norm u) = fmap vecMag (convExprProc u)
+convExprProc (UnaryOp o u)    = unop o <$> convExprProc u
+convExprProc (UnaryOpB o u)   = unopB o <$> convExprProc u
+convExprProc (UnaryOpVV NegV u) = vecScale (litDouble (-1)) <$> convExprProc u
+convExprProc (UnaryOpVN Dim u)  = listSize <$> convExprProc u
+convExprProc (UnaryOpVN Norm u) = vecMag <$> convExprProc u
 convExprProc (ArithBinaryOp Frac (Lit (Int a)) (Lit (Int b))) = do -- hack to deal with integer division
   sm <- spaceCodeType Rational
   let getLiteral Double = litDouble (fromIntegral a) #/ litDouble (fromIntegral b)
@@ -1712,7 +1726,7 @@ convExprProc (Case c l)            = doit l -- FIXME this is sub-optimal
 convExprProc (Matrix [l]) = do
   ar <- mapM convExprProc l
                                     -- hd will never fail here
-  pure $ litArray (fmap valueType (head ar)) ar
+  pure $ litArray (valueType <$> head ar) ar
 convExprProc Matrix{} = error "convExprProc: Matrix"
 convExprProc (S.Set s l) = do
   ar <- mapM convExprProc l
@@ -1735,28 +1749,28 @@ convExprProc (RealI c ri)  = do
 convCallProc
   ::
     ( TypeSym r typ
-    , ValueSym r typ
-    , OO.Literal r typ
-    , MathConstant r
-    , VariableSym r typ
-    , VariableValue r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , Argument r
-    , List r
-    , NativeVector r typ
-    , Reference r
-    , OO.Set r
+    , ValueSym r val typ
+    , OO.Literal r val typ
+    , MathConstant r val
+    , VariableSym r var typ
+    , VariableValue r var val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , Argument r val
+    , List r val
+    , NativeVector r val typ
+    , Reference r val
+    , OO.Set r val
     , TypeElim r typ
     )
   => UID
   -> [CodeExpr]
   -> [(UID, CodeExpr)]
-  -> (Name -> Name -> VS (r typ) -> [SValue r] -> NamedArgs r -> GenState (SValue r))
-  -> (Name -> Name -> VS (r typ) -> [SValue r] -> NamedArgs r -> SValue r)
-  -> GenState (SValue r)
+  -> (Name -> Name -> VS (r typ) -> [VS (r val)] -> NamedArgs r var val -> GenState (VS (r val)))
+  -> (Name -> Name -> VS (r typ) -> [VS (r val)] -> NamedArgs r var val -> VS (r val))
+  -> GenState (VS (r val))
 convCallProc c x ns f libf = do
   g <- get
   let mem = eMap g
@@ -1767,7 +1781,7 @@ convCallProc c x ns f libf = do
   args <- mapM convExprProc x
   nms <- mapM (mkVarProc . quantvar . lookupC g . fst) ns
   nargs <- mapM (convExprProc . snd) ns
-  maybe (maybe (error $ "Call to non-existent function " ++ funcNm)
+  maybe (maybe (error $ "Call to non-existent function " <> funcNm)
       (\m -> pure $ libf m funcNm (convType funcTp) args (zip nms nargs))
       (Map.lookup funcNm lem))
     (\m -> f m funcNm (convType funcTp) args (zip nms nargs))
@@ -1779,30 +1793,30 @@ convStmtProc
     ( BlockSym r block stmt
     , BodySym r bod block
     , TypeSym r typ
-    , ValueSym r typ
-    , OO.Literal r typ
-    , MathConstant r
-    , ScopeSym r
-    , VariableSym r typ
-    , VariableValue r
-    , BooleanExpression r
-    , NumericExpression r
-    , ValueExpression r typ
-    , Comparison r
-    , Argument r
-    , Array r
-    , List r
-    , ListStatement r stmt
-    , NativeVector r typ
-    , Reference r
-    , OO.Set r
+    , ValueSym r val typ
+    , OO.Literal r val typ
+    , MathConstant r val
+    , ScopeSym r scope
+    , VariableSym r var typ
+    , VariableValue r var val
+    , BooleanExpression r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , Comparison r val
+    , Argument r val
+    , Array r var val
+    , List r val
+    , ListStatement r stmt val
+    , NativeVector r val typ
+    , Reference r val
+    , OO.Set r val
     , MultiStatement r stmt
-    , ValueStatement r stmt
-    , DeclStatement r stmt bod
-    , AssignStatement r stmt
-    , ControlStatement r stmt bod
+    , ValueStatement r stmt val
+    , DeclStatement r bod stmt var scope val
+    , AssignStatement r stmt var val
+    , ControlStatement r bod stmt var val
     , TypeElim r typ
-    , VariableElim r typ
+    , VariableElim r var typ
     )
   => FuncStmt -> GenState (MS (r stmt))
 convStmtProc (FAsg v (Matrix [es])) = do
@@ -1812,7 +1826,7 @@ convStmtProc (FAsg v (Matrix [es])) = do
   let listFunc (OO.List _) = litList
       listFunc (OO.Array _) = litArray
       listFunc _ = error "Type mismatch between variable and value in assignment FuncStmt"
-  pure $ assign v' (listFunc t (innerType $ fmap variableType v')
+  pure $ assign v' (listFunc t (innerType $ variableType <$> v')
     els)
 convStmtProc (FAsg v e) = do
   e' <- convExprProc e
@@ -1867,7 +1881,7 @@ convStmtProc (FDecDef v (Matrix [[]])) = do
   let convDec (OO.List _) = listDec 0 vari
       convDec (OO.Array _) = arrayDec 0 undefined vari
       convDec _ = varDec vari
-  fmap (`convDec` scp) (codeType v)
+  (`convDec` scp) <$> codeType v
 convStmtProc (FDecDef v e) = do
   g <- get
   let scp = convScope $ currentScope g
@@ -1908,40 +1922,40 @@ genDataFuncProc
     ( BlockSym r block stmt
     , BodySym r bod block
     , TypeSym r typ
-    , ValueSym r typ
-    , NativeVector r typ
-    , OO.Literal r typ
-    , MathConstant r
-    , BooleanExpression r
-    , Comparison r
-    , NumericExpression r
-    , ValueExpression r typ
-    , ScopeSym r
-    , VariableSym r typ
-    , VariableValue r
-    , ParameterSym r
+    , ValueSym r val typ
+    , NativeVector r val typ
+    , OO.Literal r val typ
+    , MathConstant r val
+    , BooleanExpression r val
+    , Comparison r val
+    , NumericExpression r val
+    , ValueExpression r var val binder typ
+    , ScopeSym r scope
+    , VariableSym r var typ
+    , VariableValue r var val
+    , ParameterSym r param var
     , VisibilitySym r vis
-    , DeclStatement r stmt bod
-    , ControlStatement r stmt bod
-    , StringStatement r stmt
-    , FileHandling r stmt
-    , ReadFile r stmt
-    , PrintFile r stmt
-    , Argument r
-    , List r
-    , ListStatement r stmt
-    , Reference r
-    , OO.Set r
+    , DeclStatement r bod stmt var scope val
+    , ControlStatement r bod stmt var val
+    , StringStatement r stmt var val
+    , FileHandling r stmt var val
+    , ReadFile r stmt var val
+    , PrintFile r stmt val
+    , Argument r val
+    , List r val
+    , ListStatement r stmt val
+    , Reference r val
+    , OO.Set r val
     , MultiStatement r stmt
-    , MethodSym r vis typ mthd bod
+    , MethodSym r mthd vis param bod var typ
     , TypeElim r typ
-    , VariableElim r typ
+    , VariableElim r var typ
     )
   => Name -> Description -> DataDesc -> GenState (MS (r mthd))
 genDataFuncProc nameTitle desc ddef = do
   let parms = getInputs ddef
   bod <- readDataProc ddef
-  publicFuncProc nameTitle void desc (map pcAuto $ quantvar inFileName : parms)
+  publicFuncProc nameTitle void desc (pcAuto <$> quantvar inFileName : parms)
     Nothing bod
 
 -- | Generates a public function, defined by its inputs and outputs.
@@ -1950,17 +1964,17 @@ publicInOutFuncProc
     ( BlockSym r block stmt
     , BodySym r bod block
     , TypeSym r typ
-    , OO.Literal r typ
-    , VariableSym r typ
-    , VariableValue r
+    , OO.Literal r val typ
+    , VariableSym r var typ
+    , VariableValue r var val
     , VisibilitySym r vis
-    , ScopeSym r
+    , ScopeSym r scope
     , MultiStatement r stmt
-    , DeclStatement r stmt bod
-    , FileHandling r stmt
-    , PrintFile r stmt
-    , MethodSym r vis typ mthd bod
-    , VariableElim r typ
+    , DeclStatement r bod stmt var scope val
+    , FileHandling r stmt var val
+    , PrintFile r stmt val
+    , MethodSym r mthd vis param bod var typ
+    , VariableElim r var typ
     )
   => Label
   -> Description
@@ -1976,17 +1990,17 @@ privateInOutFuncProc
     ( BlockSym r block stmt
     , BodySym r bod block
     , TypeSym r typ
-    , OO.Literal r typ
-    , VariableSym r typ
-    , VariableValue r
+    , OO.Literal r val typ
+    , VariableSym r var typ
+    , VariableValue r var val
     , VisibilitySym r vis
-    , ScopeSym r
+    , ScopeSym r scope
     , MultiStatement r stmt
-    , DeclStatement r stmt bod
-    , FileHandling r stmt
-    , PrintFile r stmt
-    , MethodSym r vis typ mthd bod
-    , VariableElim r typ
+    , DeclStatement r bod stmt var scope val
+    , FileHandling r stmt var val
+    , PrintFile r stmt val
+    , MethodSym r mthd vis param bod var typ
+    , VariableElim r var typ
     )
   => Label
   -> Description
@@ -2003,20 +2017,20 @@ privateInOutFuncProc n = genInOutFuncProc (inOutFunc n private) (docInOutFunc n 
 genInOutFuncProc
   ::
     ( TypeSym r typ
-    , OO.Literal r typ
-    , VariableSym r typ
-    , VariableValue r
-    , ScopeSym r
+    , OO.Literal r val typ
+    , VariableSym r var typ
+    , VariableValue r var val
+    , ScopeSym r scope
     , MultiStatement r stmt
-    , DeclStatement r stmt bod
-    , FileHandling r stmt
-    , PrintFile r stmt
+    , DeclStatement r bod stmt var scope val
+    , FileHandling r stmt var val
+    , PrintFile r stmt val
     , BlockSym r block stmt
     , BodySym r bod block
-    , VariableElim r typ
+    , VariableElim r var typ
     )
-  => ([SVariable r] -> [SVariable r] -> [SVariable r] -> MS (r bod) -> MS (r mthd))
-  -> (String -> [(String, SVariable r)] -> [(String, SVariable r)] -> [(String, SVariable r)] -> MS (r bod) -> MS (r mthd))
+  => ([VS (r var)] -> [VS (r var)] -> [VS (r var)] -> MS (r bod) -> MS (r mthd))
+  -> (String -> [(String, VS (r var))] -> [(String, VS (r var))] -> [(String, VS (r var))] -> MS (r bod) -> MS (r mthd))
   -> Label
   -> Description
   -> [CodeVarChunk]
@@ -2032,10 +2046,10 @@ genInOutFuncProc f docf n desc ins' outs' b = do
   inVs <- mapM mkVarProc ins
   outVs <- mapM mkVarProc outs
   bothVs <- mapM mkVarProc both
-  bod <- logBody n (bothVs ++ inVs) b
-  pComms <- mapM getCommentBrief ins
-  oComms <- mapM getCommentBrief outs
-  bComms <- mapM getCommentBrief both
+  bod <- logBody n (bothVs <> inVs) b
+  pComms <- mapM renderTermAndUnit ins
+  oComms <- mapM renderTermAndUnit outs
+  bComms <- mapM renderTermAndUnit both
   pure $ if CommentFunc `elem` g ^. commented
     then docf desc (zip pComms inVs) (zip oComms outVs) (zip
     bComms bothVs) bod else f inVs outVs bothVs bod
@@ -2043,9 +2057,9 @@ genInOutFuncProc f docf n desc ins' outs' b = do
 -- Used for readData and readDataProc
 l_line, l_lines, l_linetokens, l_infile, l_i :: Label
 var_line, var_lines, var_linetokens, var_infile, var_i ::
-  (TypeSym r typ, VariableSym r typ) => SVariable r
+  (TypeSym r typ, VariableSym r var typ) => VS (r var)
 v_line, v_lines, v_linetokens, v_infile, v_i ::
-  (TypeSym r typ, VariableSym r typ, VariableValue r) => SValue r
+  (TypeSym r typ, VariableSym r var typ, VariableValue r var val) => VS (r val)
 l_line = "line"
 var_line = var l_line string
 v_line = valueOf var_line

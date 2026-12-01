@@ -14,6 +14,7 @@ module Language.Drasil (
   , square, half
   , oneHalf, oneThird
   , apply1, apply2
+  , matrixRows
   , m2x2, vec2D, dgnl2x2, rowVec, columnVec, mkSet
   , Completeness, Relation
 
@@ -67,38 +68,37 @@ module Language.Drasil (
 
   -- *** Basic types
   -- Language.Drasil.Chunk.NamedIdea
-  , IdeaDict, idea, idea'
+  , IdeaDict, IdeaUIDRef, idea, idea', hideIdea, unhideIdea
   -- Language.Drasil.Chunk.CommonIdea
   , CI, commonIdea, prependAbrv
 
   -- *** Concepts
   -- Language.Drasil.Chunk.Concept.Core
-  , ConceptChunk, sDom
+  , ConceptChunk
   -- Language.Drasil.Chunk.Concept
   , cncpt, cncpt', cncpt'', cncpt''', cw
 
   -- *** Quantities and Units
   -- Language.Drasil.Chunk.Eq
   , QDefinition, fromEqn, fromEqn', fromEqnSt, fromEqnSt', fromEqnSt''
-  , mkQDefSt, mkQuantDef, mkQuantDef', ec
+  , mkQDefSt, mkQuantDef, mkQuantDef', mkQuantDefQd
   , mkFuncDef, mkFuncDef', mkFuncDefByQ
   -- Language.Drasil.Chunk.DefinedQuantity
   , DefinedQuantityDict, quant, quant', quantAU, quantNoUnit, quantNoUnit'
-  , dqd, dqd', dqdNoUnit, dqdNoUnit', dqdWr
-  , DefinesQuantity(defLhs), implVar, implVar', implVarAU'
+  , dqd, dqd', dqdWr
+  , DefinesQuantity(defLhs)
   -- Language.Drasil.Chunk.UnitDefn
   , UnitDefn(..)
-  , fromUDefn, unitCon, makeDerU
-  , (^:), (/:), (*:), (*$), (/$), (^$), newUnit
-  , scale, shift
-  , derUC, derUC', derUC''
-  , fund, fund', compUnitDefn, derCUC, derCUC', derCUC''
-  , getCu, MayHaveUnit(getUnit)
+  , fromUDefn
+  , (^:), (/:), (*:), (*$), (/$), (^$)
+  , baseUnit, derivedUnit, derivedUnitScale, derivedUnitShift
+  , compoundUnit, compoundUnitScale, compoundUnitShift, compUnitDefn
+  , MayHaveUnit(getUnit), unitSymbol, UnitSymbol(..)
 
   -- *** Constrained and Uncertain Values
   -- Language.Drasil.Constraint
   , ConstraintReason(..), Constraint(..), ConstraintE
-  , physRange, sfwrRange, physElem, sfwrElem, isPhysC, isSfwrC
+  , physRange, sfwrRange, physElem, sfwrElem, physEqn, isPhysC, isSfwrC
   -- Language.Drasil.Chunk.Constrained
   , ConstrConcept(..)
   , constrained', constrainedWithRationale, cuc', cuc'', cucNoUnit', constrainedNRV'
@@ -193,6 +193,7 @@ import Language.Drasil.WellTyped (RequiresChecking(..), Typed(..), TypingContext
 import Language.Drasil.Expr.Class (ExprC(..),
   frac, recip_, square, half, oneHalf, oneThird, apply1, apply2,
   m2x2, vec2D, dgnl2x2, rowVec, columnVec, mkSet, PExpr)
+import Language.Drasil.Expr.Extract (matrixRows)
 import Language.Drasil.Expr.Lang (Expr, Completeness, Relation)
 import Language.Drasil.ExprClasses (Express(..))
 import Language.Drasil.Literal.Class (LiteralC(..))
@@ -201,19 +202,19 @@ import Language.Drasil.ModelExpr.Class (ModelExprC(..))
 import Language.Drasil.ModelExpr.Lang (ModelExpr, DerivType, ModelExpr(Spc))
 import Language.Drasil.Unicode (RenderSpecial(..), Special(..))
 import Language.Drasil.Symbol (HasSymbol(symbol), Decoration, Symbol)
-import Language.Drasil.Classes (Definition(defn), ConceptDomain(cdom), Concept, HasUnitSymbol(usymb),
+import Language.Drasil.Classes (Definition(defn), Concept, HasUnitSymbol(usymb),
   IsUnit(getUnits), CommonIdea(abrv), HasAdditionalNotes(getNotes), Constrained(constraints),
   HasReasVal(reasVal), DefiningExpr(defnExpr), Quantity)
 import Language.Drasil.Data.Date (Month(..))
 import Language.Drasil.Chunk.CommonIdea
 import Language.Drasil.Chunk.Concept
-import Language.Drasil.Chunk.Concept.Core (sDom)
+import Language.Drasil.Chunk.Concept.Core (ConceptDomain(cdom))
 import Language.Drasil.Chunk.Constrained
-import Language.Drasil.Constraint (physRange, sfwrRange, physElem, sfwrElem, isSfwrC, isPhysC,
+import Language.Drasil.Constraint (physRange, sfwrRange, physElem, sfwrElem, physEqn, isSfwrC, isPhysC,
   Constraint(..), ConstraintE, ConstraintReason(..))
 import Language.Drasil.Chunk.DefinedQuantity
 import Language.Drasil.Chunk.Eq (QDefinition, fromEqn, fromEqn', fromEqnSt,
-  fromEqnSt', fromEqnSt'', mkQDefSt, mkQuantDef, mkQuantDef', ec,
+  fromEqnSt', fromEqnSt'', mkQDefSt, mkQuantDef, mkQuantDef', mkQuantDefQd,
   mkFuncDef, mkFuncDef', mkFuncDefByQ, ConstQDef, SimpleQDef, ModelQDef)
 import Language.Drasil.Chunk.NamedIdea
 import Language.Drasil.Chunk.UncertainQuantity
@@ -234,14 +235,13 @@ import Language.Drasil.People (People, Person, person, HasName(..),
   person', personWM, personWM', mononym, fullName, nameStr, rendPersLFM,
   rendPersLFM', rendPersLFM'', comparePeople)
 
-import Language.Drasil.UnitLang (USymb(US))
+import Language.Drasil.UnitLang (USymb(US), UnitSymbol(..))
 import Language.Drasil.Uncertainty
 
 import Language.Drasil.Development.Sentence -- are these really development?
 import Language.Drasil.Chunk.UnitDefn (UnitDefn(..)
-  , fromUDefn, unitCon, makeDerU
-  , (^:), (/:), (*:), (*$), (/$),(^$), newUnit
-  , scale, shift
-  , derUC, derUC', derUC''
-  , fund, fund', compUnitDefn, derCUC, derCUC', derCUC''
-  , getCu, MayHaveUnit(getUnit))
+  , fromUDefn
+  , (^:), (/:), (*:), (*$), (/$),(^$)
+  , baseUnit, derivedUnit, derivedUnitScale, derivedUnitShift
+  , compoundUnit, compoundUnitScale, compoundUnitShift, compUnitDefn
+  , MayHaveUnit(getUnit), unitSymbol)

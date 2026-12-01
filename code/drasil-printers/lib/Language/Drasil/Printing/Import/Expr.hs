@@ -1,6 +1,7 @@
 -- | Defines functions for printing expressions.
 module Language.Drasil.Printing.Import.Expr (expr) where
 
+import Control.Lens ((^.))
 import Data.List (intersperse)
 
 import Drasil.Database (UID)
@@ -8,13 +9,13 @@ import Language.Drasil (Expr, Symbol, RealInterval(..), LiteralC(int),
   DomainDesc(..), Inclusive(..), RTopology(..))
 import qualified Language.Drasil.Display as S (Symbol(..))
 import Language.Drasil.Expr.Development (ArithBinOp(..), AssocArithOper(..),
-  AssocBoolOper(..), EqBinOp(..), Expr(..),
+  AssocBoolOper(..), EqBinOp(..), ExprF(..),
   LABinOp(..), OrdBinOp(..), UFunc(..), UFuncB(..), UFuncVN(..), UFuncVV(..),
   VVNBinOp(..), VVVBinOp(..), NVVBinOp(..), ESSBinOp(..), ESBBinOp(..), AssocConcatOper(..), eprec, precA, precB, precC)
 import Language.Drasil.Literal.Development (Literal(..))
 
-import qualified Language.Drasil.Printing.AST as P
-import Language.Drasil.Printing.PrintingInformation (PrintingInformation)
+import qualified Drasil.Document.Layout.Internal as P
+import Language.Drasil.Printing.PrintingInformation (PrintingInformation, notation)
 import Language.Drasil.Printing.Import.ExprCommon (lookupC', parens)
 import Language.Drasil.Printing.Import.Literal (literal)
 import Language.Drasil.Printing.Import.Symbol (symbol)
@@ -70,7 +71,7 @@ indx sm a i = P.Row [P.Row [expr a sm], P.Sub $ expr i sm]
 call :: PrintingInformation -> UID -> [Expr] -> P.Expr
 call sm f ps = P.Row [
     symbol $ lookupC' sm f,
-    parens $ P.Row $ intersperse (P.MO P.Comma) $ map (`expr` sm) ps
+    parens $ P.Row $ intersperse (P.MO P.Comma) $ (`expr` sm) <$> ps
   ]
 
 -- | Helper function for addition 'EOperator's.
@@ -102,7 +103,7 @@ eop sm Mul = eopMuls sm
 
 -- | Translate Exprs to printable layout AST.
 expr :: Expr -> PrintingInformation -> P.Expr
-expr (Lit l)                  sm = literal l sm
+expr (Lit l)                  sm = literal l $ sm ^. notation
 expr (AssocB And l)           sm = assocExpr P.And (precB And) l sm
 expr (AssocB Or l)            sm = assocExpr P.Or (precB Or) l sm
 expr (AssocA Add l)           sm = P.Row $ addExpr l Add sm
@@ -115,9 +116,9 @@ expr (FCall f l)              sm = call sm f l
 expr (Case _ ps)              sm =
   if length ps < 2
     then error "Attempting to use multi-case expr incorrectly"
-    else P.Case (zip (map (flip expr sm . fst) ps) (map (flip expr sm . snd) ps))
-expr (Matrix a)               sm = P.Mtx $ map (map (`expr` sm)) a
-expr (Set _ a)                sm = P.Set $ map (`expr` sm) a
+    else P.Case (zip (flip expr sm . fst <$> ps) (flip expr sm . snd <$> ps))
+expr (Matrix a)               sm = P.Mtx $ fmap (`expr` sm) <$> a
+expr (Set _ a)                sm = P.Set $ (`expr` sm) <$> a
 expr (Variable _ l)           sm = expr l sm
 expr (UnaryOp Log u)          sm = mkCall sm P.Log u
 expr (UnaryOp Ln u)           sm = mkCall sm P.Ln u
@@ -163,11 +164,11 @@ expr (RealI c ri)             sm = renderRealInt sm (lookupC' sm c) ri
 
 -- | Common method of converting associative operations into printable layout AST.
 assocExpr :: P.Ops -> Int -> [Expr] -> PrintingInformation -> P.Expr
-assocExpr op prec exprs sm = P.Row $ intersperse (P.MO op) $ map (expr' sm prec) exprs
+assocExpr op prec exprs sm = P.Row $ intersperse (P.MO op) $ expr' sm prec <$> exprs
 
 -- | Helper for rendering printable expressions.
 addExpr :: [Expr] -> AssocArithOper -> PrintingInformation -> [P.Expr]
-addExpr exprs o sm = addExprFilter (map (expr' sm (precA o)) exprs)
+addExpr exprs o sm = addExprFilter (expr' sm (precA o) <$> exprs)
 
 -- | Add add symbol only when the second Expr is not negation
 addExprFilter :: [P.Expr] -> [P.Expr]
@@ -179,10 +180,10 @@ addExprFilter (x:xs) = x : P.MO P.Add : addExprFilter xs
 -- | Helper for rendering printable expressions.
 mulExpr ::  [Expr] -> AssocArithOper -> PrintingInformation -> [P.Expr]
 mulExpr (hd1:hd2:tl) o sm = case (hd1, hd2) of
-  (a, Lit (Int _))      ->  [expr' sm (precA o) a, P.MO P.Dot] ++ mulExpr (hd2 : tl) o sm
-  (a, Lit (ExactDbl _)) ->  [expr' sm (precA o) a, P.MO P.Dot] ++ mulExpr (hd2 : tl) o sm
-  (a, Lit (Dbl _))      ->  [expr' sm (precA o) a, P.MO P.Dot] ++ mulExpr (hd2 : tl) o sm
-  (a, _)                ->  [expr' sm (precA o) a, P.MO P.Mul] ++ mulExpr (hd2 : tl) o sm
+  (a, Lit (Int _))      ->  [expr' sm (precA o) a, P.MO P.Dot] <> mulExpr (hd2 : tl) o sm
+  (a, Lit (ExactDbl _)) ->  [expr' sm (precA o) a, P.MO P.Dot] <> mulExpr (hd2 : tl) o sm
+  (a, Lit (Dbl _))      ->  [expr' sm (precA o) a, P.MO P.Dot] <> mulExpr (hd2 : tl) o sm
+  (a, _)                ->  [expr' sm (precA o) a, P.MO P.Mul] <> mulExpr (hd2 : tl) o sm
 mulExpr [hd]         o sm = [expr' sm (precA o) hd]
 mulExpr []           o sm = [expr' sm (precA o) (int 1)]
 

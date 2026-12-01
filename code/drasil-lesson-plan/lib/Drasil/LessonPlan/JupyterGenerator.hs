@@ -7,6 +7,8 @@ module Drasil.LessonPlan.JupyterGenerator (
 
 import Control.Lens ((^.))
 
+import Drasil.Data.Formats.JSON (pretty)
+import Drasil.Data.Formats.Jupyter (defaultNotebookRenderOptions, renderJupyter')
 import Drasil.Database (ChunkDB)
 import Drasil.FileHandling
 import Language.Drasil hiding (Options)
@@ -43,7 +45,7 @@ instance ToFiles LessonPlan JupyterGenOptions where
 
       -- 1. Transform `LessonPlan` into SDL (Semantic Document language).
       nm = titleize notebook `titleComb` projTitleS (plan ^. projName)
-      as = foldlList Comma List $ map (S . fullName) $ plan ^. authors
+      as = foldlList Comma List $ S . fullName <$> plan ^. authors
       -- FIXME: These sections should be inserted into the ChunkDB but doing so
       -- (currently) creates a "duplicate chunk insertion" error /because/ the
       -- lesson plan is often initialized with `withCommonKnowledge` (from
@@ -55,15 +57,16 @@ instance ToFiles LessonPlan JupyterGenOptions where
       printSetting = piSys (plan ^. systemdb) Equational Engineering
       pd = makeDocument printSetting nb
 
-      -- 3. Transform TDL into `Prettyprinter.Doc`.
-      doc = genJupyterLessonPlan pd
+      -- 3. Transform TDL into a Jupyter notebook.
+      jupyter = genJupyter CellPerObject pd
 
-      -- 4. Produce final files (with `Prettyprinter.Doc` body).
-      files = [file [ps|{fileName}.ipynb|] doc]
+      -- 4. Produce final files (with the rendered notebook as the body).
+      files = [file [ps|{fileName}.ipynb|] $
+        renderJupyter' defaultNotebookRenderOptions pretty jupyter]
 
 -- | Helper for creating the notebook sections.
 mkSections :: ChunkDB -> LsnDesc -> [Section]
-mkSections db dd = map doit dd
+mkSections db dd = doit <$> dd
   where
     bib = [UlC $ ulcc (Bib $ extractBib db dd)]
     doit :: LsnChapter -> Section

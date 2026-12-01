@@ -180,7 +180,7 @@ Uncert. & Typical Uncertainty
 \end{longtblr}
 \section{Introduction}
 \label{Sec:Intro}
-A pendulum consists of mass attached to the end of a rod and its moving curve is highly sensitive to initial conditions. Therefore, it is useful to have a program to simulate the motion of the pendulum to exhibit its chaotic characteristics. The document describes the program called Double Pendulum , which is based on the original, manually created version of \hyperref{https://github.com/Zhang-Zhi-ZZ/CAS741Project/tree/master/Double%20Pendulum}{}{}{Double Pendulum}.
+A pendulum consists of mass attached to the end of a rod and its moving curve is highly sensitive to initial conditions. Therefore, it is useful to have a program to simulate the motion of the pendulum to exhibit its chaotic characteristics. The document describes the program called Double Pendulum , which is based on the original, manually created version of Double Pendulum \cite{dblPendOriginal}.
 
 The following section provides an overview of the software requirements specification (SRS) for DblPend. This section explains the purpose of this document, the scope of the requirements, the characteristics of the intended reader, and the organization of the document.
 
@@ -1362,7 +1362,7 @@ Notes & ${θ_{2}}$ is calculated by solving the ODE here together with the initi
 Source & --
          
 \\ \midrule
-RefBy & \hyperref[IM:calOfAngle2]{IM:calOfAngle2}, \hyperref[IM:calOfAngle1]{IM:calOfAngle1}, \hyperref[outputValues]{FR:Output-Values}, and \hyperref[calcAng]{FR:Calculate-Angle-Of-Rod}
+RefBy & \hyperref[IM:calOfAngle1]{IM:calOfAngle1}, \hyperref[outputValues]{FR:Output-Values}, and \hyperref[calcAng]{FR:Calculate-Angle-Of-Rod}
         
 \\ \bottomrule
 \end{tabular}
@@ -1407,7 +1407,7 @@ which leads to equation 4
 \begin{displaymath}
 \resizeExpression{\sin\left({θ_{2}}\right)\,\left({m_{2}}\,{a_{\text{y}2}}+{m_{2}}\,g\right)=-\cos\left({θ_{2}}\right)\,{m_{2}}\,{a_{\text{x}2}}}
 \end{displaymath}
-By giving equations \hyperref[GD:accelerationX1]{GD:accelerationX1} and \hyperref[GD:accelerationX2]{GD:accelerationX2} and \hyperref[GD:accelerationY1]{GD:accelerationY1} and \hyperref[GD:accelerationY2]{GD:accelerationY2} plus additional two equations, 3 and 4, we can get \hyperref[IM:calOfAngle1]{IM:calOfAngle1} and \hyperref[IM:calOfAngle2]{IM:calOfAngle2} via a computer algebra program:
+Giving equations \hyperref[GD:accelerationX1]{GD:accelerationX1} and \hyperref[GD:accelerationX2]{GD:accelerationX2} and \hyperref[GD:accelerationY1]{GD:accelerationY1} and \hyperref[GD:accelerationY2]{GD:accelerationY2} plus additional two equations, 3 and 4, to a computer algebra program, we get the following formulas:
 
 \subsubsection{Data Constraints}
 \label{Sec:DataConstraints}
@@ -1602,7 +1602,7 @@ The purpose of the traceability matrices is to provide easy references on what h
 \\
 \hyperref[IM:calOfAngle1]{IM:calOfAngle1} &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & X
 \\
-\hyperref[IM:calOfAngle2]{IM:calOfAngle2} &  &  &  &  &  &  &  &  &  &  &  &  & X & X & X & X & X & X & X & X & X & X
+\hyperref[IM:calOfAngle2]{IM:calOfAngle2} &  &  &  &  &  &  &  &  &  &  &  &  & X & X & X & X & X & X & X & X & X & 
 \label{Table:TraceMatRefvsRef}
 \end{longtblr}
 \begin{longtblr}
@@ -1746,6 +1746,10 @@ title={Velocity},
 howpublished={\url{https://en.wikipedia.org/wiki/Velocity}},
 month=jun,
 year={2019}}
+@misc{dblPendOriginal,
+author={Zhang, Zhi},
+title={Software Requirements Specification for Double Pendulum},
+howpublished={\url{https://github.com/Zhang-Zhi-ZZ/CAS741Project}}}
 \end{filecontents*}
 \nocite{*}
 \bibstyle{ieeetr}

@@ -22,12 +22,10 @@ dependencies:
 - containers
 - MissingH
 - filepath
-- directory
 - drasil-data-formats
 - drasil-database
 - drasil-file-handling
 - drasil-lang
-- drasil-theory
 - drasil-utils
 - split
 - text
@@ -36,6 +34,7 @@ ghc-options:
 - -Wall
 - -Wredundant-constraints
 - -Wmissing-export-lists
+- -Wunused-packages
 
 library:
   source-dirs: lib

@@ -1,10 +1,12 @@
 module Drasil.GlassBR.Unitals (module Drasil.GlassBR.Unitals) where --whole file is used
 
 import Language.Drasil
-import Language.Drasil.NaturalLanguage.English.NounPhrase.Combinators (parensNP)
+import Drasil.NaturalLanguage.English.NounPhrase.Combinators (parensNP)
 import Language.Drasil.ShortHands
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import Drasil.Database(mkUid)
+import Drasil.GlassBR.References (astm2009, astm2016)
+import Language.Drasil.Document (refS, complexRef)
 
 import Prelude hiding (log)
 import Control.Lens ((^.))
@@ -18,130 +20,173 @@ import Data.Drasil.Quantities.PhysicalProperties (physicalquants)
 import Data.Drasil.Quantities.Physics (subMax, subMin, subX, subY, subZ)
 import Data.Drasil.SI_Units (kilogram, metre, millimetre, pascal, second)
 
-import Drasil.GlassBR.Concepts (annealedGl, aspectRatioCon, fTemperedGl, glTyFac,
-  hStrengthGl, loadResis, loadShareFac, nonFactoredL, stdOffDist, loadDurFac, blast,
-  blastResisGla, blastTy, bomb, capacity, demandq, eqTNTChar, explosion, glassGeo,
-  glassTy, glassWL, glBreakage, lateral, lite, load, longDurLoad, modE, notSafe,
-  probBreak, safeMessage, shortDurLoad, specA, specDeLoad, glassType)
+import Drasil.GlassBR.Concepts (annealedGl, fTemperedGl, hStrengthGl, iGlass, lGlass,
+  blast, blastResisGla, blastTy, bomb, explosion, glassGeo,
+  glassWL, glBreakage, lateral, lite, longDurLoad, notSafe,
+  safeMessage, shortDurLoad, specA, specDeLoad, glassType)
 import Drasil.GlassBR.Units (sFlawPU)
 
 symbols :: [DefinedQuantityDict]
-symbols = NE.toList inputs ++ tmSymbols ++ map dqdWr specParamVals ++
-  [modElas] ++ interps ++ unitalSymbols ++
-  unitless ++ map dqdWr [probBr, stressDistFac] ++
-  map dqdWr derivedInputDataConstraints ++
-  mathunitals ++ physicalquants ++ mathquants
+symbols = NE.toList inputs <> tmSymbols <> fmap dqdWr specParamVals <>
+  [modElas] <> interps <> unitalSymbols <>
+  unitless <> [probBr, stressDistFac] <>
+  [standOffDist, aspectRatio] <>
+  mathunitals <> physicalquants <> mathquants
 
 constrained :: [ConstrConcept]
-constrained = map cnstrw' dataConstraints ++ [nomThick, glassTypeCon]
+constrained = fmap cnstrw' dataConstraints <> [nomThickCon, glassTypeCon]
 
-plateLen, plateWidth, aspectRatio, charWeight, standOffDist :: UncertQ
-pbTol, tNT :: UncertQ
-glassTypeCon, nomThick :: ConstrConcept
+plateLen, plateWidth, aspectRatio, charWeight, standOffDist, pbTol, tNT,
+  nomThick, glassTypeQ :: DefinedQuantityDict
+plateLenUnc, plateWidthUnc, aspectRatioUnc, charWeightUnc, standOffDistUnc,
+  pbTolUnc, tNTUnc :: UncertQ
+glassTypeCon, nomThickCon :: ConstrConcept
 
 inputs :: NE.NonEmpty DefinedQuantityDict
-inputs = NE.map dqdWr inputsWUnitsUncrtn <> NE.map dqdWr inputsWUncrtn <>
-  NE.map dqdWr inputsNoUncrtn <> sdVector
+inputs = (plateLen :| [plateWidth, charWeight, pbTol, tNT, glassTypeQ, nomThick]) <> sdVector
 
 --inputs with units and uncertainties
 inputsWUnitsUncrtn :: NE.NonEmpty UncertQ
-inputsWUnitsUncrtn = plateLen :| [plateWidth, charWeight]
+inputsWUnitsUncrtn = plateLenUnc :| [plateWidthUnc, charWeightUnc]
 
 --inputs with uncertainties and no units
 inputsWUncrtn :: NE.NonEmpty UncertQ
-inputsWUncrtn = pbTol :| [tNT]
+inputsWUncrtn = pbTolUnc :| [tNTUnc]
 
 --inputs with no uncertainties
 inputsNoUncrtn :: NE.NonEmpty ConstrConcept
-inputsNoUncrtn = glassTypeCon :| [nomThick]
+inputsNoUncrtn = glassTypeCon :| [nomThickCon]
 
 --derived inputs with units and uncertainties
 derivedInsWUnitsUncrtn :: [UncertQ]
-derivedInsWUnitsUncrtn = [standOffDist]
+derivedInsWUnitsUncrtn = [standOffDistUnc]
 
 --derived inputs with uncertainties and no units
 derivedInsWUncrtn :: [UncertQ]
-derivedInsWUncrtn = [aspectRatio]
+derivedInsWUncrtn = [aspectRatioUnc]
 
 inputDataConstraints :: [UncertQ]
 inputDataConstraints = NE.toList $ inputsWUnitsUncrtn <> inputsWUncrtn
 
 derivedInputDataConstraints :: [UncertQ]
 derivedInputDataConstraints = derivedInsWUnitsUncrtn
-  ++ derivedInsWUncrtn
+  <> derivedInsWUncrtn
 
 dataConstraints :: [UncertQ]
-dataConstraints = inputDataConstraints ++ derivedInputDataConstraints
+dataConstraints = inputDataConstraints <> derivedInputDataConstraints
 
-plateLen = uqc "plateLen" (nounPhraseSP "plate length (long dimension)")
-  "the length (long dimension) of the glass plate" lA metre Real
+plateLen = quant (mkUid "plateLen") (nounPhraseSP "plate length (long dimension)")
+  (S "the length (long dimension) of the glass plate") lA Real metre
+
+plateLenUnc = uq (constrained' plateLen
   [ gtZeroConstr,
     physRange $ UpFrom (Inc, sy plateWidth),
-    sfwrRange $ Bounded (Inc , sy dimMin) (Inc , sy dimMax)] (dbl 1.5) defaultUncrt
+    sfwrRange $ Bounded (Inc , sy dimMin) (Inc , sy dimMax)] (dbl 1.5)) defaultUncrt
 
-plateWidth = uqc "plateWidth" (nounPhraseSP "plate width (short dimension)")
-  "the width (short dimension) of the glass plate" lB metre Real
+plateWidth = quant (mkUid "plateWidth") (nounPhraseSP "plate width (short dimension)")
+  (S "the width (short dimension) of the glass plate") lB Real metre
+
+plateWidthUnc = uq (constrained' plateWidth
   [ physRange $ Bounded (Exc, exactDbl 0) (Inc, sy plateLen),
-    sfwrRange $ Bounded (Inc, sy dimMin) (Inc, sy dimMax)] (dbl 1.2) defaultUncrt
+    sfwrRange $ Bounded (Inc, sy dimMin) (Inc, sy dimMax)] (dbl 1.2)) defaultUncrt
 
-aspectRatio = uq (constrained' (dqdNoUnit aspectRatioCon (variable "AR") Real)
+aspectRatio = quantNoUnit (mkUid "aR") (nounPhraseSP "aspect ratio")
+  (S $ "the ratio of the long dimension of the glass to the short dimension of " <>
+    "the glass. For glass supported on four sides, the aspect ratio is " <>
+    "always equal to or greater than 1.0. For glass supported on three " <>
+    "sides, the ratio of the length of one of the supported edges " <>
+    "perpendicular to the free edge, to the length of the free edge, is " <>
+    "equal to or greater than 0.5")
+  (variable "AR") Real
+
+aspectRatioUnc = uq (constrained' aspectRatio
   [ physRange $ UpFrom (Inc, exactDbl 1),
     sfwrRange $ UpTo (Inc, sy arMax)] (dbl 1.5)) defaultUncrt
 
-pbTol = uq (constrained' (quantNoUnit (mkUid "pbTol") (nounPhraseSP "tolerable probability of breakage")
+pbTol = quantNoUnit (mkUid "pbTol") (nounPhraseSP "tolerable probability of breakage")
   (S "the tolerable probability of breakage of the glass plate")
-  (sub cP (lBreak <> lTol)) Real)
+  (sub cP (lBreak <> lTol)) Real
+
+pbTolUnc = uq (constrained' pbTol
   [probConstr] (dbl 0.008)) (uncty 0.001 Nothing)
 
-charWeight = uqcND "charWeight" (nounPhraseSP "charge weight")
-  lW kilogram Real
+charWeight = quant (mkUid "charWeight") (nounPhraseSP "charge weight")
+  EmptyS lW Real kilogram
+
+charWeightUnc = uq (constrained' charWeight
   [ gtZeroConstr,
     sfwrRange $ Bounded (Inc, sy cWeightMin) (Inc, sy cWeightMax)]
-    (exactDbl 42) defaultUncrt
+    (exactDbl 42)) defaultUncrt
 
-tNT = uq (constrained' (quantNoUnit (mkUid "tNT") (nounPhraseSP "TNT equivalent factor")
+tNT = quantNoUnit (mkUid "tNT") (nounPhraseSP "TNT equivalent factor")
   (S "the TNT equivalent factor")
-  (variable "TNT") Real)
+  (variable "TNT") Real
+
+tNTUnc = uq (constrained' tNT
   [ gtZeroConstr ] (exactDbl 1)) defaultUncrt
 
-standOffDist = uq (constrained' (dqd stdOffDist (variable "SD") Real metre)
+standOffDist = quant (mkUid "stdOffDist") (nounPhraseSP "stand off distance")
+  (S "the distance from the glazing surface to the centroid of a hemispherical" +:+
+   S "high explosive charge")
+  (variable "SD") Real metre
+
+standOffDistUnc = uq (constrained' standOffDist
   [ gtZeroConstr,
     sfwrRange $ Bounded (Inc, sy sdMin) (Inc, sy sdMax)] (exactDbl 45)) defaultUncrt
 
-nomThick = cuc' "nomThick" (nounPhraseSP "nominal thickness")
-  "the specified standard thickness of the glass plate" lT millimetre
-  {-Discrete nominalThicknesses, but not implemented-} Rational
-  [sfwrElem $ mkSet Rational (map dbl nominalThicknesses)] $ exactDbl 8 -- for testing
+nomThick = quant (mkUid "nomThick") (nounPhraseSP "nominal thickness")
+  (S "the specified standard thickness of the glass plate") lT
+  {-Discrete nominalThicknesses, but not implemented-} Rational millimetre
 
-glassTypeCon = constrainedNRV' (dqdNoUnit glassTy lG String)
-  [sfwrElem $ mkSet String $ map (str . abrv . snd) glassType]
+nomThickCon = constrained' nomThick
+  [sfwrElem $ mkSet Rational (dbl <$> nominalThicknesses)] $ exactDbl 8 -- for testing
+
+glassTypeQ = quantNoUnit' (mkUid "glassTy")
+  (cn' "glass type")
+  (S "type of glass")
+  (const lG) String
+
+glassTypeCon = constrainedNRV' glassTypeQ
+  [sfwrElem $ mkSet String $ str . abrv . snd <$> glassType]
 
 outputs :: NE.NonEmpty DefinedQuantityDict
-outputs = (isSafePb :| [isSafeLR]) <> NE.map dqdWr (probBr :| [stressDistFac])
+outputs = isSafePb :| [isSafeLR, probBr, stressDistFac]
 
 -- | Symbols uniquely relevant to theory models.
 tmSymbols :: [DefinedQuantityDict]
-tmSymbols = map dqdWr [probFail, pbTolfail]
+tmSymbols = [probFail, pbTolfail]
 
-probBr, probFail, pbTolfail, stressDistFac :: ConstrConcept
-probBr = constrained' (dqdNoUnit probBreak
-  (sub cP lBreak) Real)
-  [probConstr] (dbl 0.4)
+probBr, probFail, pbTolfail, stressDistFac :: DefinedQuantityDict
+probBrCon, probFailCon, pbTolfailCon, stressDistFacCon :: ConstrConcept
+probBr = quantNoUnit' (mkUid "probBr")
+  (nounPhraseSP "probability of breakage")
+  (foldlSent_ [S "the fraction of glass lites or plies that would break at the",
+    S "first occurrence of a specified load and duration, typically expressed",
+    S "in lites per 1000", sParen $ refS astm2016])
+  (const $ sub cP lBreak) Real
 
-stressDistFac = cucNoUnit' "stressDistFac" (nounPhraseSP "stress distribution factor (Function)")
-  "the stress distribution factor of the glass plate"
-  cJ Real [physRange $ Bounded (Inc, sy stressDistFacMin)
+probBrCon = constrained' probBr [probConstr] (dbl 0.4)
+
+stressDistFac = quantNoUnit (mkUid "stressDistFac")
+  (nounPhraseSP "stress distribution factor (Function)")
+  (S "the stress distribution factor of the glass plate") cJ Real
+
+stressDistFacCon = constrained' stressDistFac
+  [physRange $ Bounded (Inc, sy stressDistFacMin)
   (Inc, sy stressDistFacMax)] (exactDbl 15)
 
-probFail = cucNoUnit' "probFail" (nounPhraseSP "probability of failure")
-  "the probability of failure of the glass plate"
+probFail = quantNoUnit (mkUid "probFail") (nounPhraseSP "probability of failure")
+  (S "the probability of failure of the glass plate")
   (sub cP lFail) Real
-  [probConstr] (dbl 0.4)
 
-pbTolfail = cucNoUnit' "pbTolfail" (nounPhraseSP "tolerable probability of failure")
-  "the tolerable probability of failure of the glass plate"
+probFailCon = constrained' probFail [probConstr] (dbl 0.4)
+
+pbTolfail = quantNoUnit (mkUid "pbTolfail")
+  (nounPhraseSP "tolerable probability of failure")
+  (S "the tolerable probability of failure of the glass plate")
   (sub cP (lFail <> lTol)) Real
-  [probConstr] (dbl 0.008)
+
+pbTolfailCon = constrained' pbTolfail [probConstr] (dbl 0.008)
 
   --FIXME: no typical value!
 
@@ -206,26 +251,39 @@ sdx, sdy, sdz :: DefinedQuantityDict
 demand, tmDemand, lRe, tmLRe, minThick, nonFactorL, eqTNTWeight,
   sflawParamM, sflawParamK, loadDur, modElas :: DefinedQuantityDict
 
-demand      = dqd demandq lQ Real pascal --correct Space used?
+demand      = quant (mkUid "demandq") (nounPhraseSP "applied load (demand)")
+  (S "3 second duration equivalent pressure") lQ Real pascal --correct Space used?
 
-tmDemand    = dqd load (variable "Load") Real pascal --correct Space used?
+tmDemand    = quant (mkUid "load") (nounPhraseSP "applied load (demand) or pressure")
+  (S "a uniformly distributed lateral pressure") (variable "Load") Real pascal --correct Space used?
 
-lRe         = dqd loadResis (variable "LR") Real pascal --correct Space used?
+lRe         = quant (mkUid "lResistance") (nounPhraseSP "load resistance")
+  (foldlSent_ [S "the uniform lateral load that a glass construction can sustain",
+  S "based upon a given probability of breakage and load duration as defined in",
+  complexRef astm2009 $ Page [1, 53]])
+  (variable "LR") Real pascal --correct Space used?
 
-tmLRe       = dqd capacity (variable "capacity") Real pascal --correct Space used?
+tmLRe       = quant (mkUid "capacity") (nounPhraseSP "capacity or load resistance")
+  (S "load resistance calculated") (variable "capacity") Real pascal --correct Space used?
 
-nonFactorL  = dqd nonFactoredL (variable "NFL") Real pascal --correct Space used?
+nonFactorL  = quant (mkUid "nFL") (nounPhraseSP "non-factored load")
+  (foldlSent_ [S "three second duration uniform load associated with a",
+  S "probability of breakage less than or equal to 8", plural lite,
+  S "per 1000 for monolithic", short annealedGl, S "glass"])
+  (variable "NFL") Real pascal --correct Space used?
 
-eqTNTWeight = dqd eqTNTChar (sub (eqSymb charWeight) (eqSymb tNT)) Real
-  kilogram
+eqTNTWeight = quant (mkUid "eqTNTChar") (nounPhraseSP "equivalent TNT charge mass")
+  (S "mass of TNT placed on the ground in a hemisphere that represents the design explosive threat")
+  (sub (eqSymb charWeight) (eqSymb tNT)) Real kilogram
 
-modElas     = dqd modE cE Real pascal
+modElas     = quant (mkUid "modElas") (nounPhraseSP "modulus of elasticity of glass")
+  (S "the ratio of tensile stress to tensile strain of glass") cE Real pascal
 
 minThick    = quant (mkUid "minThick") (nounPhraseSP "minimum thickness")
   (S "minimum thickness of the glass plate") lH Real metre
 
 sflawParamK = quant (mkUid "sflawParamK") (nounPhraseSP "surface flaw parameter") --parameterize?
-  (S ("surface flaw parameter related to the coefficient of " ++
+  (S ("surface flaw parameter related to the coefficient of " <>
     "variation of the glass strength data")) lK Real sFlawPU
 
 sflawParamM = quant (mkUid "sflawParamM") (nounPhraseSP "surface flaw parameter") --parameterize?
@@ -262,7 +320,13 @@ gTF, loadSF, loadDF :: DefinedQuantityDict
 dimlessLoad = quantNoUnit (mkUid "dimlessLoad") (nounPhraseSP "dimensionless load")
   (S "the dimensionless load") (hat lQ) Real
 
-gTF           = dqdNoUnit glTyFac (variable "GTF") Integer
+gTF = quantNoUnit (mkUid "glassTypeFac") (nounPhraseSP "glass type factor")
+  (foldlSent_ [S "a multiplying factor for adjusting the", phrase lRe,
+  S "of different glass type, that is,",
+  foldlList Comma Options (short <$> [annealedGl, fTemperedGl, hStrengthGl])
+  `sC` S "in monolithic glass" `sC` short lGlass, sParen (titleize lGlass) `sC`
+   S "or", short iGlass, sParen (titleize iGlass), S "constructions"])
+  (variable "GTF") Integer
 
 isSafePb   = quantNoUnit (mkUid "isSafePb") (nounPhraseSP "probability of glass breakage safety requirement")
   (S "the probability of glass breakage safety requirement") (variable "isSafePb") Boolean
@@ -278,8 +342,15 @@ interpY = quantNoUnit (mkUid "interpY") (nounPhraseSP "interpY")
 interpZ = quantNoUnit (mkUid "interpZ") (nounPhraseSP "interpZ")
   (S "interpolated z") (variable "interpZ") (mkFunction [String, Real, Real] Real)
 
-loadDF        = dqdNoUnit loadDurFac (variable "LDF") Real
-loadSF        = dqdNoUnit loadShareFac (variable "LSF") Real
+loadDF = quantNoUnit (mkUid "loadDurFactor") (nounPhraseSP "load duration factor")
+  (S "factor related to the effect of sustained loading on glass strength")
+  (variable "LDF") Real
+loadSF = quantNoUnit (mkUid "lShareFac") (nounPhraseSP "load share factor")
+  (foldlSent_ [S "a multiplying factor derived from the load sharing between the",
+  S "double glazing, of equal or different thicknesses and types (including the",
+  S "layered behaviour of", short lGlass, S "under long duration",
+  S "loads), in a sealed", short iGlass, S "unit"])
+  (variable "LSF") Real
 
 riskFun = quantNoUnit (mkUid "riskFun") (nounPhraseSP "risk of failure")
   (S "the percentage risk of the glass slab failing to resist the blast") cB Real
@@ -305,7 +376,7 @@ concepts = [glBreakage, lite, annealedGl, fTemperedGl, hStrengthGl, lateral,
 
 constants :: [ConstQDef]
 constants = [constantM, constantK, constantModElas, constantLoadDur, constantLoadSF]
-                ++ specParamVals
+                <> specParamVals
 
 constantM, constantK, constantModElas, constantLoadDur, constantLoadSF :: ConstQDef
 constantM       = mkQuantDef sflawParamM $ exactDbl 7
@@ -321,22 +392,21 @@ sdVector = sdx :| [sdy, sdz]
 
 --
 --Pulled to be used in "Terms And Definitions" Section--
-termsWithDefsOnly, termsWithAccDefn, loadTypes, glassTypes :: [ConceptChunk]
+termsWithDefsOnly, loadTypes, glassTypes :: [ConceptChunk]
 
 glassTypes = [annealedGl, fTemperedGl, hStrengthGl]
-termsWithDefsOnly = [glBreakage, lateral, lite, specA, blastResisGla, eqTNTChar]
-termsWithAccDefn  = [stdOffDist, loadShareFac, glTyFac, aspectRatioCon]
-loadTypes = [loadResis, nonFactoredL, glassWL, shortDurLoad, specDeLoad, longDurLoad]
+termsWithDefsOnly = [glBreakage, lateral, lite, specA, blastResisGla]
+loadTypes = [glassWL, shortDurLoad, specDeLoad, longDurLoad]
 
 --Defined for DataDefs.hs and this file only--
 actualThicknesses :: [Double]
-actualThicknesses = map snd glassThickness
+actualThicknesses = snd <$> glassThickness
 
 nominalThicknesses :: [Double]
-nominalThicknesses = map fst glassThickness
+nominalThicknesses = fst <$> glassThickness
 
 glassTypeFactors :: [Integer]
-glassTypeFactors = map fst glassType
+glassTypeFactors = fst <$> glassType
 
 type GlassThickness = [(Double, Double)] --[(Nominal, Actual)]
 
@@ -357,4 +427,4 @@ glassThickness =
 
 --Below are present in this file temporarily--
 lateralLoad :: IdeaDict
-lateralLoad = compoundNC lateral load
+lateralLoad = compoundNC lateral tmDemand

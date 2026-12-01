@@ -61,6 +61,8 @@ The symbols used in this document are summarized in the \hyperref[Table:ToS]{Tab
 {colspec={l l l}, rowhead=1, hline{1,Z}=\heavyrulewidth, hline{2}=\lightrulewidth}
 \textbf{Symbol} & \textbf{Description} & \textbf{Units}
 \\
+$\mathit{-∞}$ & Negative Infinity & --
+\\
 ${C_{\text{s}}}$ & Control Variable in the frequency domain & --
 \\
 $c$ & Damping coefficient of the spring & --
@@ -100,6 +102,8 @@ ${t_{\text{step}}}$ & Step Time & ${\text{s}}$
 ${Y_{\text{s}}}$ & Process Variable in the frequency domain & --
 \\
 ${y_{\text{t}}}$ & Process Variable & --
+\\
+$∞$ & Positive Infinity & --
 \label{Table:ToS}
 \end{longtblr}
 \subsection{Abbreviations and Acronyms}
@@ -148,7 +152,7 @@ Uncert. & Typical Uncertainty
 \end{longtblr}
 \section{Introduction}
 \label{Sec:Intro}
-Automatic process control with a controller (P/PI/PD/PID) is used in a variety of applications such as thermostats, automobile cruise-control, etc. The gains of a controller in an application must be tuned before the controller is ready for production. Therefore, a simulation of the PD Controller with a Second Order System is created in this project based on the original, manually created version of \hyperref{https://github.com/muralidn/CAS741-Fall20/tree/master}{}{}{PD Controller} that can be used to tune the gain constants.
+Automatic process control with a controller (P/PI/PD/PID) is used in a variety of applications such as thermostats, automobile cruise-control, etc. The gains of a controller in an application must be tuned before the controller is ready for production. Therefore, a simulation of the PD Controller with a Second Order System is created in this project based on the original, manually created version of PD Controller \cite{pdControllerOriginal} that can be used to tune the gain constants.
 
 The following section provides an overview of the software requirements specification (SRS) for PDController. This section explains the purpose of this document, the scope of the requirements, the characteristics of the intended reader, and the organization of the document.
 
@@ -313,6 +317,8 @@ Description & \begin{symbDescription}
               \item{${f_{\text{t}}}$ is the Function in the time domain (Unitless)}
               \item{$s$ is the Complex frequency-domain parameter (Unitless)}
               \item{$t$ is the time (${\text{s}}$)}
+              \item{$\mathit{-∞}$ is the Negative Infinity (Unitless)}
+              \item{$∞$ is the Positive Infinity (Unitless)}
               \end{symbDescription}
 \\ \midrule
 Notes & Bilateral Laplace Transform. The Laplace transforms are typically inferred from a pre-computed table of Laplace Transforms (\cite{laplaceWiki}).
@@ -924,6 +930,10 @@ title={A Document Driven Approach to Certifying Scientific Computing Software},
 school={McMaster University},
 year={2013},
 address={Hamilton, ON, Canada}}
+@misc{pdControllerOriginal,
+author={Muralidharan, Naveen Ganesh},
+title={Software Requirements Specification for PD Controller: Simulation of a PID control loop},
+howpublished={\url{https://github.com/muralidn/CAS741-Fall20/tree/master}}}
 @article{smithKoothoor2016,
 author={Smith, W. Spencer and Koothoor, Nirmitha},
 title={A Document-Driven Method for Certifying Scientific Computing Software for Use in Nuclear Safety Analysis},

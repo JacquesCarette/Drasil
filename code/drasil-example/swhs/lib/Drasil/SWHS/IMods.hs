@@ -7,7 +7,7 @@ import Language.Drasil
 import Language.Drasil.Document
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Development as D
-import qualified Language.Drasil.NaturalLanguage.English.NounPhrase.Combinators as NP
+import qualified Drasil.NaturalLanguage.English.NounPhrase.Combinators as NP
 import qualified Language.Drasil.Sentence.Combinators as S
 import Theory.Drasil (InstanceModel, im, imNoDeriv, qwC, qwUC, deModel',
   equationalModel, ModelKind, Derivation, mkDerivName, RelationConcept, makeRC)
@@ -17,11 +17,15 @@ import Data.Drasil.Citations
 
 import Data.Drasil.Concepts.Documentation (assumption, condition, constraint,
   goal, input_, solution, output_)
-import Data.Drasil.Concepts.Math (change, equation, ode, rightSide, rOfChng, surArea)
-import Data.Drasil.Concepts.PhysicalProperties (liquid, mass, solid, vol)
-import Data.Drasil.Concepts.Thermodynamics (boilPt, boiling, heat, heatCapSpec,
-  heatTrans, htFlux, latentHeat, melting, phaseChange, sensHeat, temp)
+import Data.Drasil.Concepts.Math (change, equation, ode, rightSide, rOfChng)
+import Data.Drasil.Concepts.PhysicalProperties (liquid, solid)
+import Data.Drasil.Concepts.Thermodynamics (boiling, heat,
+  heatTrans, melting, phaseChange)
+import Data.Drasil.Quantities.Math (surArea)
+import Data.Drasil.Quantities.PhysicalProperties (mass, vol)
 import Data.Drasil.Quantities.Physics (energy, time)
+import Data.Drasil.Quantities.Thermodynamics (boilPt, heatCapSpec, htFlux,
+  latentHeat, sensHeat, temp)
 
 import Drasil.SWHS.Assumptions (assumpCTNOD, assumpSITWP, assumpPIS, assumpWAL,
   assumpPIT, assumpNIHGBWP, assumpVCMPN, assumpNGSP, assumpAPT, assumpTHCCoL,
@@ -50,12 +54,12 @@ eBalanceOnWtr = im (deModel' eBalanceOnWtrRC)
   ,qwUC tempPCM, qwUC timeFinal, qwC tempC $ UpFrom (Exc, sy tempInit)
   ,qwUC tempInit]
   -- [sy tempInit $< sy tempC]
-  (dqdWr tempW) []
+  tempW []
   -- [0 $<= sy time $<= sy timeFinal]
   [dRef koothoor2013] (Just eBalanceOnWtrDeriv) "eBalanceOnWtr" balWtrDesc
 
 eBalanceOnWtrRC :: RelationConcept
-eBalanceOnWtrRC = makeRC "eBalanceOnWtrRC" (nounPhraseSP $ "Energy balance on " ++
+eBalanceOnWtrRC = makeRC "eBalanceOnWtrRC" (nounPhraseSP $ "Energy balance on " <>
   "water to find the temperature of the water") (tempW ^. defn) balWtrRel
   -- eBalanceOnWtrL
 
@@ -68,7 +72,7 @@ balWtrExpr = recip_ (sy tauW) $* ((sy tempC $- apply1 tempW time) $+
   (sy eta $* (apply1 tempPCM time $- apply1 tempW time)))
 
 balWtrDesc :: [Sentence]
-balWtrDesc = map foldlSent [
+balWtrDesc = foldlSent <$> [
   [eS' tempPCM `S.is` S "defined by", refS eBalanceOnPCM],
   [D.toSent (atStartNP (the input_)), phrase constraint, eS $ sy tempInit $<= sy tempC,
    S "comes from", refS assumpCTNOD],
@@ -89,7 +93,7 @@ balWtrDesc = map foldlSent [
 -- type Derivation = [Sentence]
 eBalanceOnWtrDeriv :: Derivation
 eBalanceOnWtrDeriv = mkDerivName (D.toSent (phraseNP (the energy)) +:+ S "balance on water")
-  (weave eBalanceOnWtrDerivSentences $ map eS eBalanceOnWtrDerivEqnsIM1)
+  (weave eBalanceOnWtrDerivSentences $ eS <$> eBalanceOnWtrDerivEqnsIM1)
 
 eBalanceOnWtrDerivSentences :: [Sentence]
 eBalanceOnWtrDerivSentences = [eBalanceOnWtrDerivDesc1 htTransEnd overAreas extraAssumps assumpNIHGBWP,
@@ -148,7 +152,7 @@ eBalanceOnWtrDerivDesc6 = substitute [balanceDecayRate, balanceDecayTime]
 
 eBalanceOnWtrDerivDesc7 :: Expr -> Sentence
 eBalanceOnWtrDerivDesc7 eq22 = foldlSentCol [S "Finally, factoring out", eS' eq22 `sC`
-  S "we" `S.are` S "left with the governing", short ode `S.for` refS eBalanceOnWtr]
+  S "we" `S.are` S "left with the governing", short ode]
 
 eq1, eq2 :: Expr
 eq1 = sy wMass $* sy htCapW
@@ -161,7 +165,7 @@ eBalanceOnPCM :: InstanceModel
 eBalanceOnPCM = im (deModel' eBalanceOnPCMRC) [qwC tempMeltP $ UpFrom (Exc, sy tempInit)
   , qwUC timeFinal, qwUC tempInit, qwUC pcmSA
   , qwUC pcmHTC, qwUC pcmMass, qwUC htCapSP, qwUC htCapLP]
-  (dqdWr tempPCM) []
+  tempPCM []
   [dRef koothoor2013] (Just eBalanceOnPCMDeriv) "eBalanceOnPCM" balPCMNotes
 
 eBalanceOnPCMRC :: RelationConcept
@@ -181,7 +185,7 @@ balPCMExpr = completeCase [case1, case2, case3]
         case3 = (exactDbl 0, sy tempPCM $= sy tempMeltP $&& realInterval meltFrac (Bounded (Exc, exactDbl 0) (Exc, exactDbl 1)))
 
 balPCMNotes :: [Sentence]
-balPCMNotes = map foldlSent [
+balPCMNotes = foldlSent <$> [
   [ch tempW `S.is` S "defined by", refS eBalanceOnWtr],
   [D.toSent (atStartNP (the input_)), phrase constraint, eS $ sy tempInit $<= sy tempMeltP,
    S "comes from", refS assumpPIS],
@@ -203,8 +207,8 @@ balPCMNotes = map foldlSent [
 eBalanceOnPCMDeriv :: Derivation
 eBalanceOnPCMDeriv = mkDerivName (D.toSent (phraseNP (the energy)) +:+
   S "balance" `S.onThe` S "PCM during sensible heating phase")
-  (weave eBalanceOnPCMDerivSentences (map eS eBalanceOnPCMDerivEqnsIM2)
-  ++ [eBalanceOnPCMDerivDesc5, eBalanceOnPCMDerivDesc6, eBalanceOnPCMDerivDesc7])
+  (weave eBalanceOnPCMDerivSentences (eS <$> eBalanceOnPCMDerivEqnsIM2)
+  <> [eBalanceOnPCMDerivDesc5, eBalanceOnPCMDerivDesc6, eBalanceOnPCMDerivDesc7])
 
 eBalanceOnPCMDerivSentences :: [Sentence]
 eBalanceOnPCMDerivSentences = [eBalanceOnPCMDerivDesc1, eBalanceOnPCMDerivDesc2,
@@ -273,7 +277,7 @@ eq6_2 = (deriv (sy tempPCM) time) $= 0
 heatEInWtr :: InstanceModel
 heatEInWtr = imNoDeriv heatEInWtrMK
   [qwUC tempInit, qwUC wMass, qwUC htCapW, qwUC wMass]
-  (dqdWr watE) [] [dRef koothoor2013]
+  watE [] [dRef koothoor2013]
   "heatEInWtr" htWtrNotes
 
 heatEInWtrMK :: ModelKind Expr
@@ -288,7 +292,7 @@ htWtrExpr = sy htCapW $* sy wMass $*
   (apply1 tempW time $- sy tempInit)
 
 htWtrNotes :: [Sentence]
-htWtrNotes = map foldlSent [
+htWtrNotes = foldlSent <$> [
   [S "The above", phrase equation `S.is` S "derived using", refS sensHtE],
   [D.toSent (atStartNP (NP.the (change `in_`temp))) `S.isThe` S "difference between the",
    phrase temp, S "at", introduceVar time `sC`
@@ -304,7 +308,7 @@ heatEInPCM :: InstanceModel
 heatEInPCM = imNoDeriv (deModel' heatEInPCMRC) [qwC tempMeltP $ UpFrom (Exc, sy tempInit)
   , qwUC timeFinal, qwUC tempInit, qwUC pcmSA, qwUC pcmHTC
   , qwUC pcmMass, qwUC htCapSP, qwUC htCapLP, qwUC tempPCM, qwUC htFusion, qwUC tInitMelt]
-  (dqdWr pcmE)
+  pcmE
   [] [dRef koothoor2013]
   "heatEInPCM" htPCMNotes
 
@@ -325,7 +329,7 @@ htPCMRel = sy pcmE $= completeCase [case1, case2, case3]
           sy tempPCM $= sy tempMeltP $&& realInterval meltFrac (Bounded (Exc, exactDbl 0) (Exc, exactDbl 1)))
 
 htPCMNotes :: [Sentence]
-htPCMNotes = map foldlSent [
+htPCMNotes = foldlSent <$> [
   [S "The above", phrase equation `S.is` S "derived using",
    refS sensHtE `S.and_` refS latentHtE],
   [ch pcmE, S "for the", phrase solid, short phsChgMtrl `S.is` S "found using",
@@ -358,9 +362,9 @@ htPCMNotes = map foldlSent [
 
 instModIntro :: Sentence
 instModIntro = foldlSent [D.toSent $ atStartNP' (the goal), foldlList Comma List
-  (map refS [waterTempGS, pcmTempGS, waterEnergyGS, pcmEnergyGS]) `S.are`
-  S "solved by" +:+. foldlList Comma List (map refS
-  [eBalanceOnWtr, eBalanceOnPCM, heatEInWtr, heatEInPCM]), D.toSent (atStartNP' (the solution))
+  (refS <$> [waterTempGS, pcmTempGS, waterEnergyGS, pcmEnergyGS]) `S.are`
+  S "solved by" +:+. foldlList Comma List (refS
+  <$> [eBalanceOnWtr, eBalanceOnPCM, heatEInWtr, heatEInPCM]), D.toSent (atStartNP' (the solution))
   `S.for` refS eBalanceOnWtr `S.and_`
   refS eBalanceOnPCM `S.are` S "coupled since the", plural solution
   `S.for` ch tempW `S.and_` ch tempPCM +:+. S "depend on one another",

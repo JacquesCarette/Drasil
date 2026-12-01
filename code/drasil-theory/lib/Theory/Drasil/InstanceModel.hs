@@ -40,16 +40,21 @@ data InstanceModel = IM {
 }
 makeLenses ''InstanceModel
 
+-- The reference address (the String field) is not a chunk reference, so it is
+-- the only field left out.
 instance HasChunkRefs InstanceModel where
-  chunkRefs imd = mconcat
-    [ chunkRefs (imd ^. mk)
-    , chunkRefs (map fst (imd ^. imInputs))
-    , chunkRefs (imd ^. imOutput . _1)
-    , chunkRefs (imd ^. rf)
-    , chunkRefs (imd ^. deri)
-    , chunkRefs (lb imd)
-    , chunkRefs (imd ^. notes)
-    ]
+  chunkRefs (IM modelKind inps (outQty, outBounds) srcs derivOpt shortNm _addr extraNotes) =
+    mconcat
+      [ chunkRefs modelKind
+      , chunkRefs (fst <$> inps)
+      , chunkRefs (snd <$> inps)
+      , chunkRefs outQty
+      , chunkRefs outBounds
+      , chunkRefs srcs
+      , chunkRefs derivOpt
+      , chunkRefs shortNm
+      , chunkRefs extraNotes
+      ]
   {-# INLINABLE chunkRefs #-}
 
 -- | Finds the 'UID' of an 'InstanceModel'.
@@ -64,8 +69,6 @@ instance Definition         InstanceModel where defn = mk . defn
 instance Express            InstanceModel where express = express . (^. mk)
 -- | Finds the derivation of the 'InstanceModel'. May contain Nothing.
 instance MayHaveDerivation  InstanceModel where derivations = deri
-{--- | Finds 'Reference's contained in the 'InstanceModel'.
-instance HasReference       InstanceModel where getReferences = rf-}
 -- | Finds 'DecRef's contained in the 'InstanceModel'.
 instance HasDecRef          InstanceModel where getDecRefs = rf
 -- | Finds the 'ShortName' of the 'InstanceModel'.
@@ -98,14 +101,14 @@ instance RequiresChecking InstanceModel Expr Space where
 -- | Smart constructor for instance models with everything defined.
 im :: ModelKind Expr -> Inputs -> Output ->
   OutputConstraints -> [DecRef] -> Maybe Derivation -> String -> [Sentence] -> InstanceModel
-im mkind _  _ _  [] _  _  = error $ "Source field of " ++ showUID mkind ++ " is empty"
+im mkind _  _ _  [] _  _  = error $ "Source field of " <> showUID mkind <> " is empty"
 im mkind i o oc r der sn =
   IM mkind i (o, oc) r der (shortname' $ S sn) (prependAbrv inModel sn)
 
 -- | Smart constructor for instance models with a custom term, and no derivation.
 imNoDeriv :: ModelKind Expr -> Inputs -> Output ->
   OutputConstraints -> [DecRef] -> String -> [Sentence] -> InstanceModel
-imNoDeriv mkind _ _ _  [] _  = error $ "Source field of " ++ showUID mkind ++ " is empty"
+imNoDeriv mkind _ _ _  [] _  = error $ "Source field of " <> showUID mkind <> " is empty"
 imNoDeriv mkind i o oc r  sn =
   IM mkind i (o, oc) r Nothing (shortname' $ S sn) (prependAbrv inModel sn)
 
@@ -131,4 +134,4 @@ qwC x y = (dqdWr x, Just y)
 
 -- | Grab all related 'QDefinition's from a list of instance models.
 getEqModQdsFromIm :: [InstanceModel] -> [SimpleQDef]
-getEqModQdsFromIm ims = getEqModQds (map _mk ims)
+getEqModQdsFromIm ims = getEqModQds (_mk <$> ims)

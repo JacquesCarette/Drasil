@@ -10,19 +10,21 @@ import Control.Lens ((^.))
 import Drasil.FileHandling (FileLayout, directory, file, ps)
 import Language.Drasil (Stage(Equational))
 import Language.Drasil.Document (Document(..), checkToC)
-import Language.Drasil.Printers (genericCSS, genHTML, renderHTML, genTeX,
+import Language.Drasil.Printers (genericCSS, genHTML, genTeX,
   genMDBook, Notation(Engineering), piSys, PrintingInformation,
-  genJupyterSRS, makeDocument, makeProject, defaultHTMLGO)
+  genJupyter, CellLayout(SingleCell), makeDocument, makeProject, defaultHTMLGO)
 import Drasil.Makefile ((+:+), makeS, mkCheckedCommand, mkCommand,
   mkFreeVar, mkFile, mkRule, mkMakefile, printMakefile)
 import Drasil.Metadata (watermark)
-import Drasil.Data.Formats.HTML (defaultHTMLRO)
+import Drasil.Data.Formats.HTML (defaultHTMLRO, renderHTML)
+import Drasil.Data.Formats.JSON (pretty)
+import Drasil.Data.Formats.Jupyter (defaultNotebookRenderOptions, renderJupyter')
 import Drasil.System (systemdb)
 import qualified Language.Drasil.Sentence.Combinators as S
 
-import Drasil.SRS.DocDecl (SRSDecl)
+import Drasil.SRS.DocDecl (SRSDecl, DocSection(TraceabilitySec))
 import Drasil.SRS.DocumentLanguage (mkDoc)
-import Drasil.SRS.DocumentLanguage.TraceabilityGraph (mkGraphInfo)
+import Drasil.SRS.DocumentLanguage.TraceabilityGraph (mkGraphInfo, emptyGraphInfo)
 import Drasil.SRS.Generator.Formats (Filename, Format(..))
 import Drasil.SRS.Generator.TraceabilityGraphs (outputDot)
 import Drasil.SRS.SmithEtAlSRS (SmithEtAlSRS)
@@ -32,7 +34,7 @@ import Drasil.SRS.TypeCheck (typeCheckSI)
 genSmithEtAlSrs :: SmithEtAlSRS -> SRSDecl -> String -> [FileLayout]
 genSmithEtAlSrs syst srsDecl srsFileName =
   [ srsLayout,
-    traceyLayout
+    outputDot traceyLayout
   ]
   where
     (srsDoc, syst') = mkDoc syst srsDecl S.forT'
@@ -40,14 +42,19 @@ genSmithEtAlSrs syst srsDecl srsFileName =
     pinfo = piSys (syst' ^. systemdb) Equational Engineering
     srsLayout =
       directory [ps|SRS|] $
-        map
+        fmap
           ( \x ->
               let x' = show x
               in directory [ps|{x'}|] $
                     prntDoc srsDoc pinfo srsFileName x
           )
           [HTML, TeX, Jupyter, MDBook]
-    traceyLayout = outputDot (mkGraphInfo syst')
+    -- Documents without a traceability section get empty traceability graphs.
+    traceyLayout
+      | any isTraceSec srsDecl = mkGraphInfo syst'
+      | otherwise = emptyGraphInfo
+    isTraceSec TraceabilitySec = True
+    isTraceSec _               = False
 
 -- | Internal: Render an SRS in a specified 'Format' and lay out artifacts into
 -- a `[FileLayout]`.
@@ -55,7 +62,11 @@ prntDoc :: Document -> PrintingInformation -> String -> Format -> [FileLayout]
 prntDoc d pinfo _ MDBook =
   mdBookMakefile : genMDBook (makeProject pinfo d)
 prntDoc d pinfo fn Jupyter =
-  [file [ps|{fn}.ipynb|] $ genJupyterSRS $ makeDocument pinfo d]
+  [ file [ps|{fn}.ipynb|]
+      $ renderJupyter' defaultNotebookRenderOptions pretty
+      $ genJupyter SingleCell
+      $ makeDocument pinfo d
+  ]
 prntDoc d pinfo fn HTML =
   [ file [ps|{fn}.html|]
       $ renderHTML defaultHTMLRO
@@ -64,7 +75,7 @@ prntDoc d pinfo fn HTML =
     file [ps|{fn}.css|] genericCSS
   ]
 prntDoc d@(Document _ _ st _) pinfo fn TeX =
-  [ file [ps|{fn}.tex|] $ genTeX (makeDocument pinfo $ checkToC d) st pinfo,
+  [ file [ps|{fn}.tex|] $ genTeX (makeDocument pinfo $ checkToC d) st,
     teXMakefile fn
   ]
 prntDoc Notebook {} _ _ TeX = error "cannot render notebooks into LaTeX"
@@ -77,8 +88,8 @@ teXMakefile fn = file [ps|Makefile|] $ printMakefile $ mkMakefile [
   where
     lualatex = mkCheckedCommand $ makeS "lualatex" +:+ mkFreeVar "TEXFLAGS"    +:+ makeS fn
     bibtex   = mkCommand        $ makeS "bibtex"   +:+ mkFreeVar "BIBTEXFLAGS" +:+ makeS fn
-    pdfName  = makeS $ fn ++ ".pdf"
-    texFile  = makeS $ fn ++ ".tex"
+    pdfName  = makeS $ fn <> ".pdf"
+    texFile  = makeS $ fn <> ".tex"
 
 -- | Internal: Basic Makefile suitable for building mdBook projects.
 mdBookMakefile :: FileLayout

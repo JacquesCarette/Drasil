@@ -10,6 +10,7 @@ import Data.Drasil.Concepts.PhysicalProperties (liquid)
 import Data.Drasil.Concepts.Thermodynamics (melting)
 import Data.Drasil.Quantities.Physics (energy, time)
 import Data.Drasil.Quantities.Thermodynamics (boilPt)
+import Data.Drasil.SI_Units (centigrade)
 import Language.Drasil
 import Language.Drasil.Document
 import Language.Drasil.Chunk.Concept.NamedCombinators
@@ -67,8 +68,8 @@ balWtrNotes :: [Sentence]
 balWtrNotes = foldlSent <$> [
   [ch tauW `S.is` S "calculated from", refS balanceDecayRate],
   [S "The above", phrase equation, S "applies as long as the", phrase water,
-   S "is in", phrase liquid, S "form" `sC` exprWUnit (realInterval tempW $ Bounded (Exc, exactDbl 0) (Exc, exactDbl 100)) tempW,
-   S "where", exprWUnit (exactDbl 0) tempW `S.and_` exprWUnit (exactDbl 100) tempW,
+   S "is in", phrase liquid, S "form" `sC` exprWUnit (realInterval tempW $ Bounded (Exc, exactDbl 0) (Exc, exactDbl 100)) centigrade,
+   S "where", exprWUnit (exactDbl 0) centigrade `S.and_` exprWUnit (exactDbl 100) centigrade,
    S "are the", D.toSent (pluralNP ((melting `and_`
    boilPt) `of_PSNPNI` water)) `sC` S "respectively", sParen (refS assumpWAL)]]
 

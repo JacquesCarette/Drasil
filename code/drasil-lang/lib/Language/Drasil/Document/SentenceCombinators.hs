@@ -11,7 +11,7 @@ module Language.Drasil.Document.SentenceCombinators (
   -- | See Reference-related Functions as well.
   addPercent, maybeChanged, maybeExpanded,
   maybeWOVerb, showingCxnBw, substitute, typUncr, underConsidertn,
-  chWithUnit, introduceVar, exprWUnit, unitSym, phraseWithUnit, fterms, eqN, eqnWSource,
+  chWithUnit, introduceVar, exprWUnit, unitSym, fterms, eqN, eqnWSource,
   -- * List-related Functions
   bulletFlat, bulletNested, makeTMatrix, mkEnumAbbrevList,
   mkTableFromColumns, noRefs, refineChain,
@@ -26,7 +26,7 @@ import Data.List (transpose)
 import Language.Drasil.Chunk.Concept.Core (ConceptChunk)
 import Language.Drasil.Chunk.DefinedQuantity (DefinesQuantity(defLhs))
 import Language.Drasil.Chunk.NamedIdea (NamedIdea(..))
-import Language.Drasil.Chunk.UnitDefn (MayHaveUnit(..))
+import Language.Drasil.Chunk.UnitDefn (MayHaveUnit(..), UnitDefn)
 import Language.Drasil.Classes (HasUnitSymbol(..), Quantity, Concept, Definition(..))
 import Language.Drasil.Development.Sentence (short, atStart, titleize, phrase, plural)
 import Language.Drasil.Document.Labels (Referable)
@@ -152,22 +152,15 @@ unitSym = maybe EmptyS (Sy . usymb) . getUnit
 chWithUnit :: (Quantity a, MayHaveUnit a) => a -> Sentence
 chWithUnit x = maybe (ch x) (\u -> ch x +:+ sParen (Sy (usymb u))) (getUnit x)
 
--- | Outputs "phrase x (unit of x)", or just "phrase x" if no unit exists.
--- For introducing a concept with its name and unit.
-phraseWithUnit :: (NamedIdea a, MayHaveUnit a) => a -> Sentence
-phraseWithUnit x = maybe (phrase x) (\u -> phrase x +:+ sParen (Sy (usymb u))) (getUnit x)
-
--- | Outputs "phrase x, ch x, (unit of x)", or "phrase x, ch x" if no unit exists.
--- For introducing a variable by its name, symbol, and unit together (e.g. the first
--- time a variable is mentioned in a document).
+-- | Outputs "phrase x, ch x (unit of x)", or "phrase x, ch x" if no unit exists.
+-- For introducing a variable by its name, symbol, and unit together.
 introduceVar :: (Quantity a, MayHaveUnit a) => a -> Sentence
-introduceVar x = maybe (phrase x `sC` ch x) (\u -> phrase x `sC` ch x `sC` sParen (Sy (usymb u))) (getUnit x)
+introduceVar x = phrase x `sC` chWithUnit x
 
--- | Outputs "e (unit of x)", or just "e" if x has no unit.
--- For pairing an expression with a unit borrowed from a related quantity,
--- when the expression itself doesn't carry a unit directly.
-exprWUnit :: MayHaveUnit c => ModelExpr -> c -> Sentence
-exprWUnit e x = maybe (eS e) (\u -> eS e +:+ sParen (Sy (usymb u))) (getUnit x)
+-- | Outputs "e (unit)". For pairing an expression with a unit that is
+-- known at the call site.
+exprWUnit :: ModelExpr -> UnitDefn -> Sentence
+exprWUnit e u = eS e +:+ sParen (Sy (usymb u))
 
 -- | Converts lists of simple 'ItemType's into a list which may be used
 -- in 'Contents' but is not directly referable.

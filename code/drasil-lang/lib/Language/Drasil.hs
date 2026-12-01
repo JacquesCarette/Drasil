@@ -68,7 +68,7 @@ module Language.Drasil (
 
   -- *** Basic types
   -- Language.Drasil.Chunk.NamedIdea
-  , IdeaDict, idea, idea'
+  , IdeaDict, IdeaUIDRef, idea, idea', hideIdea, unhideIdea
   -- Language.Drasil.Chunk.CommonIdea
   , CI, commonIdea, prependAbrv
 

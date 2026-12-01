@@ -13,7 +13,7 @@ module Language.Drasil.Sentence (
   (+:+), (+:+.), (+:), (!.), capSent, ch, eS, eS', sC, sDash, sParen,
   sentencePlural, sentenceShort,
   sentenceTerm,
-  sdep, shortdep, lnames
+  sdep, ideaDeps, lnames
 ) where
 
 import Data.Char (toUpper)
@@ -21,7 +21,7 @@ import Data.Char (toUpper)
 import Drasil.Database (HasChunkRefs(..), UID, IsChunk, IsChunk, UIDRef,
   hide, raw, declareHasChunkRefs, Generically(..))
 
-import Language.Drasil.Chunk.NamedIdea (NamedIdea, Idea)
+import Language.Drasil.Chunk.NamedIdea (NamedIdea, Idea, IdeaUIDRef(..))
 import Language.Drasil.Document.Labels (HasRefAddress)
 import Language.Drasil.ExprClasses (Express(express))
 import Language.Drasil.ModelExpr.Lang (ModelExpr)
@@ -203,24 +203,6 @@ getUIDs (Quote a)           = getUIDs a
 getUIDs (E a)               = meDep a
 getUIDs EmptyS              = []
 
--- | Generic traverse of all positions that could lead to /symbolic/ and /abbreviated/ 'UID's from 'Sentence's
--- but doesn't go into expressions.
-getUIDshort :: Sentence -> [UID]
-getUIDshort (Ch ShortStyle _ a) = [raw a]
-getUIDshort (Ch TermStyle _ _)  = []
-getUIDshort (Ch PluralTerm _ _) = []
-getUIDshort SyCh {}             = []
-getUIDshort Sy {}               = []
-getUIDshort NP {}               = []
-getUIDshort S {}                = []
-getUIDshort Percent             = []
-getUIDshort P {}                = []
-getUIDshort Ref {}              = []
-getUIDshort ((:+:) a b)         = getUIDshort a <> getUIDshort b
-getUIDshort (Quote a)           = getUIDshort a
-getUIDshort E {}                = []
-getUIDshort EmptyS              = []
-
 -----------------------------------------------------------------------------
 -- And now implement the exported traversals all in terms of the above
 -- | This is to collect /symbolic/ 'UID's that are printed out as a 'Symbol'.
@@ -228,10 +210,24 @@ sdep :: Sentence -> Set.Set UID
 sdep = Set.fromList . getUIDs
 {-# INLINE sdep #-}
 
--- This is to collect symbolic 'UID's that are printed out as an /abbreviation/.
-shortdep :: Sentence -> Set.Set UID
-shortdep = Set.fromList . getUIDshort
-{-# INLINE shortdep #-}
+-- | Generic traverse of all positions that could lead to /abbreviated/
+-- 'IdeaUIDRef's from 'Sentence's, without descending into expressions.
+ideaDeps :: Sentence -> Set.Set IdeaUIDRef
+ideaDeps (Quote a)           = ideaDeps a
+ideaDeps ((:+:) a b)         = ideaDeps a `Set.union` ideaDeps b
+ideaDeps (Ch ShortStyle _ a) = Set.singleton (IdeaUIDRef a)
+ideaDeps (Ch TermStyle _ _)  = mempty
+ideaDeps (Ch PluralTerm _ _) = mempty
+ideaDeps SyCh {}             = mempty
+ideaDeps Sy {}               = mempty
+ideaDeps NP {}               = mempty
+ideaDeps S {}                = mempty
+ideaDeps Percent             = mempty
+ideaDeps P {}                = mempty
+ideaDeps Ref {}              = mempty
+ideaDeps E {}                = mempty
+ideaDeps EmptyS              = mempty
+{-# INLINE ideaDeps #-}
 
 -- | Generic traverse of all positions that could lead to /reference/ 'UID's from 'Sentence's.
 lnames :: Sentence -> Set.Set UID

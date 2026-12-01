@@ -8,9 +8,9 @@ module Language.Drasil.Development (
   -- * NounPhrase.Core
   , NPStruct
   -- Sentence.Extract
-  , sdep, shortdep, lnames
+  , sdep, ideaDeps, lnames
 ) where
 
 import Language.Drasil.Development.Sentence (toSent)
 import Language.Drasil.NaturalLanguage.English.NounPhrase (NounPhrase(..), NPStruct)
-import Language.Drasil.Sentence (sdep, shortdep, lnames)
+import Language.Drasil.Sentence (sdep, ideaDeps, lnames)

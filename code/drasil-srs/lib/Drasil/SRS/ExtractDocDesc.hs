@@ -3,19 +3,26 @@
 module Drasil.SRS.ExtractDocDesc (
   getDocDesc, egetDocDesc,
   sentencePlate,
-  extractUnits
+  extractUnits,
+  collectDocumentAbbreviations
 ) where
 
-import Control.Lens((^.))
+import Control.Lens ((^.))
 import Data.Functor.Constant (Constant(Constant))
 import Data.Generics.Multiplate (appendPlate, foldFor, purePlate, preorderFold)
 import Data.List (nub, partition)
 import Data.Maybe (maybeToList, mapMaybe)
+import qualified Data.Set as Set
 
-import Drasil.Database (ChunkDB, HasUID (..), findOrErr)
+-- Vocabulary
+import Drasil.Metadata.Documentation (requirement, assumption, goalStmt, refBy, refName)
+import Drasil.Metadata.TheoryConcepts (dataDefn, genDefn, inModel, thModel)
+
+import Drasil.Database (ChunkDB, HasUID(..), findOrErr)
 import Language.Drasil
 import Language.Drasil.Document (HasContents, Section(Section),
   sentToExp, extractSents, extractSents', extractMExprs, getSec)
+import Language.Drasil.Development (ideaDeps)
 import Theory.Drasil (Derivation(..), MayHaveDerivation(..))
 
 import Drasil.SRS.DocumentLanguage.Core
@@ -168,3 +175,15 @@ collectUnitDeps db = go . mapMaybe (getUnitLup db)
 
 getUnitLup :: HasUID c => ChunkDB -> c -> Maybe UnitDefn
 getUnitLup m c = getUnit (findOrErr (c ^. uid) m :: DefinedQuantityDict)
+
+collectDocumentAbbreviations :: [IdeaUIDRef] -> [Section] -> ChunkDB -> [(String, NP)]
+collectDocumentAbbreviations rms renderedSecs cdb =
+  mapMaybe (`unhideIdea` cdb) $ Set.toList $
+    Set.difference (foundInDoc <> missingFromDocHACK) (Set.fromList rms)
+  where
+    -- Terms found in the document using the `Sentence`s extracted from the sections.
+    foundInDoc = foldMap (foldMap ideaDeps . getSec) renderedSecs
+    -- Terms that could not be found in `Sentence`s, but are important to
+    -- include in the table of abbreviations and acronyms.
+    missingFromDocHACK = Set.fromList $ hideIdea <$>
+      [assumption, dataDefn, genDefn, goalStmt, inModel, requirement, thModel, refName, refBy]

@@ -10,27 +10,20 @@ module Drasil.SRS.DocumentLanguage (mkDoc) where
 import Control.Lens ((^.), set)
 import Data.Either (rights)
 import Data.Function (on)
-import Data.List (nub, sortBy, (\\))
-import Data.Maybe (maybeToList, isJust, fromMaybe)
-import qualified Data.Set as Set
+import Data.List (nub, sortBy)
+import Data.Maybe (maybeToList, fromMaybe)
 
 -- General Drasil
+import Drasil.Database (insertAll, HasUID(..))
 import Language.Drasil
 import Language.Drasil.Document
 import Language.Drasil.Display (compsy)
-import Language.Drasil.Development (shortdep)
-
-import Drasil.Database (ChunkDB, insertAll, UID, HasUID(..))
-import Drasil.Database.SearchTools (TermAbbr(TermAbbr, shortForm), termResolve)
-
 import Drasil.System (HasSystemMeta(..), HasProjectName(..), projTitleS, ProjectName)
-import Drasil.SRS.SmithEtAlSRS (SmithEtAlSRS)
-import Drasil.SRS.GetChunks (resolveAllVars)
 
 -- Vocabulary
 import Drasil.Metadata.Documentation (likelyChg, section_, software, srs,
-  unlikelyChg, requirement, software, assumption, goalStmt, refBy, refName)
-import Drasil.Metadata.TheoryConcepts (dataDefn, genDefn, inModel, thModel)
+  unlikelyChg)
+import Drasil.Metadata.TheoryConcepts (inModel)
 
 -- Other docLang
 import Drasil.SRS.DocDecl (SRSDecl, mkDocDesc)
@@ -44,7 +37,10 @@ import Drasil.SRS.DocumentLanguage.Core (AppndxSec(..), AuxConstntSec(..),
   TSIntro(..), UCsSec(..))
 import Drasil.SRS.DocumentLanguage.Definitions (ddefn, derivation, instanceModel,
   gdefn, tmodel)
-import Drasil.SRS.ExtractDocDesc (getDocDesc, egetDocDesc, extractUnits)
+import Drasil.SRS.ExtractDocDesc (getDocDesc, egetDocDesc, extractUnits,
+  collectDocumentAbbreviations)
+import Drasil.SRS.GetChunks (resolveAllVars)
+import Drasil.SRS.SmithEtAlSRS (SmithEtAlSRS)
 
 import Drasil.SRS.Sections.TableOfAbbAndAcronyms (tableAbbAccGen)
 import Drasil.SRS.Sections.TableOfContents (toToC)
@@ -205,21 +201,6 @@ mkRefSec si dd (RefProg c l) renderedSecs = SRS.refMat [c] (mkSubRef <$> l)
       SRS.tOfAbbAcc
         [LlC $ tableAbbAccGen $ collectDocumentAbbreviations [projNameUID] renderedSecs db]
         []
-
-collectDocumentAbbreviations :: [UID] -> [Section] -> ChunkDB -> [TermAbbr]
-collectDocumentAbbreviations rms renderedSecs cdb =
-  filter (isJust . shortForm) allTerms
-  where
-    -- Terms found in the document using the list of `Sentence`s extracted from
-    -- the sections.
-    foundInDoc = concatMap (Set.toList . shortdep) $ concatMap getSec renderedSecs
-    -- Terms that could not be found in `Sentence`s, but are important to
-    -- include in the table of abbreviations and acronyms.
-    missingFromDocHACK = (^. uid) <$> [assumption, dataDefn, genDefn, goalStmt,
-      inModel, requirement, thModel, refName, refBy]
-    -- Filter out the system name and duplicates
-    filtered = nub (foundInDoc <> missingFromDocHACK) \\ rms
-    allTerms = termResolve TermAbbr cdb <$> filtered
 
 -- | Helper for creating the table of symbols.
 mkTSymb :: (Quantity e, Concept e, Eq e, MayHaveUnit e) =>

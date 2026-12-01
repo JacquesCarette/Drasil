@@ -252,10 +252,10 @@ lnames EmptyS      = Set.empty
 instance HasChunkRefs Sentence where
   chunkRefs (Ch _ _ u)    = Set.singleton (raw u)
   chunkRefs (SyCh u)      = Set.singleton (raw u)
-  chunkRefs Sy {}         = mempty -- unit symbol: no instance, waiting for <https://github.com/JacquesCarette/Drasil/pull/5570>
+  chunkRefs (Sy s)        = chunkRefs s
   chunkRefs (NP np)       = chunkRefs np
   chunkRefs S {}          = mempty
-  chunkRefs P {}          = mempty -- variable symbol: no instance, waiting for <https://github.com/JacquesCarette/Drasil/pull/5570>
+  chunkRefs (P s)         = chunkRefs s
   chunkRefs (E e)         = chunkRefs e
   chunkRefs (Ref u dn ri) = Set.insert (raw u) (chunkRefs dn `Set.union` chunkRefs ri)
   chunkRefs (Quote s)     = chunkRefs s

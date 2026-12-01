@@ -4,15 +4,14 @@ module Drasil.SRS.ExtractDocDesc (
   getDocDesc, egetDocDesc,
   sentencePlate,
   extractUnits,
-  collectDocumentAbbreviations,
-  TermAbbr(..), termResolve
+  collectDocumentAbbreviations
 ) where
 
 import Control.Lens ((^.))
 import Data.Functor.Constant (Constant(Constant))
 import Data.Generics.Multiplate (appendPlate, foldFor, purePlate, preorderFold)
 import Data.List (nub, partition, (\\))
-import Data.Maybe (maybeToList, mapMaybe, isJust)
+import Data.Maybe (maybeToList, mapMaybe)
 import qualified Data.Set as Set
 
 -- Vocabulary
@@ -177,9 +176,9 @@ collectUnitDeps db = go . mapMaybe (getUnitLup db)
 getUnitLup :: HasUID c => ChunkDB -> c -> Maybe UnitDefn
 getUnitLup m c = getUnit (findOrErr (c ^. uid) m :: DefinedQuantityDict)
 
-collectDocumentAbbreviations :: [UID] -> [Section] -> ChunkDB -> [TermAbbr]
+collectDocumentAbbreviations :: [UID] -> [Section] -> ChunkDB -> [(String, NP)]
 collectDocumentAbbreviations rms renderedSecs cdb =
-  filter (isJust . shortForm) allTerms
+  mapMaybe (termResolve (\np -> fmap (, np)) cdb) filtered
   where
     -- Terms found in the document using the list of `Sentence`s extracted from
     -- the sections.
@@ -190,10 +189,6 @@ collectDocumentAbbreviations rms renderedSecs cdb =
       inModel, requirement, thModel, refName, refBy]
     -- Filter out the system name and duplicates
     filtered = nub (foundInDoc <> missingFromDocHACK) \\ rms
-    allTerms = termResolve TermAbbr cdb <$> filtered
-
--- This is only needed for as long as `TypedUIDRef` is underused.
-data TermAbbr = TermAbbr { longForm :: NP, shortForm :: Maybe String }
 
 -- | Search for a chunk that is an instance of 'Idea' and return its "term" and
 -- abbreviation, erroring out if it doesn't exist.

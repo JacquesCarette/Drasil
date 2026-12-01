@@ -8,12 +8,6 @@ import Language.Drasil
 import Language.Drasil.Document
 import qualified Language.Drasil.Sentence.Combinators as S
 import Drasil.Database (mkUid)
-import Data.Drasil.Units.Physics (velU)
-import Language.Drasil.ShortHands (cR, lG)
-import Language.Drasil
-import Language.Drasil.Document
-import qualified Language.Drasil.Sentence.Combinators as S
-import Drasil.Database (mkUid)
 
 exampleContent :: [Contents]
 exampleContent = [exampleContextP1, codeC1, exampleContextP2, codeC2, exampleContextP3, codeC3]

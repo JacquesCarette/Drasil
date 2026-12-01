@@ -10,7 +10,7 @@ module Drasil.SRS.ExtractDocDesc (
 import Control.Lens ((^.))
 import Data.Functor.Constant (Constant(Constant))
 import Data.Generics.Multiplate (appendPlate, foldFor, purePlate, preorderFold)
-import Data.List (nub, partition, (\\))
+import Data.List (nub, partition)
 import Data.Maybe (maybeToList, mapMaybe)
 import qualified Data.Set as Set
 
@@ -18,11 +18,11 @@ import qualified Data.Set as Set
 import Drasil.Metadata.Documentation (requirement, assumption, goalStmt, refBy, refName)
 import Drasil.Metadata.TheoryConcepts (dataDefn, genDefn, inModel, thModel)
 
-import Drasil.Database (ChunkDB, HasUID(..), UID, find, findOrErr)
+import Drasil.Database (ChunkDB, HasUID(..), findOrErr)
 import Language.Drasil
 import Language.Drasil.Document (HasContents, Section(Section),
   sentToExp, extractSents, extractSents', extractMExprs, getSec)
-import Language.Drasil.Development (shortdep)
+import Language.Drasil.Development (ideaDeps)
 import Theory.Drasil (Derivation(..), MayHaveDerivation(..))
 
 import Drasil.SRS.DocumentLanguage.Core
@@ -176,28 +176,14 @@ collectUnitDeps db = go . mapMaybe (getUnitLup db)
 getUnitLup :: HasUID c => ChunkDB -> c -> Maybe UnitDefn
 getUnitLup m c = getUnit (findOrErr (c ^. uid) m :: DefinedQuantityDict)
 
-collectDocumentAbbreviations :: [UID] -> [Section] -> ChunkDB -> [(String, NP)]
+collectDocumentAbbreviations :: [IdeaUIDRef] -> [Section] -> ChunkDB -> [(String, NP)]
 collectDocumentAbbreviations rms renderedSecs cdb =
-  mapMaybe (termResolve (\np -> fmap (, np)) cdb) filtered
+  mapMaybe (`unhideIdea` cdb) $ Set.toList $
+    Set.difference (foundInDoc <> missingFromDocHACK) (Set.fromList rms)
   where
-    -- Terms found in the document using the list of `Sentence`s extracted from
-    -- the sections.
-    foundInDoc = concatMap (Set.toList . shortdep) $ concatMap getSec renderedSecs
+    -- Terms found in the document using the `Sentence`s extracted from the sections.
+    foundInDoc = foldMap (foldMap ideaDeps . getSec) renderedSecs
     -- Terms that could not be found in `Sentence`s, but are important to
     -- include in the table of abbreviations and acronyms.
-    missingFromDocHACK = (^. uid) <$> [assumption, dataDefn, genDefn, goalStmt,
-      inModel, requirement, thModel, refName, refBy]
-    -- Filter out the system name and duplicates
-    filtered = nub (foundInDoc <> missingFromDocHACK) \\ rms
-
--- | Search for a chunk that is an instance of 'Idea' and return its "term" and
--- abbreviation, erroring out if it doesn't exist.
-termResolve :: (NP -> Maybe String -> c) -> ChunkDB -> UID -> c
-termResolve f db trg
-  | (Just c) <- find trg db :: Maybe IdeaDict            = go f c
-  | (Just c) <- find trg db :: Maybe CI                  = go f c
-  | (Just c) <- find trg db :: Maybe ConceptChunk        = go f c
-  | otherwise = error $ "Term: `" <> show trg <> "` not found in TermMap"
-  where
-    go :: Idea t => (NP -> Maybe String -> c) -> t -> c
-    go f' c = f' (c ^. term) (getA c)
+    missingFromDocHACK = Set.fromList $ hideIdea <$>
+      [assumption, dataDefn, genDefn, goalStmt, inModel, requirement, thModel, refName, refBy]

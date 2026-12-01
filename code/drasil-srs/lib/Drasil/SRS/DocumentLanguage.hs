@@ -182,7 +182,6 @@ mkToC secs = SRS.tOfCont [intro, UlC $ ulcc $ Enumeration $ Bullet $ (, Nothing)
 mkRefSec :: SmithEtAlSRS -> DocDesc -> RefSec -> [Section] -> Section
 mkRefSec si dd (RefProg c l) renderedSecs = SRS.refMat [c] (mkSubRef <$> l)
   where
-    projNameUID = si ^. projName . uid
     db = si ^. systemdb
 
     mkSubRef :: RefTab -> Section
@@ -199,7 +198,7 @@ mkRefSec si dd (RefProg c l) renderedSecs = SRS.refMat [c] (mkSubRef <$> l)
 
     mkSubRef TAandA =
       SRS.tOfAbbAcc
-        [LlC $ tableAbbAccGen $ collectDocumentAbbreviations [projNameUID] renderedSecs db]
+        [LlC $ tableAbbAccGen $ collectDocumentAbbreviations [hideIdea $ si ^. projName] renderedSecs db]
         []
 
 -- | Helper for creating the table of symbols.

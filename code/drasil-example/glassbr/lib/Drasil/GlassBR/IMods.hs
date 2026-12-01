@@ -53,7 +53,7 @@ riskQD = mkQuantDef riskFun ((sy sflawParamK $/
 
 strDisFac :: InstanceModel
 strDisFac = imNoDeriv (equationalModelN (stressDistFac ^. term) strDisFacQD)
-  (qwC aspectRatio aspectRatioConstraint : [qwUC dimlessLoad]) (dqdWr stressDistFac)
+  (qwC aspectRatio aspectRatioConstraint : [qwUC dimlessLoad]) stressDistFac
   [Bounded (Inc, sy stressDistFacMin) (Inc, sy stressDistFacMax)]
   [dRef astm2009] "stressDistFac"
   [interpolating stressDistFac dimlessloadVsARFig, arRef, qHtRef]
@@ -130,7 +130,7 @@ tolStrDisFacQD = mkQuantDef sdfTol $ ln (ln (recip_ (exactDbl 1 $- sy pbTol))
 
 probOfBreak :: InstanceModel
 probOfBreak = imNoDeriv (equationalModelN (probBr ^. term) probOfBreakQD)
-  [qwUC $ risk ^. output] (dqdWr probBr) [probConstraint] (dRef <$> [astm2009, beasonEtAl1998]) "probOfBreak"
+  [qwUC $ risk ^. output] probBr [probConstraint] (dRef <$> [astm2009, beasonEtAl1998]) "probOfBreak"
   [riskRef]
 
 probOfBreakQD :: SimpleQDef

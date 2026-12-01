@@ -7,6 +7,7 @@ import Drasil.Database (mkUid)
 import Language.Drasil.Display (Symbol(Atop), Decoration(Magnitude))
 import Language.Drasil.ShortHands
 
+import Control.Lens ((^.))
 import qualified Data.Drasil.Concepts.Math as CM (norm, surface)
 import Data.Drasil.Concepts.Math (euclidSpace, normal, perp, unit_, vector)
 import Data.Drasil.SI_Units (metre, m_2, radian)
@@ -71,7 +72,7 @@ area        = quant (mkUid "area") (cn' "area")
 diameter    = quant (mkUid "diameter") (cn' "diameter")
   (S ("Any straight line segment that passes through the center of the circle" <>
       "and whose endpoints lie on the circle.")) lD Real metre
-surface     = dqd CM.surface  cS   Real m_2
+surface     = quant (mkUid "surfaceQuant") (CM.surface ^. term) (CM.surface ^. defn) cS Real m_2
 surArea     = quant (mkUid "surArea") (combineNINI surface area)
   (S "a measure of the total area that the surface of the object occupies") cA Real m_2
 orientation = quant (mkUid "orientation") (cn' "orientation")

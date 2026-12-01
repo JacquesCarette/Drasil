@@ -9,16 +9,21 @@ Sometimes, as in Projectile (see below), we create a `ConceptChunk` that is only
 
 ```haskell
 -- Concepts.hs
-launAngle :: ConceptChunk
-launAngle = cc' launchAngleNC
-  (foldlSent_ [phraseNP (the angle), S "between the", phrase launcher `S.and_` S "a straight line"
-             `S.fromThe` phraseNP (launcher `toThe` target)])
+launAngleTerm :: NP
+launAngleTerm = compoundPhrase (launch ^. term) (angle ^. term)
+
+launAngleDef :: Sentence
+launAngleDef = foldlSent_ [D.toSent $ phraseNP (the angle), S "between the", phrase launcher
+    `S.and_` S "a straight line" `S.fromThe` D.toSent (phraseNP (launcher `toThe` target))]
 
 -- Unitals.hs
-import qualified Drasil.Projectile.Concepts as C (launAngle)
+launAngle :: DefinedQuantityDict
+launAngle = quant' (mkUid "launchangle") C.launAngleTerm C.launAngleDef
+  (autoStage lTheta) Real radian
 
-launAngle :: ConstrConcept
-launAngle = constrained' (dqd' C.launAngle (autoStage lTheta) Real (Just radian)) [physc $ Bounded (Exc, exactDbl 0) (Exc, half $ sy pi_)] (sy pi_ $/ exactDbl 4)
+launAngleCon :: ConstrConcept
+launAngleCon = constrained' launAngle
+  [physRange $ Bounded (Exc, exactDbl 0) (Exc, half $ sy pi_)] (sy pi_ $/ exactDbl 4)
 
 ```
 

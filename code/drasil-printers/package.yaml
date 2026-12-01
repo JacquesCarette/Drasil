@@ -26,7 +26,6 @@ dependencies:
 - drasil-database
 - drasil-file-handling
 - drasil-lang
-- drasil-theory
 - drasil-utils
 - split
 - text

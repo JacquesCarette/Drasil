@@ -12,7 +12,9 @@ module Language.Drasil.Document.Labels (
   , name, (+::+), raw, defer, prepend
 ) where
 
-import Drasil.Database (UID, IsChunk, declareHasChunkRefs, Generically(..))
+import Drasil.Database (UIDRef, IsChunk, HasChunkRefs(..), declareHasChunkRefs,
+  Generically(..))
+import Language.Drasil.Chunk.NamedIdea (Idea)
 
 -- | Applying different pieces of information for a reference.
 -- An RP is a decorated internal reference.
@@ -24,13 +26,22 @@ data LblType =
   | URI String
 
 -- | Created for different forms of references. Used in 'LblType'.
-data IRefProg =
-    Deferred UID                -- ^ Deferred lookup; done later. Used for domains in a 'ConceptInstance'.
-  | RS String                   -- ^ Lifts a 'String' into a 'RefProg'.
-  | RConcat IRefProg IRefProg   -- ^ Concatenates with two subprograms.
-  | Name                        -- ^ The 'Symbol' to insert the 'ShortName' directly.
+data IRefProg where
+  -- | Deferred lookup; done later. Used for domains in a 'ConceptInstance'.
+  Deferred :: Idea t => UIDRef t -> IRefProg
+  -- | Lifts a 'String' into a 'RefProg'.
+  RS       :: String -> IRefProg
+  -- | Concatenates with two subprograms.
+  RConcat  :: IRefProg -> IRefProg -> IRefProg
+  -- | The 'Symbol' to insert the 'ShortName' directly.
+  Name     :: IRefProg
 
-declareHasChunkRefs ''IRefProg
+instance HasChunkRefs IRefProg where
+  chunkRefs (Deferred u)  = chunkRefs u
+  chunkRefs (RS _)        = mempty
+  chunkRefs (RConcat a b) = chunkRefs a <> chunkRefs b
+  chunkRefs Name          = mempty
+
 declareHasChunkRefs '' LblType
 
 -- | Members must have a reference address.
@@ -64,8 +75,8 @@ name = Name
 raw :: String -> IRefProg
 raw = RS
 
--- | Constructor to defer a 'UID' lookup; done later.
-defer :: UID -> IRefProg
+-- | Constructor to defer a 'UIDRef' lookup; done later.
+defer :: Idea t => UIDRef t -> IRefProg
 defer = Deferred
 
 -- | Prepends a 'String' to an 'IRefProg'.

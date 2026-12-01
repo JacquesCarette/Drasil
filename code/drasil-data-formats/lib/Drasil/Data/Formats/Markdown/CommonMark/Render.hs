@@ -253,34 +253,32 @@ renderInlines opt = renderInlinesWith opt
 -- whitespace protection at embedded HTML edges; headings use id and trim
 -- their final contents at block level.
 renderInlinesWith :: CommonMarkRenderOptions -> (Text -> Text) -> [Inline] -> Text
-renderInlinesWith opt protectHTMLEdges = mconcat . go Nothing False . normalizeInlines
+renderInlinesWith opt protectHTMLEdges = mconcat . go Nothing . normalizeInlines
   where
-    go _ _ [] = []
-    go previous startsLine (node : remaining) =
-      renderNode previous startsLine node (listToMaybe remaining) :
-        go (Just node) (endsWithNewline node) remaining
-    prepareText startsLine next =
-      protectNextBreak next . if startsLine then protectCodeIndentation else id
+    go _ [] = []
+    go previous (node : remaining) =
+      renderNode previous node (listToMaybe remaining) :
+        go (Just node) remaining
     protectNextBreak next
       | any startsWithNewline next = protectTrailingSpaces
       | otherwise = id
-    renderNode _ startsLine (Plain text) next =
-      prepareText startsLine next (escapePlain text)
-    renderNode before _ (Emphasis ch) after =
+    renderNode _ (Plain text) next =
+      protectNextBreak next (escapePlain text)
+    renderNode before (Emphasis ch) after =
       emphasized "em" (emphasisDelimiter opt) 1 before ch after
-    renderNode before _ (Strong ch) after =
+    renderNode before (Strong ch) after =
       emphasized "strong" (strongDelimiter opt) 2 before ch after
-    renderNode before _ (CodeSpan text) after
+    renderNode before (CodeSpan text) after
       | any adjacentCode [before, after] =
           "<code>" <> protectLeadingWhitespace (protectTrailingWhitespace
             (renderInlineHTML opt (HTML.RawText (normalizeCodeSpan text)))) <> "</code>"
       | otherwise = renderCodeSpan text
-    renderNode _ _ (Link url ch) _ = link "" url ch
-    renderNode _ _ (Image source ch) _ = link "!" source ch
-    renderNode _ _ SoftBreak _ = "\n"
-    renderNode _ _ HardBreak _ = "\\\n"
-    renderNode _ startsLine (HTMLInline body) next =
-      prepareText startsLine next (protectHTMLEdges (renderInlineHTML opt body))
+    renderNode _ (Link url ch) _ = link "" url ch
+    renderNode _ (Image source ch) _ = link "!" source ch
+    renderNode _ SoftBreak _ = "\n"
+    renderNode _ HardBreak _ = "\\\n"
+    renderNode _ (HTMLInline body) next =
+      protectNextBreak next (protectHTMLEdges (renderInlineHTML opt body))
     link prefix destination ch =
       prefix <> "[" <> renderInlinesWith opt protectHTMLEdges ch <> "](<" <>
         escapeDestination destination <> ">)"
@@ -326,13 +324,6 @@ startsWithNewline SoftBreak = True
 startsWithNewline (HTMLInline (HTML.RawText text)) =
   any (isLineEnding . fst) (T.uncons text)
 startsWithNewline _ = False
-
-endsWithNewline :: Inline -> Bool
-endsWithNewline SoftBreak = True
-endsWithNewline HardBreak = True
-endsWithNewline (HTMLInline (HTML.RawText text)) =
-  any (isLineEnding . snd) (T.unsnoc text)
-endsWithNewline _ = False
 
 isLineEnding :: Char -> Bool
 isLineEnding c = c == '\r' || c == '\n'

@@ -11,7 +11,6 @@ import qualified Data.Set as S
 
 -- General Drasil
 import Drasil.Database (UID, HasUID(..), dependencies)
-import Drasil.Database.SearchTools (findAllConcInstsUnder)
 import Language.Drasil
 import Language.Drasil.Document
 import Drasil.System (systemdb)
@@ -24,6 +23,7 @@ import Drasil.Metadata.Documentation (purpose, component, dependency,
 
 -- Other docLang
 import Drasil.SRS.DocumentLanguage.Definitions (helpToRefField, TraceViewCat)
+import Drasil.SRS.GetChunks (findAllConcInstsUnder)
 
 -- FIXME: Everything in this file needs to be re-written for readability.
 

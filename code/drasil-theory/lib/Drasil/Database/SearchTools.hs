@@ -6,15 +6,13 @@ module Drasil.Database.SearchTools (
   -- * Types
   TermAbbr(..),
   -- * Resolvers
-  termResolve,
-  findAllConcInstsUnder
+  termResolve
 ) where
 
 import Control.Lens ((^.))
 
-import Drasil.Database (ChunkDB, UID, find, findAll, findOrErr)
+import Drasil.Database (ChunkDB, UID, find)
 import Language.Drasil
-import Language.Drasil.Document (ConceptInstance)
 
 -- This is only needed for as long as `TypedUIDRef` is underused.
 data TermAbbr = TermAbbr { longForm :: NP, shortForm :: Maybe String }
@@ -30,16 +28,3 @@ termResolve f db trg
   where
     go :: Idea t => (NP -> Maybe String -> c) -> t -> c
     go f' c = f' (c ^. term) (getA c)
-
--- | Find all 'ConceptInstance's whose domain is the given one, or is nested
--- (through parent domains, which are always 'ConceptChunk's) under it.
-findAllConcInstsUnder :: UID -> ChunkDB -> [ConceptInstance]
-findAllConcInstsUnder dom db = filter (isUnder . sDom . cdom) $ findAll db
-  where
-    isUnder :: UID -> Bool
-    isUnder curr
-      | curr == dom = True
-      -- Check parent domain: MUST be a ConceptChunk as per current design.
-      | otherwise = case cdom (findOrErr curr db :: ConceptChunk) of
-          [] -> False
-          ds -> isUnder (sDom ds)

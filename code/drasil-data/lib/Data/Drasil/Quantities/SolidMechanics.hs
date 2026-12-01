@@ -2,25 +2,22 @@
 module Data.Drasil.Quantities.SolidMechanics where
 
 import Language.Drasil
-import Language.Drasil.ShortHands (cE, cS, cP, cK, lSigma, lNu)
+import Language.Drasil.ShortHands (cE, cK, lSigma, lNu)
 
 import Drasil.Database (mkUid)
-import Data.Drasil.Concepts.SolidMechanics as CSM (mobShear, shearRes)
 import qualified Data.Drasil.Concepts.Physics as CP (stress)
 import qualified Data.Drasil.Quantities.Physics as QP (strain)
-import Data.Drasil.SI_Units (newton, pascal)
+import Data.Drasil.SI_Units (pascal)
 import Data.Drasil.Units.SolidMechanics (stiffnessU)
 
 -- * With Units
 
-elastMod, mobShear, nrmStrss, shearRes, stffness :: DefinedQuantityDict
+elastMod, nrmStrss, stffness :: DefinedQuantityDict
 
 elastMod = quant (mkUid "elastMod") (cn "elastic modulus")
   (S "the ratio of the" +:+ phrase CP.stress +:+
   S "exerted on a body to the resulting" +:+ phrase QP.strain)
   cE Real pascal
-mobShear = dqd CSM.mobShear cS     Real newton
-shearRes = dqd CSM.shearRes cP     Real newton
 stffness = quant (mkUid "stffness") (cn "stiffness")
   (S "the extent a body resists" +:+ phrase QP.strain)
   cK Real stiffnessU

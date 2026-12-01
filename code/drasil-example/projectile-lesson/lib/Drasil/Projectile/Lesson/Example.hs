@@ -1,12 +1,13 @@
 module Drasil.Projectile.Lesson.Example (exampleContent, horiz_velo) where
 
-import qualified Data.Drasil.Concepts.Physics as CP (gravity, horizontalMotion)
+import qualified Data.Drasil.Concepts.Physics as CP (gravity)
 import Data.Drasil.Quantities.Physics (acceleration, height, gravitationalAccel, time, velocity)
 import Data.Drasil.Units.Physics (velU)
 import Language.Drasil.ShortHands (cR, lG)
 import Language.Drasil
 import Language.Drasil.Document
 import qualified Language.Drasil.Sentence.Combinators as S
+import Drasil.Database (mkUid)
 
 exampleContent :: [Contents]
 exampleContent = [exampleContextP1, codeC1, exampleContextP2, codeC2, exampleContextP3, codeC3]
@@ -26,4 +27,6 @@ codeC2 = unlbldCode (sy height $= exactDbl 6)
 codeC3 = unlbldCode (sy gravitationalAccel $= dbl 9.81)
 
 horiz_velo :: DefinedQuantityDict
-horiz_velo = dqd CP.horizontalMotion (variable "horiz_velo") Real velU
+horiz_velo = quant (mkUid "horiz_velo") (cn "horizontal motion")
+  (S "the result of the tendency of any object in motion to remain in motion at constant velocity")
+  (variable "horiz_velo") Real velU

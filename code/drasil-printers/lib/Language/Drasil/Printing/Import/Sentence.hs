@@ -5,12 +5,12 @@ import Control.Lens ((^.))
 import Data.Char (toUpper)
 import Data.Maybe (fromMaybe)
 
-import Drasil.Database (UIDRef, raw, findOrErr, IsChunk)
-import Drasil.Database.SearchTools (termResolve, termResolve', termResolveNP,
-  TermAbbr(..))
+import Drasil.Database (UIDRef, raw, findOrErr, unhideOrErr, IsChunk)
+import Drasil.Database.SearchTools (termResolve, TermAbbr(TermAbbr, shortForm))
 import Language.Drasil (Sentence(..), NP, NounPhrase(..), (+:+), sParen,
   atStartNP, atStartNP', titleizeNP, titleizeNP', foldNums, checkValidStr,
-  SentenceStyle(..), TermCapitalization(..), RefInfo(..), NamedIdea, Idea)
+  SentenceStyle(..), TermCapitalization(..), RefInfo(..), NamedIdea(term),
+  Idea(getA))
 import Language.Drasil.Development (toSent)
 import Language.Drasil.Document (IRefProg(..), LblType(..), ShortName,
   getSentSN, HasRefAddress(..), HasShortName(..))
@@ -85,10 +85,10 @@ renderCitInfo (Page      i ) = sParen (S "pp." +:+ foldNums "-" i)
 -- singular form if there is no abbreviation). Takes a chunk database and a
 -- 'UIDRef' associated with the term.
 lookupS :: Idea t => PrintingInformation -> UIDRef t -> TermCapitalization -> (Sentence, Sentence)
-lookupS sm c sCap = (tooltip, maybe tooltip S $ shortForm l >>= capHelper sCap)
+lookupS sm c sCap = (tooltip, maybe tooltip S $ getA ch >>= capHelper sCap)
   where
-    l = termResolve' (sm ^. sysdb) c
-    tooltip = resolveCapT sCap $ longForm l
+    ch = unhideOrErr c (sm ^. sysdb)
+    tooltip = resolveCapT sCap $ ch ^. term
 
     -- | Get the capital case of an abbreviation based on
     -- 'TermCapitalization'. For sentence and title cases.
@@ -100,7 +100,7 @@ lookupS sm c sCap = (tooltip, maybe tooltip S $ shortForm l >>= capHelper sCap)
 -- | Look up a term given a chunk database and a 'UIDRef' associated with the term.
 -- Also specifies capitalization
 lookupT :: NamedIdea t => PrintingInformation -> UIDRef t -> TermCapitalization -> Sentence
-lookupT sm c tCap = resolveCapT tCap $ termResolveNP (sm ^. sysdb) c
+lookupT sm c tCap = resolveCapT tCap $ unhideOrErr c (sm ^. sysdb) ^. term
 
 -- | Get the right function for capitalizing a 'NP' based on its
 -- 'TermCapitalization'. Singular case.
@@ -112,7 +112,7 @@ resolveCapT CapW = toSent . titleizeNP
 -- | Look up the plural form of a term given a chunk database and a 'UIDRef'
 -- associated with the term.
 lookupP :: NamedIdea t => PrintingInformation -> UIDRef t -> TermCapitalization -> Sentence
-lookupP sm c pCap = resolveCapP pCap $ termResolveNP (sm ^. sysdb) c
+lookupP sm c pCap = resolveCapP pCap $ unhideOrErr c (sm ^. sysdb) ^. term
   where
     -- | Get the right function for capitalizing a 'NP' based on its
     -- 'TermCapitalization'. Plural case.

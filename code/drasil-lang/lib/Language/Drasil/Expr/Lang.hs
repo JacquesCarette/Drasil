@@ -518,7 +518,7 @@ instance HasChunkRefs Expr where
 -- * Name extraction
 
 -- | Generic traverse of all expressions that could lead to names.
-eNames :: Expr -> [UID]
+eNames :: ExprF a -> [a]
 eNames (AssocA _ l)          = concatMap eNames l
 eNames (AssocB _ l)          = concatMap eNames l
 eNames (AssocC _ l)          = concatMap eNames l
@@ -547,7 +547,7 @@ eNames (Variable _ e)        = eNames e
 eNames (RealI c b)           = c : eNamesRI b
 
 -- | Generic traversal of everything that could come from an interval to names (similar to 'eNames').
-eNamesRI :: RealInterval Expr Expr -> [UID]
+eNamesRI :: RealInterval (ExprF a) (ExprF a) -> [a]
 eNamesRI (Bounded (_, il) (_, iu)) = eNames il <> eNames iu
 eNamesRI (UpTo (_, iu))            = eNames iu
 eNamesRI (UpFrom (_, il))          = eNames il
@@ -555,7 +555,7 @@ eNamesRI (UpFrom (_, il))          = eNames il
 -- | Generic traverse of all positions that could lead to 'eNames' without
 -- functions.  FIXME : this should really be done via post-facto filtering, but
 -- right now the information needed to do this is not available!
-eNames' :: Expr -> [UID]
+eNames' :: ExprF a -> [a]
 eNames' (AssocA _ l)          = concatMap eNames' l
 eNames' (AssocB _ l)          = concatMap eNames' l
 eNames' (AssocC _ l)          = concatMap eNames' l
@@ -584,13 +584,13 @@ eNames' (Variable _ e)        = eNames' e
 eNames' (RealI c b)           = c : eNamesRI' b
 
 -- | Generic traversal of everything that could come from an interval to names without functions (similar to 'eNames'').
-eNamesRI' :: RealInterval Expr Expr -> [UID]
+eNamesRI' :: RealInterval (ExprF a) (ExprF a) -> [a]
 eNamesRI' (Bounded il iu) = eNames' (snd il) <> eNames' (snd iu)
 eNamesRI' (UpTo iu)       = eNames' (snd iu)
 eNamesRI' (UpFrom il)     = eNames' (snd il)
 
-eNamesDD :: DiscreteDomainDesc Expr Expr -> [UID]
+eNamesDD :: DiscreteDomainDesc (ExprF a) (ExprF a) -> [a]
 eNamesDD (BoundedDD _ _ lo hi) = eNames lo <> eNames hi
 
-eNamesDD' :: DiscreteDomainDesc Expr Expr -> [UID]
+eNamesDD' :: DiscreteDomainDesc (ExprF a) (ExprF a) -> [a]
 eNamesDD' (BoundedDD _ _ lo hi) = eNames' lo <> eNames' hi

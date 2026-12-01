@@ -2,26 +2,26 @@
 -- | Define concept-related chunks. A concept is usually something that has
 -- a term, definition, and comes from some domain of knowledge.
 module Language.Drasil.Chunk.Concept.Core(
+  -- * Classes
+  ConceptDomain(cdom),
   -- * Concept-related Datatypes
   ConceptChunk(ConDict)
-  , sDom
 ) where
 
-import Control.Lens (makeLenses, (^.),)
-import qualified Data.Set as S (unions, fromList)
+import Control.Lens (makeLenses, (^.))
+import qualified Data.Set as S (unions)
 
-import Drasil.Database (UID, HasUID(..), HasChunkRefs(..))
+import Drasil.Database (UID, UIDRef, HasUID(..), HasChunkRefs(..))
 
 import Language.Drasil.Classes (NamedIdea(term), Idea(getA),
-  Definition(defn), ConceptDomain(cdom))
+  Definition(defn))
 import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
 import Language.Drasil.Sentence (Sentence)
 
--- | Check if something has one domain. Throws an error if there is more than one.
-sDom :: [UID] -> UID
-sDom [d] = d
-sDom d = error $ "Expected ConceptDomain to have a single domain, found " <>
-  show (length d) <> " instead."
+-- | Some concepts have a parent 'ConceptChunk'.
+class ConceptDomain c where
+  -- | Provides Getter for the optional parent concept.
+  cdom :: c -> Maybe (UIDRef ConceptChunk)
 
 -- | The 'ConceptChunk' datatype records a concept that contains a unique id ('UID'),
 -- a term ('NP'), a definition ('Sentence'), an optional abbreviation ('Maybe String'),
@@ -32,7 +32,7 @@ data ConceptChunk = ConDict { _uu :: UID -- ^ The 'UID' of the concept.
                             , _np :: NP -- ^ The term for the concept.
                             , mabbr :: Maybe String -- ^ The optional abbreviation for the concept.
                             , _defn' :: Sentence -- ^ The definition of the concept.
-                            , cdom' :: [UID] -- ^ Domain of the concept.
+                            , cdom' :: Maybe (UIDRef ConceptChunk) -- ^ Domain of the concept.
                             }
 makeLenses ''ConceptChunk
 
@@ -51,5 +51,5 @@ instance ConceptDomain ConceptChunk where cdom = cdom'
 -- | Finds the chunks referenced by a 'ConceptChunk': those in its term and
 -- definition, and its domains.
 instance HasChunkRefs  ConceptChunk where
-  chunkRefs (ConDict _ nounPhr _ defSent doms) =
-    S.unions [chunkRefs nounPhr, chunkRefs defSent, S.fromList doms]
+  chunkRefs (ConDict _ nounPhr _ defSent dom) =
+    S.unions [chunkRefs nounPhr, chunkRefs defSent, chunkRefs dom]

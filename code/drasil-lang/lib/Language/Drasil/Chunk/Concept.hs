@@ -8,7 +8,7 @@ module Language.Drasil.Chunk.Concept (
 
 import Control.Lens ((^.))
 
-import Drasil.Database (HasUID(uid), UID)
+import Drasil.Database (HasUID(uid), UID, hide)
 
 import Language.Drasil.Classes (Concept)
 import Language.Drasil.Chunk.Concept.Core (ConceptChunk(ConDict))
@@ -23,7 +23,7 @@ import qualified Language.Drasil.Classes as D (defn)
 -- problem here is that dealing with the other ones requires domain analysis.
 
 -- | Construct a 'ConceptChunk'.
-cncpt :: Concept dom =>
+cncpt ::
   -- | The 'UID'.
   UID ->
   -- The 'term' being defined.
@@ -33,11 +33,11 @@ cncpt :: Concept dom =>
   -- | The term's abbreviation.
   String ->
   -- | The domain the 'term' belongs to.
-  [dom] -> ConceptChunk
-cncpt u trm defn accAbbr = ConDict u trm (Just accAbbr) defn . fmap (^. uid)
+  ConceptChunk -> ConceptChunk
+cncpt u trm defn accAbbr = ConDict u trm (Just accAbbr) defn . Just . hide
 
 -- | Construct a 'ConceptChunk'.
-cncpt' :: Concept dom =>
+cncpt' ::
   -- | The 'UID'.
   UID ->
   -- | The 'term' being defined.
@@ -45,8 +45,8 @@ cncpt' :: Concept dom =>
   -- | The definition of the 'term'
   Sentence ->
   -- | The domain the 'term' belongs to.
-  [dom] -> ConceptChunk
-cncpt' u trm defn = ConDict u trm Nothing defn . fmap (^. uid)
+  ConceptChunk -> ConceptChunk
+cncpt' u trm defn = ConDict u trm Nothing defn . Just . hide
 
 -- | Construct a 'ConceptChunk'.
 cncpt'' ::
@@ -58,7 +58,7 @@ cncpt'' ::
   Sentence ->
   -- | The term's abbreviation.
   String -> ConceptChunk
-cncpt'' u trm defn accAbbr = cncpt u trm defn accAbbr ([] :: [ConceptChunk])
+cncpt'' u trm defn accAbbr = ConDict u trm (Just accAbbr) defn Nothing
 
 -- | Construct a 'ConceptChunk'.
 cncpt''' ::
@@ -68,11 +68,11 @@ cncpt''' ::
   NP ->
   -- | The definition of the 'term'
   Sentence -> ConceptChunk
-cncpt''' u trm defn = ConDict u trm Nothing defn []
+cncpt''' u trm defn = ConDict u trm Nothing defn Nothing
 
 {-# DEPRECATED cw
   "Chunk down-casting is strongly discouraged. If you want to construct a `ConceptChunk`, use one of its normal constructors." #-}
 
 -- | For projecting out to the 'ConceptChunk' data-type.
 cw :: Concept c => c -> ConceptChunk
-cw c = ConDict (c ^. uid) (c ^. term) (getA c) (c ^. D.defn) []
+cw c = ConDict (c ^. uid) (c ^. term) (getA c) (c ^. D.defn) Nothing

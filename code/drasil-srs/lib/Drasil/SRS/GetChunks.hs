@@ -10,7 +10,7 @@ import Language.Drasil
 import Language.Drasil.Development (sdep)
 import Language.Drasil.Document (ConceptInstance)
 import Language.Drasil.ModelExpr.Development (meDep)
-import Drasil.Database (ChunkDB, UID, findAll, findOrErr)
+import Drasil.Database (ChunkDB, UID, UIDRef, findAll, findOrErr, raw, unhideOrErr)
 
 -- | Extract and resolve all referenced 'DefinedQuantityDict's in a 'ModelExpr'.
 vars :: ModelExpr -> ChunkDB -> [DefinedQuantityDict]
@@ -28,12 +28,10 @@ resolveAllVars s e c = concatMap (`vars'` c) s <> concatMap (`vars` c) e
 -- | Find all 'ConceptInstance's whose domain is the given one, or is nested
 -- (through parent domains, which are always 'ConceptChunk's) under it.
 findAllConcInstsUnder :: UID -> ChunkDB -> [ConceptInstance]
-findAllConcInstsUnder dom db = filter (isUnder . sDom . cdom) $ findAll db
+findAllConcInstsUnder dom db = filter (any isUnder . cdom) $ findAll db
   where
-    isUnder :: UID -> Bool
+    isUnder :: UIDRef ConceptChunk -> Bool
     isUnder curr
-      | curr == dom = True
+      | raw curr == dom = True
       -- Check parent domain: MUST be a ConceptChunk as per current design.
-      | otherwise = case cdom (findOrErr curr db :: ConceptChunk) of
-          [] -> False
-          ds -> isUnder (sDom ds)
+      | otherwise       = any isUnder $ cdom (unhideOrErr curr db)

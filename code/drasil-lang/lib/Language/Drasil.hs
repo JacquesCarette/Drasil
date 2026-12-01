@@ -74,7 +74,7 @@ module Language.Drasil (
 
   -- *** Concepts
   -- Language.Drasil.Chunk.Concept.Core
-  , ConceptChunk, sDom
+  , ConceptChunk
   -- Language.Drasil.Chunk.Concept
   , cncpt, cncpt', cncpt'', cncpt''', cw
 
@@ -202,13 +202,13 @@ import Language.Drasil.ModelExpr.Class (ModelExprC(..))
 import Language.Drasil.ModelExpr.Lang (ModelExpr, DerivType, ModelExpr(Spc))
 import Language.Drasil.Unicode (RenderSpecial(..), Special(..))
 import Language.Drasil.Symbol (HasSymbol(symbol), Decoration, Symbol)
-import Language.Drasil.Classes (Definition(defn), ConceptDomain(cdom), Concept, HasUnitSymbol(usymb),
+import Language.Drasil.Classes (Definition(defn), Concept, HasUnitSymbol(usymb),
   IsUnit(getUnits), CommonIdea(abrv), HasAdditionalNotes(getNotes), Constrained(constraints),
   HasReasVal(reasVal), DefiningExpr(defnExpr), Quantity)
 import Language.Drasil.Data.Date (Month(..))
 import Language.Drasil.Chunk.CommonIdea
 import Language.Drasil.Chunk.Concept
-import Language.Drasil.Chunk.Concept.Core (sDom)
+import Language.Drasil.Chunk.Concept.Core (ConceptDomain(cdom))
 import Language.Drasil.Chunk.Constrained
 import Language.Drasil.Constraint (physRange, sfwrRange, physElem, sfwrElem, physEqn, isSfwrC, isPhysC,
   Constraint(..), ConstraintE, ConstraintReason(..))

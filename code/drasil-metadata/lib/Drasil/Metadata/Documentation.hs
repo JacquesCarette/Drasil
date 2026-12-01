@@ -222,10 +222,10 @@ assumpDom     = cncpt''  (mkUid "assumpDom")     (assumption ^. term)           
 chgProbDom    = cncpt''' (mkUid "chgProbDom")    (cn' "change")                     EmptyS
 goalStmtDom   = cncpt''  (mkUid "goalStmtDom")   (goalStmt ^. term)                 EmptyS "GS"
 reqDom        = cncpt''  (mkUid "reqDom")        (requirement ^. term)              EmptyS "R"
-funcReqDom    = cncpt    (mkUid "funcReqDom")    (functionalRequirement ^. term)    EmptyS "FR"  [reqDom]
-nonFuncReqDom = cncpt    (mkUid "nonFuncReqDom") (nonfunctionalRequirement ^. term) EmptyS "NFR" [reqDom]
-likeChgDom    = cncpt    (mkUid "likeChgDom")    (likelyChg ^. term)                EmptyS "LC"  [chgProbDom]
-unlikeChgDom  = cncpt    (mkUid "unlikeChgDom")  (unlikelyChg ^. term)              EmptyS "UC"  [chgProbDom]
+funcReqDom    = cncpt    (mkUid "funcReqDom")    (functionalRequirement ^. term)    EmptyS "FR"  reqDom
+nonFuncReqDom = cncpt    (mkUid "nonFuncReqDom") (nonfunctionalRequirement ^. term) EmptyS "NFR" reqDom
+likeChgDom    = cncpt    (mkUid "likeChgDom")    (likelyChg ^. term)                EmptyS "LC"  chgProbDom
+unlikeChgDom  = cncpt    (mkUid "unlikeChgDom")  (unlikelyChg ^. term)              EmptyS "UC"  chgProbDom
 
 -- FIXME: Some of the below are duplicated knowledge of the above (above preferred). None should be CIs, too.
 

@@ -23,7 +23,7 @@ import Data.Drasil.Concepts.Documentation as Doc (appendix, assumption,
 import Data.Drasil.Concepts.Education as Edu (civilEng, scndYrCalculus, structuralMechanics)
 import Data.Drasil.Concepts.Math (graph)
 import Data.Drasil.Concepts.PhysicalProperties (dimension, physicalcon, materialProprty)
-import Data.Drasil.Concepts.Physics (distance)
+import Data.Drasil.Quantities.Physics (distance)
 import Data.Drasil.Concepts.Software (softwarecon)
 import Data.Drasil.Concepts.Theory as M (dataDefn)
 
@@ -113,10 +113,10 @@ ideaDicts =
   [lateralLoad, materialProprty] <> con'
 
 conceptChunks :: [ConceptChunk]
-conceptChunks = distance : concepts <> softwarecon <> physicalcon
+conceptChunks = concepts <> softwarecon <> physicalcon
 
 symbMap :: ChunkDB
-symbMap = withCommonKnowledge projName [] symbolsWCodeSymbols ideaDicts cis'
+symbMap = withCommonKnowledge projName [] (distance : symbolsWCodeSymbols) ideaDicts cis'
   conceptChunks units GB.dataDefs iMods [] tMods concIns citations labCon
 
 symbolsWCodeSymbols :: [DefinedQuantityDict]

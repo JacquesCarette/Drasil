@@ -28,7 +28,7 @@ import Data.Drasil.Concepts.Math (equation, shape, number)
 import Data.Drasil.Concepts.PhysicalProperties (dimension, physicalcon)
 import Data.Drasil.Concepts.Theory (inModel)
 import Data.Drasil.Concepts.Physics (fbd, gravity, isotropy,
-  stress, twoD, friction, linear, velocity, position)
+  stress, twoD, friction, linear)
 import Data.Drasil.Quantities.Math (surface)
 import Data.Drasil.Quantities.PhysicalProperties (mass)
 import Data.Drasil.Quantities.Physics (cohesion, force, strain, time)
@@ -133,7 +133,7 @@ ideaDicts =
 conceptChunks :: [ConceptChunk]
 conceptChunks =
   defs' <> softwarecon <> solidcon <> physicalcon <>
-  [friction, linear, velocity, gravity, stress, strain, fbd, position]
+  [friction, linear, gravity, stress, strain, fbd]
 
 symbMap :: ChunkDB
 symbMap = withCommonKnowledge projName allRefs symbols ideaDicts [] conceptChunks

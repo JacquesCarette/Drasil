@@ -18,8 +18,8 @@ import qualified Language.Drasil.Development as D
 import qualified Language.Drasil.Sentence.Combinators as S
 
 import Data.Drasil.Concepts.Documentation (constant)
-import Data.Drasil.Concepts.Physics (distance, oneD)
-import Data.Drasil.Quantities.Physics (acceleration, iSpeed, position, speed, time)
+import Data.Drasil.Concepts.Physics (oneD)
+import Data.Drasil.Quantities.Physics (acceleration, distance, iSpeed, position, speed, time)
 import Data.Drasil.Quantities.Math (pi_)
 
 import Data.Drasil.Constraints (gtZeroConstr)

@@ -2,8 +2,8 @@ module Drasil.Projectile.Lesson.CaseProb (
   caseProbCont, caseProbSecs, figures
 ) where
 
-import qualified Data.Drasil.Concepts.Physics as CP (motion, acceleration,
-  velocity, force, verticalMotion, gravity, position)
+import qualified Data.Drasil.Concepts.Physics as CP (motion, force,
+  verticalMotion, gravity)
 import Data.Drasil.Units.Physics (accelU)
 import Data.Drasil.Concepts.Math (component, direction, equation, xDir, yAxis)
 import Drasil.Projectile.Concepts (projectile, projMotion)
@@ -13,7 +13,7 @@ import Drasil.Projectile.Lesson.Figures (figCSandA)
 import Drasil.Projectile.Lesson.Example (horiz_velo)
 import Data.Drasil.Quantities.Physics (iSpeed, ixSpeed, iySpeed, speed,
   constAccel, gravitationalAccel, xAccel, yAccel, time,
-  ixPos, iyPos, xPos, yPos, ixVel, iyVel, xVel, yVel)
+  ixPos, iyPos, xPos, yPos, ixVel, iyVel, xVel, yVel, acceleration, velocity, position)
 import Data.Drasil.Concepts.Documentation (coordinate, procedure)
 import Language.Drasil
 import Language.Drasil.Document
@@ -107,12 +107,12 @@ motionContextP1
   = foldlSP
       [S "The free flight", phrase CP.motion `S.ofA` phrase projectile,
         S "is often studied in terms" `S.of_` S "its rectangular components" `sC` S "since the",
-        phrasePoss projectile, phrase CP.acceleration +:+. (S "always acts" `S.inThe` S "vertical direciton"),
+        phrasePoss projectile, phrase acceleration +:+. (S "always acts" `S.inThe` S "vertical direciton"),
        S "To illustrate the kinematic analysis" `sC` S "consider a ", phrase projectile,
          S "launched at point", sParen (P lX `sC` P lY),
          S "as shown in" +:+. refS figCSandA,
        S "The path" `S.is` S "defined in the", P lX `sDash` P lY, S "plane such that the initial",
-         phrase CP.velocity, S "is", eS (sy iSpeed) :+: S ", having components",
+         phrase velocity, S "is", eS (sy iSpeed) :+: S ", having components",
          eS (sy ixSpeed) `S.and_` eS (sy iySpeed),
        S "When air resistance is neglected, the only", phrase CP.force, S "acting on the",
          phrase projectile, S"is its weight" `sC` S "which causes the", phrase projectile,
@@ -128,30 +128,30 @@ motionContextP2
 
 hMintro, hMconcl, vMintro, vMconcl, summary :: Contents
 hMintro = foldlSP_ [
-            S "For", phrase projMotion +:+ S "the", phrase CP.acceleration,
+            S "For", phrase projMotion +:+ S "the", phrase acceleration,
             S "in the horizontal direction is and equal to zero" +:+.
             sParen(eS (sy xAccel $= exactDbl 0)), motionSent]
 hMconcl = foldlSP [
-            S "Since the", phrase CP.acceleration, S "in the" +:+ phrase xDir,
-            sParen (eS (sy xAccel)), S "is zero" `sC` S "the horizontal component of ", phrase CP.velocity,
+            S "Since the", phrase acceleration, S "in the" +:+ phrase xDir,
+            sParen (eS (sy xAccel)), S "is zero" `sC` S "the horizontal component of ", phrase velocity,
             S "always remains constant during" +:+. phrase CP.motion,
             S "In addition to knowing this" `sC` S "we have one more equation"]
 
 vMintro = foldlSP_ [
-            S "Since the positive", phrase yAxis, S "is directed upward, the", phrase CP.acceleration,
+            S "Since the positive", phrase yAxis, S "is directed upward, the", phrase acceleration,
             S "in the vertical direction is" +:+. eS (sy yAccel $= neg (sy gravitationalAccel)), motionSent]
 vMconcl = foldlSP [
             S "Recall that the last equation can be formulated" `S.onThe` S "basis of eliminating the",
             phrase time +:+ eS (sy time), S "between the first two equations" `sC` S "and therefore only ",
             S "two of the above three equations" `S.are` S "independent of one another"]
 
-summary = foldlSP [S "In addition to knowing that the horizontal component" `S.of_` phrase CP.velocity,
+summary = foldlSP [S "In addition to knowing that the horizontal component" `S.of_` phrase velocity,
                    S "is constant [Hibbler doesn't say this, but it seems necessary for completeness],",
                    S "problems involving the", phrase CP.motion `S.ofA` phrase projectile +:
                    S "can have at most three unknowns since only three independent equations can be written",
                    S "that is" `sC` S "one equation" `S.inThe` S "horizontal direction and two" `S.inThe` S "vertical direction.",
                    S "Once", eS (sy xVel)  `S.and_` eS (sy yVel),  S "are obtained, the resultant",
-                   phrase CP.velocity +:+ eS (sy speed), S "which is always tangent to the path,",
+                   phrase velocity +:+ eS (sy speed), S "which is always tangent to the path,",
                    S "is defined by the vector sum as shown in", refS figCSandA]
 
 procforAnls :: Contents
@@ -162,11 +162,11 @@ stepOneCont, stepTwoCont, stepThreeCont, stepFourCont, horizMotionEqn1, horizMot
 stepOneCont = enumBulletU $ foldlSent
   <$> [[S "Establish the fixed", P lX `sC` P lY, phrase coordinate +:+. (S "axes and sketch the trajectory" `S.ofThe` S "particle"),
     S "Between any *two points*" `S.onThe` S "path specify the given problem data and the *three unknowns*.",
-    S "In all cases the", phrase CP.acceleration `S.of_` phrase CP.gravity +:+. S "acts downward",
-    S "The particle's initial and final", plural CP.velocity +:+ S "should be represented in terms of their",
+    S "In all cases the", phrase acceleration `S.of_` phrase CP.gravity +:+. S "acts downward",
+    S "The particle's initial and final", plural velocity +:+ S "should be represented in terms of their",
     P lX `S.and_` P lY, plural component],
-  [S "Remember that positive and negative", phrase CP.position `sC` phrase CP.velocity, S "," `S.and_`
-    phrase CP.acceleration, plural component +:+ S "always act in accordance with their associated",
+  [S "Remember that positive and negative", phrase position `sC` phrase velocity, S "," `S.and_`
+    phrase acceleration, plural component +:+ S "always act in accordance with their associated",
     phrase coordinate +:+ plural direction],
   [S "The two points that are selected should be significant points where something about the",
     phrase CP.motion `S.ofThe` S "particle is known. Potential significant points include the initial point",
@@ -183,7 +183,7 @@ stepTwoCont = foldlSP [S "Using the notation" `S.for` S "the problem in question
 
 stepThreeCont = foldlSP [S "Each problem will have at most 4 unknowns that need to be determined" `sC` S "selected from the variables listed in the Step 2 that are not known." +:+.
   (S "The number of relevant unknowns will usually be less than 4" `sC` S "since questions will often focus on one or two unknowns"),
-  S "As an example" `sC` S "the equation that horizontal", phrase CP.velocity +:+. S "is constant is so trivial that most problems will not look for this as an unknown",
+  S "As an example" `sC` S "the equation that horizontal", phrase velocity +:+. S "is constant is so trivial that most problems will not look for this as an unknown",
   S "The unknowns should be written" `S.inThe` S "notation adopted" `S.for` S "the particular problem"]
 
 stepFourCont = foldlSP [S "Depending upon the known data and what is to be determined" `sC` S "a choice should be made as to which four of the following five equations" +:+

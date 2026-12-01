@@ -9,7 +9,6 @@ import Control.Lens (makeLenses, (^.), view)
 
 import Drasil.Database (UID, UIDRef, HasUID(..), hide, declareHasChunkRefs,
   Generically(..), nsUid, mkUid)
-import qualified Drasil.Database as DB (raw)
 
 import Language.Drasil.Chunk.Concept.Core (ConceptChunk, ConceptDomain(cdom))
 import Language.Drasil.Document.ShortName (HasShortName(..), ShortName, shortname')
@@ -52,7 +51,7 @@ instance ConceptDomain ConceptInstance where cdom = cdom . view cc
 instance HasShortName  ConceptInstance where shortname = shnm
 -- | Finds the reference address contained in a 'ConceptInstance'.
 instance HasRefAddress ConceptInstance where
-  getRefAdd l = RP (defer (DB.raw $ l ^. conceptType) +::+ raw ":" +::+ name) (ra l)
+  getRefAdd l = RP (defer (l ^. conceptType) +::+ raw ":" +::+ name) (ra l)
 -- | Finds the reference information contained in a 'ConceptInstance'.
 instance Referable     ConceptInstance where
   refAdd      = ra        -- Finds the reference address contained in a ConceptInstance.

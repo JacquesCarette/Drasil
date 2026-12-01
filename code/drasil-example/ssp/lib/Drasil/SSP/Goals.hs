@@ -9,7 +9,7 @@ import qualified Language.Drasil.Sentence.Combinators as S
 
 import Data.Drasil.Concepts.Documentation (goalStmtDom)
 
-import Drasil.SSP.Defs (crtSlpSrf, fsConcept, slice, slope)
+import Drasil.SSP.Defs (crtSlpSrf, fs, slice, slope)
 import Drasil.SSP.Unitals (intNormForce, intShrForce)
 
 -----------
@@ -33,7 +33,7 @@ determineShearFGS = cic "determineShearF" (determineF intShrForce)
 
 identifyCritAndFS :: Sentence
 identifyCritAndFS = S "Identify the" +:+ phrase crtSlpSrf `S.andThe`
-  S "corresponding" +:+. phrase fsConcept
+  S "corresponding" +:+. phrase fs
 
 determineF :: (NamedIdea a) => a -> Sentence
 determineF what = S "Determine the" +:+ phrase what +:+

@@ -57,7 +57,7 @@ fctSfty :: InstanceModel
 fctSfty = im (equationalModel' fctSftyQD)
  [qwUC slopeDist, qwUC slopeHght, qwUC waterHght, qwUC effCohesion, qwUC fricAngle,
   qwUC dryWeight, qwUC satWeight, qwUC waterWeight, qwUC slipDist, qwUC slipHght, qwUC constF]
-  (dqdWr fs) [] (dRef <$> [chen2005, karchewski2012])
+  fs [] (dRef <$> [chen2005, karchewski2012])
   (Just fctSftyDeriv) "fctSfty" [fctSftyDesc]
 
 fctSftyQD :: SimpleQDef

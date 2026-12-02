@@ -6,7 +6,7 @@ module Drasil.SRS.DocumentLanguage.TraceabilityMatrix (
 
 -- General Haskell
 import Control.Lens ((^.))
-import Data.Maybe (fromMaybe)
+import Data.Maybe (fromMaybe, mapMaybe)
 import qualified Data.Set as S
 
 -- General Drasil
@@ -22,7 +22,7 @@ import Drasil.Metadata.Documentation (purpose, component, dependency,
   item, reference, traceyMatrix)
 
 -- Other docLang
-import Drasil.SRS.DocumentLanguage.Definitions (helpToRefField, TraceViewCat)
+import Drasil.SRS.DocumentLanguage.Definitions (isTraceRef, TraceViewCat)
 import Drasil.SRS.GetChunks (findAllConcInstsUnder)
 
 -- FIXME: Everything in this file needs to be re-written for readability.
@@ -54,7 +54,7 @@ generateTraceTableView u desc cols rows c = llccTab' u $ Table
 
 -- | Helper that finds the header of a traceability matrix.
 traceMHeader :: [UID] -> SmithEtAlSRS -> [Sentence]
-traceMHeader us c = (`helpToRefField` (c ^. systemdb)) <$> us
+traceMHeader us c = mapMaybe (`isTraceRef` (c ^. systemdb)) us
 
 -- | Helper that makes the columns of a traceability matrix: for each row, the
 -- column 'UID's (in column order) that the row references.

@@ -49,7 +49,7 @@ import Drasil.Metadata.Concepts.Math (equation, parameter)
 import Drasil.Metadata.TheoryConcepts (inModel, thModel, dataDefn, genDefn)
 
 -- other docLang
-import Drasil.SRS.DocumentLanguage.Definitions (helperRefs)
+import Drasil.SRS.DocumentLanguage.Definitions (traceRefs)
 import qualified Drasil.SRS.Concepts as SRS
 import Drasil.SRS.Sections.ReferenceMaterial(emptySectSentPlu)
 import Drasil.System (ProjectName, projAbrvS)
@@ -328,7 +328,7 @@ outputTableSent = foldlSent [S "The", namedRef (outDataConstTbl ([] :: [UncertQ]
 -- | Helper for making a 'ConceptInstance' with a reference to the system information.
 -- Used to find where a particular assumption is referenced.
 helperCI :: ConceptInstance -> SmithEtAlSRS -> ConceptInstance
-helperCI a c = over defn (\x -> foldlSent_ [x, refby $ helperRefs a c]) a
+helperCI a c = over defn (\x -> foldlSent_ [x, refby $ traceRefs a c]) a
   where
     refby EmptyS = EmptyS
     refby sent   = sParen $ short refBy :+: S ":" +:+. sent

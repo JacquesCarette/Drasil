@@ -7,10 +7,14 @@ module Language.Drasil.Expr.Lang (
   eNames, eNames', eNamesRI
 ) where
 
+import Data.Bifoldable (bifoldMap)
+import Data.Bitraversable (bitraverse)
 import Data.Either (fromRight, rights)
+import Data.Foldable (toList)
 import qualified Data.Foldable as NE
 import Data.List (nub)
 import qualified Data.Set as DSet
+import Data.Traversable (fmapDefault, foldMapDefault)
 
 import Drasil.Database (UID, HasChunkRefs(..))
 
@@ -509,48 +513,60 @@ instance Typed Expr Space where
       riTy (S.UpTo (_, x)) = infer cxt x
       riTy (S.UpFrom (_, x)) = infer cxt x
 
+-- * Traversal
+
+-- | Visits every identifier (the @a@ in 'C', 'FCall' and 'RealI'), left to
+-- right, and leaves the rest of the tree as it is.
+instance Functor ExprF where
+  fmap = fmapDefault
+
+instance Foldable ExprF where
+  foldMap = foldMapDefault
+
+instance Traversable ExprF where
+  traverse f = go
+    where
+      go (Lit l)                = pure (Lit l)
+      go (AssocA o es)          = AssocA o <$> traverse go es
+      go (AssocB o es)          = AssocB o <$> traverse go es
+      go (AssocC o es)          = AssocC o <$> traverse go es
+      go (C c)                  = C <$> f c
+      go (FCall fn args)        = FCall <$> f fn <*> traverse go args
+      go (Case cmp brs)         = Case cmp <$> traverse (bitraverse go go) brs
+      go (Matrix rows)          = Matrix <$> traverse (traverse go) rows
+      go (Set sp es)            = Set sp <$> traverse go es
+      go (Variable nm e)        = Variable nm <$> go e
+      go (UnaryOp o e)          = UnaryOp o <$> go e
+      go (UnaryOpB o e)         = UnaryOpB o <$> go e
+      go (UnaryOpVV o e)        = UnaryOpVV o <$> go e
+      go (UnaryOpVN o e)        = UnaryOpVN o <$> go e
+      go (ArithBinaryOp o a b)  = ArithBinaryOp o <$> go a <*> go b
+      go (EqBinaryOp o a b)     = EqBinaryOp o <$> go a <*> go b
+      go (LABinaryOp o a b)     = LABinaryOp o <$> go a <*> go b
+      go (OrdBinaryOp o a b)    = OrdBinaryOp o <$> go a <*> go b
+      go (VVVBinaryOp o a b)    = VVVBinaryOp o <$> go a <*> go b
+      go (VVNBinaryOp o a b)    = VVNBinaryOp o <$> go a <*> go b
+      go (NVVBinaryOp o a b)    = NVVBinaryOp o <$> go a <*> go b
+      go (ESSBinaryOp o a b)    = ESSBinaryOp o <$> go a <*> go b
+      go (ESBBinaryOp o a b)    = ESBBinaryOp o <$> go a <*> go b
+      go (Operator o dom body)  = Operator o <$> bitraverse go go dom <*> go body
+      go (RealI c ri)           = RealI <$> f c <*> bitraverse go go ri
+
 -- * Chunk references
 
 instance HasChunkRefs Expr where
-  chunkRefs = DSet.fromList . eNames
+  chunkRefs = DSet.fromList . toList
   {-# INLINABLE chunkRefs #-}
 
 -- * Name extraction
 
 -- | Generic traverse of all expressions that could lead to names.
 eNames :: ExprF a -> [a]
-eNames (AssocA _ l)          = concatMap eNames l
-eNames (AssocB _ l)          = concatMap eNames l
-eNames (AssocC _ l)          = concatMap eNames l
-eNames (C c)                 = [c]
-eNames Lit{}                 = []
-eNames (FCall f x)           = f : concatMap eNames x
-eNames (Case _ ls)           = concatMap (eNames . fst) ls <>
-                               concatMap (eNames . snd) ls
-eNames (UnaryOp _ u)         = eNames u
-eNames (UnaryOpB _ u)        = eNames u
-eNames (UnaryOpVV _ u)       = eNames u
-eNames (UnaryOpVN _ u)       = eNames u
-eNames (ArithBinaryOp _ a b) = eNames a <> eNames b
-eNames (EqBinaryOp _ a b)    = eNames a <> eNames b
-eNames (LABinaryOp _ a b)    = eNames a <> eNames b
-eNames (OrdBinaryOp _ a b)   = eNames a <> eNames b
-eNames (VVVBinaryOp _ a b)   = eNames a <> eNames b
-eNames (VVNBinaryOp _ a b)   = eNames a <> eNames b
-eNames (NVVBinaryOp _ a b)   = eNames a <> eNames b
-eNames (ESSBinaryOp _ el st) = eNames el <> eNames st
-eNames (ESBBinaryOp _ el st) = eNames el <> eNames st
-eNames  (Operator _ dom body) = eNames body  <> eNamesDD dom
-eNames (Matrix a)            = concatMap (concatMap eNames) a
-eNames (Set _ a)             = concatMap eNames a
-eNames (Variable _ e)        = eNames e
-eNames (RealI c b)           = c : eNamesRI b
+eNames = toList
 
 -- | Generic traversal of everything that could come from an interval to names (similar to 'eNames').
 eNamesRI :: RealInterval (ExprF a) (ExprF a) -> [a]
-eNamesRI (Bounded (_, il) (_, iu)) = eNames il <> eNames iu
-eNamesRI (UpTo (_, iu))            = eNames iu
-eNamesRI (UpFrom (_, il))          = eNames il
+eNamesRI = bifoldMap toList toList
 
 -- | Generic traverse of all positions that could lead to 'eNames' without
 -- functions.  FIXME : this should really be done via post-facto filtering, but
@@ -588,9 +604,6 @@ eNamesRI' :: RealInterval (ExprF a) (ExprF a) -> [a]
 eNamesRI' (Bounded il iu) = eNames' (snd il) <> eNames' (snd iu)
 eNamesRI' (UpTo iu)       = eNames' (snd iu)
 eNamesRI' (UpFrom il)     = eNames' (snd il)
-
-eNamesDD :: DiscreteDomainDesc (ExprF a) (ExprF a) -> [a]
-eNamesDD (BoundedDD _ _ lo hi) = eNames lo <> eNames hi
 
 eNamesDD' :: DiscreteDomainDesc (ExprF a) (ExprF a) -> [a]
 eNamesDD' (BoundedDD _ _ lo hi) = eNames' lo <> eNames' hi

@@ -8,17 +8,14 @@ A `DefinedQuantityDict` is created by taking a `ConceptChunk` and adding the par
 Sometimes, as in Projectile (see below), we create a `ConceptChunk` that is only used in a DQD. What is the rationale for this? Couldn't we just define the `ConceptChunk` locally in the constructor for the DQD, or is there some reason (e.g., to support future changes that might need just the `ConceptChunk` for something else) that we define the `ConceptChunk` separately? I was able to migrate this specific example to just using a local `ConceptChunk` and it worked without a problem, although the code got a bit harder to read (which might be a valid enough reason for this method of building DQDs). (The concept is defined [here](https://github.com/JacquesCarette/Drasil/blob/main/code/drasil-example/projectile/lib/Drasil/Projectile/Concepts.hs) and the `DefinedQuantityDict` is defined [here](https://github.com/JacquesCarette/Drasil/blob/main/code/drasil-example/projectile/lib/Drasil/Projectile/Unitals.hs)).
 
 ```haskell
--- Concepts.hs
-launAngleTerm :: NP
-launAngleTerm = compoundPhrase (launch ^. term) (angle ^. term)
-
-launAngleDef :: Sentence
-launAngleDef = foldlSent_ [D.toSent $ phraseNP (the angle), S "between the", phrase launcher
-    `S.and_` S "a straight line" `S.fromThe` D.toSent (phraseNP (launcher `toThe` target))]
-
 -- Unitals.hs
+import Data.Drasil.Concepts.Math (angle)
+
 launAngle :: DefinedQuantityDict
-launAngle = quant' (mkUid "launchangle") C.launAngleTerm C.launAngleDef
+launAngle = quant' (mkUid "launchangle")
+  (compoundPhrase (C.launch ^. term) (angle ^. term))
+  (foldlSent_ [D.toSent $ phraseNP (the angle), S "between the", phrase C.launcher
+    `S.and_` S "a straight line" `S.fromThe` D.toSent (phraseNP (C.launcher `toThe` C.target))])
   (autoStage lTheta) Real radian
 
 launAngleCon :: ConstrConcept

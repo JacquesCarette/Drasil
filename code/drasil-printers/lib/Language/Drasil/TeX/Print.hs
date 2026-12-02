@@ -8,7 +8,8 @@ import Data.List (intercalate, transpose)
 import Text.PrettyPrint (integer, text, (<+>))
 import qualified Text.PrettyPrint as TP
 import Numeric (showEFloat)
-import Data.String.Extras (checkValidStr, numList)
+import Data.List.Extras (containsNoneOf)
+import Data.String.Extras (numList)
 
 import qualified Language.Drasil.Document as L
 
@@ -276,7 +277,7 @@ spec a@(s :+: t) = s' <> t'
     s' = switch ctx $ spec s
     t' = switch ctx $ spec t
 spec (E ex) = toMath $ pExpr ex
-spec (S s)  = either error (pure . text . concatMap escapeChars) $ checkValidStr s invalid
+spec (S s)  = either error (pure . text . concatMap escapeChars) $ s `containsNoneOf` invalid
   where
     invalid = ['&', '#', '$', '%', '&', '~', '^', '\\', '{', '}']
     escapeChars '_' = "\\_"

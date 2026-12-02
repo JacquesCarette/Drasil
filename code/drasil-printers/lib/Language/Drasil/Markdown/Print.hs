@@ -12,7 +12,7 @@ import qualified Data.Text as T (Text, pack)
 import qualified Prettyprinter as PNew (Doc)
 import System.FilePath (takeFileName)
 import Text.PrettyPrint hiding (Str)
-import Data.String.Extras (checkValidStr)
+import Data.List.Extras (containsNoneOf)
 
 import Drasil.Data.Formats.CSV (DoubleQuotationPolicy(..), csvRenderOpts,
   mkCSV, renderCSV)
@@ -159,7 +159,7 @@ pSpec rm (Ref (Cite2 EmptyS) r a) = reflink     rm r (pSpec rm a)
 pSpec rm (Ref (Cite2 n)      r a) = reflinkInfo rm r (pSpec rm a) (pSpec rm n)
 pSpec rm (Ref External       r a) = reflinkURI  (text r) (pSpec rm a)
 pSpec rm (Quote q) = dquote $ pSpec rm q
-pSpec _ (S s)     = either error (text . concatMap escapeChars) $ checkValidStr s invalid
+pSpec _ (S s)     = either error (text . concatMap escapeChars) $ s `containsNoneOf` invalid
   where
     invalid = ['<', '>']
     escapeChars '&' = "\\&"

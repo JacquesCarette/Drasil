@@ -1,13 +1,5 @@
 -- | Functions for working with strings.
-module Data.String.Extras (checkValidStr, numList) where
-
--- | Uses an 'Either' type to check if a 'String' is valid -
--- 'Left' with error message if there is an invalid 'Char' in 'String', else 'Right' with 'String'.
-checkValidStr :: String -> String -> Either String String
-checkValidStr s [] = Right s
-checkValidStr s (x:xs)
-  | x `elem` s = Left $ "Invalid character: \'" <> [x] <> "\' in string \"" <> s <> ['\"']
-  | otherwise  = checkValidStr s xs
+module Data.String.Extras (numList) where
 
 -- | Parses a list of integers into a list of strings, collapsing runs of
 -- consecutive integers into ranges joined by the given separator

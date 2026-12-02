@@ -4,10 +4,11 @@ module Language.Drasil.Printing.Import.Sentence (spec) where
 import Control.Lens ((^.))
 import Data.Char (toUpper)
 import Data.Maybe (fromMaybe)
+import Data.List.Extras (containsNoneOf)
 
 import Drasil.Database (UIDRef, raw, findOrErr, unhideOrErr, IsChunk)
 import Language.Drasil (Sentence(..), NP, NounPhrase(..), (+:+), sParen,
-  atStartNP, atStartNP', titleizeNP, titleizeNP', foldNums, checkValidStr,
+  atStartNP, atStartNP', titleizeNP, titleizeNP', foldNums,
   SentenceStyle(..), TermCapitalization(..), RefInfo(..), NamedIdea(term),
   Idea(getA))
 import Language.Drasil.Development (toSent)
@@ -27,7 +28,7 @@ spec :: PrintingInformation -> Sentence -> P.Spec
 spec sm (EmptyS :+: b)          = spec sm b
 spec sm (a :+: EmptyS)          = spec sm a
 spec sm (a :+: b)               = spec sm a P.:+: spec sm b
-spec _  (S s)                   = either error P.S $ checkValidStr s invalidChars
+spec _  (S s)                   = either error P.S $ s `containsNoneOf` invalidChars
   where invalidChars = ['<', '>', '\"', '&', '$', '%', '&', '~', '^', '\\', '{', '}']
 spec _  (Sy s)                  = P.E $ pUnit s
 spec sm (NP np)                 = spec sm (toSent $ phraseNP np)

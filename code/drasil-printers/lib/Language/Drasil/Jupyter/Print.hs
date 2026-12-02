@@ -9,7 +9,7 @@ import Prelude hiding ((<>))
 import qualified Prelude as P ((<>))
 import Text.PrettyPrint hiding (Str)
 import Numeric (showEFloat)
-import Data.String.Extras (checkValidStr)
+import Data.List.Extras (containsNoneOf)
 
 import Drasil.Data.Formats.Jupyter (Notebook(..), Cell)
 
@@ -93,7 +93,7 @@ pSpec :: Spec -> Doc
 pSpec (E e)                    = dollar $ pMathExpr e
 pSpec (a :+: b)                = pSpec a <> pSpec b
 pSpec (S s)                    =
-  either error (text . concatMap escapeChars) $ checkValidStr s invalid
+  either error (text . concatMap escapeChars) $ s `containsNoneOf` invalid
   where
     invalid = ['<', '>']
     escapeChars '&' = "\\&"

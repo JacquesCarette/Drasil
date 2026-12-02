@@ -1,13 +1,13 @@
 -- | Functions for working with lists.
 module Data.List.Extras (
   replaceAll,
-  subsetOf, nubSort,
+  subsetOf, containsNoneOf, nubSort,
   weave,
   foldle, foldle1,
   toColumn, mkTable
 ) where
 
-import Data.List (sort)
+import Data.List (find, sort)
 
 import Data.Containers.ListUtils (nubOrd)
 
@@ -21,6 +21,15 @@ replaceAll _   _    it                    = it
 -- | Checks if the first set is a subset of the second.
 subsetOf :: Eq a => [a] -> [a] -> Bool
 xs `subsetOf` ys = all (`elem` ys) xs
+
+-- | Check that a list contains none of some given forbidden elements. Returns
+-- with 'Left' with an error message naming the first forbidden element (in the
+-- order of the second argument) that occurs in the list, else 'Right' with the
+-- list.
+containsNoneOf :: (Eq a, Show a) => [a] -> [a] -> Either String [a]
+xs `containsNoneOf` forbidden = case find (`elem` xs) forbidden of
+  Just x  -> Left $ "Invalid element " <> show x <> " in " <> show xs
+  Nothing -> Right xs
 
 -- | Sort a list, removing all duplicates
 nubSort :: Ord a => [a] -> [a]

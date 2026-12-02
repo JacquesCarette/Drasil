@@ -30,15 +30,17 @@ resolver: lts-24.51
 #   - wai
 packages:
 - .
-- ../drasil-data
+- ../drasil-data-formats
 - ../drasil-database
 - ../drasil-file-handling
 - ../drasil-gool
 - ../drasil-lang
 - ../drasil-makefile
 - ../drasil-metadata
+- ../drasil-natural-language
 - ../drasil-printers
 - ../drasil-system
+- ../drasil-testing-kit
 - ../drasil-theory
 - ../drasil-utils
 

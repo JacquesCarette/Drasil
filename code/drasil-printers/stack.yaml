@@ -30,13 +30,12 @@ resolver: lts-24.51
 #   - wai
 packages:
 - .
-- ../drasil-data
+- ../drasil-data-formats
 - ../drasil-database
+- ../drasil-file-handling
 - ../drasil-lang
-- ../drasil-makefile
-- ../drasil-metadata
-- ../drasil-system
-- ../drasil-theory
+- ../drasil-natural-language
+- ../drasil-testing-kit
 - ../drasil-utils
 
 # Dependency packages to be pulled from upstream that are not in the resolver.

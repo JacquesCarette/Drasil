@@ -4,17 +4,19 @@ packages:
 - .
 - ../../drasil-code
 - ../../drasil-data
+- ../../drasil-data-formats
 - ../../drasil-database
 - ../../drasil-srs
 - ../../drasil-file-handling
 - ../../drasil-gen
 - ../../drasil-gool
 - ../../drasil-lang
-- ../../drasil-lesson-plan
 - ../../drasil-makefile
 - ../../drasil-metadata
+- ../../drasil-natural-language
 - ../../drasil-printers
 - ../../drasil-system
+- ../../drasil-testing-kit
 - ../../drasil-theory
 - ../../drasil-utils
 

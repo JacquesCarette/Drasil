@@ -1,7 +1,7 @@
 -- | Defines the documents and multi-file projects that organize 'LayoutObj's.
 module Drasil.Document.Layout.Document (
   -- * Types
-  Document(..), Project(..), File(..),
+  Document(..), Project(..), File(..), ShowTableOfContents(..),
   -- * Type Aliases
   Author, Filename, RefMap,
   -- * Smart constructors
@@ -25,6 +25,12 @@ type Author   = Spec
 type Filename = String
 -- | A mapping of refs to the file that contains them.
 type RefMap   = Map String Filename
+-- | Determines whether or not the table of contents appears on the generated
+-- artifacts.
+--
+-- FIXME: This really belongs in an 'upper' document language (pending
+-- <https://github.com/JacquesCarette/Drasil/pull/5445>).
+data ShowTableOfContents = ToC | NoToC
 
 -- | Builds a 'Project', recording which of its files defines each label.
 mkProject :: Title -> Author -> [File] -> Project

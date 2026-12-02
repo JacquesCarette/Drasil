@@ -9,9 +9,10 @@ module Language.Drasil.Document.Sections (
 ) where
 
 import Control.Lens ((^.), makeLenses, view)
+import qualified Data.Set as Set
 
 import Drasil.Database (UID, HasUID(..), (+++.), mkUid, nsUid, HasChunkRefs(..))
-import qualified Data.Set as Set
+import Drasil.Document.Layout.Internal (ShowTableOfContents(..))
 
 import Language.Drasil.Document.ShortName (HasShortName(..), ShortName, shortname')
 import Language.Drasil.Document.Core (UnlabelledContent(UnlblC),
@@ -60,12 +61,6 @@ instance HasRefAddress Section where getRefAdd (Section _ _ _ lb) = RP (prepend 
 -- which hold the contents of the document.
 data Document = Document Title Author ShowTableOfContents [Section]
               | Notebook Title Author [Section]
-
--- Temporarily data type for 'notebook' document, might be extended or use 'Document' instead
---data Notebook = Notebook Title Author [Section]
-
--- | Determines whether or not the table of contents appears on the generated artifacts.
-data ShowTableOfContents = ToC | NoToC
 
 -- Medium hack for now. This function is unable to tell if the section
 -- is for a table of contents, as that doesn't appear until docLang.

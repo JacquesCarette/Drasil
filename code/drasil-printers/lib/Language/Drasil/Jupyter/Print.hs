@@ -9,9 +9,9 @@ import Prelude hiding ((<>))
 import qualified Prelude as P ((<>))
 import Text.PrettyPrint hiding (Str)
 import Numeric (showEFloat)
+import Data.String.Extras (checkValidStr)
 
 import Drasil.Data.Formats.Jupyter (Notebook(..), Cell)
-import Language.Drasil (checkValidStr)
 
 import Drasil.Printers.Common
 import Drasil.Document.Layout.Internal (ItemType(..), ListType(..), Spec(..),

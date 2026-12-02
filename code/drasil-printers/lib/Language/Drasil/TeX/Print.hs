@@ -8,8 +8,8 @@ import Data.List (intercalate, transpose)
 import Text.PrettyPrint (integer, text, (<+>))
 import qualified Text.PrettyPrint as TP
 import Numeric (showEFloat)
+import Data.String.Extras (checkValidStr, numList)
 
-import qualified Language.Drasil as L
 import qualified Language.Drasil.Document as L
 
 import Drasil.Printers.Common (brace, brak, dquote)
@@ -276,7 +276,7 @@ spec a@(s :+: t) = s' <> t'
     s' = switch ctx $ spec s
     t' = switch ctx $ spec t
 spec (E ex) = toMath $ pExpr ex
-spec (S s)  = either error (pure . text . concatMap escapeChars) $ L.checkValidStr s invalid
+spec (S s)  = either error (pure . text . concatMap escapeChars) $ checkValidStr s invalid
   where
     invalid = ['&', '#', '$', '%', '&', '~', '^', '\\', '{', '}']
     escapeChars '_' = "\\_"
@@ -508,7 +508,7 @@ rendPeople people = S $ intercalate " and " $ rendPersLFM <$> people
 -- | Renders page numbers for citations, merging consecutive pages into ranges
 -- (e.g., "1--3, 7, and 9").
 rendPages :: [Int] -> Spec
-rendPages = S . listWithAnd . L.numList "--"
+rendPages = S . listWithAnd . numList "--"
   where
     listWithAnd [x]    = x
     listWithAnd [x, y] = x <> " and " <> y

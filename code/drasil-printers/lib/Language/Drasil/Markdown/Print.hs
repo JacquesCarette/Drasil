@@ -12,8 +12,8 @@ import qualified Data.Text as T (Text, pack)
 import qualified Prettyprinter as PNew (Doc)
 import System.FilePath (takeFileName)
 import Text.PrettyPrint hiding (Str)
+import Data.String.Extras (checkValidStr)
 
-import Language.Drasil (checkValidStr)
 import Drasil.Data.Formats.CSV (DoubleQuotationPolicy(..), csvRenderOpts,
   mkCSV, renderCSV)
 import Drasil.FileHandling (FileLayout, file, directory, ps)

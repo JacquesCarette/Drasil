@@ -10,10 +10,10 @@ import Prelude hiding ((<>))
 import qualified Prelude as P ((<>))
 import Data.List (sortBy)
 import Text.PrettyPrint (Doc, text, (<>), hsep)
+import Data.String.Extras (numList)
 import Utils.Drasil (foldlList)
 
 import Drasil.Printers.Common
-import Language.Drasil (numList)
 import Language.Drasil.Config (StyleGuide(APA, MLA, Chicago), bibStyleH)
 import Drasil.Document.Layout.Internal (Spec(S, Ref), LinkType(External),
   CiteField(Year, Number, Volume, Title, Author,

@@ -1,9 +1,7 @@
 -- | Functions that create sentences from other data
 module Language.Drasil.Sentence.Generators (
-  fterms, getTandS,
-  -- this does not belong here...
-  checkValidStr
-  ) where
+  fterms, getTandS
+) where
 
 import Control.Lens ((^.))
 
@@ -21,11 +19,3 @@ fterms f a b = f (a ^. term) (b ^. term)
 -- | Used when you want to say a term followed by its symbol. ex. "...using the Force F in...".
 getTandS :: (Quantity a) => a -> Sentence
 getTandS a = phrase a +:+ ch a
-
--- | Uses an 'Either' type to check if a 'String' is valid -
--- 'Left' with error message if there is an invalid 'Char' in 'String', else 'Right' with 'String'.
-checkValidStr :: String -> String -> Either String String
-checkValidStr s [] = Right s
-checkValidStr s (x:xs)
-  | x `elem` s = Left $ "Invalid character: \'" <> [x] <> "\' in string \"" <> s <> ['\"']
-  | otherwise  = checkValidStr s xs

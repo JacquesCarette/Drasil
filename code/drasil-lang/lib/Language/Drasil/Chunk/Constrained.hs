@@ -4,14 +4,14 @@ module Language.Drasil.Chunk.Constrained (
   -- * Constrained Chunks
   -- ** From a Concept
   ConstrConcept(..),
-  cnstrw', constrained', constrainedNRV', constrainedWithRationale, cuc', cuc'', cucNoUnit') where
+  cnstrw', constrained', constrainedNRV', constrainedWithRationale, cuc', cuc'') where
 
 import Control.Lens ((^.), makeLenses, view)
 import qualified Data.Set as S (unions)
 
 import Drasil.Database (HasUID(..), HasChunkRefs(..), UID, mkUid)
 
-import Language.Drasil.Chunk.DefinedQuantity (DefinedQuantityDict, dqdWr, quant, quantAU, quantNoUnit)
+import Language.Drasil.Chunk.DefinedQuantity (DefinedQuantityDict, dqdWr, quant, quantAU)
 import Language.Drasil.Symbol (HasSymbol(..), Symbol)
 import Language.Drasil.Classes (NamedIdea(term), Idea(getA), Express(express),
   Definition(defn), Concept, Quantity,
@@ -85,13 +85,6 @@ cuc' :: String -> NP -> String -> Symbol -> UnitDefn
             -> Space -> [ConstraintE] -> Expr -> ConstrConcept
 cuc' nam trm desc sym un space cs rv =
   ConstrConcept u (quant u trm (S desc) sym space un) cs $ Just $ reasonableValue rv Nothing
-  where u = mkUid nam
-
--- | Similar to cuc', but does not include a unit.
-cucNoUnit' :: String -> NP -> String -> Symbol
-            -> Space -> [ConstraintE] -> Expr -> ConstrConcept
-cucNoUnit' nam trm desc sym space cs rv =
-  ConstrConcept u (quantNoUnit u trm (S desc) sym space) cs $ Just $ reasonableValue rv Nothing
   where u = mkUid nam
 
 -- | Similar to 'cuc'', but 'Symbol' is dependent on 'Stage'.

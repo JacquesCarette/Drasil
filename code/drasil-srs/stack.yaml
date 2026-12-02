@@ -34,6 +34,7 @@ packages:
 - ../drasil-file-handling
 - ../drasil-metadata
 - ../drasil-database
+- ../drasil-document-layout
 - ../drasil-lang
 - ../drasil-makefile
 - ../drasil-natural-language

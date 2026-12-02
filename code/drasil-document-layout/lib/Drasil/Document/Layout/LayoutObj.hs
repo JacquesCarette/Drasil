@@ -1,4 +1,4 @@
--- | Defines types similar to content types in "Language.Drasil" but better suited for printing.
+-- | A document layout language focused on rendering lists of "renderable layout objects."
 module Drasil.Document.Layout.LayoutObj (
   -- * Types
   LayoutObj(..), ListType(..), ItemType(..),

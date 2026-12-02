@@ -1,0 +1,31 @@
+spec-version: 0.36.0
+name:         drasil-document-layout
+version:      0.0.1
+author:       "Dan Szymczak, Steven Palmer, Jacques Carette, Spencer Smith"
+maintainer:   "Jacques Carette"
+synopsis:     A framework for code and document generation for scientific software - Document Layout SubPackage
+github:       JacquesCarette/Drasil
+homepage:     https://jacquescarette.github.io/Drasil/
+description:  Please see the README on GitHub at <https://github.com/JacquesCarette/Drasil#readme>
+
+language: GHC2024
+default-extensions:
+- StrictData
+
+extra-source-files: []
+
+dependencies:
+- base >= 4.7 && < 5
+- containers
+
+ghc-options:
+- -Wall
+- -Wredundant-constraints
+- -Wmissing-export-lists
+- -Wunused-packages
+
+library:
+  source-dirs: lib
+  exposed-modules:
+  - Drasil.Document.Layout
+  - Drasil.Document.Layout.Internal

@@ -9,6 +9,7 @@ packages:
 - drasil-data
 - drasil-data-formats
 - drasil-database
+- drasil-document-layout
 - drasil-srs
 - drasil-example/bss
 - drasil-example/dblpend

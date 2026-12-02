@@ -6,6 +6,7 @@ packages:
 - ../../drasil-data
 - ../../drasil-data-formats
 - ../../drasil-database
+- ../../drasil-document-layout
 - ../../drasil-srs
 - ../../drasil-file-handling
 - ../../drasil-gen

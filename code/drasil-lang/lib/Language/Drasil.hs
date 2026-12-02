@@ -126,7 +126,7 @@ module Language.Drasil (
   , Sentence(..), SentenceStyle(..), TermCapitalization(..), RefInfo(..), (+:+), (+:+.), (+:), (!.), capSent
   , ch, eS, eS', sC, sDash, sParen
   -- Language.Drasil.Sentence.Generators
-  , fterms, getTandS, checkValidStr
+  , fterms, getTandS
   -- Language.Drasil.NounPhrase
   , NounPhrase(..), NP, pn, pn', pn'', pn''', pnIrr, cn, cn', cn'', cn''', cnIP
   , cnIrr, cnIES, cnICES, cnIS, cnUM, nounPhrase, nounPhrase'
@@ -149,7 +149,7 @@ module Language.Drasil (
   -- ** Folding functions
   -- *** Sentence-related
   , foldlEnumList, foldlList, foldlSent
-  , foldlSent_,foldlSentCol, foldOpts, foldNums, numList
+  , foldlSent_,foldlSentCol, foldOpts, foldNums
 
   -- * Symbols, Stages, Spaces
   -- | Used for rendering mathematical symbols in Drasil.
@@ -226,7 +226,7 @@ import Language.Drasil.Space (Space(..), RealInterval(..), Inclusive(..),
 import Language.Drasil.Sentence (Sentence(..), SentenceStyle(..), TermCapitalization(..), RefInfo(..), (+:+),
   (+:+.), (+:), (!.), capSent, ch, eS, eS', sC, sDash, sParen)
 import Language.Drasil.Sentence.Fold
-import Language.Drasil.Sentence.Generators (fterms, getTandS, checkValidStr)
+import Language.Drasil.Sentence.Generators (fterms, getTandS)
 import Language.Drasil.Symbol.Helpers (eqSymb, codeSymb, hasStageSymbol,
   autoStage, hat, prime, staged, sub, subStr, sup, unicodeConv, upperLeft, vec,
   label, variable, sortBySymbol, sortBySymbolTuple)

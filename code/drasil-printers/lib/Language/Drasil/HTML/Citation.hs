@@ -7,9 +7,9 @@ module Language.Drasil.HTML.Citation (
 import Data.Text (Text)
 import qualified Data.Text as T (pack, show)
 import Data.List (sortBy)
+import Data.String.Extras (numList)
 import Utils.Drasil (foldlList)
 
-import Language.Drasil (numList)
 import Language.Drasil.Config (StyleGuide(..), bibStyleH)
 import Drasil.Data.Formats.HTML (HTMLBody(..), DItem(..), bold_, emphasis_,
   rawText, rawText', id_, class_)

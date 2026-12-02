@@ -9,6 +9,7 @@ module Language.Drasil.Code.Imperative.Modules (
 
 import Prelude hiding (print)
 import Data.List (intersperse, partition)
+import Data.List.Extras (weave)
 import Data.Map ((!), elems, member)
 import qualified Data.Map as Map (lookup, filter)
 import Data.Maybe (maybeToList, catMaybes)
@@ -16,7 +17,6 @@ import Control.Monad (liftM2, zipWithM)
 import Control.Monad.State (get, gets, modify)
 import Control.Lens ((^.))
 import Text.PrettyPrint.HughesPJ (render, parens)
-import Data.Deriving.Internal (interleave)
 
 import Drasil.FileHandling (FileLayout)
 import Drasil.Database (HasUID(..))
@@ -538,7 +538,7 @@ chooseConstr cb cs = do
   -- Generate bodies based on constraint behavior
   bods <- mapM (chooseCB cb) cs
   let bodies = concat $ zipWith (zipWith (\cond bod -> ifNoElse [((?!) cond, bod)])) conds bods
-  pure $ interleave varDecs bodies
+  pure $ weave varDecs bodies
   where chooseCB Warning = constrWarn
         chooseCB Exception = constrExc
 
@@ -1771,7 +1771,7 @@ chooseConstrProc cb cs = do
   conds <- mapM (\(q,cns) -> mapM (convExprProc . renderC q) cns) cs
   bods <- mapM (chooseCB cb) cs
   let bodies = concat $ zipWith (zipWith (\cond bod -> ifNoElse [((?!) cond, bod)])) conds bods
-  pure $ interleave varDecs bodies
+  pure $ weave varDecs bodies
   where chooseCB Warning = constrWarnProc
         chooseCB Exception = constrExcProc
 

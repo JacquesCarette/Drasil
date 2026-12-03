@@ -1,5 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
-module Drasil.Document.Printers.HTML.Render(
+module Drasil.Document.Printers.HTML.Render (
   genHTML, HTMLGenOptions(..), defaultHTMLGO
 ) where
 

@@ -7,7 +7,7 @@ module Language.Drasil.Chunk.Code (
 import Control.Lens ((^.), view)
 
 import Language.Drasil
-import Language.Drasil.Printers (oneLineCodeSymbolDoc)
+import Drasil.Document.Printers (oneLineCodeSymbolDoc)
 
 import Drasil.Code.CodeVar (CodeChunk(..), CodeFuncChunk, CodeIdea(..),
   CodeVarChunk(..), VarOrFunc(..), ccf, ccv, qc)

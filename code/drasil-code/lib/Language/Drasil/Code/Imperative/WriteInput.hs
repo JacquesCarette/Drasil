@@ -10,8 +10,9 @@ import Text.PrettyPrint.HughesPJ (Doc, (<+>), char, empty, hcat, parens, space,
 import Drasil.Code.CodeVar (ccv, qc)
 import Drasil.FileHandling.Legacy (blank)
 import Language.Drasil hiding (space)
-import Language.Drasil.Printers (PrintingInformation, oneLineSentenceDoc,
-  oneLineExprDoc, oneLineUnitDoc)
+import Language.Drasil.Printers (PrintingInformation)
+import Drasil.Document.Printers (oneLineSentenceDoc, oneLineExprDoc,
+  oneLineUnitDoc)
 
 import Language.Drasil.Code.DataDesc (DataDesc, Data(..), Delim,
   LinePattern(..), getDataInputs, isJunk)

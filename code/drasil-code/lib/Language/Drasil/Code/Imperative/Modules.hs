@@ -22,8 +22,8 @@ import Drasil.FileHandling (FileLayout)
 import Drasil.Database (HasUID(..))
 import Language.Drasil (Constraint(..), RealInterval(..), HasSpace(typ),
   Space(..))
-import Language.Drasil.Printers (oneLineCodeSymbolDoc, PrintingInformation,
-  oneLineCodeExprDoc)
+import Language.Drasil.Printers (PrintingInformation)
+import Drasil.Document.Printers (oneLineCodeSymbolDoc, oneLineCodeExprDoc)
 import Drasil.GOOL (VS, CS, FS, MS, CSStateVar, OOProg, BodySym(..),
   bodyStatements, oneLiner, BlockSym(..), AttachmentSym(..), TypeSym(..),
   ValueSym, VariableSym(..), ScopeSym(..), Literal(..), OOTypeSym, OOVariableSym,

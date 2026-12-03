@@ -25,7 +25,7 @@ import Language.Drasil.Choices (ImplementationType(..), Structure(..),
   InternalConcept(..))
 import Language.Drasil.CodeSpec (HasAbstractICOProgram (..))
 import Language.Drasil.Mod (Description)
-import Language.Drasil.Printers (oneLineSentenceDoc)
+import Drasil.Document.Printers (oneLineSentenceDoc)
 
 -- | Returns a module description based on a list of descriptions of what is
 -- contained in the module.

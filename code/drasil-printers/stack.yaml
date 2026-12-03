@@ -32,6 +32,7 @@ packages:
 - .
 - ../drasil-data-formats
 - ../drasil-database
+- ../drasil-document-layout
 - ../drasil-file-handling
 - ../drasil-lang
 - ../drasil-natural-language

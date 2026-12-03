@@ -38,6 +38,7 @@ library:
   - pretty
   - split
   - drasil-database
+  - drasil-document-layout
   - drasil-lang
   - drasil-makefile
   - drasil-printers

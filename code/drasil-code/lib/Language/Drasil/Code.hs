@@ -19,7 +19,8 @@ module Language.Drasil.Code (
   module Language.Drasil.Chunk.NamedArgument,
   module Language.Drasil.Data.ODEInfo,
   module Language.Drasil.Data.ODELibPckg,
-  module Language.Drasil.Code.CodeQuantityDicts
+  module Language.Drasil.Code.CodeQuantityDicts,
+  module Drasil.Code.Printers.Plain
 ) where
 
 import Prelude hiding (break, print, return, log, exp)
@@ -84,3 +85,4 @@ import Language.Drasil.Data.ODEInfo (ODEInfo(..), odeInfo, odeInfo', ODEOptions(
 import Language.Drasil.Data.ODELibPckg (ODELibPckg(..), mkODELib,
   mkODELibNoPath)
 import Language.Drasil.Code.CodeQuantityDicts (codeDQDs)
+import Drasil.Code.Printers.Plain (oneLineCodeSymbolDoc)

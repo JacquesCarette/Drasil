@@ -41,4 +41,5 @@ library:
   source-dirs: lib
   exposed-modules:
   - Drasil.Document.Printers
+  - Drasil.Document.Printers.Common
   - Language.Drasil.Printers

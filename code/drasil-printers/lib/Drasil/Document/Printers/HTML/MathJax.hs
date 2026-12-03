@@ -1,5 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
-module Language.Drasil.HTML.MathJax (
+module Drasil.Document.Printers.HTML.MathJax (
   mathJax3Url, mathJaxScript,
   inlineEqn, blockEqn
 ) where

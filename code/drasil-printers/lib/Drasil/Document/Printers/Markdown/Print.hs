@@ -1,7 +1,7 @@
 {-# LANGUAGE OverloadedStrings, QuasiQuotes #-}
 
 -- | Defines main Markdown printer functions.
-module Language.Drasil.Markdown.Print (genMDBook) where
+module Drasil.Document.Printers.Markdown.Print (genMDBook) where
 
 import Prelude hiding (print, (<>))
 import qualified Prelude as P ((<>))
@@ -17,23 +17,23 @@ import Data.List.Extras (containsNoneOf)
 import Drasil.Data.Formats.CSV (DoubleQuotationPolicy(..), csvRenderOpts,
   mkCSV, renderCSV)
 import Drasil.FileHandling (FileLayout, file, directory, ps)
-
-import Drasil.Printers.Common
 import Drasil.Document.Layout.Internal (ItemType(..), ListType(..), Spec(..),
   Expr(..), Label, Spacing(Thin), Fonts(..), OverSymb(Hat), Fence(Abs),
   Ops(..), LinkType(..), Special(Circle), BibRef, Project(Project),
   LayoutObj(..), Filename, RefMap, File(File))
-import Language.Drasil.Printing.Helpers (pipe, bslash, unders,
+
+import Drasil.Printers.Common
+import Drasil.Document.Printers.Helpers (pipe, bslash, unders,
   hat, hyph, dot, ($^$), vsep)
-import Language.Drasil.Markdown.Citation (BibFormatter(..), renderCite)
-import Language.Drasil.Markdown.Helpers (heading, image, li, reflink,
+import Drasil.Document.Printers.Markdown.Citation (BibFormatter(..), renderCite)
+import Drasil.Document.Printers.Markdown.Helpers (heading, image, li, reflink,
   reflinkURI, reflinkInfo, caption, bold, ul, docLength, divTag, centeredDiv,
   em, h, h', centeredDivId)
-import Language.Drasil.TeX.Helpers (commandD, command2D, mkEnv)
-import qualified Language.Drasil.TeX.Print as TeX (pExpr, fence, OpenClose(..),
+import Drasil.Document.Printers.TeX.Helpers (commandD, command2D, mkEnv)
+import qualified Drasil.Document.Printers.TeX.Print as TeX (pExpr, fence, OpenClose(..),
   pMatrix, cases)
-import Language.Drasil.TeX.Print (printMath)
-import Language.Drasil.TeX.Monad (D, toText, hpunctuate)
+import Drasil.Document.Printers.TeX.Print (printMath)
+import Drasil.Document.Printers.TeX.Monad (D, toText, hpunctuate)
 
 -----------------------------------------------------------------
 ------------------------- mdBook SRS ----------------------------

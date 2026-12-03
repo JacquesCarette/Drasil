@@ -1,5 +1,5 @@
 -- | Defines main LaTeX printer functions. For more information on each of the helper functions, please view the [source files](https://jacquescarette.github.io/Drasil/docs/full/drasil-printers-0.1.10.0/src/Language.Drasil.TeX.Print.html).
-module Language.Drasil.TeX.Print (genTeX, pExpr, spec, fence,
+module Drasil.Document.Printers.TeX.Print (genTeX, pExpr, spec, fence,
   OpenClose(..), pMatrix, cases, printMath) where
 
 import Prelude hiding (print)
@@ -11,8 +11,6 @@ import Numeric (showEFloat)
 import Data.List.Extras (containsNoneOf)
 import Data.String.Extras (numList)
 
-import Drasil.Printers.Common (brace, brak, dquote)
-import Language.Drasil.Config (colAwidth, colBwidth, bibStyleT, bibFname)
 import Drasil.Document.Layout.Internal (Spec (Tooltip), ItemType(Nested, Flat),
   ListType(Ordered, Unordered, Desc, Definitions, Simple),
   Spec(Quote, EmptyS, Ref, S, Sp, E, (:+:)),
@@ -26,17 +24,20 @@ import Drasil.Document.Layout.Internal (Spec (Tooltip), ItemType(Nested, Flat),
   Author, Address), Citation(Cite), BibRef, CitationKind(..), Month(..),
   People, Person(rendPersLFM), MaxWidthPercent,
   Document(Document), LayoutObj(..), ShowTableOfContents(..))
-import Language.Drasil.Printing.Helpers
-import Language.Drasil.TeX.Helpers (author, bold, caption, center, centering,
+
+import Drasil.Printers.Common (brace, brak, dquote)
+import Drasil.Document.Printers.Config (colAwidth, colBwidth, bibStyleT, bibFname)
+import Drasil.Document.Printers.Helpers
+import Drasil.Document.Printers.TeX.Helpers (author, bold, caption, center, centering,
   cite, command, command0, commandD, command2D, description, description', document,
   empty, enumerate, externalref, figure, includegraphics, item, item',
   itemize, label, maketitle, maketoc, mathbb, mkEnv, mkEnvArgBr, mkEnvArgSq,
   mkMinipage, newline, newpage, quote, sec, snref,
   symbDescription, texSym, title, toEqn)
-import Language.Drasil.TeX.Monad (D, MathContext(Curr, Math, Text), (%%), ($+$),
+import Drasil.Document.Printers.TeX.Monad (D, MathContext(Curr, Math, Text), (%%), ($+$),
   hpunctuate, lub, runPrint, special, switch, toMath, toText, unPL, vcat,
   vpunctuate)
-import Language.Drasil.TeX.Preamble (genPreamble)
+import Drasil.Document.Printers.TeX.Preamble (genPreamble)
 
 -- | Generates a LaTeX document.
 genTeX :: Document -> ShowTableOfContents -> TP.Doc

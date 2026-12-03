@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Language.Drasil.HTML.Spec (
+module Drasil.Document.Printers.HTML.Spec (
   printSpec, specToHTML
 ) where
 
@@ -11,9 +11,10 @@ import Drasil.Document.Layout.Internal (Special(..))
 import qualified Drasil.Document.Layout.Internal as AST
 import Drasil.Data.Formats.HTML (attr, bold_, emphasis_, rawText',
   subscript_, superscript_, HTMLBody(..), span_)
-import Language.Drasil.HTML.MathJax (inlineEqn)
-import qualified Language.Drasil.TeX.Print as TeX (pExpr, printMath)
+
 import Drasil.Printers.Common
+import Drasil.Document.Printers.HTML.MathJax (inlineEqn)
+import qualified Drasil.Document.Printers.TeX.Print as TeX (pExpr, printMath)
 
 -- | Transforms the Sentences ('Spec's) into Text
 printSpec :: AST.Spec -> Text

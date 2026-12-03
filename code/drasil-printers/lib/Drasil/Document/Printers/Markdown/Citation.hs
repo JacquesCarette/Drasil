@@ -1,5 +1,5 @@
 -- | Defines citation rendering functions for Markdown (and Jupyter).
-module Language.Drasil.Markdown.Citation (
+module Drasil.Document.Printers.Markdown.Citation (
   -- * Types
   BibFormatter(..),
   -- * Citation Renderer
@@ -13,14 +13,15 @@ import Text.PrettyPrint (Doc, text, (<>), hsep)
 import Data.String.Extras (numList)
 import Utils.Drasil (foldlList)
 
-import Drasil.Printers.Common
-import Language.Drasil.Config (StyleGuide(APA, MLA, Chicago), bibStyleH)
 import Drasil.Document.Layout.Internal (Spec(S, Ref), LinkType(External),
   CiteField(Year, Number, Volume, Title, Author,
   Editor, Pages, Type, Month, Organization, Institution, Chapter, HowPublished, School, Note,
   Journal, BookTitle, Publisher, Series, Address, Edition), HP(URL, Verb),
   Citation(Cite), CitationKind(..), People, Person(..))
-import Language.Drasil.Printing.Helpers (comm, dot, sufxer, sufxPrint)
+
+import Drasil.Printers.Common
+import Drasil.Document.Printers.Config (StyleGuide(APA, MLA, Chicago), bibStyleH)
+import Drasil.Document.Printers.Helpers (comm, dot, sufxer, sufxPrint)
 
 -- | Data type that carries functions that vary for bib printing
 data BibFormatter = BibFormatter {

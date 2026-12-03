@@ -1,5 +1,5 @@
 -- | Defines helper functions for creating Markdown files.
-module Language.Drasil.Markdown.Helpers (
+module Drasil.Document.Printers.Markdown.Helpers (
   bold, em, li, ul, divTag, centeredDiv, centeredDivId,
   reflink, reflinkInfo, reflinkURI, image, caption, heading, h, h',
   docLength
@@ -12,8 +12,9 @@ import Data.Map (lookup)
 import System.FilePath (takeFileName)
 import Text.PrettyPrint (Doc, text, empty, (<>), (<+>), hcat, nest)
 
-import Language.Drasil.Printing.Helpers (ast, ($^$), vsep)
+import Drasil.Document.Printers.Helpers (ast, ($^$), vsep)
 import Drasil.Document.Layout.Internal (RefMap)
+
 import Drasil.Printers.Common
 
 -- | HTML attribute selector.

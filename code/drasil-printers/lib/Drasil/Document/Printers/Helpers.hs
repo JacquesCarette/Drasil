@@ -1,5 +1,5 @@
 -- | General helper functions for printing Drasil documents.
-module Language.Drasil.Printing.Helpers (
+module Drasil.Document.Printers.Helpers (
   -- * Separation
   ($^$), vsep,
   -- * Text Rendering

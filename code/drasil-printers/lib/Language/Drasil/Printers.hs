@@ -1,6 +1,8 @@
 module Language.Drasil.Printers (
   -- * Document
     makeDocument, makeProject
+  -- * Printing Information and Options
+  , PrintingInformation, piSys, Notation(..)
   -- * HTML
   -- ** Printer
   , HTMLGenOptions(..), defaultHTMLGO, genHTML
@@ -18,18 +20,17 @@ module Language.Drasil.Printers (
   , CellLayout(..), genJupyter
   -- * Markdown
   , genMDBook
-  -- * Printing Information and Options
-  , PrintingInformation, piSys, Notation(..)
 ) where
 
-import Language.Drasil.HTML.CSS (genericCSS)
-import Language.Drasil.HTML.Render (HTMLGenOptions (..), defaultHTMLGO,
+import Drasil.Document.Printers.HTML.CSS (genericCSS)
+import Drasil.Document.Printers.HTML.Render (HTMLGenOptions (..), defaultHTMLGO,
   genHTML)
-import Language.Drasil.Jupyter.Print (CellLayout(..), genJupyter)
-import Language.Drasil.Markdown.Print (genMDBook)
-import Language.Drasil.Plain.Print (SingleLine(..), oneLineCodeSymbolDoc,
+import Drasil.Document.Printers.Jupyter.Print (CellLayout(..), genJupyter)
+import Drasil.Document.Printers.Markdown.Print (genMDBook)
+import Drasil.Document.Printers.Plain.Print (SingleLine(..), oneLineCodeSymbolDoc,
   oneLineSentenceDoc, oneLineExprDoc, oneLineCodeExprDoc, oneLineUnitDoc)
-import Language.Drasil.TeX.Print (genTeX)
+import Drasil.Document.Printers.TeX.Print (genTeX)
+
 import Language.Drasil.Printing.Import.Document (makeDocument, makeProject)
 import Language.Drasil.Printing.PrintingInformation (PrintingInformation,
   Notation(..), piSys)

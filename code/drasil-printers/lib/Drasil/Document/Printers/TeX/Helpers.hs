@@ -1,5 +1,5 @@
 -- | Defines helper functions used in printing LaTeX documents.
-module Language.Drasil.TeX.Helpers (
+module Drasil.Document.Printers.TeX.Helpers (
   -- * Formatting
   quote, lbrace, rbrace,
   -- * Commands
@@ -29,9 +29,9 @@ import qualified Text.PrettyPrint as TP
 import Drasil.Document.Layout.Internal (MaxWidthPercent)
 
 import Drasil.Printers.Common hiding (quote)
-import Language.Drasil.Config (numberedSections)
-import qualified Language.Drasil.Printing.Helpers as H
-import Language.Drasil.TeX.Monad (PrintLaTeX(PL), D, MathContext(Math), ($+$))
+import Drasil.Document.Printers.Config (numberedSections)
+import qualified Drasil.Document.Printers.Helpers as H
+import Drasil.Document.Printers.TeX.Monad (PrintLaTeX(PL), D, MathContext(Math), ($+$))
 
 -- | Text-rendering helper for wrapping strings with brackets/braces.
 brak' :: String -> Doc

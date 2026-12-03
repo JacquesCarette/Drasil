@@ -8,10 +8,9 @@ import Data.Bifunctor (bimap, second)
 
 import Language.Drasil (foldlSent_)
 import Language.Drasil.Document
-import Drasil.Code.CodeExpr.Development (expr)
 
 import Language.Drasil.Printing.Import.Citation (layCite)
-import Language.Drasil.Printing.Import.CodeExpr (codeExpr)
+import Language.Drasil.Printing.Import.Expr (expr)
 import Language.Drasil.Printing.Import.ModelExpr (modelExpr)
 import Language.Drasil.Printing.Import.Sentence (spec)
 import Drasil.Document.Layout (mkProject)
@@ -127,7 +126,8 @@ layUnlabelled sm (Defini pairs)  = T.Definition (layPairs pairs) (P.S "nolabel7"
   where layPairs = fmap (second (fmap temp))
         temp  y   = layUnlabelled sm (y ^. accessContents)
 layUnlabelled  _ (Bib bib)              = T.Bib $ layCite <$> bib
-layUnlabelled sm (CodeBlock c)     = T.CodeBlock (P.E (codeExpr sm (expr c)))
+-- FIXME: `CodeBlock` should accept rendered `Doc`s rather than raw `Expr`s.
+layUnlabelled sm (CodeBlock c)     = T.CodeBlock (P.E (expr c sm))
 
 -- | Translates lists to be printable.
 makeL :: PrintingInformation -> ListType -> P.ListType

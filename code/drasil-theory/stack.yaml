@@ -33,6 +33,7 @@ packages:
 - ../drasil-database
 - ../drasil-lang
 - ../drasil-metadata
+- ../drasil-natural-language
 - ../drasil-utils
 
 # Dependency packages to be pulled from upstream that are not in the resolver.

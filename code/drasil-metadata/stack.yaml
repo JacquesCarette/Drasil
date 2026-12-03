@@ -30,6 +30,7 @@ packages:
 - .
 - ../drasil-database/
 - ../drasil-lang/
+- ../drasil-natural-language/
 - ../drasil-utils/
 
 extra-deps: 

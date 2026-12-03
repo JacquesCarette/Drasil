@@ -4,6 +4,7 @@ packages:
 - .
 - ../../drasil-code
 - ../../drasil-data
+- ../../drasil-data-formats
 - ../../drasil-database
 - ../../drasil-srs
 - ../../drasil-file-handling
@@ -12,10 +13,13 @@ packages:
 - ../../drasil-lang
 - ../../drasil-makefile
 - ../../drasil-metadata
+- ../../drasil-natural-language
 - ../../drasil-printers
 - ../../drasil-system
+- ../../drasil-testing-kit
 - ../../drasil-theory
 - ../../drasil-utils
+- ../swhs
 
 extra-deps:
 - unicode-names-3.2.0.0@sha256:fef7241d93170e26265e84553090253a5e8ee207645d47cf271816f5834d07d2,470

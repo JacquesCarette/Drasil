@@ -1,7 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | Defines .json printers to generate jupyter notebooks.
-module Language.Drasil.Jupyter.Print (
+module Drasil.Document.Printers.Jupyter.Print (
   CellLayout(..), genJupyter
 ) where
 
@@ -13,15 +13,15 @@ import Data.List.Extras (containsNoneOf)
 
 import Drasil.Data.Formats.Jupyter (Notebook(..), Cell)
 
-import Drasil.Printers.Common
+import Drasil.Document.Printers.Common
 import Drasil.Document.Layout.Internal (ItemType(..), ListType(..), Spec(..),
   Expr(..), Label, Fonts(Bold), OverSymb(Hat), Fence(..), Ops(..), LinkType(..),
   Special(Circle), BibRef, Document(Document), LayoutObj(..), MaxWidthPercent)
-import Language.Drasil.Printing.Helpers (unders, hat)
-import qualified Language.Drasil.TeX.Print as TeX (spec, pExpr, printMath)
-import Language.Drasil.Markdown.Citation (BibFormatter(..), renderCite)
 
-import Language.Drasil.Jupyter.Helpers (notebookMetadata, h, stripnewLine,
+import qualified Drasil.Document.Printers.TeX.Print as TeX (spec, pExpr, printMath)
+import Drasil.Document.Printers.Markdown.Citation (BibFormatter(..), renderCite)
+
+import Drasil.Document.Printers.Jupyter.Helpers (notebookMetadata, h, stripnewLine,
  tr, td, th, bold, em, image, li, pa, ba, table, refwrap, refID, reflink,
  reflinkInfo, reflinkURI, mkDiv, markdownCell, codeCell)
 

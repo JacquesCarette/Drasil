@@ -23,6 +23,7 @@ import Drasil.LessonPlan.Core (LessonPlan)
 import Drasil.LessonPlan.Document (LsnDesc, LsnChapter(..))
 import Drasil.LessonPlan.ExtractBib (extractBib)
 import Language.Drasil.Printers
+import Drasil.Document.Printers (CellLayout(CellPerObject), genJupyter)
 
 -- | Single-file-generating Jupyter notebook rendering options.
 data JupyterGenOptions = JupyterGenOptions {

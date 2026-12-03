@@ -46,7 +46,7 @@ import Language.Drasil.Literal.Development
 import Language.Drasil.Mod (Func(..), FuncData(..), FuncDef(..), FuncStmt(..),
   Mod(..), Name, Description, StateVariable(..), fstdecl)
 import qualified Language.Drasil.Mod as M (Class(..))
-import Language.Drasil.Printers (oneLineCodeSymbolDoc)
+import Drasil.Document.Printers (oneLineCodeSymbolDoc)
 
 import Drasil.GOOL (Label, CSStateVar, NamedArgs, Initializers, OOProg, CS, FS,
   MS, VS, AttachmentSym(..), bodyStatements, BlockSym(..), TypeSym(..),

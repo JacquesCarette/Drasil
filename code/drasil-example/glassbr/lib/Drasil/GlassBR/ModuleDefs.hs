@@ -15,7 +15,7 @@ import Language.Drasil.Code (($:=), Func, FuncStmt(..), Mod,
   asVC, funcDef, fDecDef, ffor, funcData, quantvar,
   multiLine, packmod, repeated, singleLine)
 import qualified Drasil.GlassBR.Unitals as U (interpY, interpZ)
-import Language.Drasil.Printers (oneLineCodeSymbolDoc)
+import Drasil.Document.Printers (oneLineCodeSymbolDoc)
 
 allMods :: [Mod]
 allMods = [readTableMod, interpMod]

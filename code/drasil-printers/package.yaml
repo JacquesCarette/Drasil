@@ -40,4 +40,5 @@ ghc-options:
 library:
   source-dirs: lib
   exposed-modules:
+  - Drasil.Document.Printers
   - Language.Drasil.Printers

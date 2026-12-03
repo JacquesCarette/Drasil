@@ -1,6 +1,6 @@
 {-# Language FlexibleInstances #-}
 -- | Printing Monad. Starts with a specific data type (reader monad) and extends from there.
-module Language.Drasil.TeX.Monad (
+module Drasil.Document.Printers.TeX.Monad (
   -- * Types
   MathContext(..), PrintLaTeX(..), D, Latex(..),
   -- * Functions
@@ -13,7 +13,7 @@ import qualified Text.PrettyPrint as TP
 
 import Drasil.Document.Layout.Internal (Special(..))
 
-import Drasil.Printers.Common
+import Drasil.Document.Printers.Common
 
 -----------------------------------------------------------------------------
 -- * Printing Monad

@@ -1,14 +1,15 @@
 -- | Defines types and functions to help generate common LaTeX preamble.
-module Language.Drasil.TeX.Preamble (genPreamble) where
+module Drasil.Document.Printers.TeX.Preamble (genPreamble) where
 
 import Data.List (nub)
 import Text.PrettyPrint.HughesPJ (text)
 
-import Drasil.Printers.Common (dollar, brak)
-import Language.Drasil.Config (hyperSettings, fontSize, bibFname)
 import Drasil.Document.Layout.Internal (LayoutObj(..))
-import Language.Drasil.TeX.Monad (D, vcat, (%%), nest)
-import Language.Drasil.TeX.Helpers (docclass, command, command1o, command2, command3,
+
+import Drasil.Document.Printers.Common (dollar, brak)
+import Drasil.Document.Printers.Config (hyperSettings, fontSize, bibFname)
+import Drasil.Document.Printers.TeX.Monad (D, vcat, (%%), nest)
+import Drasil.Document.Printers.TeX.Helpers (docclass, command, command1o, command2, command3,
   usepackage, lbrace, rbrace)
 
 -- FIXME: this really shouldn't be in code, it should be data!

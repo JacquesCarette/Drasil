@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Language.Drasil.HTML.Citation (
+module Drasil.Document.Printers.HTML.Citation (
   printBib
 ) where
 
@@ -10,15 +10,14 @@ import Data.List (sortBy)
 import Data.String.Extras (numList)
 import Utils.Drasil (foldlList)
 
-import Language.Drasil.Config (StyleGuide(..), bibStyleH)
 import Drasil.Data.Formats.HTML (HTMLBody(..), DItem(..), bold_, emphasis_,
   rawText, rawText', id_, class_)
-
-import Drasil.Printers.Common (paren)
-import Language.Drasil.HTML.Spec (specToHTML, printSpec)
 import Drasil.Document.Layout.Internal (Spec(S), CiteField(..), HP(..),
   Citation(..), BibRef, CitationKind(..), People, Person(..))
-import Language.Drasil.Printing.Helpers (sufxer, sufxPrint)
+
+import Drasil.Document.Printers.Common (paren, sufxer, sufxPrint)
+import Drasil.Document.Printers.Config (StyleGuide(..), bibStyleH)
+import Drasil.Document.Printers.HTML.Spec (specToHTML, printSpec)
 
 -- | Internal: Wrap an HTMLBody with text on both sides.
 wrapBodyWText :: Text -> Text -> HTMLBody -> [HTMLBody]

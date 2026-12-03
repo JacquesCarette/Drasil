@@ -17,8 +17,8 @@ import Drasil.FileHandling (file, ps)
 import Drasil.System (HasProjectName (..), HasSystemMeta (..), SystemMeta, ToFiles (..))
 import Language.Drasil (Stage (Equational))
 import Language.Drasil.Document (Document)
-import Language.Drasil.Printers (defaultHTMLGO, Notation (Engineering),
-  genHTML, genericCSS, piSys, makeDocument)
+import Language.Drasil.Printers (Notation (Engineering), piSys, makeDocument)
+import Drasil.Document.Printers (defaultHTMLGO, genHTML, genericCSS)
 
 data DrasilWebsite = DW
   { _sm :: SystemMeta,

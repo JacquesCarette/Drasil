@@ -1,6 +1,6 @@
 -- | Global configuration for output.
 -- This should be deprecated in the future as Recipes evolve.
-module Language.Drasil.Config(
+module Drasil.Document.Printers.Config (
   -- * Printer Configurations
   numberedSections,hyperSettings,fontSize,bibFname,
   -- * Bibliography

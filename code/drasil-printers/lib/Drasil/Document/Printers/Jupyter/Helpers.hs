@@ -1,5 +1,5 @@
 -- | Defines helper functions for creating jupyter notebooks.
-module Language.Drasil.Jupyter.Helpers (
+module Drasil.Document.Printers.Jupyter.Helpers (
   -- * Jupyter-related
   markdownCell, codeCell, notebookMetadata,
   -- * HTML Tag Wrappers
@@ -18,8 +18,7 @@ import Data.List.Split (splitOn)
 import Drasil.Data.Formats.Jupyter (Cell(..), NotebookMetadata, defaultPython39Metadata)
 import Drasil.Document.Layout.Internal (MaxWidthPercent)
 
-import Drasil.Printers.Common hiding (wrap)
-import Language.Drasil.Printing.Helpers (bslash)
+import Drasil.Document.Printers.Common hiding (wrap)
 
 data Variation = Class | Id
 

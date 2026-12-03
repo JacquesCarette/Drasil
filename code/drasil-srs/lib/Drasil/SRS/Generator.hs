@@ -10,9 +10,10 @@ import Control.Lens ((^.))
 import Drasil.FileHandling (FileLayout, directory, file, ps)
 import Language.Drasil (Stage(Equational))
 import Language.Drasil.Document (Document(..), checkToC)
-import Language.Drasil.Printers (genericCSS, genHTML, genTeX,
-  genMDBook, Notation(Engineering), piSys, PrintingInformation,
-  genJupyter, CellLayout(SingleCell), makeDocument, makeProject, defaultHTMLGO)
+import Language.Drasil.Printers (Notation(Engineering), piSys,
+  PrintingInformation, makeDocument, makeProject)
+import Drasil.Document.Printers (genericCSS, genHTML, genTeX, genMDBook,
+  genJupyter, CellLayout(SingleCell), defaultHTMLGO)
 import Drasil.Makefile ((+:+), makeS, mkCheckedCommand, mkCommand,
   mkFreeVar, mkFile, mkRule, mkMakefile, printMakefile)
 import Drasil.Metadata (watermark)

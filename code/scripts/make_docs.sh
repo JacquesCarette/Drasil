@@ -23,7 +23,7 @@ mkdir -p "$FULL_DOCS_FOLDER"
 # noisy for readers.
 TARGETS=("projectile")
 for dir in drasil-*; do
-  if [ -d "$dir" ] && [ "$dir" != "drasil-website" ] && [ "$dir" != "drasil-example" ]; then
+  if [ -f "$dir/package.yaml" ] && [ "$dir" != "drasil-website" ] && [ "$dir" != "drasil-example" ]; then
     TARGETS+=("$(basename "$dir")")
   fi
 done

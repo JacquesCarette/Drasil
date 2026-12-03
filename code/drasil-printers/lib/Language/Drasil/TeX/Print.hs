@@ -11,8 +11,6 @@ import Numeric (showEFloat)
 import Data.List.Extras (containsNoneOf)
 import Data.String.Extras (numList)
 
-import qualified Language.Drasil.Document as L
-
 import Drasil.Printers.Common (brace, brak, dquote)
 import Language.Drasil.Config (colAwidth, colBwidth, bibStyleT, bibFname)
 import Drasil.Document.Layout.Internal (Spec (Tooltip), ItemType(Nested, Flat),
@@ -27,7 +25,7 @@ import Drasil.Document.Layout.Internal (Spec (Tooltip), ItemType(Nested, Flat),
   Month, Number, Note, Journal, Editor, Chapter, Institution, Edition, BookTitle,
   Author, Address), Citation(Cite), BibRef, CitationKind(..), Month(..),
   People, Person(rendPersLFM), MaxWidthPercent,
-  Document(Document), LayoutObj(..))
+  Document(Document), LayoutObj(..), ShowTableOfContents(..))
 import Language.Drasil.Printing.Helpers
 import Language.Drasil.TeX.Helpers (author, bold, caption, center, centering,
   cite, command, command0, commandD, command2D, description, description', document,
@@ -41,17 +39,17 @@ import Language.Drasil.TeX.Monad (D, MathContext(Curr, Math, Text), (%%), ($+$),
 import Language.Drasil.TeX.Preamble (genPreamble)
 
 -- | Generates a LaTeX document.
-genTeX :: Document -> L.ShowTableOfContents -> TP.Doc
+genTeX :: Document -> ShowTableOfContents -> TP.Doc
 genTeX doc toC = runPrint (buildStd toC doc) Text
 
 -- | Helper to build the document.
-buildStd :: L.ShowTableOfContents -> Document -> D
+buildStd :: ShowTableOfContents -> Document -> D
 buildStd toC (Document t a c) =
   genPreamble c %%
   title (spec t) %%
   author (spec a) %%
   case toC of
-    L.ToC -> document (maketitle %% maketoc %% newpage %% print c) -- includes ToC generation
+    ToC -> document (maketitle %% maketoc %% newpage %% print c) -- includes ToC generation
     _ -> document (maketitle %% newpage %% print c) -- omits ToC generation
 
 -- clean until here; lo needs its sub-functions fixed first though

@@ -33,6 +33,7 @@ packages:
 - ../drasil-lang
 - ../drasil-utils
 - ../drasil-database
+- ../drasil-document-layout
 - ../drasil-metadata
 - ../drasil-natural-language
 - ../drasil-theory

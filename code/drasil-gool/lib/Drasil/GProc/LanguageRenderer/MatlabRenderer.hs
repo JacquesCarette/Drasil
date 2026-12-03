@@ -24,7 +24,7 @@ import Drasil.GProc.InterfaceProc (ProcProg, ProgramSym(..),
 
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  UnaryOpSym(..), BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
+  BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
   InternalVarElim(variableBind), RenderValue(..), ValueElim(..),
   InternalListFunc(..), RenderFunction(..), FunctionElim(functionType),
   InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
@@ -174,23 +174,6 @@ instance RenderType MatlabCode TypeData where
     let mt = intercalate ", " $ fmap getTypeString typs
     typeFromData Void mt (text mt)
 
-instance UnaryOpSym MatlabCode where
-  notOp = unOpPrec "~"
-  negateOp = G.negateOp
-  sqrtOp = unOpPrec R.sqrt
-  absOp = unOpPrec R.abs
-  logOp = unOpPrec R.log10
-  lnOp = unOpPrec R.log
-  expOp = unOpPrec R.exp
-  sinOp = unOpPrec R.sin
-  cosOp = unOpPrec R.cos
-  tanOp = unOpPrec R.tan
-  asinOp = unOpPrec R.asin
-  acosOp = unOpPrec R.acos
-  atanOp = unOpPrec R.atan
-  floorOp = unOpPrec R.floor
-  ceilOp = unOpPrec R.ceil
-
 instance BinaryOpSym MatlabCode where
   equalOp = G.equalOp
   notEqualOp = compEqualPrec "~="
@@ -270,32 +253,32 @@ instance CommandLineArgs MatlabCode Value where
   argExists = CP.argExists
 
 instance NumericExpression MatlabCode Value where
-  (#~) = unExpr' negateOp
-  (#/^) = unExpr sqrtOp
-  (#|) = unExpr absOp
+  (#~) = unExpr' G.negateOp
+  (#/^) = unExpr $ unOpPrec R.sqrt
+  (#|) = unExpr $ unOpPrec R.abs
   (#+) = binExpr plusOp
   (#-) = binExpr minusOp
   (#*) = binExpr multOp
   (#/) = binExpr divideOp
   (#%) = binExpr' moduloOp
   (#^) = binExpr powerOp
-  log = unExpr logOp
-  ln = unExpr lnOp
-  exp = unExpr expOp
-  sin = unExpr sinOp
-  cos = unExpr cosOp
-  tan = unExpr tanOp
+  log = unExpr $ unOpPrec R.log10
+  ln = unExpr $ unOpPrec R.log
+  exp = unExpr $ unOpPrec R.exp
+  sin = unExpr $ unOpPrec R.sin
+  cos = unExpr $ unOpPrec R.cos
+  tan = unExpr $ unOpPrec R.tan
   csc = G.csc
   sec = G.sec
   cot = G.cot
-  arcsin = unExpr asinOp
-  arccos = unExpr acosOp
-  arctan = unExpr atanOp
-  floor = unExpr floorOp
-  ceil = unExpr ceilOp
+  arcsin = unExpr $ unOpPrec R.asin
+  arccos = unExpr $ unOpPrec R.acos
+  arctan = unExpr $ unOpPrec R.atan
+  floor = unExpr $ unOpPrec R.floor
+  ceil = unExpr $ unOpPrec R.ceil
 
 instance BooleanExpression MatlabCode Value where
-  (?!) = typeUnExpr notOp bool
+  (?!) = typeUnExpr (unOpPrec "~") bool
   (?&&) = typeBinExpr andOp bool
   (?||) = typeBinExpr orOp bool
 

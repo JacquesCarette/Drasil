@@ -29,7 +29,7 @@ import Drasil.GOOL.InterfaceGOOL (OOProg, Class, StateVar, ProgramSym(..),
   ObserverPattern(..), StrategyPattern(..), OOMethodSym(..))
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  UnaryOpSym(..), BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
+  BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
   InternalVarElim(variableBind), RenderValue(..), ValueElim(valuePrec, valueInt),
   InternalListFunc(..), RenderFunction(..), FunctionElim(functionType),
   InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
@@ -210,23 +210,6 @@ instance OOTypeSym PythonCode TypeData where
 instance RenderType PythonCode TypeData where
   multiType _ = typeFromData Void "" empty
 
-instance UnaryOpSym PythonCode where
-  notOp = pyNotOp
-  negateOp = G.negateOp
-  sqrtOp = pySqrtOp
-  absOp = pyAbsOp
-  logOp = pyLogOp
-  lnOp = pyLnOp
-  expOp = pyExpOp
-  sinOp = pySinOp
-  cosOp = pyCosOp
-  tanOp = pyTanOp
-  asinOp = pyAsinOp
-  acosOp = pyAcosOp
-  atanOp = pyAtanOp
-  floorOp = pyFloorOp
-  ceilOp = pyCeilOp
-
 instance BinaryOpSym PythonCode where
   equalOp = G.equalOp
   notEqualOp = G.notEqualOp
@@ -319,9 +302,9 @@ instance CommandLineArgs PythonCode Value where
   argExists = CP.argExists
 
 instance NumericExpression PythonCode Value where
-  (#~) = unExpr' negateOp
-  (#/^) = unExpr sqrtOp
-  (#|) = unExpr absOp
+  (#~) = unExpr' G.negateOp
+  (#/^) = unExpr pySqrtOp
+  (#|) = unExpr pyAbsOp
   (#+) = binExpr plusOp
   (#-) = binExpr minusOp
   (#*) = binExpr multOp
@@ -335,23 +318,23 @@ instance NumericExpression PythonCode Value where
   (#%) = binExpr moduloOp
   (#^) = binExpr powerOp
 
-  log = unExpr logOp
-  ln = unExpr lnOp
-  exp = unExpr expOp
-  sin = unExpr sinOp
-  cos = unExpr cosOp
-  tan = unExpr tanOp
+  log = unExpr pyLogOp
+  ln = unExpr pyLnOp
+  exp = unExpr pyExpOp
+  sin = unExpr pySinOp
+  cos = unExpr pyCosOp
+  tan = unExpr pyTanOp
   csc = G.csc
   sec = G.sec
   cot = G.cot
-  arcsin = unExpr asinOp
-  arccos = unExpr acosOp
-  arctan = unExpr atanOp
-  floor = unExpr floorOp
-  ceil = unExpr ceilOp
+  arcsin = unExpr pyAsinOp
+  arccos = unExpr pyAcosOp
+  arctan = unExpr pyAtanOp
+  floor = unExpr pyFloorOp
+  ceil = unExpr pyCeilOp
 
 instance BooleanExpression PythonCode Value where
-  (?!) = typeUnExpr notOp bool
+  (?!) = typeUnExpr pyNotOp bool
   (?&&) = typeBinExpr andOp bool
   (?||) = typeBinExpr orOp bool
 

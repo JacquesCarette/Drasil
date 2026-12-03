@@ -2,8 +2,8 @@
 {-# LANGUAGE FunctionalDependencies #-}
 module Drasil.Shared.RendererClassesCommon (
   CommonRenderSym, ImportSym(..), import', RenderBody(..), BodyElim(..),
-  RenderBlock(..), BlockElim(..), RenderType(..), VSUnOp, UnaryOpSym(..),
-  VSBinOp, BinaryOpSym(..), OpElim(..), RenderVariable(..), InternalVarElim(..),
+  RenderBlock(..), BlockElim(..), RenderType(..), VSUnOp, VSBinOp,
+  BinaryOpSym(..), OpElim(..), RenderVariable(..), InternalVarElim(..),
   InternalBinderElim(..), RenderValue(..), ValueElim(..), InternalListFunc(..),
   RenderFunction(..), FunctionElim(..), InternalAssignStmt(..),
   InternalIOStmt(..), InternalControlStmt(..), RenderStatement(..),
@@ -44,7 +44,7 @@ class (BodySym r bod block, BlockSym r block stmt,
   InternalControlStmt r stmt val, RenderStatement r stmt, StatementElim r stmt,
   RenderType r typ, RenderValue r var val typ, ValueElim r val,
   RenderVariable r var typ, InternalVarElim r var, InternalBinderElim r binder,
-  ImportSym r, UnaryOpSym r, BinaryOpSym r, BlockCommentSym r stmt,
+  ImportSym r, BinaryOpSym r, BlockCommentSym r stmt,
   ValueExpression r var val binder typ, TypeSym r typ, MethodTypeSym r typ,
   RenderMethod r mthd stmt, MethodElim r mthd, ParameterSym r param var,
   ScopeElim r scope
@@ -77,23 +77,6 @@ class RenderType r typ | r -> typ where
   multiType :: [VS (r typ)] -> VS (r typ)
 
 type VSUnOp a = VS (a OpData)
-
-class UnaryOpSym r where
-  notOp    :: VSUnOp r
-  negateOp :: VSUnOp r
-  sqrtOp   :: VSUnOp r
-  absOp    :: VSUnOp r
-  logOp    :: VSUnOp r
-  lnOp     :: VSUnOp r
-  expOp    :: VSUnOp r
-  sinOp    :: VSUnOp r
-  cosOp    :: VSUnOp r
-  tanOp    :: VSUnOp r
-  asinOp   :: VSUnOp r
-  acosOp   :: VSUnOp r
-  atanOp   :: VSUnOp r
-  floorOp  :: VSUnOp r
-  ceilOp   :: VSUnOp r
 
 type VSBinOp a = VS (a OpData)
 

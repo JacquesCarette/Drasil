@@ -30,7 +30,7 @@ import Drasil.GOOL.InterfaceGOOL (OOProg, Class, StateVar, ProgramSym(..),
   StrategyPattern(..), OOMethodSym(..), attachmentTag)
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  UnaryOpSym(..), BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
+  BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
   InternalVarElim(variableBind), RenderValue(..), ValueElim(valuePrec, valueInt),
   InternalListFunc(..), RenderFunction(..), FunctionElim(functionType),
   InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
@@ -220,23 +220,6 @@ instance OOTypeSym CSharpCode TypeData where
 instance RenderType CSharpCode TypeData where
   multiType _ = error $ C.multiTypeError csName
 
-instance UnaryOpSym CSharpCode where
-  notOp = C.notOp
-  negateOp = G.negateOp
-  sqrtOp = csUnaryMath "Sqrt"
-  absOp = csUnaryMath "Abs"
-  logOp = csUnaryMath "Log10"
-  lnOp = csUnaryMath "Log"
-  expOp = csUnaryMath "Exp"
-  sinOp = csUnaryMath "Sin"
-  cosOp = csUnaryMath "Cos"
-  tanOp = csUnaryMath "Tan"
-  asinOp = csUnaryMath "Asin"
-  acosOp = csUnaryMath "Acos"
-  atanOp = csUnaryMath "Atan"
-  floorOp = csUnaryMath "Floor"
-  ceilOp = csUnaryMath "Ceiling"
-
 instance BinaryOpSym CSharpCode where
   equalOp = G.equalOp
   notEqualOp = G.notEqualOp
@@ -325,9 +308,9 @@ instance CommandLineArgs CSharpCode Value where
   argExists i = listSize argsList ?> litInt (fromIntegral i)
 
 instance NumericExpression CSharpCode Value where
-  (#~) = unExpr' negateOp
-  (#/^) = unExprNumDbl sqrtOp
-  (#|) = unExpr absOp
+  (#~) = unExpr' G.negateOp
+  (#/^) = unExprNumDbl $ csUnaryMath "Sqrt"
+  (#|) = unExpr $ csUnaryMath "Abs"
   (#+) = binExpr plusOp
   (#-) = binExpr minusOp
   (#*) = binExpr multOp
@@ -335,23 +318,23 @@ instance NumericExpression CSharpCode Value where
   (#%) = binExpr moduloOp
   (#^) = binExprNumDbl' powerOp
 
-  log = unExprNumDbl logOp
-  ln = unExprNumDbl lnOp
-  exp = unExprNumDbl expOp
-  sin = unExprNumDbl sinOp
-  cos = unExprNumDbl cosOp
-  tan = unExprNumDbl tanOp
+  log = unExprNumDbl $ csUnaryMath "Log10"
+  ln = unExprNumDbl $ csUnaryMath "Log"
+  exp = unExprNumDbl $ csUnaryMath "Exp"
+  sin = unExprNumDbl $ csUnaryMath "Sin"
+  cos = unExprNumDbl $ csUnaryMath "Cos"
+  tan = unExprNumDbl $ csUnaryMath "Tan"
   csc = G.csc
   sec = G.sec
   cot = G.cot
-  arcsin = unExprNumDbl asinOp
-  arccos = unExprNumDbl acosOp
-  arctan = unExprNumDbl atanOp
-  floor = unExpr floorOp
-  ceil = unExpr ceilOp
+  arcsin = unExprNumDbl $ csUnaryMath "Asin"
+  arccos = unExprNumDbl $ csUnaryMath "Acos"
+  arctan = unExprNumDbl $ csUnaryMath "Atan"
+  floor = unExpr $ csUnaryMath "Floor"
+  ceil = unExpr $ csUnaryMath "Ceiling"
 
 instance BooleanExpression CSharpCode Value where
-  (?!) = typeUnExpr notOp bool
+  (?!) = typeUnExpr C.notOp bool
   (?&&) = typeBinExpr andOp bool
   (?||) = typeBinExpr orOp bool
 

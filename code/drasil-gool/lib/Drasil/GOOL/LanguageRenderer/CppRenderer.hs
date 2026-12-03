@@ -30,7 +30,7 @@ import Drasil.GOOL.InterfaceGOOL (CSStateVar, OOProg, Class, ProgramSym(..),
 import Drasil.GOOL.Renderers (renderType, renderParam, renderConstDecDef,)
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  UnaryOpSym(..), BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
+  BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
   InternalVarElim(variableBind), InternalBinderElim(..), RenderValue(..),
   ValueElim(valuePrec, valueInt), InternalListFunc(..), RenderFunction(..),
   FunctionElim(functionType), InternalAssignStmt(..), InternalIOStmt(..),
@@ -908,23 +908,6 @@ instance OOTypeSym CppSrcCode TypeData where
 instance RenderType CppSrcCode TypeData where
   multiType _ = error $ C.multiTypeError cppName
 
-instance UnaryOpSym CppSrcCode where
-  notOp = C.notOp
-  negateOp = G.negateOp
-  sqrtOp = cppSqrtOp
-  absOp = cppAbsOp
-  logOp = cppLogOp
-  lnOp = cppLnOp
-  expOp = cppExpOp
-  sinOp = cppSinOp
-  cosOp = cppCosOp
-  tanOp = cppTanOp
-  asinOp = cppAsinOp
-  acosOp = cppAcosOp
-  atanOp = cppAtanOp
-  floorOp = cppFloorOp
-  ceilOp = cppCeilOp
-
 instance BinaryOpSym CppSrcCode where
   equalOp = G.equalOp
   notEqualOp = G.notEqualOp
@@ -1039,9 +1022,9 @@ instance CommandLineArgs CppSrcCode Value where
   argExists i = listSize argsList ?> litInt (fromIntegral $ i+1)
 
 instance NumericExpression CppSrcCode Value where
-  (#~) = unExpr' negateOp
-  (#/^) = unExpr sqrtOp
-  (#|) = unExpr absOp
+  (#~) = unExpr' G.negateOp
+  (#/^) = unExpr cppSqrtOp
+  (#|) = unExpr cppAbsOp
   (#+) = binExpr plusOp
   (#-) = binExpr minusOp
   (#*) = binExpr multOp
@@ -1049,23 +1032,23 @@ instance NumericExpression CppSrcCode Value where
   (#%) = binExpr moduloOp
   (#^) = binExpr' powerOp
 
-  log = unExpr logOp
-  ln = unExpr lnOp
-  exp = unExpr expOp
-  sin = unExpr sinOp
-  cos = unExpr cosOp
-  tan = unExpr tanOp
+  log = unExpr cppLogOp
+  ln = unExpr cppLnOp
+  exp = unExpr cppExpOp
+  sin = unExpr cppSinOp
+  cos = unExpr cppCosOp
+  tan = unExpr cppTanOp
   csc = G.csc
   sec = G.sec
   cot = G.cot
-  arcsin = unExpr asinOp
-  arccos = unExpr acosOp
-  arctan = unExpr atanOp
-  floor = unExpr floorOp
-  ceil = unExpr ceilOp
+  arcsin = unExpr cppAsinOp
+  arccos = unExpr cppAcosOp
+  arctan = unExpr cppAtanOp
+  floor = unExpr cppFloorOp
+  ceil = unExpr cppCeilOp
 
 instance BooleanExpression CppSrcCode Value where
-  (?!) = typeUnExpr notOp bool
+  (?!) = typeUnExpr C.notOp bool
   (?&&) = typeBinExpr andOp bool
   (?||) = typeBinExpr orOp bool
 
@@ -1687,23 +1670,6 @@ instance OOTypeSym CppHdrCode TypeData where
 
 instance RenderType CppHdrCode TypeData where
   multiType _ = error $ C.multiTypeError cppName
-
-instance UnaryOpSym CppHdrCode where
-  notOp = mkOp 0 empty
-  negateOp = mkOp 0 empty
-  sqrtOp = mkOp 0 empty
-  absOp = mkOp 0 empty
-  logOp = mkOp 0 empty
-  lnOp = mkOp 0 empty
-  expOp = mkOp 0 empty
-  sinOp = mkOp 0 empty
-  cosOp = mkOp 0 empty
-  tanOp = mkOp 0 empty
-  asinOp = mkOp 0 empty
-  acosOp = mkOp 0 empty
-  atanOp = mkOp 0 empty
-  floorOp = mkOp 0 empty
-  ceilOp = mkOp 0 empty
 
 instance BinaryOpSym CppHdrCode where
   equalOp = mkOp 0 empty

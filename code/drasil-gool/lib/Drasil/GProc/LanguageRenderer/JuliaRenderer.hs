@@ -26,7 +26,7 @@ import Drasil.GProc.InterfaceProc (ProcProg, ProgramSym(..), FileSym(..),
 
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  UnaryOpSym(..), BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
+  BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
   InternalVarElim(variableBind), RenderValue(..), ValueElim(..),
   InternalListFunc(..), RenderFunction(..), FunctionElim(functionType),
   InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
@@ -196,23 +196,6 @@ instance RenderType JuliaCode TypeData where
     let mt = jlTuple $ getTypeString <$> typs
     typeFromData Void mt (text mt)
 
-instance UnaryOpSym JuliaCode where
-  notOp = C.notOp
-  negateOp = G.negateOp
-  sqrtOp = jlUnaryMath R.sqrt
-  absOp = jlUnaryMath R.abs
-  logOp = jlUnaryMath R.log10
-  lnOp = jlUnaryMath R.log
-  expOp = jlUnaryMath R.exp
-  sinOp = jlUnaryMath R.sin
-  cosOp = jlUnaryMath R.cos
-  tanOp = jlUnaryMath R.tan
-  asinOp = jlUnaryMath R.asin
-  acosOp = jlUnaryMath R.acos
-  atanOp = jlUnaryMath R.atan
-  floorOp = jlUnaryMath R.floor
-  ceilOp = jlUnaryMath R.ceil
-
 instance BinaryOpSym JuliaCode where
   equalOp = G.equalOp
   notEqualOp = G.notEqualOp
@@ -292,9 +275,9 @@ instance CommandLineArgs JuliaCode Value where
   argExists = CP.argExists
 
 instance NumericExpression JuliaCode Value where
-  (#~) = unExpr' negateOp
-  (#/^) = unExpr sqrtOp
-  (#|) = unExpr absOp
+  (#~) = unExpr' G.negateOp
+  (#/^) = unExpr $ jlUnaryMath R.sqrt
+  (#|) = unExpr $ jlUnaryMath R.abs
   (#+) = binExpr plusOp
   (#-) = binExpr minusOp
   (#*) = binExpr multOp
@@ -308,23 +291,23 @@ instance NumericExpression JuliaCode Value where
   (#%) = binExpr moduloOp
   (#^) = binExpr powerOp
 
-  log = unExpr logOp
-  ln = unExpr lnOp
-  exp = unExpr expOp
-  sin = unExpr sinOp
-  cos = unExpr cosOp
-  tan = unExpr tanOp
+  log = unExpr $ jlUnaryMath R.log10
+  ln = unExpr $ jlUnaryMath R.log
+  exp = unExpr $ jlUnaryMath R.exp
+  sin = unExpr $ jlUnaryMath R.sin
+  cos = unExpr $ jlUnaryMath R.cos
+  tan = unExpr $ jlUnaryMath R.tan
   csc = G.csc
   sec = G.sec
   cot = G.cot
-  arcsin = unExpr asinOp
-  arccos = unExpr acosOp
-  arctan = unExpr atanOp
-  floor = unExpr floorOp
-  ceil = unExpr ceilOp
+  arcsin = unExpr $ jlUnaryMath R.asin
+  arccos = unExpr $ jlUnaryMath R.acos
+  arctan = unExpr $ jlUnaryMath R.atan
+  floor = unExpr $ jlUnaryMath R.floor
+  ceil = unExpr $ jlUnaryMath R.ceil
 
 instance BooleanExpression JuliaCode Value where
-  (?!) = typeUnExpr notOp bool
+  (?!) = typeUnExpr C.notOp bool
   (?&&) = typeBinExpr andOp bool
   (?||) = typeBinExpr orOp bool
 

@@ -32,7 +32,7 @@ import Drasil.GOOL.InterfaceGOOL (OOProg, Class, StateVar, ProgramSym(..),
   OOMethodSym(..), Initializers, convTypeOO)
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  UnaryOpSym(..), BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
+  BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
   InternalVarElim(variableBind), RenderValue(..), ValueElim(valuePrec, valueInt),
   InternalListFunc(..), RenderFunction(..), FunctionElim(functionType),
   InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
@@ -227,23 +227,6 @@ instance RenderType SwiftCode TypeData where
     let mt = tuple $ getTypeString <$> typs
     typeFromData Void mt (text mt)
 
-instance UnaryOpSym SwiftCode where
-  notOp = C.notOp
-  negateOp = G.negateOp
-  sqrtOp = swiftUnaryMath R.sqrt
-  absOp = swiftUnaryMath R.abs
-  logOp = swiftUnaryMath R.log10
-  lnOp = swiftUnaryMath R.log
-  expOp = swiftUnaryMath R.exp
-  sinOp = swiftUnaryMath R.sin
-  cosOp = swiftUnaryMath R.cos
-  tanOp = swiftUnaryMath R.tan
-  asinOp = swiftUnaryMath R.asin
-  acosOp = swiftUnaryMath R.acos
-  atanOp = swiftUnaryMath R.atan
-  floorOp = swiftUnaryMath R.floor
-  ceilOp = swiftUnaryMath R.ceil
-
 instance BinaryOpSym SwiftCode where
   equalOp = G.equalOp
   notEqualOp = G.notEqualOp
@@ -332,9 +315,9 @@ instance CommandLineArgs SwiftCode Value where
   argExists i = listSize argsList ?> litInt (fromIntegral i)
 
 instance NumericExpression SwiftCode Value where
-  (#~) = unExpr' negateOp
-  (#/^) = unExpr sqrtOp
-  (#|) = unExpr absOp
+  (#~) = unExpr' G.negateOp
+  (#/^) = unExpr $ swiftUnaryMath R.sqrt
+  (#|) = unExpr $ swiftUnaryMath R.abs
   (#+) = swiftNumBinExpr (binExpr plusOp)
   (#-) = swiftNumBinExpr (binExpr minusOp)
   (#*) = swiftNumBinExpr (binExpr multOp)
@@ -349,23 +332,23 @@ instance NumericExpression SwiftCode Value where
     swiftPower (getCodeType $ valueType v1) (getCodeType $ valueType v2) (pure v1)
       (pure v2)
 
-  log = unExpr logOp
-  ln = unExpr lnOp
-  exp = unExpr expOp
-  sin = unExpr sinOp
-  cos = unExpr cosOp
-  tan = unExpr tanOp
+  log = unExpr $ swiftUnaryMath R.log10
+  ln = unExpr $ swiftUnaryMath R.log
+  exp = unExpr $ swiftUnaryMath R.exp
+  sin = unExpr $ swiftUnaryMath R.sin
+  cos = unExpr $ swiftUnaryMath R.cos
+  tan = unExpr $ swiftUnaryMath R.tan
   csc = G.csc
   sec = G.sec
   cot = G.cot
-  arcsin = unExpr asinOp
-  arccos = unExpr acosOp
-  arctan = unExpr atanOp
-  floor = unExpr floorOp
-  ceil = unExpr ceilOp
+  arcsin = unExpr $ swiftUnaryMath R.asin
+  arccos = unExpr $ swiftUnaryMath R.acos
+  arctan = unExpr $ swiftUnaryMath R.atan
+  floor = unExpr $ swiftUnaryMath R.floor
+  ceil = unExpr $ swiftUnaryMath R.ceil
 
 instance BooleanExpression SwiftCode Value where
-  (?!) = typeUnExpr notOp bool
+  (?!) = typeUnExpr C.notOp bool
   (?&&) = typeBinExpr andOp bool
   (?||) = typeBinExpr orOp bool
 

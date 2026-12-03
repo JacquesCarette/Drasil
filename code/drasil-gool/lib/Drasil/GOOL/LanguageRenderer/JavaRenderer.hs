@@ -30,7 +30,7 @@ import Drasil.GOOL.InterfaceGOOL (Class, StateVar, CSStateVar, OOProg,
   OOMethodSym(..), attachmentTag)
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  UnaryOpSym(..), BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
+  BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
   InternalVarElim(variableBind), RenderValue(..), ValueElim(valuePrec, valueInt),
   InternalListFunc(..), RenderFunction(..), FunctionElim(functionType),
   InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
@@ -217,23 +217,6 @@ instance OOTypeSym JavaCode TypeData where
 instance RenderType JavaCode TypeData where
   multiType _ = error $ C.multiTypeError jName
 
-instance UnaryOpSym JavaCode where
-  notOp = C.notOp
-  negateOp = G.negateOp
-  sqrtOp = jUnaryMath R.sqrt
-  absOp = jUnaryMath R.abs
-  logOp = jUnaryMath R.log10
-  lnOp = jUnaryMath R.log
-  expOp = jUnaryMath R.exp
-  sinOp = jUnaryMath R.sin
-  cosOp = jUnaryMath R.cos
-  tanOp = jUnaryMath R.tan
-  asinOp = jUnaryMath R.asin
-  acosOp = jUnaryMath R.acos
-  atanOp = jUnaryMath R.atan
-  floorOp = jUnaryMath R.floor
-  ceilOp = jUnaryMath R.ceil
-
 instance BinaryOpSym JavaCode where
   equalOp = G.equalOp
   notEqualOp = G.notEqualOp
@@ -326,9 +309,9 @@ instance CommandLineArgs JavaCode Value where
   argExists i = listSize argsList ?> litInt (fromIntegral i)
 
 instance NumericExpression JavaCode Value where
-  (#~) = unExpr' negateOp
-  (#/^) = unExprNumDbl sqrtOp
-  (#|) = unExpr absOp
+  (#~) = unExpr' G.negateOp
+  (#/^) = unExprNumDbl $ jUnaryMath R.sqrt
+  (#|) = unExpr $ jUnaryMath R.abs
   (#+) = binExpr plusOp
   (#-) = binExpr minusOp
   (#*) = binExpr multOp
@@ -336,23 +319,23 @@ instance NumericExpression JavaCode Value where
   (#%) = binExpr moduloOp
   (#^) = binExprNumDbl' powerOp
 
-  log = unExprNumDbl logOp
-  ln = unExprNumDbl lnOp
-  exp = unExprNumDbl expOp
-  sin = unExprNumDbl sinOp
-  cos = unExprNumDbl cosOp
-  tan = unExprNumDbl tanOp
+  log = unExprNumDbl $ jUnaryMath R.log10
+  ln = unExprNumDbl $ jUnaryMath R.log
+  exp = unExprNumDbl $ jUnaryMath R.exp
+  sin = unExprNumDbl $ jUnaryMath R.sin
+  cos = unExprNumDbl $ jUnaryMath R.cos
+  tan = unExprNumDbl $ jUnaryMath R.tan
   csc = G.csc
   sec = G.sec
   cot = G.cot
-  arcsin = unExprNumDbl asinOp
-  arccos = unExprNumDbl acosOp
-  arctan = unExprNumDbl atanOp
-  floor = unExpr floorOp
-  ceil = unExpr ceilOp
+  arcsin = unExprNumDbl $ jUnaryMath R.asin
+  arccos = unExprNumDbl $ jUnaryMath R.acos
+  arctan = unExprNumDbl $ jUnaryMath R.atan
+  floor = unExpr $ jUnaryMath R.floor
+  ceil = unExpr $ jUnaryMath R.ceil
 
 instance BooleanExpression JavaCode Value where
-  (?!) = typeUnExpr notOp bool
+  (?!) = typeUnExpr C.notOp bool
   (?&&) = typeBinExpr andOp bool
   (?||) = typeBinExpr orOp bool
 

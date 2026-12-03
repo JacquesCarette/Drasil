@@ -27,6 +27,9 @@ cradle:
     - path: "drasil-document-layout/lib"
       component: "drasil-document-layout:lib"
 
+    - path: "drasil-document-printers/lib"
+      component: "drasil-document-printers:lib"
+
     - path: "drasil-example/bss/lib"
       component: "bss:lib"
 
@@ -140,9 +143,6 @@ cradle:
 
     - path: "drasil-natural-language/lib"
       component: "drasil-natural-language:lib"
-
-    - path: "drasil-printers/lib"
-      component: "drasil-printers:lib"
 
     - path: "drasil-srs/lib"
       component: "drasil-srs:lib"

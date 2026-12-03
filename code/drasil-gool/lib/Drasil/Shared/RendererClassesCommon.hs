@@ -3,13 +3,13 @@
 module Drasil.Shared.RendererClassesCommon (
   CommonRenderSym, ImportSym(..), import', RenderBody(..), BodyElim(..),
   RenderBlock(..), BlockElim(..), RenderType(..), VSUnOp, VSBinOp,
-  BinaryOpSym(..), OpElim(..), RenderVariable(..), InternalVarElim(..),
-  InternalBinderElim(..), RenderValue(..), ValueElim(..), InternalListFunc(..),
-  RenderFunction(..), FunctionElim(..), InternalAssignStmt(..),
-  InternalIOStmt(..), InternalControlStmt(..), RenderStatement(..),
-  StatementElim(..), StatementTerm(..), RenderVisibility(..), VisibilityElim(..),
-  MethodTypeSym(..), RenderParam(..), ParamElim(..), RenderMethod(..),
-  MethodElim(..), BlockCommentSym(..), ScopeElim(..)
+  OpElim(..), RenderVariable(..), InternalVarElim(..), InternalBinderElim(..),
+  RenderValue(..), ValueElim(..), InternalListFunc(..), RenderFunction(..),
+  FunctionElim(..), InternalAssignStmt(..), InternalIOStmt(..),
+  InternalControlStmt(..), RenderStatement(..), StatementElim(..),
+  StatementTerm(..), RenderVisibility(..), VisibilityElim(..), MethodTypeSym(..),
+  RenderParam(..), ParamElim(..), RenderMethod(..), MethodElim(..),
+  BlockCommentSym(..), ScopeElim(..)
 ) where
 
 import Drasil.Shared.InterfaceCommon (Label, Library, MixedCall, TypeSym(..),
@@ -44,10 +44,9 @@ class (BodySym r bod block, BlockSym r block stmt,
   InternalControlStmt r stmt val, RenderStatement r stmt, StatementElim r stmt,
   RenderType r typ, RenderValue r var val typ, ValueElim r val,
   RenderVariable r var typ, InternalVarElim r var, InternalBinderElim r binder,
-  ImportSym r, BinaryOpSym r, BlockCommentSym r stmt,
-  ValueExpression r var val binder typ, TypeSym r typ, MethodTypeSym r typ,
-  RenderMethod r mthd stmt, MethodElim r mthd, ParameterSym r param var,
-  ScopeElim r scope
+  ImportSym r, BlockCommentSym r stmt, ValueExpression r var val binder typ,
+  TypeSym r typ, MethodTypeSym r typ, RenderMethod r mthd stmt,
+  MethodElim r mthd, ParameterSym r param var, ScopeElim r scope
   ) => CommonRenderSym r mthd vis param bod block stmt var scope val binder typ
 
 -- Common Typeclasses --
@@ -79,22 +78,6 @@ class RenderType r typ | r -> typ where
 type VSUnOp a = VS (a OpData)
 
 type VSBinOp a = VS (a OpData)
-
-class BinaryOpSym r where
-  equalOp        :: VSBinOp r
-  notEqualOp     :: VSBinOp r
-  greaterOp      :: VSBinOp r
-  greaterEqualOp :: VSBinOp r
-  lessOp         :: VSBinOp r
-  lessEqualOp    :: VSBinOp r
-  plusOp         :: VSBinOp r
-  minusOp        :: VSBinOp r
-  multOp         :: VSBinOp r
-  divideOp       :: VSBinOp r
-  powerOp        :: VSBinOp r
-  moduloOp       :: VSBinOp r
-  andOp          :: VSBinOp r
-  orOp           :: VSBinOp r
 
 class OpElim r where
   uOp :: r OpData -> Doc

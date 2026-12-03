@@ -30,14 +30,14 @@ import Drasil.GOOL.InterfaceGOOL (Class, StateVar, CSStateVar, OOProg,
   OOMethodSym(..), attachmentTag)
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
-  InternalVarElim(variableBind), RenderValue(..), ValueElim(valuePrec, valueInt),
-  InternalListFunc(..), RenderFunction(..), FunctionElim(functionType),
-  InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
-  RenderStatement(..), StatementElim(..), StatementTerm(..),
-  RenderVisibility(..), VisibilityElim, MethodTypeSym(..), RenderParam(..),
-  ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
-  BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
+  OpElim(uOpPrec, bOpPrec), RenderVariable(..), InternalVarElim(variableBind),
+  RenderValue(..), ValueElim(valuePrec, valueInt), InternalListFunc(..),
+  RenderFunction(..), FunctionElim(functionType), InternalAssignStmt(..),
+  InternalIOStmt(..), InternalControlStmt(..), RenderStatement(..),
+  StatementElim(..), StatementTerm(..), RenderVisibility(..), VisibilityElim,
+  MethodTypeSym(..), RenderParam(..), ParamElim(parameterName, parameterType),
+  RenderMethod(..), MethodElim, BlockCommentSym(..), ScopeElim(..),
+  InternalBinderElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC (body, block, uOp,
   bOp, variable, value, function, visibility, parameter, method)
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
@@ -217,22 +217,6 @@ instance OOTypeSym JavaCode TypeData where
 instance RenderType JavaCode TypeData where
   multiType _ = error $ C.multiTypeError jName
 
-instance BinaryOpSym JavaCode where
-  equalOp = G.equalOp
-  notEqualOp = G.notEqualOp
-  greaterOp = G.greaterOp
-  greaterEqualOp = G.greaterEqualOp
-  lessOp = G.lessOp
-  lessEqualOp = G.lessEqualOp
-  plusOp = G.plusOp
-  minusOp = G.minusOp
-  multOp = G.multOp
-  divideOp = G.divideOp
-  powerOp = powerPrec $ mathFunc R.pow
-  moduloOp = G.moduloOp
-  andOp = C.andOp
-  orOp = C.orOp
-
 instance OpElim JavaCode where
   uOp = opDoc . unJC
   bOp = opDoc . unJC
@@ -312,12 +296,12 @@ instance NumericExpression JavaCode Value where
   (#~) = unExpr' G.negateOp
   (#/^) = unExprNumDbl $ jUnaryMath R.sqrt
   (#|) = unExpr $ jUnaryMath R.abs
-  (#+) = binExpr plusOp
-  (#-) = binExpr minusOp
-  (#*) = binExpr multOp
-  (#/) = binExpr divideOp
-  (#%) = binExpr moduloOp
-  (#^) = binExprNumDbl' powerOp
+  (#+) = binExpr G.plusOp
+  (#-) = binExpr G.minusOp
+  (#*) = binExpr G.multOp
+  (#/) = binExpr G.divideOp
+  (#%) = binExpr G.moduloOp
+  (#^) = binExprNumDbl' $ powerPrec $ mathFunc R.pow
 
   log = unExprNumDbl $ jUnaryMath R.log10
   ln = unExprNumDbl $ jUnaryMath R.log
@@ -336,16 +320,16 @@ instance NumericExpression JavaCode Value where
 
 instance BooleanExpression JavaCode Value where
   (?!) = typeUnExpr C.notOp bool
-  (?&&) = typeBinExpr andOp bool
-  (?||) = typeBinExpr orOp bool
+  (?&&) = typeBinExpr C.andOp bool
+  (?||) = typeBinExpr C.orOp bool
 
 instance Comparison JavaCode Value where
-  (?<) = typeBinExpr lessOp bool
-  (?<=) = typeBinExpr lessEqualOp bool
-  (?>) = typeBinExpr greaterOp bool
-  (?>=) = typeBinExpr greaterEqualOp bool
+  (?<) = typeBinExpr G.lessOp bool
+  (?<=) = typeBinExpr G.lessEqualOp bool
+  (?>) = typeBinExpr G.greaterOp bool
+  (?>=) = typeBinExpr G.greaterEqualOp bool
   (?==) = jEquality
-  (?!=) = typeBinExpr notEqualOp bool
+  (?!=) = typeBinExpr G.notEqualOp bool
 
 instance ValueExpression JavaCode Variable Value BinderD TypeData where
   inlineIf = C.inlineIf
@@ -996,7 +980,7 @@ jSplitFunc d = func jSplit (listType string) [litString [d]]
 jEquality :: VS (JavaCode Value) -> VS (JavaCode Value) -> VS (JavaCode Value)
 jEquality v1 v2 = v2 >>= jEquality' . getCodeType . valueType
   where jEquality' String = objAccess v1 (jEqualsFunc v2)
-        jEquality' _ = typeBinExpr equalOp bool v1 v2
+        jEquality' _ = typeBinExpr G.equalOp bool v1 v2
 
 jLambda :: [r BinderD] -> r Value -> Doc
 jLambda = error "Lambdas not supported in Java (yet). See #4956 for updates." -- \ps ex -> parens (binderList ps) <+> jLambdaSep <+> RC.value ex

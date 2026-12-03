@@ -29,14 +29,13 @@ import Drasil.GOOL.InterfaceGOOL (OOProg, Class, StateVar, ProgramSym(..),
   ObserverPattern(..), StrategyPattern(..), OOMethodSym(..))
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
-  InternalVarElim(variableBind), RenderValue(..), ValueElim(valuePrec, valueInt),
-  InternalListFunc(..), RenderFunction(..), FunctionElim(functionType),
-  InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
-  RenderStatement(..), StatementElim(..), RenderVisibility(..), VisibilityElim,
-  MethodTypeSym(..), RenderParam(..), ParamElim(parameterName, parameterType),
-  RenderMethod(..), MethodElim, BlockCommentSym(..), ScopeElim(..),
-  InternalBinderElim(..))
+  OpElim(uOpPrec, bOpPrec), RenderVariable(..), InternalVarElim(variableBind),
+  RenderValue(..), ValueElim(valuePrec, valueInt), InternalListFunc(..),
+  RenderFunction(..), FunctionElim(functionType), InternalAssignStmt(..),
+  InternalIOStmt(..), InternalControlStmt(..), RenderStatement(..),
+  StatementElim(..), RenderVisibility(..), VisibilityElim, MethodTypeSym(..),
+  RenderParam(..), ParamElim(parameterName, parameterType), RenderMethod(..),
+  MethodElim, BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC (import', body, block,
   uOp, bOp, variable, value, function, visibility, parameter, method)
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
@@ -210,22 +209,6 @@ instance OOTypeSym PythonCode TypeData where
 instance RenderType PythonCode TypeData where
   multiType _ = typeFromData Void "" empty
 
-instance BinaryOpSym PythonCode where
-  equalOp = G.equalOp
-  notEqualOp = G.notEqualOp
-  greaterOp = G.greaterOp
-  greaterEqualOp = G.greaterEqualOp
-  lessOp = G.lessOp
-  lessEqualOp = G.lessEqualOp
-  plusOp = G.plusOp
-  minusOp = G.minusOp
-  multOp = G.multOp
-  divideOp = G.divideOp
-  powerOp = powerPrec pyPower
-  moduloOp = G.moduloOp
-  andOp = andPrec pyAnd
-  orOp = orPrec pyOr
-
 instance OpElim PythonCode where
   uOp = opDoc . unPC
   bOp = opDoc . unPC
@@ -305,18 +288,18 @@ instance NumericExpression PythonCode Value where
   (#~) = unExpr' G.negateOp
   (#/^) = unExpr pySqrtOp
   (#|) = unExpr pyAbsOp
-  (#+) = binExpr plusOp
-  (#-) = binExpr minusOp
-  (#*) = binExpr multOp
+  (#+) = binExpr G.plusOp
+  (#-) = binExpr G.minusOp
+  (#*) = binExpr G.multOp
   (#/) v1' v2' = do
     v1 <- v1'
     v2 <- v2'
     let pyDivision Integer Integer = binExpr (multPrec pyIntDiv)
-        pyDivision _ _ = binExpr divideOp
+        pyDivision _ _ = binExpr G.divideOp
     pyDivision (getCodeType $ valueType v1) (getCodeType $ valueType v2) (pure v1)
       (pure v2)
-  (#%) = binExpr moduloOp
-  (#^) = binExpr powerOp
+  (#%) = binExpr G.moduloOp
+  (#^) = binExpr $ powerPrec pyPower
 
   log = unExpr pyLogOp
   ln = unExpr pyLnOp
@@ -335,16 +318,16 @@ instance NumericExpression PythonCode Value where
 
 instance BooleanExpression PythonCode Value where
   (?!) = typeUnExpr pyNotOp bool
-  (?&&) = typeBinExpr andOp bool
-  (?||) = typeBinExpr orOp bool
+  (?&&) = typeBinExpr (andPrec pyAnd) bool
+  (?||) = typeBinExpr (orPrec pyOr) bool
 
 instance Comparison PythonCode Value where
-  (?<) = typeBinExpr lessOp bool
-  (?<=) = typeBinExpr lessEqualOp bool
-  (?>) = typeBinExpr greaterOp bool
-  (?>=) = typeBinExpr greaterEqualOp bool
-  (?==) = typeBinExpr equalOp bool
-  (?!=) = typeBinExpr notEqualOp bool
+  (?<) = typeBinExpr G.lessOp bool
+  (?<=) = typeBinExpr G.lessEqualOp bool
+  (?>) = typeBinExpr G.greaterOp bool
+  (?>=) = typeBinExpr G.greaterEqualOp bool
+  (?==) = typeBinExpr G.equalOp bool
+  (?!=) = typeBinExpr G.notEqualOp bool
 
 instance ValueExpression PythonCode Variable Value BinderD TypeData where
   inlineIf = pyInlineIf

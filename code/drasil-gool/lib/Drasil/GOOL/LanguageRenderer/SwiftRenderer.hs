@@ -32,14 +32,13 @@ import Drasil.GOOL.InterfaceGOOL (OOProg, Class, StateVar, ProgramSym(..),
   OOMethodSym(..), Initializers, convTypeOO)
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
-  InternalVarElim(variableBind), RenderValue(..), ValueElim(valuePrec, valueInt),
-  InternalListFunc(..), RenderFunction(..), FunctionElim(functionType),
-  InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
-  RenderStatement(..), StatementElim(..), RenderVisibility(..), VisibilityElim,
-  MethodTypeSym(..), RenderParam(..), ParamElim(parameterName, parameterType),
-  RenderMethod(..), MethodElim, BlockCommentSym(..), ScopeElim(..),
-  InternalBinderElim(..))
+  OpElim(uOpPrec, bOpPrec), RenderVariable(..), InternalVarElim(variableBind),
+  RenderValue(..), ValueElim(valuePrec, valueInt), InternalListFunc(..),
+  RenderFunction(..), FunctionElim(functionType), InternalAssignStmt(..),
+  InternalIOStmt(..), InternalControlStmt(..), RenderStatement(..),
+  StatementElim(..), RenderVisibility(..), VisibilityElim, MethodTypeSym(..),
+  RenderParam(..), ParamElim(parameterName, parameterType), RenderMethod(..),
+  MethodElim, BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC (import', body, block,
   uOp, bOp, variable, binderElim, value, function, preStatement, visibility,
   parameter, method)
@@ -227,22 +226,6 @@ instance RenderType SwiftCode TypeData where
     let mt = tuple $ getTypeString <$> typs
     typeFromData Void mt (text mt)
 
-instance BinaryOpSym SwiftCode where
-  equalOp = G.equalOp
-  notEqualOp = G.notEqualOp
-  greaterOp = G.greaterOp
-  greaterEqualOp = G.greaterEqualOp
-  lessOp = G.lessOp
-  lessEqualOp = G.lessEqualOp
-  plusOp = G.plusOp
-  minusOp = G.minusOp
-  multOp = G.multOp
-  divideOp = G.divideOp
-  powerOp = addMathImport $ powerPrec R.pow
-  moduloOp = G.moduloOp
-  andOp = C.andOp
-  orOp = C.orOp
-
 instance OpElim SwiftCode where
   uOp = opDoc . unSC
   bOp = opDoc . unSC
@@ -318,15 +301,16 @@ instance NumericExpression SwiftCode Value where
   (#~) = unExpr' G.negateOp
   (#/^) = unExpr $ swiftUnaryMath R.sqrt
   (#|) = unExpr $ swiftUnaryMath R.abs
-  (#+) = swiftNumBinExpr (binExpr plusOp)
-  (#-) = swiftNumBinExpr (binExpr minusOp)
-  (#*) = swiftNumBinExpr (binExpr multOp)
-  (#/) = swiftNumBinExpr (binExpr divideOp)
-  (#%) = binExpr moduloOp
+  (#+) = swiftNumBinExpr (binExpr G.plusOp)
+  (#-) = swiftNumBinExpr (binExpr G.minusOp)
+  (#*) = swiftNumBinExpr (binExpr G.multOp)
+  (#/) = swiftNumBinExpr (binExpr G.divideOp)
+  (#%) = binExpr G.moduloOp
   (#^) v1' v2' = do
     v1 <- v1'
     v2 <- v2'
-    let swiftPower Integer Integer b e = cast int $ binExpr' powerOp
+    let powerOp = addMathImport $ powerPrec R.pow
+        swiftPower Integer Integer b e = cast int $ binExpr' powerOp
           (cast double b) (cast double e)
         swiftPower _ _ b e = binExpr' powerOp b e
     swiftPower (getCodeType $ valueType v1) (getCodeType $ valueType v2) (pure v1)
@@ -349,16 +333,16 @@ instance NumericExpression SwiftCode Value where
 
 instance BooleanExpression SwiftCode Value where
   (?!) = typeUnExpr C.notOp bool
-  (?&&) = typeBinExpr andOp bool
-  (?||) = typeBinExpr orOp bool
+  (?&&) = typeBinExpr C.andOp bool
+  (?||) = typeBinExpr C.orOp bool
 
 instance Comparison SwiftCode Value where
-  (?<) = swiftNumBinExpr (typeBinExpr lessOp bool)
-  (?<=) = swiftNumBinExpr (typeBinExpr lessEqualOp bool)
-  (?>) = swiftNumBinExpr (typeBinExpr greaterOp bool)
-  (?>=) = swiftNumBinExpr (typeBinExpr greaterEqualOp bool)
-  (?==) = swiftNumBinExpr (typeBinExpr equalOp bool)
-  (?!=) = swiftNumBinExpr (typeBinExpr notEqualOp bool)
+  (?<) = swiftNumBinExpr (typeBinExpr G.lessOp bool)
+  (?<=) = swiftNumBinExpr (typeBinExpr G.lessEqualOp bool)
+  (?>) = swiftNumBinExpr (typeBinExpr G.greaterOp bool)
+  (?>=) = swiftNumBinExpr (typeBinExpr G.greaterEqualOp bool)
+  (?==) = swiftNumBinExpr (typeBinExpr G.equalOp bool)
+  (?!=) = swiftNumBinExpr (typeBinExpr G.notEqualOp bool)
 
 instance ValueExpression SwiftCode Variable Value BinderD TypeData where
   inlineIf = C.inlineIf

@@ -30,14 +30,14 @@ import Drasil.GOOL.InterfaceGOOL (CSStateVar, OOProg, Class, ProgramSym(..),
 import Drasil.GOOL.Renderers (renderType, renderParam, renderConstDecDef,)
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
-  InternalVarElim(variableBind), InternalBinderElim(..), RenderValue(..),
-  ValueElim(valuePrec, valueInt), InternalListFunc(..), RenderFunction(..),
-  FunctionElim(functionType), InternalAssignStmt(..), InternalIOStmt(..),
-  InternalControlStmt(..), RenderStatement(..), StatementElim(..),
-  StatementTerm(..), RenderVisibility(..), VisibilityElim, MethodTypeSym(..),
-  RenderParam(..), ParamElim(parameterName, parameterType), RenderMethod(..),
-  MethodElim, BlockCommentSym(..), ScopeElim(..))
+  OpElim(uOpPrec, bOpPrec), RenderVariable(..), InternalVarElim(variableBind),
+  InternalBinderElim(..), RenderValue(..), ValueElim(valuePrec, valueInt),
+  InternalListFunc(..), RenderFunction(..), FunctionElim(functionType),
+  InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
+  RenderStatement(..), StatementElim(..), StatementTerm(..),
+  RenderVisibility(..), VisibilityElim, MethodTypeSym(..), RenderParam(..),
+  ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
+  BlockCommentSym(..), ScopeElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC (import', body, block,
   uOp, bOp, variable, value, function, visibility, parameter, method,
   InternalBinderElim(binderElim), RenderValue(call))
@@ -60,8 +60,8 @@ import qualified Drasil.Shared.LanguageRenderer as R (this', this, sqrt, fabs,
   commentedItem, addAssign, increment, decrement, switch, assign, subAssign,
   return', comment)
 import Drasil.Shared.LanguageRenderer.Constructors (mkStateVal, mkVal,
-  mkStateVar, mkVar, typeFromData, VSOp, mkOp, unOpPrec, powerPrec, unExpr,
-  unExpr', typeUnExpr, binExpr, binExpr', typeBinExpr)
+  mkStateVar, mkVar, typeFromData, VSOp, unOpPrec, powerPrec, unExpr, unExpr',
+  typeUnExpr, binExpr, binExpr', typeBinExpr)
 import qualified Drasil.Shared.LanguageRenderer.LanguagePolymorphic as G (
   multiBody, block, multiBlock, obj, negateOp, csc, sec, cot, equalOp,
   notEqualOp, greaterOp, greaterEqualOp, lessOp, lessEqualOp, plusOp, minusOp,
@@ -908,22 +908,6 @@ instance OOTypeSym CppSrcCode TypeData where
 instance RenderType CppSrcCode TypeData where
   multiType _ = error $ C.multiTypeError cppName
 
-instance BinaryOpSym CppSrcCode where
-  equalOp = G.equalOp
-  notEqualOp = G.notEqualOp
-  greaterOp = G.greaterOp
-  greaterEqualOp = G.greaterEqualOp
-  lessOp = G.lessOp
-  lessEqualOp = G.lessEqualOp
-  plusOp = G.plusOp
-  minusOp = G.minusOp
-  multOp = G.multOp
-  divideOp = G.divideOp
-  powerOp = addMathHImport cppPowerOp
-  moduloOp = G.moduloOp
-  andOp = C.andOp
-  orOp = C.orOp
-
 instance OpElim CppSrcCode where
   uOp = opDoc . unCPPSC
   bOp = opDoc . unCPPSC
@@ -1025,12 +1009,12 @@ instance NumericExpression CppSrcCode Value where
   (#~) = unExpr' G.negateOp
   (#/^) = unExpr cppSqrtOp
   (#|) = unExpr cppAbsOp
-  (#+) = binExpr plusOp
-  (#-) = binExpr minusOp
-  (#*) = binExpr multOp
-  (#/) = binExpr divideOp
-  (#%) = binExpr moduloOp
-  (#^) = binExpr' powerOp
+  (#+) = binExpr G.plusOp
+  (#-) = binExpr G.minusOp
+  (#*) = binExpr G.multOp
+  (#/) = binExpr G.divideOp
+  (#%) = binExpr G.moduloOp
+  (#^) = binExpr' $ addMathHImport cppPowerOp
 
   log = unExpr cppLogOp
   ln = unExpr cppLnOp
@@ -1049,16 +1033,16 @@ instance NumericExpression CppSrcCode Value where
 
 instance BooleanExpression CppSrcCode Value where
   (?!) = typeUnExpr C.notOp bool
-  (?&&) = typeBinExpr andOp bool
-  (?||) = typeBinExpr orOp bool
+  (?&&) = typeBinExpr C.andOp bool
+  (?||) = typeBinExpr C.orOp bool
 
 instance Comparison CppSrcCode Value where
-  (?<) = typeBinExpr lessOp bool
-  (?<=) = typeBinExpr lessEqualOp bool
-  (?>) = typeBinExpr greaterOp bool
-  (?>=) = typeBinExpr greaterEqualOp bool
-  (?==) = typeBinExpr equalOp bool
-  (?!=) = typeBinExpr notEqualOp bool
+  (?<) = typeBinExpr G.lessOp bool
+  (?<=) = typeBinExpr G.lessEqualOp bool
+  (?>) = typeBinExpr G.greaterOp bool
+  (?>=) = typeBinExpr G.greaterEqualOp bool
+  (?==) = typeBinExpr G.equalOp bool
+  (?!=) = typeBinExpr G.notEqualOp bool
 
 instance ValueExpression CppSrcCode Variable Value BinderD TypeData where
   inlineIf = C.inlineIf
@@ -1670,22 +1654,6 @@ instance OOTypeSym CppHdrCode TypeData where
 
 instance RenderType CppHdrCode TypeData where
   multiType _ = error $ C.multiTypeError cppName
-
-instance BinaryOpSym CppHdrCode where
-  equalOp = mkOp 0 empty
-  notEqualOp = mkOp 0 empty
-  greaterOp = mkOp 0 empty
-  greaterEqualOp = mkOp 0 empty
-  lessOp = mkOp 0 empty
-  lessEqualOp = mkOp 0 empty
-  plusOp = mkOp 0 empty
-  minusOp = mkOp 0 empty
-  multOp = mkOp 0 empty
-  divideOp = mkOp 0 empty
-  powerOp = mkOp 0 empty
-  moduloOp = mkOp 0 empty
-  andOp = mkOp 0 empty
-  orOp = mkOp 0 empty
 
 instance OpElim CppHdrCode where
   uOp = opDoc . unCPPHC

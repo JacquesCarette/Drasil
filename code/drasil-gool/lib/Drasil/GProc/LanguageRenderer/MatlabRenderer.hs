@@ -24,14 +24,13 @@ import Drasil.GProc.InterfaceProc (ProcProg, ProgramSym(..),
 
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
-  InternalVarElim(variableBind), RenderValue(..), ValueElim(..),
-  InternalListFunc(..), RenderFunction(..), FunctionElim(functionType),
-  InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
-  RenderStatement(..), StatementElim(..), StatementTerm(..),
-  RenderVisibility(..), VisibilityElim, MethodTypeSym(..), RenderParam(..),
-  ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
-  BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
+  OpElim(uOpPrec, bOpPrec), RenderVariable(..), InternalVarElim(variableBind),
+  RenderValue(..), ValueElim(..), InternalListFunc(..), RenderFunction(..),
+  FunctionElim(functionType), InternalAssignStmt(..), InternalIOStmt(..),
+  InternalControlStmt(..), RenderStatement(..), StatementElim(..),
+  StatementTerm(..), RenderVisibility(..), VisibilityElim, MethodTypeSym(..),
+  RenderParam(..), ParamElim(parameterName, parameterType), RenderMethod(..),
+  MethodElim, BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC (body, block, uOp,
   bOp, variable, value, valueInt, function, visibility, parameter, method)
 import Drasil.GProc.RendererClassesProc (ProcRenderSym, RenderFile(..),
@@ -174,22 +173,6 @@ instance RenderType MatlabCode TypeData where
     let mt = intercalate ", " $ fmap getTypeString typs
     typeFromData Void mt (text mt)
 
-instance BinaryOpSym MatlabCode where
-  equalOp = G.equalOp
-  notEqualOp = compEqualPrec "~="
-  greaterOp = G.greaterOp
-  greaterEqualOp = G.greaterEqualOp
-  lessOp = G.lessOp
-  lessEqualOp = G.lessEqualOp
-  plusOp = G.plusOp
-  minusOp = G.minusOp
-  multOp = G.multOp
-  divideOp = G.divideOp
-  powerOp = powerPrec "^"
-  moduloOp = multPrec "mod"
-  andOp = C.andOp
-  orOp = C.orOp
-
 instance OpElim MatlabCode where
   uOp = opDoc . unMLC
   bOp = opDoc . unMLC
@@ -256,12 +239,12 @@ instance NumericExpression MatlabCode Value where
   (#~) = unExpr' G.negateOp
   (#/^) = unExpr $ unOpPrec R.sqrt
   (#|) = unExpr $ unOpPrec R.abs
-  (#+) = binExpr plusOp
-  (#-) = binExpr minusOp
-  (#*) = binExpr multOp
-  (#/) = binExpr divideOp
-  (#%) = binExpr' moduloOp
-  (#^) = binExpr powerOp
+  (#+) = binExpr G.plusOp
+  (#-) = binExpr G.minusOp
+  (#*) = binExpr G.multOp
+  (#/) = binExpr G.divideOp
+  (#%) = binExpr' $ multPrec "mod"
+  (#^) = binExpr $ powerPrec "^"
   log = unExpr $ unOpPrec R.log10
   ln = unExpr $ unOpPrec R.log
   exp = unExpr $ unOpPrec R.exp
@@ -279,14 +262,14 @@ instance NumericExpression MatlabCode Value where
 
 instance BooleanExpression MatlabCode Value where
   (?!) = typeUnExpr (unOpPrec "~") bool
-  (?&&) = typeBinExpr andOp bool
-  (?||) = typeBinExpr orOp bool
+  (?&&) = typeBinExpr C.andOp bool
+  (?||) = typeBinExpr C.orOp bool
 
 instance Comparison MatlabCode Value where
-  (?<) = typeBinExpr lessOp bool
-  (?<=) = typeBinExpr lessEqualOp bool
-  (?>) = typeBinExpr greaterOp bool
-  (?>=) = typeBinExpr greaterEqualOp bool
+  (?<) = typeBinExpr G.lessOp bool
+  (?<=) = typeBinExpr G.lessEqualOp bool
+  (?>) = typeBinExpr G.greaterOp bool
+  (?>=) = typeBinExpr G.greaterEqualOp bool
   (?==) = mlEqOp False
   (?!=) = mlEqOp True
 
@@ -358,8 +341,8 @@ instance NativeVectorType MatlabCode TypeData where
 
 instance NativeVector MatlabCode Value TypeData where
   litVec = litList
-  vecScale = binExpr multOp           -- s * v
-  vecAdd   = binExpr plusOp           -- a + b
+  vecScale = binExpr G.multOp           -- s * v
+  vecAdd   = binExpr G.plusOp           -- a + b
   vecIndex = mlVecIndex               -- a(1) / a(i + 1)
   vecDot a b = funcApp "dot" double [a, b]   -- dot(a, b)
   vecMag a = funcApp "norm" double [a]       -- norm(a)
@@ -812,8 +795,8 @@ mlEqOp neg v1' v2' = do
       strDoc = if neg then text "~" <> d else d
   case tp of
     String -> mkVal t strDoc
-    _      -> if neg then typeBinExpr notEqualOp bool (pure v1) (pure v2)
-                     else typeBinExpr equalOp bool (pure v1) (pure v2)
+    _      -> if neg then typeBinExpr (compEqualPrec "~=") bool (pure v1) (pure v2)
+                     else typeBinExpr G.equalOp bool (pure v1) (pure v2)
 
 mlListDec
   :: VS (MatlabCode Variable)

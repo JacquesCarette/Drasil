@@ -48,10 +48,10 @@ import qualified Drasil.GOOL.RendererClassesOO as RC (perm, stateVar, class',
 import Drasil.GOOL.Renderers (renderType, renderParam, renderMethod,
   renderListDec, renderConstDecDef)
 import Drasil.Shared.LanguageRenderer (new, dot, blockCmtStart, blockCmtEnd,
-  docCmtStart, bodyStart, bodyEnd, endStatement, commentStart, elseIfLabel,
-  inLabel, tryLabel, catchLabel, throwLabel, exceptionObj', new', listSep',
-  args, nullLabel, listSep, access, containing, mathFunc, valueList,
-  variableList, binderList, appendToBody, surroundBody)
+  docCmtStart, bodyStart, bodyEnd, commentStart, elseIfLabel, inLabel, tryLabel,
+  catchLabel, throwLabel, exceptionObj', new', listSep', args, nullLabel,
+  listSep, access, containing, mathFunc, valueList, variableList, binderList,
+  appendToBody, surroundBody)
 import qualified Drasil.Shared.LanguageRenderer as R (class', multiStmt, body,
   printFile, classVarAccess, cast, castObj, classLevel,
   instanceLevel, break, continue, private, public, blockCmt, docCmt, addComments,
@@ -158,7 +158,7 @@ instance RenderFile CSharpCode FileData ModData Statement where
 
   fileFromData = G.fileFromData (onCodeValue . fileD)
 
-instance ImportSym CSharpCode where
+instance ImportSym CSharpCode Statement where
   langImport = toCode . csImport
   modImport = langImport
 
@@ -816,8 +816,8 @@ csVersion = "6.0"
 stmtFromData :: Doc -> Terminator -> MS (CSharpCode Statement)
 stmtFromData d t = toState $ toCode (d, t)
 
-csImport :: Label -> Doc
-csImport n = text ("using " P.<> n) <> endStatement
+csImport :: Label -> Statement
+csImport n = (text ("using " P.<> n), Semi)
 
 csBoolType :: (Monad r) => VS (r TypeData)
 csBoolType = typeFromData Boolean csBool (text csBool)

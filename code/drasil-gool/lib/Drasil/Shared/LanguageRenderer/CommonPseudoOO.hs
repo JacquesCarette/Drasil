@@ -257,12 +257,9 @@ mainFunction s n = RG.intFunc True n public classLevel (mType IC.void)
 --   ms is the class methods
 --   cs is the classes
 buildModule'
-  ::
-    ( OORenderSym r file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-    , UnRepr r Doc
-    )
+  :: (OORenderSym r file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => Label
-  -> (String -> r Doc)
+  -> (String -> r stmt)
   -> [Label]
   -> [MS (r mthd)]
   -> [CS (r cls)]
@@ -274,7 +271,7 @@ buildModule' n inc is ms cs = RG.modFromData n (do
   libis <- getLibImports
   mis <- getModuleImports
   pure $ vibcat [
-    vcat (RC.import' . inc <$> (lis P.<> sort (is P.<> libis) P.<> mis)),
+    vcat (RC.statement . inc <$> (lis P.<> sort (is P.<> libis) P.<> mis)),
     vibcat (RG.class' <$> cls)])
 
 -- Java and C++ --

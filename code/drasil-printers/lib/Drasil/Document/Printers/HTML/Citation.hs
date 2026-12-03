@@ -15,9 +15,8 @@ import Drasil.Data.Formats.HTML (HTMLBody(..), DItem(..), bold_, emphasis_,
 import Drasil.Document.Layout.Internal (Spec(S), CiteField(..), HP(..),
   Citation(..), BibRef, CitationKind(..), People, Person(..))
 
-import Drasil.Printers.Common (paren)
+import Drasil.Document.Printers.Common (paren, sufxer, sufxPrint)
 import Drasil.Document.Printers.Config (StyleGuide(..), bibStyleH)
-import Drasil.Document.Printers.Helpers (sufxer, sufxPrint)
 import Drasil.Document.Printers.HTML.Spec (specToHTML, printSpec)
 
 -- | Internal: Wrap an HTMLBody with text on both sides.

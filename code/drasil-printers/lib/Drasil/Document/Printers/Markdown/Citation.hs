@@ -19,9 +19,8 @@ import Drasil.Document.Layout.Internal (Spec(S, Ref), LinkType(External),
   Journal, BookTitle, Publisher, Series, Address, Edition), HP(URL, Verb),
   Citation(Cite), CitationKind(..), People, Person(..))
 
-import Drasil.Printers.Common
+import Drasil.Document.Printers.Common
 import Drasil.Document.Printers.Config (StyleGuide(APA, MLA, Chicago), bibStyleH)
-import Drasil.Document.Printers.Helpers (comm, dot, sufxer, sufxPrint)
 
 -- | Data type that carries functions that vary for bib printing
 data BibFormatter = BibFormatter {

@@ -12,7 +12,7 @@ import qualified Drasil.Document.Layout.Internal as AST
 import Drasil.Data.Formats.HTML (attr, bold_, emphasis_, rawText',
   subscript_, superscript_, HTMLBody(..), span_)
 
-import Drasil.Printers.Common
+import Drasil.Document.Printers.Common
 import Drasil.Document.Printers.HTML.MathJax (inlineEqn)
 import qualified Drasil.Document.Printers.TeX.Print as TeX (pExpr, printMath)
 

@@ -6,7 +6,7 @@ import Text.PrettyPrint.HughesPJ (text)
 
 import Drasil.Document.Layout.Internal (LayoutObj(..))
 
-import Drasil.Printers.Common (dollar, brak)
+import Drasil.Document.Printers.Common (dollar, brak)
 import Drasil.Document.Printers.Config (hyperSettings, fontSize, bibFname)
 import Drasil.Document.Printers.TeX.Monad (D, vcat, (%%), nest)
 import Drasil.Document.Printers.TeX.Helpers (docclass, command, command1o, command2, command3,

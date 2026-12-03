@@ -22,9 +22,7 @@ import Drasil.Document.Layout.Internal (ItemType(..), ListType(..), Spec(..),
   Ops(..), LinkType(..), Special(Circle), BibRef, Project(Project),
   LayoutObj(..), Filename, RefMap, File(File))
 
-import Drasil.Printers.Common
-import Drasil.Document.Printers.Helpers (pipe, bslash, unders,
-  hat, hyph, dot, ($^$), vsep)
+import Drasil.Document.Printers.Common
 import Drasil.Document.Printers.Markdown.Citation (BibFormatter(..), renderCite)
 import Drasil.Document.Printers.Markdown.Helpers (heading, image, li, reflink,
   reflinkURI, reflinkInfo, caption, bold, ul, docLength, divTag, centeredDiv,

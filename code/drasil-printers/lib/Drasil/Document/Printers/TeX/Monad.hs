@@ -13,7 +13,7 @@ import qualified Text.PrettyPrint as TP
 
 import Drasil.Document.Layout.Internal (Special(..))
 
-import Drasil.Printers.Common
+import Drasil.Document.Printers.Common
 
 -----------------------------------------------------------------------------
 -- * Printing Monad

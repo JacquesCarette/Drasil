@@ -25,9 +25,8 @@ import Drasil.Document.Layout.Internal (Spec (Tooltip), ItemType(Nested, Flat),
   People, Person(rendPersLFM), MaxWidthPercent,
   Document(Document), LayoutObj(..), ShowTableOfContents(..))
 
-import Drasil.Printers.Common (brace, brak, dquote)
+import Drasil.Document.Printers.Common hiding (quote)
 import Drasil.Document.Printers.Config (colAwidth, colBwidth, bibStyleT, bibFname)
-import Drasil.Document.Printers.Helpers
 import Drasil.Document.Printers.TeX.Helpers (author, bold, caption, center, centering,
   cite, command, command0, commandD, command2D, description, description', document,
   empty, enumerate, externalref, figure, includegraphics, item, item',

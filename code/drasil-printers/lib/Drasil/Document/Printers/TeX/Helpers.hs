@@ -28,9 +28,9 @@ import qualified Text.PrettyPrint as TP
 
 import Drasil.Document.Layout.Internal (MaxWidthPercent)
 
-import Drasil.Printers.Common hiding (quote)
+import Drasil.Document.Printers.Common hiding (quote)
 import Drasil.Document.Printers.Config (numberedSections)
-import qualified Drasil.Document.Printers.Helpers as H
+import qualified Drasil.Document.Printers.Common as H
 import Drasil.Document.Printers.TeX.Monad (PrintLaTeX(PL), D, MathContext(Math), ($+$))
 
 -- | Text-rendering helper for wrapping strings with brackets/braces.

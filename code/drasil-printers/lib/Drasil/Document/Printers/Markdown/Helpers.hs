@@ -12,10 +12,9 @@ import Data.Map (lookup)
 import System.FilePath (takeFileName)
 import Text.PrettyPrint (Doc, text, empty, (<>), (<+>), hcat, nest)
 
-import Drasil.Document.Printers.Helpers (ast, ($^$), vsep)
 import Drasil.Document.Layout.Internal (RefMap)
 
-import Drasil.Printers.Common
+import Drasil.Document.Printers.Common
 
 -- | HTML attribute selector.
 data Variation = Class | Id | Align deriving Eq

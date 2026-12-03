@@ -18,8 +18,7 @@ import Data.List.Split (splitOn)
 import Drasil.Data.Formats.Jupyter (Cell(..), NotebookMetadata, defaultPython39Metadata)
 import Drasil.Document.Layout.Internal (MaxWidthPercent)
 
-import Drasil.Printers.Common hiding (wrap)
-import Drasil.Document.Printers.Helpers (bslash)
+import Drasil.Document.Printers.Common hiding (wrap)
 
 data Variation = Class | Id
 

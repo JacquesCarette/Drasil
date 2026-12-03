@@ -27,7 +27,7 @@ import Language.Drasil.Printing.Import.Sentence (spec)
 import Language.Drasil.Printing.Import.Symbol (symbol)
 import Language.Drasil.Printing.Import.CodeExpr (codeExpr)
 
-import Drasil.Printers.Common
+import Drasil.Document.Printers.Common
 
 -- | Data is either linear or not.
 data SingleLine = OneLine | MultiLine

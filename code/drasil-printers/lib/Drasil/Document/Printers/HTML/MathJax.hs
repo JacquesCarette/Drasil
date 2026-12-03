@@ -9,7 +9,7 @@ import qualified Data.Text as T
 
 import Drasil.Data.Formats.JSON (renderJSON, pretty, JSON(..))
 
-import Drasil.Printers.Common (wrap)
+import Drasil.Document.Printers.Common (wrap)
 
 mathJax3Url :: Text
 mathJax3Url = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"

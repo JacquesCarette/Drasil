@@ -3,9 +3,8 @@ module Drasil.Code.CodeExpr.Convert (
     CanGenCode(..)
 ) where
 
-import Language.Drasil.Space (RealInterval(..), DiscreteDomainDesc, DomainDesc(BoundedDD))
-import Language.Drasil.Constraint (Constraint(..), ConstraintE)
-import qualified Language.Drasil.Expr.Lang as E
+import Language.Drasil (RealInterval(..), DiscreteDomainDesc,
+  DomainDesc(BoundedDD), Constraint(..), ConstraintE)
 import qualified Language.Drasil.Expr.Development as LD
 import qualified Language.Drasil.Literal.Development as LL
 
@@ -33,7 +32,7 @@ expr (LD.FCall u es)           = FCall u (expr <$> es) []
 expr (LD.Case c es)            = Case c $ bimap expr expr <$> es
 expr (LD.Matrix es)            = Matrix $ fmap expr <$> es
 expr (LD.Set e es)             = Set e $ expr <$> es
-expr (E.Variable s e)          = Variable s $ expr e
+expr (LD.Variable s e)         = Variable s $ expr e
 expr (LD.UnaryOp uo e)         = UnaryOp uo (expr e)
 expr (LD.UnaryOpB uo e)        = UnaryOpB uo (expr e)
 expr (LD.UnaryOpVV uo e)       = UnaryOpVV uo (expr e)
@@ -51,7 +50,7 @@ expr (LD.Operator aao dd e)    = Operator aao (renderDomainDesc dd) (expr e)
 expr (LD.RealI u ri)           = RealI u (realInterval ri)
 
 -- | Convert 'RealInterval' 'Expr' 'Expr's into 'RealInterval' 'CodeExpr' 'CodeExpr's.
-realInterval :: RealInterval E.Expr E.Expr -> RealInterval CodeExpr CodeExpr
+realInterval :: RealInterval LD.Expr LD.Expr -> RealInterval CodeExpr CodeExpr
 realInterval (Bounded (il, el) (ir, er)) = Bounded (il, expr el) (ir, expr er)
 realInterval (UpTo (i, e))               = UpTo (i, expr e)
 realInterval (UpFrom (i, e))             = UpFrom (i, expr e)
@@ -63,5 +62,5 @@ constraint (Elem r ri) = Elem r (expr ri)
 constraint (Eqn r e) = Eqn r (expr e)
 
 -- | Convert 'DomainDesc Expr Expr' into 'DomainDesc CodeExpr CodeExpr's.
-renderDomainDesc :: DiscreteDomainDesc E.Expr E.Expr -> DiscreteDomainDesc CodeExpr CodeExpr
+renderDomainDesc :: DiscreteDomainDesc LD.Expr LD.Expr -> DiscreteDomainDesc CodeExpr CodeExpr
 renderDomainDesc (BoundedDD s t l r) = BoundedDD s t (expr l) (expr r)

@@ -1,5 +1,5 @@
 -- | Defines functions to render 'CodeExpr's as printable 'P.Expr's.
-module Language.Drasil.Printing.CodeExpr (codeExpr) where
+module Drasil.Code.Printers.CodeExpr (codeExpr) where
 
 import Control.Lens ((^.))
 import Data.List (intersperse)
@@ -13,10 +13,8 @@ import qualified Language.Drasil.Display as S (Symbol(..))
 import Language.Drasil.Literal.Development (Literal(..))
 
 import qualified Drasil.Document.Layout.Internal as P
-import Language.Drasil.Printing.PrintingInformation (PrintingInformation, notation)
-import Language.Drasil.Printing.ExprCommon (lookupC', parens)
-import Language.Drasil.Printing.Literal (literal)
-import Language.Drasil.Printing.Symbol (symbol)
+import Language.Drasil.Printers (PrintingInformation, notation, lookupC',
+  parens, literal, symbol)
 
 -- | Helper that creates an expression row given printing information, an operator, and an expression.
 mkCall :: PrintingInformation -> P.Ops -> CodeExpr -> P.Expr

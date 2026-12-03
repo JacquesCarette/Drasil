@@ -11,16 +11,11 @@ module Drasil.Code.CodeVar (
 import Control.Lens ((^.), view, makeLenses, Lens')
 
 import Drasil.Database (HasUID(uid), UID, (+++), declareHasChunkRefs, Generically(..))
-import Language.Drasil.Chunk.DefinedQuantity (DefinedQuantityDict, dqdWr,
-  quantAU, quantNoUnit')
-import Language.Drasil.Chunk.UnitDefn (MayHaveUnit(getUnit), UnitDefn)
-import Language.Drasil.Classes (Quantity, Idea(getA), NamedIdea(..), Concept,
-  Definition(defn))
-import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
-import Language.Drasil.Space (HasSpace(..), Space(..))
-import Language.Drasil.Stages (Stage(..))
-import Language.Drasil.Symbol (HasSymbol(symbol), Symbol(Empty))
-import Language.Drasil.Sentence (Sentence(S))
+import Language.Drasil (DefinedQuantityDict, dqdWr, quantAU, quantNoUnit',
+  MayHaveUnit(getUnit), UnitDefn, Quantity, Idea(getA), NamedIdea(..), Concept,
+  Definition(defn), NP, HasSpace(..), Space(..), Stage(..), HasSymbol(symbol),
+  Sentence(S))
+import Language.Drasil.Display (Symbol(Empty))
 
 import Drasil.Code.Classes (Callable)
 import Drasil.Code.CodeExpr.Lang (CodeExpr)

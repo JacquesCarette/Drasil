@@ -7,9 +7,7 @@ import Drasil.Database (HasUID(..), IsChunk)
 import Drasil.Code.Classes (IsArgumentName, Callable)
 import Drasil.Code.CodeExpr.Lang (CodeExpr(FCall, New, Message, Field))
 import Drasil.Code.CodeVar (CodeIdea, CodeVarChunk)
-import Language.Drasil.Symbol (HasSymbol)
-import Language.Drasil.Space (Space(Actor), HasSpace(..))
-import Language.Drasil.Expr.Class (ExprC(..))
+import Language.Drasil (HasSymbol, Space(Actor), HasSpace(..), ExprC(..))
 
 class CodeExprC r where
   -- | Constructs a CodeExpr for actor creation (constructor call)

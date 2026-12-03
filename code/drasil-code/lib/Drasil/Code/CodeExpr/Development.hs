@@ -20,7 +20,7 @@ module Drasil.Code.CodeExpr.Development (
 ) where
 
 import Drasil.Code.CodeExpr.Lang (CodeExpr(..))
-import Language.Drasil.Expr.Lang (ArithBinOp(..), EqBinOp(..),
+import Language.Drasil.Expr.Development (ArithBinOp(..), EqBinOp(..),
     LABinOp(..), OrdBinOp(..), VVVBinOp(..),
     VVNBinOp(..), NVVBinOp(..),
     ESSBinOp(..), ESBBinOp(..),

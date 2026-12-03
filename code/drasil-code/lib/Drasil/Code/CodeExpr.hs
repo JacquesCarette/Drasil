@@ -7,8 +7,7 @@ module Drasil.Code.CodeExpr (
 
 import Prelude hiding (exp, sin, cos, tan, sqrt, log)
 
-import Language.Drasil.Expr.Class (ExprC(..))
-import Language.Drasil.Literal.Class (LiteralC(..))
+import Language.Drasil (ExprC(..), LiteralC(..))
 
 import Drasil.Code.CodeExpr.Class (CodeExprC(..))
 import Drasil.Code.CodeExpr.Convert (expr) -- TODO: Remove.

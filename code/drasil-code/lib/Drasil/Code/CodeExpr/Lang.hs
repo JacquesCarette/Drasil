@@ -9,17 +9,15 @@ import qualified Data.Set as DSet
 
 import Drasil.Database (UID, HasUID(..), HasChunkRefs(..))
 
-import Language.Drasil.Expr.Lang
+import Language.Drasil.Expr.Development
   (Completeness(..), ArithBinOp(..), EqBinOp(..),
    LABinOp(..), OrdBinOp(..), EqBinOp(..),
    VVVBinOp(..), VVNBinOp(..), NVVBinOp(..), ESSBinOp(..), ESBBinOp(..),
    AssocArithOper(..), AssocBoolOper(..), AssocConcatOper(..),
    UFunc(..), UFuncB(..), UFuncVV(..), UFuncVN(..))
-import Language.Drasil.Expr.Class (ExprC(..), square)
-import Language.Drasil.Literal.Class (LiteralC(..))
-import Language.Drasil.Literal.Lang (Literal(..))
-import Language.Drasil.Space (Space, RealInterval(..), DiscreteDomainDesc,
-  DomainDesc(BoundedDD), RTopology(..))
+import Language.Drasil (ExprC(..), square, LiteralC(..), Space,
+  RealInterval(..), DiscreteDomainDesc, DomainDesc(BoundedDD), RTopology(..))
+import Language.Drasil.Literal.Development (Literal(..))
 
 -- * CodeExpr
 

@@ -45,7 +45,7 @@ fi
 DOCS_LOC="$(stack path --local-install-root)/doc"
 
 # Copy over full docs
-cp -rf "$DOCS_LOC/." "$FULL_DOCS_FOLDER"
+cp -Rf "$DOCS_LOC/." "$FULL_DOCS_FOLDER"
 
 # Clean up build artifacts
 # Unfortunately, this is needed because haddock requires a compilation
@@ -63,7 +63,7 @@ fi
 DOCS_LOC="$(stack path --local-install-root)/doc"
 
 # Copy over small docs
-cp -rf "$DOCS_LOC/." "$DOCS_FOLDER"
+cp -Rf "$DOCS_LOC/." "$DOCS_FOLDER"
 
 echo "-------------------------------------------"
 echo "- Docs: ./$DOCS_FOLDER"

@@ -4,8 +4,8 @@ module Theory.Drasil.ModelKinds (
   -- * Types
   ModelKind(..), ModelKinds(..),
   -- * Constructors
-  newDEModel, deModel, equationalConstraints, equationalModel, equationalRealm, othModel,
-  newDEModel', deModel', equationalConstraints', equationalModel', equationalRealm', othModel',
+  equationalModel,
+  newDEModel', deModel', equationalConstraints', equationalModel', othModel',
   equationalModelU, equationalModelN, equationalRealmU, equationalRealmN,
   -- * Lenses
   setMk, elimMk, lensMk, getterMk,
@@ -63,25 +63,13 @@ modelNs = nsUid "theory"
 mkUid' :: String -> UID
 mkUid' = modelNs . mkUid
 
--- | Smart constructor for 'NewDEModel's
-newDEModel :: String -> NP -> DifferentialModel -> ModelKind e
-newDEModel u n dm = MK (NewDEModel dm) (mkUid' u) n
-
 -- | Smart constructor for 'NewDEModel's, deriving UID+Term from the 'DifferentialModel'
 newDEModel' :: DifferentialModel -> ModelKind e
 newDEModel' dm = MK (NewDEModel dm) (modelNs $ dm ^. uid) (dm ^. term)
 
--- | Smart constructor for 'DEModel's
-deModel :: String -> NP -> RelationConcept -> ModelKind e
-deModel u n rc = MK (DEModel rc) (mkUid' u) n
-
 -- | Smart constructor for 'DEModel's, deriving UID+Term from the 'RelationConcept'
 deModel' :: RelationConcept -> ModelKind e
 deModel' rc = MK (DEModel rc) (modelNs $ rc ^. uid) (rc ^. term)
-
--- | Smart constructor for 'EquationalConstraints'
-equationalConstraints :: String -> NP -> ConstraintSet e -> ModelKind e
-equationalConstraints u n qs = MK (EquationalConstraints qs) (mkUid u) n
 
 -- | Smart constructor for 'EquationalConstraints', deriving UID+Term from the 'ConstraintSet'
 equationalConstraints' :: HasChunkRefs e => ConstraintSet e -> ModelKind e
@@ -104,24 +92,12 @@ equationalModelN :: NP -> QDefinition e -> ModelKind e
 equationalModelN n qd = MK (EquationalModel qd) (modelNs $ qd ^. uid) n
 
 -- | Smart constructor for 'EquationalRealm's
-equationalRealm :: String -> NP -> MultiDefn e -> ModelKind e
-equationalRealm u n md = MK (EquationalRealm md) (mkUid' u) n
-
--- | Smart constructor for 'EquationalRealm's, deriving UID+Term from the 'MultiDefn'
-equationalRealm' :: HasChunkRefs e => MultiDefn e -> ModelKind e
-equationalRealm' md = MK (EquationalRealm md) (modelNs $ md ^. uid) (md ^. term)
-
--- | Smart constructor for 'EquationalRealm's
 equationalRealmU :: HasChunkRefs e => String -> MultiDefn e -> ModelKind e
 equationalRealmU u md = MK (EquationalRealm md) (mkUid' u) (md ^. term)
 
 -- | Smart constructor for 'EquationalRealm's, deriving UID from the 'MultiDefn'
 equationalRealmN :: NP -> MultiDefn e -> ModelKind e
 equationalRealmN n md = MK (EquationalRealm md) (modelNs $ md ^. uid) n
-
--- | Smart constructor for 'OthModel's
-othModel :: String -> NP -> RelationConcept -> ModelKind Expr
-othModel u n rc = MK (OthModel rc) (mkUid' u) n
 
 -- | Smart constructor for 'OthModel's, deriving UID+Term from the 'RelationConcept'
 othModel' :: RelationConcept -> ModelKind e

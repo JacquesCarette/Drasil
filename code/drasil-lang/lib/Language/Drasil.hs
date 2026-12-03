@@ -101,7 +101,7 @@ module Language.Drasil (
   , physRange, sfwrRange, physElem, sfwrElem, physEqn, isPhysC, isSfwrC
   -- Language.Drasil.Chunk.Constrained
   , ConstrConcept(..)
-  , constrained', constrainedWithRationale, cuc', cuc'', constrainedNRV'
+  , constrained', constrainedWithRationale, cuc', constrainedNRV'
   , cnstrw'
   -- Language.Drasil.ReasonableValue
   , ReasonableValue, reasonableValue, reasV, rationale

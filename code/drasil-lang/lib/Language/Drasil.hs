@@ -101,12 +101,12 @@ module Language.Drasil (
   , physRange, sfwrRange, physElem, sfwrElem, physEqn, isPhysC, isSfwrC
   -- Language.Drasil.Chunk.Constrained
   , ConstrConcept(..)
-  , constrained', constrainedWithRationale, cuc', cuc'', cucNoUnit', constrainedNRV'
+  , constrained', constrainedWithRationale, cuc', cuc'', constrainedNRV'
   , cnstrw'
   -- Language.Drasil.ReasonableValue
   , ReasonableValue, reasonableValue, reasV, rationale
   -- Language.Drasil.Chunk.UncertainQuantity
-  , UncertQ, uq, uqc, uqcND, uqDirect
+  , UncertQ, uq, uqDirect
   -- Language.Drasil.Uncertainty
   , Uncertainty, uncty, HasUncertainty(..)
   , defaultUncrt, uncVal, uncPrec, exact

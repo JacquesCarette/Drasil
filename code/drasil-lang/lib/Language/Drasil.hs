@@ -98,7 +98,7 @@ module Language.Drasil (
   -- *** Constrained and Uncertain Values
   -- Language.Drasil.Constraint
   , ConstraintReason(..), Constraint(..), ConstraintE
-  , physRange, sfwrRange, physElem, sfwrElem, physEqn, isPhysC, isSfwrC
+  , physRange, sfwrRange, sfwrElem, physEqn, isPhysC, isSfwrC
   -- Language.Drasil.Chunk.Constrained
   , ConstrConcept(..)
   , constrained', constrainedWithRationale, cuc', cuc'', constrainedNRV'
@@ -169,7 +169,7 @@ module Language.Drasil (
   -- Language.Drasil.Symbol.Helpers
   , eqSymb, codeSymb, hasStageSymbol
   , sortBySymbol, sortBySymbolTuple
-  , autoStage, hat, prime, staged, sub, subStr, sup , unicodeConv, upperLeft, vec
+  , autoStage, hat, prime, staged, sub, subStr, sup , unicodeConv, vec
   , label, variable
 
   -- * Type Synonyms
@@ -210,7 +210,7 @@ import Language.Drasil.Chunk.CommonIdea
 import Language.Drasil.Chunk.Concept
 import Language.Drasil.Chunk.Concept.Core (ConceptDomain(cdom))
 import Language.Drasil.Chunk.Constrained
-import Language.Drasil.Constraint (physRange, sfwrRange, physElem, sfwrElem, physEqn, isSfwrC, isPhysC,
+import Language.Drasil.Constraint (physRange, sfwrRange, sfwrElem, physEqn, isSfwrC, isPhysC,
   Constraint(..), ConstraintE, ConstraintReason(..))
 import Language.Drasil.Chunk.DefinedQuantity
 import Language.Drasil.Chunk.Eq (QDefinition, fromEqn, fromEqn', fromEqnSt,
@@ -228,7 +228,7 @@ import Language.Drasil.Sentence (Sentence(..), SentenceStyle(..), TermCapitaliza
 import Language.Drasil.Sentence.Fold
 import Language.Drasil.Sentence.Generators (fterms, getTandS)
 import Language.Drasil.Symbol.Helpers (eqSymb, codeSymb, hasStageSymbol,
-  autoStage, hat, prime, staged, sub, subStr, sup, unicodeConv, upperLeft, vec,
+  autoStage, hat, prime, staged, sub, subStr, sup, unicodeConv, vec,
   label, variable, sortBySymbol, sortBySymbolTuple)
 import Language.Drasil.Stages (Stage(..))
 import Language.Drasil.People (People, Person, person, HasName(..),

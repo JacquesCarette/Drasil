@@ -1,6 +1,6 @@
 -- | Routines to help with Symbols and Stages.
 module Language.Drasil.Symbol.Helpers(eqSymb, codeSymb, hasStageSymbol,
-  autoStage, hat, prime, staged, sub, subStr, sup, unicodeConv, upperLeft,
+  autoStage, hat, prime, staged, sub, subStr, sup, unicodeConv,
   vec, label, variable, sortBySymbol, sortBySymbolTuple, compareBySymbol) where
 
 import Data.Char (isLatin1, toLower)
@@ -36,11 +36,6 @@ codeSymb c = symbol c Implementation
 -- | Finds if a 'Stage' symbol is real or Empty. True if real.
 hasStageSymbol :: HasSymbol q => q -> Stage -> Bool
 hasStageSymbol q st = symbol q st /= Empty
-
--- | Helper for creating a symbol with a superscript on the left side of the symbol.
--- Arguments: Base symbol, then superscripted symbol.
-upperLeft :: Symbol -> Symbol -> Symbol
-upperLeft b ul = Corners [ul] [] [] [] b
 
 -- | Helper for creating a symbol with a subscript to the right.
 -- Arguments: Base symbol, then subscripted symbol.

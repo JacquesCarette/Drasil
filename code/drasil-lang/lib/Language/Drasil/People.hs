@@ -10,7 +10,6 @@ module Language.Drasil.People (
   , person, person', personWM, personWM', mononym
     -- * Accessors
   , fullName, nameStr
-  , lstName
   , rendPersLFM, rendPersLFM', rendPersLFM''
   , comparePeople --For sorting references
   ) where
@@ -92,10 +91,6 @@ instance HasName Person where
 -- | Gets the name of a 'Person'. Adds a dot after any initials.
 fullName :: (HasName n) => n -> String
 fullName = nameStr
-
--- | Gets the last name of a 'Person'.
-lstName :: Person -> String
-lstName Person {_surname = l} = l
 
 -- | Gets a 'Person'\'s name in the form: Last, First Middle.
 rendPersLFM :: Person -> String

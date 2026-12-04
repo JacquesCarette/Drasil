@@ -13,9 +13,8 @@ import Language.Drasil.Display (Symbol(Integ))
 import Language.Drasil.ShortHands (lX, lY, lZ, lV, lI, lJ, lK)
 import Language.Drasil.Code (($:=), Func, FuncStmt(..), Mod,
   asVC, funcDef, fDecDef, ffor, funcData, quantvar,
-  multiLine, packmod, repeated, singleLine)
+  multiLine, packmod, repeated, singleLine, oneLineCodeSymbolDoc)
 import qualified Drasil.GlassBR.Unitals as U (interpY, interpZ)
-import Drasil.Document.Printers (oneLineCodeSymbolDoc)
 
 allMods :: [Mod]
 allMods = [readTableMod, interpMod]

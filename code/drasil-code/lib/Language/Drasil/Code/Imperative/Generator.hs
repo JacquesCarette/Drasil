@@ -21,7 +21,7 @@ import qualified Drasil.GOOL as OO (GSProgram, ProgramSym(..), unCI)
 import Drasil.GProc (ProcProg, NativeVector)
 import qualified Drasil.GProc as Proc (GSProgram, ProgramSym(..))
 import Language.Drasil.Printers (piSys, Notation(..))
-import Drasil.Document.Printers (oneLineSentenceDoc)
+import Drasil.Code.Printers.Plain (oneLineSentenceDoc)
 import Drasil.System (HasSystemMeta(..), HasProjectName(..))
 
 import Language.Drasil.Code.Imperative.ConceptMatch (chooseConcept)

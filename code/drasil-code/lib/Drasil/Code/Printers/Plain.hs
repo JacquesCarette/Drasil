@@ -1,7 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | Defines functions to print on plain files (for .txt, .log, etc.).
-module Drasil.Document.Printers.Plain.Print (
+module Drasil.Code.Printers.Plain (
   -- * Types
   SingleLine(..),
   -- * Renderers
@@ -21,11 +21,8 @@ import Language.Drasil (Symbol, USymb(..), codeSymb)
 import qualified Language.Drasil as L (HasSymbol(..), Sentence, Expr)
 import Drasil.Document.Layout.Internal (Expr(..), Spec(..), Ops(..), Fence(..),
   OverSymb(..), Fonts(..), Spacing(..), LinkType(..), Special(..))
-import Language.Drasil.Printing.PrintingInformation (PrintingInformation)
-import Language.Drasil.Printing.Import.Expr (expr)
-import Language.Drasil.Printing.Import.Sentence (spec)
-import Language.Drasil.Printing.Import.Symbol (symbol)
-import Language.Drasil.Printing.Import.CodeExpr (codeExpr)
+import Language.Drasil.Printers (PrintingInformation, expr, spec, symbol,
+  codeExpr)
 
 import Drasil.Document.Printers.Common
 

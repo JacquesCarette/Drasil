@@ -1,5 +1,5 @@
 -- | Defines functions to render 'Space's into printable 'P.Expr's.
-module Language.Drasil.Printing.Import.Space (space) where
+module Language.Drasil.Printing.Space (space) where
 
 import Data.List (intersperse)
 import Data.List.NonEmpty (toList)

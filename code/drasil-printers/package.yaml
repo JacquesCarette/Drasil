@@ -16,17 +16,14 @@ extra-source-files: []
 
 dependencies:
 - base >= 4.7 && < 5
-- lens
 - pretty
 - prettyprinter
 - containers
 - MissingH
 - filepath
 - drasil-data-formats
-- drasil-database
 - drasil-document-layout
 - drasil-file-handling
-- drasil-lang
 - drasil-utils
 - split
 - text
@@ -42,4 +39,3 @@ library:
   exposed-modules:
   - Drasil.Document.Printers
   - Drasil.Document.Printers.Common
-  - Language.Drasil.Printers

@@ -1,5 +1,5 @@
 -- | Defines functions to transform Drasil-based documents into a printable version.
-module Language.Drasil.Printing.Import.Document (
+module Language.Drasil.Printing.Document (
   makeDocument, makeProject
 ) where
 
@@ -9,10 +9,10 @@ import Data.Bifunctor (bimap, second)
 import Language.Drasil (foldlSent_)
 import Language.Drasil.Document
 
-import Language.Drasil.Printing.Import.Citation (layCite)
-import Language.Drasil.Printing.Import.Expr (expr)
-import Language.Drasil.Printing.Import.ModelExpr (modelExpr)
-import Language.Drasil.Printing.Import.Sentence (spec)
+import Language.Drasil.Printing.Citation (layCite)
+import Language.Drasil.Printing.Expr (expr)
+import Language.Drasil.Printing.ModelExpr (modelExpr)
+import Language.Drasil.Printing.Sentence (spec)
 import Drasil.Document.Layout (mkProject)
 import qualified Drasil.Document.Layout.Internal as P
 import qualified Drasil.Document.Layout.Internal as T

@@ -47,7 +47,6 @@ library:
   - drasil-utils
   source-dirs: lib
   exposed-modules:
-  - Drasil.Code.Classes
   - Drasil.Code.CodeExpr
   - Drasil.Code.CodeExpr.Development
   - Drasil.Code.CodeVar

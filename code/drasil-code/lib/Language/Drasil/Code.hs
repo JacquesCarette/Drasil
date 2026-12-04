@@ -23,8 +23,6 @@ module Language.Drasil.Code (
   module Drasil.Code.Printers.Plain
 ) where
 
-import Prelude hiding (break, print, return, log, exp)
-
 import Drasil.Code.CodeExpr (field)
 import Drasil.Code.CodeVar (CodeChunk, CodeVarChunk, CodeFuncChunk, quantvar,
   quantfunc, listToArray)

@@ -37,8 +37,8 @@ import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   MethodTypeSym(..), RenderParam(..), ParamElim(parameterName, parameterType),
   RenderMethod(..), MethodElim, BlockCommentSym(..), ScopeElim(..),
   InternalBinderElim(..))
-import qualified Drasil.Shared.RendererClassesCommon as RC (import', body, block,
-  uOp, bOp, variable, value, function, visibility, parameter, method)
+import qualified Drasil.Shared.RendererClassesCommon as RC (body, block, uOp,
+  bOp, variable, value, function, visibility, parameter, method)
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
   PermElim(binding), InternalGetSet(..), OOMethodTypeSym(..),
   OORenderMethod(..), StateVarElim, RenderClass(..), ClassElim, RenderMod(..),
@@ -152,7 +152,7 @@ instance RenderFile PythonCode FileData ModData Statement where
 
   fileFromData = G.fileFromData (onCodeValue . fileD)
 
-instance ImportSym PythonCode where
+instance ImportSym PythonCode Statement where
   langImport n = toCode $ importLabel <+> text n
   modImport = langImport
 
@@ -760,13 +760,13 @@ instance ModuleSym PythonCode ModData Class MethodData where
     libis <- getLibImports
     mis <- getModuleImports
     pure $ vibcat [
-      vcat (RC.import' .
-        (langImport :: Label -> PythonCode Doc) <$> lis),
-      vcat (RC.import' .
-        (langImport :: Label -> PythonCode Doc) <$> sort (is P.<>
+      vcat (statement .
+        (langImport :: Label -> PythonCode Statement) <$> lis),
+      vcat (statement .
+        (langImport :: Label -> PythonCode Statement) <$> sort (is P.<>
         libis)),
-      vcat (RC.import' .
-        (modImport :: Label -> PythonCode Doc) <$> mis)])
+      vcat (statement .
+        (modImport :: Label -> PythonCode Statement) <$> mis)])
     (pure empty) getMainDoc
 
 instance RenderMod PythonCode ModData where

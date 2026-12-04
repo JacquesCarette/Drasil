@@ -125,9 +125,9 @@ instance RenderFile MatlabCode FileData ModData Statement where
     pure . R.commentedMod (unMLC fl) <$> cmt'
   fileFromData = A.fileFromData (onCodeValue . fileD)
 
-instance ImportSym MatlabCode where
-  langImport _ = toCode empty
-  modImport _ = toCode empty
+instance ImportSym MatlabCode Statement where
+  langImport _ = toCode (empty, Empty)
+  modImport _ = toCode (empty, Empty)
 
 instance BodySym MatlabCode Body Block where
   body = onStateList (onCodeList R.body)

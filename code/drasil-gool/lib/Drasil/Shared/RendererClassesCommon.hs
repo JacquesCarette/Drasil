@@ -1,9 +1,9 @@
 {-# LANGUAGE TypeFamilies #-}
 {-# LANGUAGE FunctionalDependencies #-}
 module Drasil.Shared.RendererClassesCommon (
-  CommonRenderSym, ImportSym(..), import', RenderBody(..), BodyElim(..),
-  RenderBlock(..), BlockElim(..), RenderType(..), VSUnOp, UnaryOpSym(..),
-  VSBinOp, BinaryOpSym(..), OpElim(..), RenderVariable(..), InternalVarElim(..),
+  CommonRenderSym, ImportSym(..), RenderBody(..), BodyElim(..), RenderBlock(..),
+  BlockElim(..), RenderType(..), VSUnOp, UnaryOpSym(..), VSBinOp,
+  BinaryOpSym(..), OpElim(..), RenderVariable(..), InternalVarElim(..),
   InternalBinderElim(..), RenderValue(..), ValueElim(..), InternalListFunc(..),
   RenderFunction(..), FunctionElim(..), InternalAssignStmt(..),
   InternalIOStmt(..), InternalControlStmt(..), RenderStatement(..),
@@ -19,7 +19,7 @@ import Drasil.Shared.InterfaceCommon (Label, Library, MixedCall, TypeSym(..),
   IndexTranslator(..), List(..), ListStatement, InternalList(..),
   AssignStatement(..), ScopeSym, DeclStatement(..), StringStatement(..),
   FuncAppStatement(..), CommentStatement(..), ControlStatement(..),
-  ParameterSym(..), BinderElim(..), UnRepr(..), BodySym, BlockSym)
+  ParameterSym(..), BinderElim(..), BodySym, BlockSym)
 import Drasil.Shared.AST (AttachmentTag, Terminator, VisibilityTag, OpData,
   FuncData)
 import Drasil.Shared.State (MS, VS)
@@ -44,7 +44,7 @@ class (BodySym r bod block, BlockSym r block stmt,
   InternalControlStmt r stmt val, RenderStatement r stmt, StatementElim r stmt,
   RenderType r typ, RenderValue r var val typ, ValueElim r val,
   RenderVariable r var typ, InternalVarElim r var, InternalBinderElim r binder,
-  ImportSym r, UnaryOpSym r, BinaryOpSym r, BlockCommentSym r stmt,
+  ImportSym r stmt, UnaryOpSym r, BinaryOpSym r, BlockCommentSym r stmt,
   ValueExpression r var val binder typ, TypeSym r typ, MethodTypeSym r typ,
   RenderMethod r mthd stmt, MethodElim r mthd, ParameterSym r param var,
   ScopeElim r scope
@@ -52,14 +52,11 @@ class (BodySym r bod block, BlockSym r block stmt,
 
 -- Common Typeclasses --
 
-class ImportSym r where
+class ImportSym r stmt | r -> stmt where
   -- For importing an external library
-  langImport :: Label -> r Doc
+  langImport :: Label -> r stmt
   -- For importing a local (same project) module
-  modImport :: Label -> r Doc
-
-import' :: (UnRepr r Doc) => r Doc -> Doc
-import' = unRepr
+  modImport :: Label -> r stmt
 
 class RenderBody r bod | r -> bod where
   multiBody :: [MS (r bod)] -> MS (r bod)

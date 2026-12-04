@@ -159,7 +159,7 @@ instance RenderFile JavaCode FileData ModData Statement where
 
   fileFromData = G.fileFromData (onCodeValue . fileD)
 
-instance ImportSym JavaCode where
+instance ImportSym JavaCode Statement where
   langImport = toCode . jImport
   modImport = langImport
 
@@ -845,8 +845,8 @@ jVersion = "14"
 stmtFromData :: Doc -> Terminator -> MS (JavaCode Statement)
 stmtFromData d t = toState $ toCode (d, t)
 
-jImport :: Label -> Doc
-jImport n = importLabel <+> text n <> endStatement
+jImport :: Label -> Statement
+jImport n = (importLabel <+> text n, Semi)
 
 jBoolType :: (Monad r) => VS (r TypeData)
 jBoolType = typeFromData Boolean jBool (text jBool)

@@ -38,8 +38,8 @@ import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   StatementTerm(..), RenderVisibility(..), VisibilityElim, MethodTypeSym(..),
   RenderParam(..), ParamElim(parameterName, parameterType), RenderMethod(..),
   MethodElim, BlockCommentSym(..), ScopeElim(..))
-import qualified Drasil.Shared.RendererClassesCommon as RC (import', body, block,
-  uOp, bOp, variable, value, function, visibility, parameter, method,
+import qualified Drasil.Shared.RendererClassesCommon as RC (body, block, uOp,
+  bOp, variable, value, function, visibility, parameter, method,
   InternalBinderElim(binderElim), RenderValue(call))
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
   PermElim(binding), InternalGetSet(..), OOMethodTypeSym(..),
@@ -835,10 +835,9 @@ instance RenderFile CppSrcCode FileData ModData Statement where
 
   fileFromData = G.fileFromData (onCodeValue . fileD)
 
-instance ImportSym CppSrcCode where
-  langImport n = toCode $ inc <+> angles (text n)
-  modImport n = toCode $ inc <+> doubleQuotedText (addExt cppHdrExt
-    n)
+instance ImportSym CppSrcCode Statement where
+  langImport n = toCode (inc <+> angles (text n), Empty)
+  modImport n = toCode (inc <+> doubleQuotedText (addExt cppHdrExt n), Empty)
 
 instance AttachmentSym CppSrcCode AttachmentData where
   classLevel = toCode $ ad ClassLevel R.classLevel
@@ -1554,13 +1553,13 @@ instance ModuleSym CppSrcCode ModData Class MethodData where
     us <- getUsing
     mn <- getCurrMain
     pure $ vibcat [
-      if mn && length ms + length cs == 1 then empty else RC.import' $ mi n,
+      if mn && length ms + length cs == 1 then empty else statement $ mi n,
       vcat ((define <+>) . text <$> ds),
-      vcat (RC.import' . li <$> lis),
-      vcat (RC.import' . mi <$> (sort (is P.<> libis) P.<> mis)),
+      vcat (statement . li <$> lis),
+      vcat (statement . mi <$> (sort (is P.<> libis) P.<> mis)),
       vcat (usingNameSpace std . Just <$> us)])
     (pure empty) (pure empty) ms cs
-    where mi, li :: Label -> CppSrcCode Doc
+    where mi, li :: Label -> CppSrcCode Statement
           mi = modImport
           li = langImport
 
@@ -1619,9 +1618,9 @@ instance RenderFile CppHdrCode FileData ModData Statement where
 
   fileFromData = G.fileFromData (onCodeValue . fileD)
 
-instance ImportSym CppHdrCode where
-  langImport n = toCode $ inc <+> angles (text n)
-  modImport n = toCode $ inc <+> doubleQuotedText (addExt cppHdrExt n)
+instance ImportSym CppHdrCode Statement where
+  langImport n = toCode (inc <+> angles (text n), Empty)
+  modImport n = toCode (inc <+> doubleQuotedText (addExt cppHdrExt n), Empty)
 
 instance AttachmentSym CppHdrCode AttachmentData where
   classLevel = toCode $ ad ClassLevel R.classLevel
@@ -2197,11 +2196,11 @@ instance ModuleSym CppHdrCode ModData Class MethodData where
     us <- getHeaderUsing
     pure $ vibcat [
       vcat ((define <+>) . text <$> ds),
-      vcat (RC.import' . li <$> lis),
-      vcat (RC.import' . mi <$> (sort (is P.<> libis) P.<> mis)),
+      vcat (statement . li <$> lis),
+      vcat (statement . mi <$> (sort (is P.<> libis) P.<> mis)),
       vcat (usingNameSpace std . Just <$> us)])
     (pure empty) (pure empty)
-    where mi, li :: Label -> CppHdrCode Doc
+    where mi, li :: Label -> CppHdrCode Statement
           mi = modImport
           li = langImport
 

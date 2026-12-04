@@ -4,7 +4,10 @@ packages:
 - .
 - ../../drasil-code
 - ../../drasil-data
+- ../../drasil-data-formats
 - ../../drasil-database
+- ../../drasil-document-layout
+- ../../drasil-document-printers
 - ../../drasil-srs
 - ../../drasil-file-handling
 - ../../drasil-gen
@@ -12,8 +15,9 @@ packages:
 - ../../drasil-lang
 - ../../drasil-makefile
 - ../../drasil-metadata
-- ../../drasil-printers
+- ../../drasil-natural-language
 - ../../drasil-system
+- ../../drasil-testing-kit
 - ../../drasil-theory
 - ../../drasil-utils
 

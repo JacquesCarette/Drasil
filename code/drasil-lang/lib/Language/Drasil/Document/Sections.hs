@@ -2,16 +2,17 @@
 -- | Document Description Language.
 module Language.Drasil.Document.Sections (
   section, fig, figNoCap, figWithWidth, figNoCapWithWidth, Section(..),
-  SecCons(..) , llcc, llccFig, llccTab, llccEqn, llccFig', llccTab', llccEqn',
+  llcc, llccFig, llccTab, llccEqn, llccFig', llccTab', llccEqn',
   ulcc, Document(..), mkParagraph, mkFig, mkRawLC, ShowTableOfContents(..),
   checkToC, makeTabRef, makeFigRef, makeSecRef, makeEqnRef, makeURI,
   makeTabRef', makeFigRef', makeSecRef', makeEqnRef', makeURI'
 ) where
 
 import Control.Lens ((^.), makeLenses, view)
+import qualified Data.Set as Set
 
 import Drasil.Database (UID, HasUID(..), (+++.), mkUid, nsUid, HasChunkRefs(..))
-import qualified Data.Set as Set
+import Drasil.Document.Layout.Internal (ShowTableOfContents(..))
 
 import Language.Drasil.Document.ShortName (HasShortName(..), ShortName, shortname')
 import Language.Drasil.Document.Core (UnlabelledContent(UnlblC),
@@ -24,13 +25,8 @@ import Language.Drasil.Sentence (Sentence(..))
 
 -- * Section Types
 
--- | Section Contents are split into subsections or contents, where contents
--- are standard layout objects (see 'Contents').
-data SecCons = Sub Section
-             | Con Contents
-
--- | Sections have a title ('Sentence'), a list of contents ('SecCons')
--- and a shortname ('Reference').
+-- | Sections have a title ('Sentence'), introductory contents ('Contents'),
+-- a list of subsections ('Section') and a shortname ('Reference').
 data Section = Section
              { tle  :: Title
              , prelimCont :: [Contents]
@@ -43,9 +39,11 @@ makeLenses ''Section
 instance HasUID        Section where uid = lab . uid
 
 instance HasChunkRefs Section where
-  chunkRefs sec = Set.unions
-    [ chunkRefs (tle sec)
-    , chunkRefs (sec ^. lab)
+  chunkRefs (Section ttl intro subs reference) = Set.unions
+    [ chunkRefs ttl
+    , chunkRefs intro
+    , chunkRefs subs
+    , chunkRefs reference
     ]
   {-# INLINABLE chunkRefs #-}
 -- | 'Section's are equal if 'UID's are equal.
@@ -63,12 +61,6 @@ instance HasRefAddress Section where getRefAdd (Section _ _ _ lb) = RP (prepend 
 -- which hold the contents of the document.
 data Document = Document Title Author ShowTableOfContents [Section]
               | Notebook Title Author [Section]
-
--- Temporarily data type for 'notebook' document, might be extended or use 'Document' instead
---data Notebook = Notebook Title Author [Section]
-
--- | Determines whether or not the table of contents appears on the generated artifacts.
-data ShowTableOfContents = ToC | NoToC
 
 -- Medium hack for now. This function is unable to tell if the section
 -- is for a table of contents, as that doesn't appear until docLang.

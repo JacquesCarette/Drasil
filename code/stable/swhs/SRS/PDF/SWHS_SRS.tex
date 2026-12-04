@@ -304,7 +304,7 @@ Uncert. & Typical Uncertainty
 \label{Sec:Intro}
 Due to increasing costs, diminishing availability, and negative environmental impact of fossil fuels, the demand is high for renewable energy sources and energy storage technology. Solar water heating systems (SWHS) incorporating phase change material (PCM) use a renewable energy source and provide a novel way of storing energy. Solar water heating systems incorporating PCM improve over the traditional solar water heating systems because of their smaller size. The smaller size is possible because of the ability of PCM to store thermal energy as latent heat, which allows higher thermal energy storage capacity per unit weight.
 
-The following section provides an overview of the software requirements specification (SRS) for SWHS. The program is based on the original, manually created version of \hyperref{https://github.com/smiths/swhs/tree/master}{}{}{SWHS}. This section explains the purpose of this document, the scope of the requirements, the characteristics of the intended reader, and the organization of the document.
+The following section provides an overview of the software requirements specification (SRS) for SWHS. The program is based on the original, manually created version of SWHS \cite{swhsOriginal}. This section explains the purpose of this document, the scope of the requirements, the characteristics of the intended reader, and the organization of the document.
 
 \subsection{Purpose of Document}
 \label{Sec:DocPurpose}
@@ -639,7 +639,7 @@ Description & \begin{symbDescription}
 Source & --
          
 \\ \midrule
-RefBy & \hyperref[GD:rocTempSimp]{GD:rocTempSimp}, \hyperref[IM:eBalanceOnWtr]{IM:eBalanceOnWtr}, and \hyperref[IM:eBalanceOnPCM]{IM:eBalanceOnPCM}
+RefBy & \hyperref[IM:eBalanceOnWtr]{IM:eBalanceOnWtr} and \hyperref[IM:eBalanceOnPCM]{IM:eBalanceOnPCM}
         
 \\ \bottomrule
 \end{tabular}
@@ -662,7 +662,7 @@ We consider an arbitrary volume. The volumetric heat generation per unit volume 
 \begin{displaymath}
 \resizeExpression{{q_{\text{in}}}\,{A_{\text{in}}}-{q_{\text{out}}}\,{A_{\text{out}}}+g\,V=\int_{V}{ρ\,C\,\frac{\,\partial{}T}{\,\partial{}t}}\,dV}
 \end{displaymath}
-Where ${q_{\text{in}}}$, ${q_{\text{out}}}$, ${A_{\text{in}}}$, and ${A_{\text{out}}}$ are explained in \hyperref[GD:rocTempSimp]{GD:rocTempSimp}. The integral over the surface could be simplified because the thermal flux is assumed constant over ${A_{\text{in}}}$ and ${A_{\text{out}}}$ and $0$ on all other surfaces. Outward flux is considered positive. Assuming $ρ$, $C$, and $T$ are constant over the volume, which is true in our case by \hyperref[assumpCWTAT]{A:Constant-Water-Temp-Across-Tank}, \hyperref[assumpTPCAV]{A:Temp-PCM-Constant-Across-Volume}, \hyperref[assumpDWPCoV]{A:Density-Water-PCM-Constant-over-Volume}, and \hyperref[assumpSHECov]{A:Specific-Heat-Energy-Constant-over-Volume}, we have:
+Where ${q_{\text{in}}}$, ${q_{\text{out}}}$, ${A_{\text{in}}}$, and ${A_{\text{out}}}$ are defined in the description row above. The integral over the surface could be simplified because the thermal flux is assumed constant over ${A_{\text{in}}}$ and ${A_{\text{out}}}$ and $0$ on all other surfaces. Outward flux is considered positive. Assuming $ρ$, $C$, and $T$ are constant over the volume, which is true in our case by \hyperref[assumpCWTAT]{A:Constant-Water-Temp-Across-Tank}, \hyperref[assumpTPCAV]{A:Temp-PCM-Constant-Across-Volume}, \hyperref[assumpDWPCoV]{A:Density-Water-PCM-Constant-over-Volume}, and \hyperref[assumpSHECov]{A:Specific-Heat-Energy-Constant-over-Volume}, we have:
 
 \begin{displaymath}
 \resizeExpression{ρ\,C\,V\,\frac{\,dT}{\,dt}={q_{\text{in}}}\,{A_{\text{in}}}-{q_{\text{out}}}\,{A_{\text{out}}}+g\,V}
@@ -781,10 +781,13 @@ Description & \begin{symbDescription}
               \item{${ρ_{\text{W}}}$ is the density of water ($\frac{\text{kg}}{\text{m}^{3}}$)}
               \end{symbDescription}
 \\ \midrule
+Notes & ${V_{\text{W}}}$ is defined in \hyperref[DD:waterVolume_pcm]{DD:waterVolume\_pcm}.
+        
+\\ \midrule
 Source & --
          
 \\ \midrule
-RefBy & \hyperref[findMass]{FR:Find-Mass}
+RefBy & \hyperref[findMass]{FR:Find-Mass} and \hyperref[DD:balanceDecayRate]{DD:balanceDecayRate}
         
 \\ \bottomrule
 \end{tabular}
@@ -823,7 +826,7 @@ Notes & Based on \hyperref[assumpVCN]{A:Volume-Coil-Negligible}. ${V_{\text{tank
 Source & --
          
 \\ \midrule
-RefBy & \hyperref[findMass]{FR:Find-Mass}
+RefBy & \hyperref[findMass]{FR:Find-Mass} and \hyperref[DD:waterMass]{DD:waterMass}
         
 \\ \bottomrule
 \end{tabular}
@@ -894,6 +897,9 @@ Description & \begin{symbDescription}
               \item{${h_{\text{C}}}$ is the convective heat transfer coefficient between coil and water ($\frac{\text{W}}{\text{m}^{2}{}^{\circ}\text{C}}$)}
               \item{${A_{\text{C}}}$ is the heating coil surface area (${\text{m}^{2}}$)}
               \end{symbDescription}
+\\ \midrule
+Notes & ${m_{\text{W}}}$ is defined in \hyperref[DD:waterMass]{DD:waterMass}.
+        
 \\ \midrule
 Source & \cite{koothoor2013}
          
@@ -1192,7 +1198,7 @@ Notes & ${T_{\text{P}}}$ is defined by \hyperref[IM:eBalanceOnPCM]{IM:eBalanceOn
 Source & \cite{koothoor2013}
          
 \\ \midrule
-RefBy & \hyperref[IM:eBalanceOnWtr]{IM:eBalanceOnWtr}, \hyperref[IM:eBalanceOnPCM]{IM:eBalanceOnPCM}, \hyperref[unlikeChgNIHG]{UC:No-Internal-Heat-Generation}, \hyperref[outputValues]{FR:Output-Values}, \hyperref[findMass]{FR:Find-Mass}, and \hyperref[calcValues]{FR:Calculate-Values}
+RefBy & \hyperref[IM:eBalanceOnPCM]{IM:eBalanceOnPCM}, \hyperref[unlikeChgNIHG]{UC:No-Internal-Heat-Generation}, \hyperref[outputValues]{FR:Output-Values}, \hyperref[findMass]{FR:Find-Mass}, and \hyperref[calcValues]{FR:Calculate-Values}
         
 \\ \bottomrule
 \end{tabular}
@@ -1230,7 +1236,7 @@ By substituting ${τ_{\text{W}}}$ (from \hyperref[DD:balanceDecayRate]{DD:balanc
 \begin{displaymath}
 \resizeExpression{\frac{\,d{T_{\text{W}}}}{\,dt}=\frac{1}{{τ_{\text{W}}}}\,\left({T_{\text{C}}}-{T_{\text{W}}}\right)+\frac{η}{{τ_{\text{W}}}}\,\left({T_{\text{P}}}-{T_{\text{W}}}\right)}
 \end{displaymath}
-Finally, factoring out $\frac{1}{{τ_{\text{W}}}}$, we are left with the governing ODE for \hyperref[IM:eBalanceOnWtr]{IM:eBalanceOnWtr}:
+Finally, factoring out $\frac{1}{{τ_{\text{W}}}}$, we are left with the governing ODE:
 
 \begin{displaymath}
 \resizeExpression{\frac{\,d{T_{\text{W}}}}{\,dt}=\frac{1}{{τ_{\text{W}}}}\,\left({T_{\text{C}}}-{T_{\text{W}}}+η\,\left({T_{\text{P}}}-{T_{\text{W}}}\right)\right)}
@@ -1768,13 +1774,13 @@ The purpose of the traceability matrices is to provide easy references on what h
 {colspec={l l l l l l l l l l l l l l l l l l l l l l}, rowhead=1, hline{1,Z}=\heavyrulewidth, hline{2}=\lightrulewidth}
 \textbf{} & \textbf{\hyperref[DD:waterMass]{DD:waterMass}} & \textbf{\hyperref[DD:waterVolume_pcm]{DD:waterVolume\_pcm}} & \textbf{\hyperref[DD:tankVolume]{DD:tankVolume}} & \textbf{\hyperref[DD:balanceDecayRate]{DD:balanceDecayRate}} & \textbf{\hyperref[DD:balanceDecayTime]{DD:balanceDecayTime}} & \textbf{\hyperref[DD:balanceSolidPCM]{DD:balanceSolidPCM}} & \textbf{\hyperref[DD:balanceLiquidPCM]{DD:balanceLiquidPCM}} & \textbf{\hyperref[DD:htFusion]{DD:htFusion}} & \textbf{\hyperref[DD:meltFrac]{DD:meltFrac}} & \textbf{\hyperref[DD:aspectRatio]{DD:aspectRatio}} & \textbf{\hyperref[TM:consThermE]{TM:consThermE}} & \textbf{\hyperref[TM:sensHtE]{TM:sensHtE}} & \textbf{\hyperref[TM:latentHtE]{TM:latentHtE}} & \textbf{\hyperref[TM:nwtnCooling]{TM:nwtnCooling}} & \textbf{\hyperref[GD:rocTempSimp]{GD:rocTempSimp}} & \textbf{\hyperref[GD:htFluxWaterFromCoil]{GD:htFluxWaterFromCoil}} & \textbf{\hyperref[GD:htFluxPCMFromWater]{GD:htFluxPCMFromWater}} & \textbf{\hyperref[IM:eBalanceOnWtr]{IM:eBalanceOnWtr}} & \textbf{\hyperref[IM:eBalanceOnPCM]{IM:eBalanceOnPCM}} & \textbf{\hyperref[IM:heatEInWtr]{IM:heatEInWtr}} & \textbf{\hyperref[IM:heatEInPCM]{IM:heatEInPCM}}
 \\
-\hyperref[DD:waterMass]{DD:waterMass} &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 
+\hyperref[DD:waterMass]{DD:waterMass} &  & X &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 
 \\
 \hyperref[DD:waterVolume_pcm]{DD:waterVolume\_pcm} &  &  & X &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 
 \\
 \hyperref[DD:tankVolume]{DD:tankVolume} &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 
 \\
-\hyperref[DD:balanceDecayRate]{DD:balanceDecayRate} &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 
+\hyperref[DD:balanceDecayRate]{DD:balanceDecayRate} & X &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 
 \\
 \hyperref[DD:balanceDecayTime]{DD:balanceDecayTime} &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 
 \\
@@ -1796,13 +1802,13 @@ The purpose of the traceability matrices is to provide easy references on what h
 \\
 \hyperref[TM:nwtnCooling]{TM:nwtnCooling} &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & 
 \\
-\hyperref[GD:rocTempSimp]{GD:rocTempSimp} &  &  &  &  &  &  &  &  &  &  & X &  &  &  & X &  &  &  &  &  & 
+\hyperref[GD:rocTempSimp]{GD:rocTempSimp} &  &  &  &  &  &  &  &  &  &  & X &  &  &  &  &  &  &  &  &  & 
 \\
 \hyperref[GD:htFluxWaterFromCoil]{GD:htFluxWaterFromCoil} &  &  &  &  &  &  &  &  &  &  &  &  &  & X &  &  &  &  &  &  & 
 \\
 \hyperref[GD:htFluxPCMFromWater]{GD:htFluxPCMFromWater} &  &  &  &  &  &  &  &  &  &  &  &  &  & X &  &  &  &  &  &  & 
 \\
-\hyperref[IM:eBalanceOnWtr]{IM:eBalanceOnWtr} &  &  &  & X & X &  &  &  &  &  &  &  &  &  & X & X & X & X & X &  & 
+\hyperref[IM:eBalanceOnWtr]{IM:eBalanceOnWtr} &  &  &  & X & X &  &  &  &  &  &  &  &  &  & X & X & X &  & X &  & 
 \\
 \hyperref[IM:eBalanceOnPCM]{IM:eBalanceOnPCM} &  &  &  &  &  & X & X &  & X &  &  &  &  &  & X &  & X & X &  &  & X
 \\
@@ -1974,6 +1980,10 @@ publisher={John Wiley and Sons},
 year={2007},
 edition={6},
 address={Hoboken, New Jersey}}
+@misc{swhsOriginal,
+author={Jegatheesan, Thulasi and MacLachlan, Brooks and Smith, W. Spencer},
+title={Software Requirements Specification for Solar Water Heating Systems Incorporating Phase Change Material},
+howpublished={\url{https://github.com/smiths/swhs/tree/master}}}
 @mastersthesis{koothoor2013,
 author={Koothoor, Nirmitha},
 title={A Document Driven Approach to Certifying Scientific Computing Software},

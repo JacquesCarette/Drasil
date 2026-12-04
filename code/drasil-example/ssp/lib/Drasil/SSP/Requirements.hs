@@ -96,11 +96,10 @@ usingIMs = foldlList Comma List $ refS <$> [fctSfty, nrmShrFor, intsliceFs]
 
 ------------------
 inputDataTable :: LabelledContent
-inputDataTable = mkInputPropsTable (dqdWr coords NE.<| inputs)
-  --FIXME: this has to be seperate since coords is a different type
+inputDataTable = mkInputPropsTable (coords NE.<| inputs)
 
 inputsToOutput :: [DefinedQuantityDict]
-inputsToOutput = constF : fmap dqdWr [xMaxExtSlip, xMaxEtrSlip, xMinExtSlip,
+inputsToOutput = [constF, xMaxExtSlip, xMaxEtrSlip, xMinExtSlip,
   xMinEtrSlip, yMaxSlip, yMinSlip]
 
 inputsToOutputTable :: LabelledContent

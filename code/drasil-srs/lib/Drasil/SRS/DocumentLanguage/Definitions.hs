@@ -8,17 +8,16 @@ module Drasil.SRS.DocumentLanguage.Definitions (
   ddefn, derivation, gdefn,
   instanceModel, tmodel,
   -- * Helpers
-  helperRefs, helpToRefField) where
+  traceRefs, isTraceRef) where
 
 import Control.Lens ((^.))
 import Data.Foldable (Foldable(..))
-import Data.List (nub)
 import Data.Maybe (mapMaybe)
 
 -- rest of Drasil
-import Drasil.Database (ChunkDB, UID, HasUID(..), find)
+import Drasil.Database (ChunkDB, UID, HasUID(..), find, dependantsOrErr)
 import Drasil.System (systemdb)
-import Drasil.SRS.SmithEtAlSRS (SmithEtAlSRS, refbyLookup)
+import Drasil.SRS.SmithEtAlSRS (SmithEtAlSRS)
 import Language.Drasil
 import Language.Drasil.Document
 import Theory.Drasil (DataDefinition, GenDefn, InstanceModel,
@@ -57,8 +56,9 @@ data InclUnits = IncludeUnits -- ^ In description field (for other symbols).
 
 -- * Types
 
--- | Helper type that takes a set of 'UID's and a 'ChunkDB'.
-type TraceViewCat = [UID] -> SmithEtAlSRS -> [UID]
+-- | A category of traceable items (e.g., assumptions), selecting the 'UID's of
+-- its members from 'SmithEtAlSRS'. FIXME: This is hacky.
+type TraceViewCat = SmithEtAlSRS -> [UID]
 
 -- | Create a theoretical model using a list of fields to be displayed, a database of symbols,
 -- and a 'RelationConcept' (called automatically by 'SCSSub' program).
@@ -108,34 +108,36 @@ mkTMField t _ l@Label fs  = (show l, [mkParagraph $ atStart t]) : fs
 mkTMField t _ l@DefiningEquation fs = (show l, toList $ unlbldExpr <$> mexpress t) : fs
 mkTMField t m l@(Description v u) fs = (show l, toList $
   foldr' (\x -> buildDescription v u x m) mempty $ mexpress t) : fs
-mkTMField t m l@RefBy fs = (show l, [mkParagraph $ helperRefs t m]) : fs --FIXME: fill this in
+mkTMField t m l@RefBy fs = (show l, [mkParagraph $ traceRefs t m]) : fs --FIXME: fill this in
 mkTMField t _ l@Source fs = (show l, helperSources $ t ^. getDecRefs) : fs
 mkTMField t _ l@Notes fs =
   nonEmpty fs (\ss -> (show l, mkParagraph <$> ss) : fs) (t ^. getNotes)
 mkTMField _ _ l _ = error $ "Label " <> show l <> " not supported " <>
   "for theory models"
 
--- | Helper function to make a list of 'Sentence's from the current system information and something that has a 'UID'.
-helperRefs :: HasUID t => t -> SmithEtAlSRS -> Sentence
-helperRefs t s = foldlList Comma List $ fmap (`helpToRefField` (s ^. systemdb)) $ nub $
-  refbyLookup (t ^. uid) s
+-- | Get a list of all 'traceability graph'-related chunks that reference a
+-- specific chunk.
+traceRefs :: HasUID t => t -> SmithEtAlSRS -> Sentence
+traceRefs t s = foldlList Comma List $
+  mapMaybe (`isTraceRef` cdb) (dependantsOrErr (t ^. uid) cdb)
+  where cdb = s ^. systemdb
 
--- | Creates a reference as a 'Sentence' by finding if the 'UID' is in one of
--- the possible data sets contained in the 'SmithEtAlSRS' database.
-helpToRefField :: UID -> ChunkDB -> Sentence
-helpToRefField trg db
-  | (Just c) <- find trg db :: Maybe DataDefinition  = refS c
-  | (Just c) <- find trg db :: Maybe InstanceModel   = refS c
-  | (Just c) <- find trg db :: Maybe GenDefn         = refS c
-  | (Just c) <- find trg db :: Maybe TheoryModel     = refS c
-  | (Just c) <- find trg db :: Maybe ConceptInstance = refS c
-  | (Just _) <- find trg db :: Maybe Citation        = EmptyS
-  | otherwise = error $ show trg <> "Caught."
+-- | Check if a 'UID' corresponds to a 'traceability graph'-related chunk
+-- (assumptions, goals, changes, and theories), return its local short reference
+-- name if it is.
+isTraceRef :: UID -> ChunkDB -> Maybe Sentence
+isTraceRef trg db
+  | (Just c) <- find trg db :: Maybe DataDefinition  = pure $ refS c
+  | (Just c) <- find trg db :: Maybe InstanceModel   = pure $ refS c
+  | (Just c) <- find trg db :: Maybe GenDefn         = pure $ refS c
+  | (Just c) <- find trg db :: Maybe TheoryModel     = pure $ refS c
+  | (Just c) <- find trg db :: Maybe ConceptInstance = pure $ refS c
+  | otherwise = Nothing
 
 -- | Helper that makes a list of 'Reference's into a 'Sentence'. Then wraps into 'Contents'.
 helperSources :: [DecRef] -> [Contents]
 helperSources [] = [mkParagraph $ S "--"]
-helperSources rs  = [mkParagraph $ foldlList Comma List $ (\r -> Ref (r ^. uid) EmptyS $ refInfo r) <$> rs]
+helperSources rs  = [mkParagraph $ foldlList Comma List $ decRefS <$> rs]
 
 -- | Creates the fields for a definition from a 'QDefinition' (used by 'ddefn').
 mkDDField :: DataDefinition -> SmithEtAlSRS -> Field -> ModRow -> ModRow
@@ -144,7 +146,7 @@ mkDDField d _ l@Symbol fs = (show l, [mkParagraph . eS' $ d ^. defLhs]) : fs
 mkDDField d _ l@Units fs = (show l, [mkParagraph $ toSentenceUnitless $ d ^. defLhs]) : fs
 mkDDField d _ l@DefiningEquation fs = (show l, toList $ unlbldExpr <$> mexpress d) : fs
 mkDDField d m l@(Description v u) fs = (show l, buildDDescription' v u d m) : fs
-mkDDField t m l@RefBy fs = (show l, [mkParagraph $ helperRefs t m]) : fs --FIXME: fill this in
+mkDDField t m l@RefBy fs = (show l, [mkParagraph $ traceRefs t m]) : fs --FIXME: fill this in
 mkDDField d _ l@Source fs = (show l, helperSources $ d ^. getDecRefs) : fs
 mkDDField d _ l@Notes fs = nonEmpty fs (\ss -> (show l, mkParagraph <$> ss) : fs) (d ^. getNotes)
 mkDDField _ _ l _ = error $ "Label " <> show l <> " not supported " <>
@@ -177,7 +179,7 @@ mkGDField g _ l@Units fs =
 mkGDField g _ l@DefiningEquation fs = (show l, toList $ unlbldExpr <$> mexpress g) : fs
 mkGDField g m l@(Description v u) fs = (show l,
   buildDescription v u (express g) m []) : fs
-mkGDField g m l@RefBy fs = (show l, [mkParagraph $ helperRefs g m]) : fs --FIXME: fill this in
+mkGDField g m l@RefBy fs = (show l, [mkParagraph $ traceRefs g m]) : fs --FIXME: fill this in
 mkGDField g _ l@Source fs = (show l, helperSources $ g ^. getDecRefs) : fs
 mkGDField g _ l@Notes fs = nonEmpty fs (\ss -> (show l, mkParagraph <$> ss) : fs) (g ^. getNotes)
 mkGDField _ _ l _ = error $ "Label " <> show l <> " not supported for gen defs"
@@ -188,7 +190,7 @@ mkIMField i _ l@Label fs  = (show l, [mkParagraph $ atStart i]) : fs
 mkIMField i _ l@DefiningEquation fs = (show l, toList $ unlbldExpr <$> mexpress i) : fs
 mkIMField i m l@(Description v u) fs = (show l,
   foldr (\x -> buildDescription v u x m) [] [express i]) : fs
-mkIMField i m l@RefBy fs = (show l, [mkParagraph $ helperRefs i m]) : fs --FIXME: fill this in
+mkIMField i m l@RefBy fs = (show l, [mkParagraph $ traceRefs i m]) : fs --FIXME: fill this in
 mkIMField i _ l@Source fs = (show l, helperSources $ i ^. getDecRefs) : fs
 mkIMField i _ l@Output fs = (show l, [mkParagraph x]) : fs
   where x = eS' $ i ^. output

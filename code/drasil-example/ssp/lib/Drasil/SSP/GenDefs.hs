@@ -20,13 +20,13 @@ import Drasil.SRS.Concepts as SRS (physSyst)
 import Data.Drasil.SI_Units (metre, newton)
 import Data.Drasil.Concepts.Documentation (analysis, assumption, component,
   constant, definition, method_, value)
-import Data.Drasil.Concepts.Math (area, equation, zDir)
-import Data.Drasil.Concepts.PhysicalProperties (len)
-import Data.Drasil.Concepts.Physics (twoD, weight)
+import Data.Drasil.Concepts.Math (equation, zDir)
+import Data.Drasil.Concepts.Physics (twoD)
 import Data.Drasil.Concepts.SolidMechanics (normForce, shearForce)
-import Data.Drasil.Quantities.PhysicalProperties (specWeight)
+import Data.Drasil.Quantities.Math (area)
+import Data.Drasil.Quantities.PhysicalProperties (len, specWeight)
 import Data.Drasil.Quantities.Physics (displacement, force, height,
-  pressure, torque)
+  pressure, torque, weight)
 import Data.Drasil.Theories.Physics (weightGD, hsPressureGD, torqueDD)
 
 import Theory.Drasil
@@ -253,7 +253,7 @@ mobShearWODesc = (foldlList Comma List [slcWght `definedIn'''` sliceWghtGD,
 --
 momentEqlModel :: ModelKind ModelExpr
 momentEqlModel = equationalConstraints' $
-  mkConstraintSet (cncpt''' (mkUid "momentEql") (nounPhraseSP "moment equilibrium") momEqlDesc) $
+  mkConstraintSet (mkUid "momentEql") (nounPhraseSP "moment equilibrium") momEqlDesc $
   NE.fromList [express momEqlExpr]
 
 momEqlExpr :: Expr
@@ -657,7 +657,7 @@ bsWtrFDeriv2DSentence = [S "Due to", refS assumpPSC `sC`
   D.toSent (phraseNP (the baseHydroForce)), S "are defined as"]
 
 bsWtrFDerivEndSentence = [foldlSent [S "This", phrase equation `S.is`
-  S "the non-zero case of" +:+. refS baseWtrFGD,
+  S "the non-zero case of" +:+. S "this general definition",
   S "The zero case is when", D.toSent (phraseNP (height `the_ofThe` waterTable)),
   S "is below", D.toSent (phraseNP (height `the_ofThe` slpSrf)) `sC` S "so there is no",
   S "hydrostatic", phrase force]]
@@ -740,7 +740,7 @@ srfWtrFDeriv2DSentence = [S "Due to", refS assumpPSC `sC`
   D.toSent(phraseNP (the surfHydroForce)), S "are defined as"]
 
 srfWtrFDerivEndSentence = [foldlSent [S "This" +:+ phrase equation `S.is`
-  S "the non-zero case of" +:+. refS srfWtrFGD,
+  S "the non-zero case.",
   S "The zero case is when", D.toSent (phraseNP (height `the_ofThe` waterTable)),
   S "is below", D.toSent (phraseNP (height `the_ofThe` slopeSrf)) `sC` S "so there is no",
   S "hydrostatic", phrase force]]

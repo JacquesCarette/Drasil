@@ -1,6 +1,6 @@
 module Drasil.SWHS.Body (
   mkSRS, si, charsOfReader, dataContMid, motivation, introStart,
-  externalLinkRef, physSyst1, physSyst2, sysCntxtDesc, systContRespBullets,
+  physSyst1, physSyst2, sysCntxtDesc, systContRespBullets,
   sysCntxtRespIntro, userChars
 ) where
 
@@ -23,16 +23,16 @@ import Data.Drasil.Concepts.Documentation as Doc (assumption, column,
 import Data.Drasil.Concepts.Education (calculus, engineering)
 import Data.Drasil.Concepts.Math (de, equation, ode, rightSide, unit_)
 import Data.Drasil.Concepts.PhysicalProperties (materialProprty, physicalcon)
-import qualified Data.Drasil.Concepts.Physics as CP (energy, mechEnergy, pressure)
+import Data.Drasil.Concepts.Physics (mechEnergy)
 import Data.Drasil.Concepts.Software (program, softwarecon)
 import Data.Drasil.Concepts.Theory (inModel)
-import Data.Drasil.Concepts.Thermodynamics (enerSrc, heatTrans, htFlux,
+import Data.Drasil.Concepts.Thermodynamics (enerSrc, heatTrans,
   htTransTheo, lawConsEnergy, thermalAnalysis, thermalConduction, thermalEnergy,
   thermocon)
 import Data.Drasil.Quantities.Math (surArea, surface, uNormalVect)
 import Data.Drasil.Quantities.PhysicalProperties (vol)
-import Data.Drasil.Quantities.Physics (energy, time)
-import Data.Drasil.Quantities.Thermodynamics (heatCapSpec, latentHeat)
+import Data.Drasil.Quantities.Physics (energy, force, time)
+import Data.Drasil.Quantities.Thermodynamics (heatCapSpec, htFlux, latentHeat)
 
 import Data.Drasil.People (brooks, spencerSmith, thulasi)
 
@@ -47,14 +47,14 @@ import Drasil.SWHS.IMods (eBalanceOnWtr, eBalanceOnPCM, heatEInWtr, heatEInPCM,
   iMods, instModIntro)
 import Drasil.SWHS.LabelledContent (labelledContent, figTank, sysCntxtFig)
 import Drasil.SWHS.MetaConcepts (projName, swhs)
-import Drasil.SWHS.References (citations, uriReferences)
+import Drasil.SWHS.References (citations, swhsOriginal, uriReferences)
 import Drasil.SWHS.Requirements (funcReqs, nfRequirements,
   verifyEnergyOutput, funcReqsTables)
 import Drasil.SWHS.TMods (tMods)
 import Drasil.SWHS.Unitals (coilHTC, coilSA, consTol, constrained,
-  htFluxC, htFluxP, inputs, inputConstraints, outputs, pcmE, pcmHTC, pcmSA,
-  simTime, specParamValList, symbols, tempC, tempPCM,
-  tempW, thickness, watE)
+  htFluxC, htFluxP, inputs, inputConstraints, outputs, pcmE, pcmECon, pcmHTC, pcmSA,
+  simTime, specParamValList, symbols, tempC, tempPCM, tempPCMCon,
+  tempW, tempWCon, thickness, watE, watECon)
 
 si :: SmithEtAlSRS
 si = mkSmithEtAlICO
@@ -80,19 +80,14 @@ cis = [phsChgMtrl]
 
 conceptChunks :: [ConceptChunk]
 conceptChunks =
-  thermocon <> softwarecon <> physicalcon <> con <> [CP.energy,
-  CP.mechEnergy, CP.pressure]
+  thermocon <> softwarecon <> physicalcon <> con <> [mechEnergy]
 
 symbMap :: ChunkDB
-symbMap = withCommonKnowledge projName allRefs symbols ideaDicts cis conceptChunks []
+symbMap = withCommonKnowledge projName uriReferences (force : symbols) ideaDicts cis conceptChunks []
   SWHS.dataDefs insModel genDefs tMods concIns citations labelledContent'
 
 labelledContent' :: [LabelledContent]
 labelledContent' = labelledContent <> funcReqsTables
-
--- | Holds all references and links used in the document.
-allRefs :: [Reference]
-allRefs = externalLinkRef : uriReferences
 
 mkSRS :: SRSDecl
 mkSRS = [TableOfContents,
@@ -134,7 +129,7 @@ mkSRS = [TableOfContents,
   ],
   LCsSec,
   UCsSec,
-  TraceabilitySec $ TraceabilityProg $ traceMatStandard si,
+  TraceabilitySec,
   AuxConstntSec $ AuxConsProg specParamValList,
   Bibliography]
 
@@ -180,12 +175,7 @@ introStartSWHS = foldlSent [atStart' swhs, sParen (short swhs),
 
 extraInfoSent = foldlSent [S "The", phrase program,
   S "is based on the original, manually created version of",
-  namedRef externalLinkRef (S "SWHS")]
-
-externalLinkRef :: Reference
-externalLinkRef = makeURI "SWHS_SRSLink"
-  "https://github.com/smiths/swhs/tree/master"
-  (shortname' $ S "SWHS_SRSLink")
+  S "SWHS", refS swhsOriginal]
 
 -------------------------------
 -- 2.1 : Purpose of Document --
@@ -329,7 +319,7 @@ userChars pro = foldlSP [S "The end", phrase user `S.of_` projAbrvS pro,
 -----------------------------------------
 
 terms :: [ConceptChunk]
-terms = [htFlux, phaseChangeMaterial, cw heatCapSpec, thermalConduction, transient]
+terms = [cw htFlux, phaseChangeMaterial, cw heatCapSpec, thermalConduction, transient]
 
 -- Included heat flux and specific heat in NamedChunks even though they are
 -- already in SWHSUnits
@@ -460,7 +450,7 @@ dataContFooter = foldlSent_ $ foldlSent <$> [
 ------------------------------
 
 outputConstraints :: [ConstrConcept]
-outputConstraints = [tempW, tempPCM, watE, pcmE] --FIXME: add "(by A11)" in Physical Constraints of `tempW` and `tempPCM`?
+outputConstraints = [tempWCon, tempPCMCon, watECon, pcmECon] --FIXME: add "(by A11)" in Physical Constraints of `tempW` and `tempPCM`?
 
 -- Other Notes:
 ---- Will there be a way to have asterisks for certain pieces of the table?
@@ -479,8 +469,8 @@ propsDeriv = [
   propCorSolDeriv4,
   propCorSolDeriv5 equation projName rightSide]
 
-propCorSolDeriv1 :: (NamedIdea b, NamedIdea h) => ConceptChunk -> b -> DefinedQuantityDict ->
-  ConceptChunk -> CI -> GenDefn -> GenDefn -> h -> ConceptChunk -> Contents
+propCorSolDeriv1 :: (NamedIdea b, Idea e, NamedIdea h) => ConceptChunk -> b -> DefinedQuantityDict ->
+  ConceptChunk -> e -> GenDefn -> GenDefn -> h -> ConceptChunk -> Contents
 propCorSolDeriv1 lce ewat en co pcmat g1hfc g2hfp su ht =
   foldlSPCol [D.toSent (atStartNP (a_ corSol)), S "must exhibit" +:+.
   D.toSent (phraseNP (the lce)), S "This means that", D.toSent (phraseNP (the ewat)),
@@ -501,7 +491,7 @@ propCorSolDeriv2 = unlbldExpr
   (sy pcmHTC $* sy pcmSA $* (apply1 tempW time $-
   apply1 tempPCM time)))
 
-propCorSolDeriv3 :: NamedIdea a => a -> DefinedQuantityDict -> CI -> ConceptChunk -> Contents
+propCorSolDeriv3 :: (NamedIdea a, Idea c) => a -> DefinedQuantityDict -> c -> ConceptChunk -> Contents
 propCorSolDeriv3 epcm en pcmat wa =
   foldlSP_ [S "In addition, the", phrase epcm, S "should equal the",
   phrase en, phrase input_ `S.toThe` short pcmat,
@@ -513,7 +503,7 @@ propCorSolDeriv4 = unlbldExpr
   (sy pcmHTC $* sy pcmSA $* (apply1 tempW time $-
   apply1 tempPCM time)))
 
-propCorSolDeriv5 :: ConceptChunk -> ProjectName -> CI -> Contents
+propCorSolDeriv5 :: Idea c => ConceptChunk -> ProjectName -> c -> Contents
 propCorSolDeriv5 eq pro rs = foldlSP [titleize' eq, S "(FIXME: Equation 7)"
   `S.and_` S "(FIXME: Equation 8) can be used as", Quote (S "sanity") +:+
   S "checks to gain confidence in any", phrase solution,

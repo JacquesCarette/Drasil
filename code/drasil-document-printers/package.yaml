@@ -1,0 +1,41 @@
+spec-version: 0.36.0
+name:         drasil-document-printers
+version:      0.1.10.0
+author:       "Dan Szymczak, Steven Palmer, Jacques Carette, Spencer Smith"
+maintainer:   "Jacques Carette"
+synopsis:     A framework for code and document generation for scientific software - Document Printers SubPackage
+github:       JacquesCarette/Drasil
+homepage:     https://jacquescarette.github.io/Drasil/
+description:  Please see the README on GitHub at <https://github.com/JacquesCarette/Drasil#readme>
+
+language: GHC2024
+default-extensions:
+- StrictData
+
+extra-source-files: []
+
+dependencies:
+- base >= 4.7 && < 5
+- pretty
+- prettyprinter
+- containers
+- MissingH
+- filepath
+- drasil-data-formats
+- drasil-document-layout
+- drasil-file-handling
+- drasil-utils
+- split
+- text
+
+ghc-options:
+- -Wall
+- -Wredundant-constraints
+- -Wmissing-export-lists
+- -Wunused-packages
+
+library:
+  source-dirs: lib
+  exposed-modules:
+  - Drasil.Document.Printers
+  - Drasil.Document.Printers.Common

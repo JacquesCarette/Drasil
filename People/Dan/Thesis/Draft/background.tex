@@ -1,0 +1,864 @@
+\chapter{Background}
+\label{c:background}
+
+This chapter presents a selective history of concepts and approaches that
+inform our work. It is not intended to be an exhaustive survey of current
+software engineering techniques. Instead, it traces a particular problem:
+software systems are represented through multiple artifacts, created for
+different purposes and audiences, that nevertheless describe aspects of the
+same underlying system. Maintaining the relationships between these artifacts
+is an established concern in software engineering, particularly in
+requirements traceability, where requirements are related to downstream
+development artifacts throughout the software
+lifecycle~\citep{GotelAndFinkelstein1994,WinklerAndPilgrim2010}.
+
+Many of the works discussed in this chapter are foundational and, consequently,
+several decades old. Their inclusion is deliberate. We rely on them not because
+their particular methods or tools necessarily represent current practice, but
+because they introduced useful ways of conceptualizing documentation, reuse,
+commonality, explanation, and generation. Some of their realizations saw
+limited adoption or were constrained by the available tooling, integration
+costs, and the granularity at which they organized software. Our purpose is to
+separate those practical limitations from the conceptual lessons that remain
+useful for Drasil.
+
+We begin with software artifacts and rational design (Section~\ref{sec:sfs}), 
+which establish why a system requires several representations for different 
+stakeholders. We then consider software families and successive
+approaches to reuse (Section~\ref{sec:bg_families}), moving from complete 
+programs and implementation components toward domain analysis and generative 
+techniques. Literate approaches (Section~\ref{sec:literate}) and reproducible 
+research (Section~\ref{sec:bg_reproducibility}) show the benefits, as well as 
+the limits, of keeping executable and explanatory material together. Finally, 
+generative programming and Model-Driven Engineering (MDE) 
+(Section~\ref{sec:bg_generative}) provide a point of comparison for deriving 
+software from higher-level representations.
+
+Although newer model-driven approaches address related problems, we do not
+take a general modeling framework as our methodological starting
+point. Instead, the works reviewed here provide conceptual lenses for the
+case-study analysis that follows. The historical progression therefore serves
+two purposes: it identifies lessons that motivated Drasil's development and
+makes explicit the modeling commitments that were not assumed in advance. The
+next chapter examines how these ideas interact with evidence from SC software
+artifacts.
+
+\section{Software Artifacts}
+\label{sec:sfs}
+
+We begin with software artifacts (or \sfs{}) because the problem we address
+exists only when several representations of a system must coexist.
+\SFS{} come in a wide variety of forms. In the broadest sense, we can think of
+\sfs{} as anything and everything produced during the creation of a piece of
+software that serves some purpose. Any
+document detailing what the software
+should do, how it was designed, how it was implemented, how to test it, and so 
+on would be considered a \sf{}, as would the source code whether as a text 
+file, stack of punched cards, magnetic tapes, or other media. \SFS{} also 
+include items such as build instructions, Continuous Integration/Continuous 
+Delivery (CI/CD) pipeline definitions, automated test cases, READMEs, etc.
+
+\SFS{} beyond just the source code are important to us for a number of reasons. 
+They serve as a means of communication between different stakeholders 
+involved in the software development process, or even different generations of 
+developers involved in the production of a piece of software. They provide a 
+common understanding of what the software is supposed to do, how it will be 
+built, and how it will be tested. \SFS{} also provide a record of the decisions 
+that were made during the development process, which is important for future 
+maintenance/modification of the software or for compliance reasons. Combined 
+with the former, this gives us a means to verify and validate the software 
+against its original requirements and
+design~\citep{Parnas2010,ParnasAndClements1986,CourtoisAndParnas1993}.
+
+Because these \sfs{} describe related aspects of the same software system, 
+relationships naturally exist between them. Requirements influence design 
+decisions, design decisions are realized in source code, and verification 
+activities provide evidence that the resulting implementation satisfies its 
+requirements. Traceability provides an explicit means of recording and 
+following some of these relationships throughout the software
+lifecycle~\citep{GotelAndFinkelstein1994,WinklerAndPilgrim2010}. Maintaining these
+relationships is important as the software evolves, since changes to one 
+artifact may require corresponding changes to others.
+
+Traceability and consistency are related, but distinct.
+\citet{Galster2011} describes traceability as concerning whether a relationship
+between elements of different \sfs{} can be followed, while consistency
+concerns whether those related elements agree with one another. A trace link
+can help reveal a disagreement, but
+the presence of that link does not guarantee consistency. Conversely, two
+artifacts may agree even when the relationship between them has not been
+recorded. Maintaining software as it evolves requires attention to both
+properties.
+
+\fig{
+\begin{center}
+\includegraphics[width=\linewidth]{figures/Waterfall.png}
+\end{center}}
+{The Waterfall model, used as a historical reference point for common software
+artifact roles}
+{fig:Waterfall}
+
+
+\begin{table}[h!]
+\caption{Historical comparison of the rational design process, the Waterfall
+model, and common software artifacts}
+\label{tab:RatWatComp}
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|
+  >{\raggedright\arraybackslash}p{0.27\linewidth}|
+  >{\raggedright\arraybackslash}p{0.27\linewidth}|
+  >{\raggedright\arraybackslash}p{0.36\linewidth}|
+}
+\hline
+\textbf{Rational Design Phase} & \textbf{Waterfall Phase(s)} & \textbf{Common
+Artifacts} \\
+\hline
+Establish/Document Requirements & Requirements Analysis &
+System Requirements Specification; Verification and Validation Plan \\
+\hline
+Design and Document Module Structure & System Design &
+Design Document \\
+\hline
+Design and Document Module Interfaces & Program Design &
+Module Interface Specification \\
+\hline
+Design and Document Module Internal Structures & Program Design &
+Module Guide \\
+\hline
+Write Programs & Coding &
+Source Code; Build Instructions \\
+\hline
+Maintain & 
+Testing (Unit, Integration, System, Acceptance) \newline\newline Operation \& 
+Maintenance &
+Test Cases; Verification and Validation Report \\
+\hline
+\end{tabular}
+\end{table}
+
+Software design can follow a number of different design processes, each with
+their own collection of \sfs{}. To make common artifact roles concrete, we use
+the Waterfall model of software development~\citep{PfleegerAndAtlee2010Ch2}
+(Figure~\ref{fig:Waterfall}) as a familiar historical reference point. Its
+inclusion does not assume that software development should be linear; the
+model itself organizes development as a sequence of phases. After requirements
+have been baselined, resolving change requests
+caused by new requirements can increase effort and defects in Waterfall 
+projects~\citep{ChariEtAl2018}.
+More generally, requirements can continue to evolve throughout development as 
+customer needs and organizational policies change and developers gain a better
+understanding of the product~\citep{NurmulianiEtAl2004}.
+In contrast, \citet{ParnasAndClements1986} detailed what
+they dubbed a ``rational'' design process; an idealized version of software
+development that includes what needs to be documented in corresponding \sfs{}.
+The rational design process is not meant to be a linear process like the 
+Waterfall model, but instead an iterative process using section stubs for 
+information that is not yet available or not fully clear during the time of 
+writing. Those stubs are then filled in over the development process, and 
+existing documentation is updated so it appears to have been created in a 
+linear fashion for ease of review later in the software lifecycle.
+
+We find the rational design process particularly relevant because it treats
+documentation as an integral part of software development rather than
+solely as a record produced after implementation. In this account, the
+information required to produce a rational design is not available all at
+once, and the actual iterative development process is therefore distinguished
+from the organized documentation ultimately produced for
+review~\citep{ParnasAndClements1986}. Later work similarly emphasizes precise
+documentation as an important part of producing understandable and
+maintainable software~\citep{Parnas2010,ParnasEtAl1994}.
+
+The rational 
+design process involves the steps listed in the first column of 
+Table~\ref{tab:RatWatComp}. \citet{Parnas2010} provided a list of the most
+important documents required for the rational design process, which
+\citet{Smith2016} expanded upon by including complementary
+artifacts such as source code, verification and validation plans, test cases, 
+and build instructions. This adaptation is particularly relevant in the
+context of scientific software, where the rational process is used to organize 
+the development and maintenance of the collection of artifacts considered 
+throughout this thesis. While there have been many proposed
+artifacts, the following collection covers those most relevant to our work:
+
+\cardifact{Software Requirements Specification (SRS)}{Contains the functional and
+nonfunctional requirements detailing what the desired software system should 
+do.} 
+\cardifact{System Design Document}{Explains how the system should be broken 
+down and documents implementation-level decisions that have been made for the 
+design of the system.} 
+\cardifact{Module Guide}{In-depth explanation of the modules outlined in the 
+System Design Document.}
+\cardifact{Module Interface Specification}{Interface specification for each of 
+the modules outlined in the System Design Document/Module Guide.} 
+\cardifact{Program Source Code}{The source code of the implemented software 
+system.} 
+\cardifact{Verification and Validation Plan}{Uses the system requirements to 
+document acceptance criteria for each requirement that can be verified.}
+\cardifact{Test cases}{Implementation of the Verification and Validation Plan 
+in source code (where applicable) or as a step-by-step guide for testers.} 
+\cardifact{Verification and Validation Report}{Report outlining the results 
+after undertaking all of the testing initiatives outlined in the Verification 
+and Validation plan and test cases.}
+
+This collection is not exhaustive of all the types of \sfs{}, as there are many 
+other design processes that use different types of \sfs{}. For example, looking 
+at an agile approach using Scrum/Kanban, the \sfs{} tend to be distributed in 
+different ways~\citep{KasauliEtAl2017}. Requirements are documented in tickets
+under so-called ``epics'', ``stories'', and ``tasks'' as opposed to a singular
+requirements artifact, and the acceptance criteria listed on those tickets make 
+up the validation and verification plan. 
+
+Most processes attempt to document very similar information to 
+that of the rational design process. Using the waterfall model as an example, 
+we can see (Table~\ref{tab:RatWatComp}) that the rational design process and 
+its artifacts map onto the model in a straightforward manner.
+
+\citet{Parnas2010} defines the target audience
+for each of the most common \sfs{}, and we extend that perspective here. A 
+summary can be found in Table~\ref{tab:sfsummary}.
+
+\begin{table}[h!]
+\caption{Summary of the audiences for the most common \sfs{} and the problems
+they address}
+\label{tab:sfsummary}
+\begingroup
+\setlength{\tabcolsep}{8pt}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|
+  >{\raggedright\arraybackslash}p{.2\linewidth} |
+  >{\raggedright\arraybackslash}p{.2\linewidth} |
+  >{\raggedright\arraybackslash}p{.45\linewidth} |
+}
+\hline
+ \textbf{\SF{}} & \textbf{Who (Audience)} & \textbf{What (Problem/Solution)}
+\\ \hline
+    SRS & 
+
+    Software Architects \newline \newline
+    Quality Assurance (QA) analysts &
+
+    Defines exactly what specification the software system must adhere to. 
+\\ \hline
+    Module Guide & 
+
+    All developers \newline \newline
+    QA analysts  & 
+
+    Outlines implementation decisions around the separation of functionality 
+    into modules and gives an overview of each module.
+\\ \hline
+    Module Interface Specifications & 
+
+    Developers who implement the module \newline \newline
+    Developers who use the module \newline \newline
+    QA analysts & 
+
+    Details the exact interfaces of the modules from the Module Guide.
+\\ \hline
+    Source Code / Executable &
+
+    All developers \newline \newline
+    QA analysts \newline \newline 
+    End users &
+
+    Implements the machine instructions designed to address the overall problem 
+    for which the software system has been specified
+\\ \hline
+    Verification and Validation Plan &
+
+    Developers who implement the module \newline \newline
+    QA analysts &
+
+    Describes how the software should be verified using tests that can be 
+    validated. Includes module-specific and system-wide plans.
+\\ \hline
+\end{tabular}
+\endgroup
+\end{table}
+
+Although these \sfs{} differ in purpose, audience, and level of abstraction,
+they describe different aspects of the same software system.
+Requirements constrain design and implementation, verification artifacts
+assess the resulting behaviour, and domain concepts recur wherever
+stakeholders need them. Because these relationships cross artifact boundaries,
+separately edited descriptions can diverge and weaken established traceability
+relationships~\citep{Galster2011,WinklerAndPilgrim2010}.
+
+Some repetition remains unavoidable because artifacts serve different
+purposes. The distinction that matters for our approach is not simply how
+often a piece of information appears, but how many independently editable
+versions of it exist. For example, an equation rendered in a document and implemented as
+source code may legitimately appear twice; the maintenance risk comes from
+each version acting as its own authority. We use the term
+\emph{unnecessary redundancy}
+to describe this latter situation.
+
+\clearpage
+\takeaway{Multiple artifacts are legitimate and necessary
+because they present related information to different audiences. The problem
+is therefore not repeated presentation itself, but the presence of several
+independently editable authorities for the same underlying knowledge. This is
+the \emph{unnecessary redundancy} we seek to avoid. If common implementation,
+structure, or domain information can be identified and represented once, it may
+still be presented in several places without a corresponding increase in manual
+synchronization effort.}
+
+\section{Software Reuse and Software Families}
+\label{sec:bg_families}
+
+One response to unnecessary redundancy is software reuse. We now look at ways
+in which others have attempted to avoid
+``reinventing the wheel'' by providing means to reuse software, in part or
+whole, and reuse the analysis and design efforts of those that came before.
+We focus on software families (software product lines), component-based
+software engineering (CBSE), and frameworks for reuse such as Draco. These
+techniques were selected because they represent significant strategies for
+leveraging prior work, domain expertise, and automation in software
+development. Software families and CBSE illustrate structural and compositional
+reuse, while Draco demonstrates early domain-specific reuse and code
+generation.
+Read as a progression, these approaches broaden the reusable unit from
+complete programs and implementation components toward domain analysis and
+knowledge. Together, they inform our emphasis on automating artifact generation
+and promoting knowledge reuse across the software lifecycle.
+
+\subsection{Software/Program Families}
+
+Software/program families, or software product lines, refer to a group of 
+related systems sharing a common set of features, functionality, and 
+design while differing at explicitly identified points of 
+variation~\citep{Pohl2005,Kang1990}. These systems are typically designed to
+serve a specific domain or class of related problems, allowing development 
+effort to be shared across multiple family members.
+
+A central concept in software/program families is the distinction between 
+\emph{commonalities} and \emph{variabilities}~\citep{Bosch2000,Pohl2005}.
+\emph{Commonalities} refer to the features, components, or design decisions 
+shared by all members of the family, forming the stable core that defines the 
+family's identity. In contrast, \emph{variabilities} capture the aspects that 
+can differ among family members, enabling customization or adaptation to 
+specific requirements or contexts. These variabilities are typically summarized 
+through explicit \emph{parameters of variation}, which may include 
+configuration options, feature selections, or architectural
+choices~\citep{Weiss1998}.
+Identifying and systematically managing these parameters is essential for 
+effective reuse and automation in software product lines, as it allows 
+developers to generate tailored systems while maintaining consistency and 
+reducing duplication. Approaches such as Feature-Oriented Domain Analysis make 
+these shared and variable properties explicit by analyzing a domain in terms of 
+features that characterize members of the family~\citep{Kang1990}.
+Variability is also a correctness concern: feature-oriented
+correctness-by-construction is one approach for introducing variation points
+through refinement rules intended to preserve correctness across the product
+line~\citep{bordis2020}.
+
+A related approach is \emph{commonality analysis}, which explicitly
+documents both the properties shared by members of a family and the
+parameters by which those members may vary~\citep{Weiss1998}. Rather than
+treating each program as an independent development effort, commonality
+analysis attempts to characterize the family itself. This supports reuse
+because the shared portions of the family can be identified once, while
+variation is captured explicitly rather than being rediscovered separately
+for each system.
+
+These methods characterize a family, but do not prescribe how its members are
+implemented. Component-based and generative techniques provide two possible
+implementation strategies. For a component-based approach to support a family,
+the components or their composition must expose the parameters of variation so
+that family members can be constructed by selecting, configuring, or replacing
+components (see Section~\ref{sec:bg_software_reuse}). Generative approaches
+instead use selected features or other higher-level specifications to generate
+or specialize family members (see Section~\ref{sec:bg_generative})~\citep{Pohl2005,
+Czarnecki2000}.
+
+This family-oriented view has also been applied specifically to scientific
+computing. \citet{SmithMcCutchanAndCao2007} examine program families in scientific
+computing as a means of identifying and exploiting common structure across
+related scientific applications. Subsequent
+work applies commonality analysis to families of physical models, showing
+that the common information may include not only implementation structure,
+but also scientific concepts, assumptions, equations, and other model-level
+information~\citep{SmithEtAl2008}. Similar analyses have been carried out for
+mesh-generating software and other scientific software 
+families~\citep{SmithAndChen2004,SmithAndChen2004b}.
+
+This broader notion of commonality is particularly important for this
+thesis. If two scientific software systems are members of the same family,
+their shared material may extend beyond reusable source-code components to
+the underlying scientific and engineering information used to describe the
+problem. Requirements, mathematical models, assumptions, terminology, and
+documentation structure may therefore exhibit commonality alongside the
+implementation itself. Identifying these relationships provides an
+opportunity to reuse more than code: analysis and documentation effort may
+also be shared across family members~\citep{SmithEtAl2008,SmithAndChen2004}.
+
+The Linux kernel has been studied as a large-scale example of explicitly managed
+variability. Its configuration space includes hardware support, device
+drivers, services, security options, and other features that can be selected
+to produce different system configurations. Studies of Linux as an evolving
+software product line, together with broader empirical work on feature
+lifecycles in highly-configurable systems, illustrate that such variability
+is not static, but must itself be managed as a family evolves over
+time~\citep{AttarianEtAl2011,michelon2021}.
+
+The main lesson we take from a family-oriented approach is systematic reuse.
+By identifying what is common across a family and
+representing variation explicitly, developers can avoid repeatedly
+constructing closely related systems from scratch~\citep{Pohl2005,Weiss1998}. In
+scientific computing, this reuse can extend to physical models and requirements 
+in addition to implementation 
+structures~\citep{SmithMcCutchanAndCao2007,SmithEtAl2008}. This motivates a
+broader discussion of software reuse: what portions of a software-development 
+effort can be reused, and at what level should that reuse occur?
+
+\subsection{Software Reuse}
+\label{sec:bg_software_reuse}
+
+Software reuse aims to reduce repeated development effort by making use of
+assets produced for previous systems. However, what constitutes a reusable 
+asset can vary considerably. Reuse may occur at the level of complete
+applications, source-code components, architectures, domain models, or the
+knowledge used to describe and construct a family of systems. Different
+approaches to reuse therefore differ not only in how reusable assets are
+combined, but in \emph{what} they treat as 
+reusable~\citep{Pohl2005,Kang1990,Czarnecki2000}.
+
+Component based software engineering (CBSE) is one such example. CBSE is an 
+approach to software development that emphasizes using pre-built software 
+components as the building blocks of larger systems. These reusable components 
+can be developed independently and tested in isolation before being integrated 
+into the larger system software~\citep{BassEtAl2000,Wu2001}.
+
+A key benefit of CBSE is that it can help to reduce the cost and time required
+for software development, since developers do not need to implement everything
+from scratch. Reusing components can also improve the quality and reliability of
+software systems when those components have already been tested and used
+successfully in other contexts~\citep{BassEtAl2000}.
+
+One historically important CBSE framework is the Common Object Request Broker Architecture (CORBA),
+which provides a standardized mechanism for components to 
+communicate with each other across a network. CORBA defines a set of interfaces 
+and protocols that allow components written in different programming languages 
+to interact with each other in a distributed environment~\citep{OMG2001}.
+
+Another established example is the JavaBeans Component Architecture, a
+standard for creating reusable software components in Java. JavaBeans are 
+self-contained software modules with a well-defined interface that can be 
+easily integrated into a variety of development environments and combined to 
+form larger applications~\citep{OracleJavaBeans}.
+
+A central challenge of CBSE is ensuring that components are compatible with one
+another and can be integrated into a larger system without conflicts or
+errors~\citep{BassEtAl2000}. To help address this challenge, \citet{Wu2001}
+present a test model based on component interactions and dependencies. A
+related challenge is
+that frameworks such as CORBA and JavaBeans preserve important architectural
+decisions into run time, where the abstractions that support reuse can also
+carry non-trivial performance costs. These limitations have motivated interest
+in forms of reuse that go beyond composition alone and instead emphasize the
+capture and reuse of domain knowledge, including approaches that shift more of
+the design burden to generation time rather than run
+time~\citep{Czarnecki2000}.
+
+For our purposes, CBSE also exposes a limitation of granularity. Components are
+comparatively large, implementation-centred units of reuse. Scientific
+concepts, assumptions, equations, requirements, and documentation may remain
+distributed within and around those components rather than being independently
+reusable. This does not negate the benefits of component reuse, but it limits
+how directly CBSE addresses unnecessary redundancy across the broader
+collection of \sfs{}.
+
+Others have attempted to provide frameworks for reuse as well. For example,
+\citet{Neighbors1980,Neighbors1984,Neighbors1989} proposed a method
+for engineering reusable software systems known as ``Draco''. Draco was among
+the earliest frameworks for software reuse, particularly in the context of
+domain-specific software generation, though its direct influence was more
+limited compared to later approaches. The core idea behind Draco is to
+construct software systems by composing reusable components organized by
+problem domain. Unlike CBSE, which focuses on assembling systems from
+independently developed, interchangeable components, Draco emphasizes the reuse
+of domain analysis, design information, and code through domain-specific
+languages, reusable transformations, and component refinements.
+
+In Draco, a software engineer first performs a domain analysis, identifying the
+essential objects and operations relevant to a class of related systems. The
+resulting domain description provides a domain-specific language, reusable
+transformations, and software components whose refinements express
+implementation choices in terms of other domains. By expressing system
+requirements in a domain language and applying these transformations and
+refinements, developers can automatically generate significant portions of a
+software system, reducing manual coding effort while reusing earlier analysis
+and design effort. While Draco itself is not widely used, its approach
+anticipated later developments in software product lines and generative
+programming by emphasizing the explicit capture and reuse of domain
+knowledge~\citep{Neighbors1984,Czarnecki2000}.
+
+Read historically, Draco marks an important shift in what is treated as
+reusable: not only an implementation component, but also the domain analysis,
+language, and transformations used to construct it. Its significance for this
+thesis lies in that conceptual shift rather than in adopting Draco's particular
+method or tooling.
+
+\takeaway{Software families show how commonality and variability can be made
+explicit across related systems. CBSE demonstrates the benefits of composing
+tested implementations, while also illustrating the limits of treating large
+implementation components as the primary reusable unit. Draco extends reuse to
+domain analysis and transformations. For Drasil, the resulting lesson is that
+reuse can extend below programs and components to the domain knowledge shared
+across multiple \sfs{}.}
+
+\section{Literate Approaches to Software Development}
+\label{sec:literate}
+
+The preceding approaches concern what can be reused across related systems.
+Literate approaches address a related problem within a system: how program code
+and documentation can be developed together. Literate Programming (LP) and
+Literate Software Development (LSD) are two such approaches that have
+influenced Drasil's development. We consider the
+ideas they contribute separately from the adoption of their particular methods
+and tools.
+
+\subsection{Literate Programming}
+
+Literate Programming is a method for writing software introduced by
+\citet{Knuth1984} that focuses on explaining to a human what we want a computer
+to do rather than simply writing a set of instructions for the computer on how
+to perform the task.
+
+In Knuth's WEB system, literate programs are broken into small, easily
+understandable \emph{sections}; \citet{JohnsonAndJohnson1997} refer to similar
+units as \emph{chunks}. The chunks are ordered to follow a
+``psychological order''~\citep{PieterseKourieAndBoake2004} that promotes
+understanding. They do not have to be written in the 
+same order that a computer would read them. It should also be noted that in a 
+literate program, the code and documentation are kept together in one source. 
+To extract runnable code, a process known as \emph{tangle} must be performed on 
+the source. A similar process known as \emph{weave} is used to extract and 
+typeset the documentation.
+
+There are many advantages to LP beyond understandability. As a program is
+developed and updated, the documentation surrounding the source code is more 
+likely to be updated simultaneously. \citet{ShumAndCook1993} experimentally
+found that using LP resulted in more consistent documentation and code. There
+are many downsides to having inconsistent
+documentation while developing or maintaining 
+code~\citep{Kotula2000,Thimbleby1986}, while the benefits of consistent
+documentation include improved maintainability and ease of
+future modifications, reduced risk of introducing errors during updates,
+enhanced onboarding and training for new team members, better communication
+among stakeholders, and increased confidence in overall software
+quality~\citep{Hyman1990,Kotula2000,Parnas2010,ParnasAndClements1986,
+ParnasEtAl1994}. With the advantages and disadvantages of good documentation
+in mind we see that more effective, maintainable code can be produced if 
+properly using LP~\citep{PieterseKourieAndBoake2004}.
+
+Despite these proposed benefits, \citet{ShumAndCook1993} note that LP had not
+been widely adopted and discuss two main issues behind its lack of popularity:
+dependency on a particular output language or text processor, and a lack of
+flexibility in what should be presented or suppressed in the output. Some
+successful applications, however, demonstrate additional benefits of the
+approach. \citet{Nedialkov2006} presents VNODE-LP, which was developed entirely
+using LP so that its mathematical theory, documentation, and source code could
+be reviewed together, making it easier for a human expert to verify that the
+implementation correctly translates the underlying theory.
+\citet{PharrAndHumphreys2004} present another example, ``Physically Based
+Rendering: From Theory to Implementation'', a literate program and textbook on
+the subject matter.
+
+There are several other factors which contribute to LP's lack of popularity and 
+slow adoption thus far. While LP allows a developer to write their code and its 
+documentation simultaneously, that documentation is comprised of a single 
+artifact which may not cover the same material as standard artifacts software 
+engineers expect (see Section~\ref{sec:sfs} for more details). LP also does not 
+simplify the development process: documentation and code are written as usual, 
+and there is the additional effort of organizing and relating the chunks. It is
+also challenging to use LP when requirements and design choices change, as those
+changes may affect many different chunks. That is not to say LP does not have 
+benefits, the LP development process allows developers to follow a more natural 
+flow in development by writing chunks in whichever order they wish, keep the 
+documentation and code updated simultaneously (in theory) 
+because of their co-location, and automatically incorporate code chunks into 
+the documentation to reduce some information duplication.
+
+There have been many attempts to increase LP's popularity by focusing on
+changing the output language or removing the text processor
+dependency~\citep{PieterseKourieAndBoake2004}. Some of these tools included CWEB
+(for the C language) and noweb (programming language independent). Other tools 
+such as DOC++ (for C++), javadoc (for Java), and Doxygen
+(for multiple languages) were also influenced by LP, but differ in that they are
+merely document extraction tools~\citep{DOCppManual,OracleJavadoc,DoxygenManual}.
+They do not contain the
+chunking features which allow for re-ordering algorithms.
+With new tools came new features including, but not limited to, phantom
+abstracting~\citep{ShumAndCook1993}, a ``What You See Is What You Get'' (WYSIWYG)
+editor~\citep{FritzsonGunnarssonAndJirstrand2002}, and even movement away from
+the ``one source'' idea~\citep{Simonis2003}.
+
+Classical LP did not become a mainstream software-development
+methodology~\citep{JonesEtAl2020}, but its core idea of combining code with
+explanatory text has been widely adopted through computational notebooks such
+as Jupyter, particularly in data science~\citep{Jupyter,PimentelEtAl2019}. These
+more robust tools helped drive the understanding behind what exactly LP tools
+must do. Some languages, including Agda and Haskell,
+directly support literate source files~\citep{AgdaLiterateProgramming,
+GHCUsersGuide}. R instead has an ecosystem of tools for literate data analysis
+and dynamic documents, including R Markdown and the earlier
+Sweave~\citep{XieEtAl2018,Leisch2002}. These tools, however, are
+primarily designed to dynamically create up-to-date reports and other documents
+by running embedded code, as opposed to being used as part of the software
+development process.
+
+More recently, \citet{BondEtAl2026} propose \emph{literate
+execution}, which treats documentation and visualizations as first-class
+artifacts computed alongside a running program. Their approach uses fine-grained
+provenance to expose relationships between inputs, intermediate values, and
+outputs. Although it remains centred on making program execution explorable, it
+demonstrates how the core concern of LP continues to evolve toward dynamic,
+provenance-aware explanations.
+
+For our purposes, LP remains valuable for its emphasis on explanation and
+readability, but conventional LP uses a single source artifact to generate a
+program and its accompanying documentation~\citep{PieterseKourieAndBoake2004}.
+Although the code and explanatory text are co-located, their semantic
+consistency must still be maintained manually. Any other, related \sfs{}
+outside the literate source must likewise be synchronized separately, making
+it difficult to support broader traceability needs in software engineering
+practice.
+
+\subsection{Literate Software}
+
+\citet{AlMatiiAndBoujarwah2002} proposed combining LP with Box Structure in a
+new method called ``Literate Software Development'' (LSD).
+\citet{Mills1986} describe Box Structure through three related views that
+present a system at different levels of detail and for different purposes:
+black box, state box, and clear box structures. The
+black box gives an external (user) view of the system and consists of stimuli
+and responses; the state box makes the state data of the system visible (it
+defines the data stored between stimuli); and the clear box gives an internal
+(designer's) view describing how data are processed, typically referring to
+smaller black boxes. These three structures can be nested as
+many times as necessary to describe a system.
+
+LSD was developed with the intent to overcome the disadvantages of both LP and
+box structure. It was intended to overcome LP's
+inability to specify interfaces between modules, the inability to decompose
+boxes and implement the design created by box structures, as well as the lack
+of tools to support box
+structure~\citep{AlMatiiAndBoujarwah2002,Deck1996}.
+
+The framework developed for LSD, ``WebBox'', expanded LP and box structures in a
+variety of ways. It included new chunk types, the ability to refine chunks, the
+ability to specify interfaces and communication between boxes, and the ability
+to decompose boxes at any level~\citep{AlMatiiAndBoujarwah2002}. For our
+purposes, however, these extensions remain focused on code and its box-structure
+design, with little support for creating other kinds of \sfs{}. That emphasis
+limits its usefulness in settings where teams rely on a broader collection of
+artifacts for communication, review, and maintenance.
+
+\takeaway{Literate approaches show the value of organizing software for human
+understanding, keeping executable and explanatory material close together, and
+producing different views from a common source. Conventional LP centres that
+source on a program and its accompanying documentation, while LSD remains
+focused on code and its box-structure design. The common-source and
+audience-oriented ideas motivated Drasil's development. These approaches also
+motivate asking whether a common source can encompass knowledge shared across a
+broader collection of \sfs{}.}
+
+\section{Reproducible Research}
+\label{sec:bg_reproducibility}
+
+The concern with keeping executable and explanatory material together also
+appears in reproducible research. Being able to reproduce computational results
+is fundamental to good science~\citep{Peng2011}.
+For research software, however, reproducibility is often undermined by
+undocumented assumptions, missing dependencies, version drift in libraries and
+build tools, and changes in the computational environment~\citep{Storer2017,
+Canon2020,AkhlaghiEtAl2021}. These problems make previously published results
+difficult to recreate reliably and can threaten confidence in the software and
+the scientific conclusions derived from it, echoing the broader
+reproducibility crisis highlighted in the scientific
+literature~\citep{Baker2016}.
+
+It is also useful to distinguish reproducibility from replicability. Following
+the terminology used by \citet{RougierEtAl2017}, reproducibility
+concerns rerunning the original computational workflow and obtaining the same
+results from the same code and data. Strict reproducibility assumes an
+identical computational environment, although scientific software should also
+remain robust under relevant changes to that environment. Replicability is a
+stronger goal: an independent researcher should be able to reconstruct the
+results from the documented theories, assumptions, and design decisions
+without relying on the original implementation. Both reproducibility and
+replicability become difficult when essential knowledge remains tacit or
+scattered across papers, scripts, notebooks, and build
+infrastructure~\citep{RougierEtAl2017,AkhlaghiEtAl2021}.
+
+Existing work in reproducible research has often emphasized combining
+narrative, code, and data in a single package. For example,
+\citet{GentlemanAndLang2007} introduced \emph{compendia} as a way of
+encapsulating the full scope of a computational study so that readers can
+inspect details and rerun computations performed by the author. Similarly,
+tools such as Sweave~\citep{Leisch2002}, SASweave~\citep{LenthEtAl2007},
+StatWeave~\citep{Lenth2009}, Scribble~\citep{FlattEtAl2009},
+Org-mode~\citep{SchulteEtAl2012}, and Jupyter notebooks~\citep{Jupyter} support
+the literate workflows discussed in Section~\ref{sec:literate}, in which
+executable code is presented alongside explanatory text.
+
+These approaches improve transparency, but they do not guarantee
+reproducibility on their own. In practice, notebook-based workflows can still
+suffer from hidden dependencies, execution-order problems, and weak capture of
+environment details~\citep{PimentelEtAl2019}. Containers help address some of
+the environment problem by packaging software stacks more
+explicitly~\citep{Canon2020}. However, preserving a snapshot of an environment
+is not the same as sustaining reproducibility as technologies evolve: host
+platforms, package sources, languages, and libraries can become incompatible
+or unavailable. Long-term reproducibility therefore also requires dependency
+and build information that is sufficiently complete, inspectable, and
+maintainable to reconstruct or adapt the workflow. Environment capture does
+not by itself preserve the domain knowledge, assumptions, and design rationale
+needed for independent reconstruction~\citep{AkhlaghiEtAl2021}.
+
+\takeaway{Reproducible-research workflows show the value of preserving code,
+data, narrative, dependencies, and build information closely enough that a
+computation can be rerun and inspected. Co-location and environment capture do
+not, however, preserve all domain knowledge, assumptions, design rationale, or
+semantic relationships among \sfs{}. These limitations kept deterministic
+generation and explicit knowledge capture as complementary goals during
+Drasil's development.}
+
+\section[Generative Programming and Metaprogramming]
+{Generative Programming and\\Metaprogramming}
+\label{sec:bg_generative}
+
+The preceding approaches focus on bringing related materials together.
+Generative programming addresses a further question: whether concrete software
+artifacts can be derived from more abstract representations in the first place.
+The ideas now associated with generative programming and metaprogramming are
+more general than early code-generation tools alone.
+\citet{Czarnecki2000} give a broad account of generative programming built
+around specifications, models, templates, and transformations that synthesize
+software from more abstract representations, while \citet{Taha2004} provides a
+complementary account of multi-stage programming.
+This reflects a long-standing goal in software engineering: to capture
+recurring structure and variability explicitly so that families of related
+systems can be derived consistently rather than assembled one-by-one by hand.
+The broader literature on domain-specific languages (DSLs), software product
+lines (SPLs), and feature-oriented development frames this as a problem of
+structuring the generation space, not simply of emitting source code from a
+template.
+
+This broader view also explains why metaprogramming is often treated as a more
+general concept than generation alone. Template metaprogramming, macros,
+partial evaluation, DSLs, and compiler/interpreter generation all share the
+same underlying idea: the programmer expresses a problem at a higher level of
+abstraction, and the system constructs or specializes lower-level
+implementation artifacts from that
+specification~\citep{Czarnecki2000,Taha2004,shaikhha2024}. In DSL-based
+settings, language-level self-extension can allow modelers to introduce new
+concepts and package them in reusable model libraries without modifying the
+language's metamodel~\citep{gerasimov2024}. Recent work on low-code platforms
+similarly uses a set of DSLs to represent platform models, variability, and
+product configurations in support of SPL engineering~\citep{bragancca2021}.
+
+Recent work has also provided more systematic accounts of how these techniques
+fit together. \citet{wasowski2023} present DSLs as
+high-level modeling languages and organize their engineering around domain
+analysis, abstract and concrete syntax, static semantics such as constraints
+and type systems, and dynamic semantics realized through transformation,
+interpretation, or generation. From this perspective, modeling is more than
+selecting an input notation: it determines which domain concepts can be
+expressed, which relationships are valid, what those expressions mean, and how
+they are mapped to outputs. Their account spans model-, grammar-,
+object-oriented, and functional-language perspectives and connects DSL
+engineering with software product lines, feature modeling, and model and
+language variability. This provides a current account of why generation
+depends on the design and validation of its input language rather than on code
+emission alone.
+
+The main benefits of this higher-level, language-oriented perspective are
+familiar: increased productivity, systematic reuse, and reduced opportunity for
+inconsistency across generated artifacts. However, the modern literature also
+highlights a more subtle point: the true challenge is not simply generation,
+but the design of the generation space itself. This includes the
+specification language, the constraints that define valid combinations, the
+feature model or variability model, the transformation rules, and the
+mechanisms by which generated
+artifacts are assembled and validated. In product-line and DSL settings, these
+issues are often more important than the mechanics of template expansion alone.
+This additional layer can also make a generated system more difficult to
+understand and debug. Developers may need to reason across the input
+specification, transformation rules, and generated artifacts, while the output
+alone may not reveal why a particular structure or design decision was
+produced~\citep{Czarnecki2000}.
+
+Examples from the wider ecosystem illustrate the same trend. Parser generators
+such as ANTLR generate recognizers from declarative grammar
+descriptions~\citep{Parr1995}; API tooling such as Swagger Codegen generates
+client libraries and server stubs from OpenAPI
+descriptions~\citep{swagger2025}. Together, these tools show how structured
+specifications can drive the generation of particular implementation
+artifacts.
+
+In this context, generative programming raises the question of whether this
+idea can be applied across the multiple related artifacts that
+describe a software system. The important question is not simply whether code
+can be generated automatically, but whether engineering knowledge can be
+captured once, expressed declaratively, and then reused to produce consistent
+artifacts across a family of related software products or deliverables.
+
+Model-Driven Engineering (MDE) provides a closely related perspective. It
+treats models as primary development artifacts and uses transformations to
+derive or synchronize other representations, including implementation
+artifacts. Model-transformation approaches differ in their source and target
+representations, directionality, and degree of automation~\citep{Czarnecki2003}.
+Making these transformations explicit can also provide opportunities to record
+and maintain traceability as the resulting artifacts
+evolve~\citep{WinklerAndPilgrim2010}.
+
+Although MDE shares the general goal of deriving software artifacts from
+higher-level representations, it serves here as a retrospective point of
+comparison rather than the methodological or theoretical starting point for
+Drasil. We did not begin by selecting an MDE methodology, modeling language, or
+transformation framework; instead, Chapter~\ref{c:process} examines concrete
+artifacts from SC software to establish what an approach for our context
+requires. This distinction concerns the starting point for the investigation,
+not a rejection of models or transformation techniques.
+
+\takeaway{Generative programming and MDE show how higher-level representations
+and explicit transformations can support the consistent production of related
+artifacts. They also show why the design of the source representation matters:
+it determines what can be expressed, reused, generated, and traced. These ideas
+motivated Drasil without prescribing the form its representations or
+transformations should take.}
+
+\section{Taking Stock: Lessons to Carry Forward}
+
+Taken together, the approaches reviewed in this chapter form a history of
+changing answers to two questions: what information should be authoritative,
+and at what level should that information be reused? No single approach is the
+theoretical foundation for Drasil. Instead, we retain several complementary
+lessons:
+
+\begin{itemize}
+    \item Different audiences require different artifacts, so reducing
+    redundancy cannot mean collapsing everything into a single presentation.
+    It means separating useful variation in presentation from duplication of
+    authority.
+    \item The useful unit of reuse need not be a finished program or deployable
+    component. It can be the analysis, assumptions, equations, and design
+    knowledge that support an entire family of outputs.
+    \item Placing prose, code, data, and environment information beside one
+    another improves understanding and reproducibility, but proximity is not
+    integration. The relationships among those materials must still be
+    represented and maintained.
+    \item Generation is most valuable when explicit transformations make the
+    production of related artifacts repeatable. However, those artifacts can
+    only be as expressive and traceable as the representation from which they
+    are derived.
+\end{itemize}
+
+These lessons motivate a central question for Drasil: can related artifacts be
+grounded in shared domain knowledge rather than maintained as separate
+authorities? Chapter~\ref{c:process} turns to the case studies used to
+investigate this question, and Chapter~\ref{c:drasil} presents the framework
+that emerged from that process.

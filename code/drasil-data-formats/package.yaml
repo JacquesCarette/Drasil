@@ -17,11 +17,11 @@ extra-source-files:
 - test/golden/html/*.html
 - test/golden/json/*.json
 - test/golden/markdown/commonmark/*.md
+- test/golden/jupyter/*.ipynb
 
 dependencies:
 - base >= 4.7 && < 5
 - prettyprinter
-- regex-tdfa
 - scientific
 - text
 - containers
@@ -31,14 +31,18 @@ ghc-options:
 - -Wall
 - -Wredundant-constraints
 - -Wmissing-export-lists
+- -Wunused-packages
 
 library:
+  dependencies:
+  - regex-tdfa
   source-dirs: lib
   exposed-modules:
   - Drasil.Data.Formats.CSV
   - Drasil.Data.Formats.JSON
   - Drasil.Data.Formats.HTML
   - Drasil.Data.Formats.Markdown.CommonMark
+  - Drasil.Data.Formats.Jupyter
 
 tests:
   drasil-data-formats-test:

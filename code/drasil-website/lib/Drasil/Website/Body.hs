@@ -4,7 +4,11 @@ module Drasil.Website.Body (
   gitHubRef, sections, websiteTitle,
 ) where
 
-import Drasil.Database (ChunkDB, mkUid, insertAll)
+import Control.Lens ((^.))
+import Data.List (partition)
+import qualified Data.Set as Set
+
+import Drasil.Database (ChunkDB, mkUid, insertAll, HasChunkRefs(..), HasUID(..))
 import Drasil.Generator (withCommonKnowledge)
 import Drasil.System (mkSystemMeta, ProjectName, mkCommonProjName)
 import Drasil.Website.Core (DrasilWebsite, mkDrasilWebsite)
@@ -18,14 +22,15 @@ import Drasil.Website.Example (exampleSec, exampleRefs, allExampleProjNames)
 import Drasil.Website.Documentation (docsSec, docRefs)
 import Drasil.Website.Analysis (analysisSec, analysisRefs, graphsTable, dependencyGraph)
 import Drasil.Website.GettingStarted (gettingStartedSec)
-import Data.Drasil.Concepts.Physics (pendulum, motion, rigidBody)
+import Data.Drasil.Concepts.Physics (pendulum, motion, rigidBody, gravity)
+import Data.Drasil.Quantities.Physics (force)
 import Drasil.GlassBR.Concepts (glaSlab, glass, blast)
 import Data.Drasil.Concepts.Thermodynamics (heatTrans)
 import Drasil.SWHS.Concepts (sWHT, water, phsChgMtrl)
 import Drasil.PDController.Concepts (pidC)
 import Drasil.Projectile.Concepts (target, projectile)
-import Drasil.SSP.Defs (crtSlpSrf, intrslce, slope, slpSrf, factor, fsConcept)
-import Data.Drasil.Concepts.SolidMechanics (shearForce, normForce)
+import Drasil.SSP.Defs (crtSlpSrf, intrslce, slope, slpSrf, factor, fs)
+import Data.Drasil.Concepts.SolidMechanics (shearForce, normForce, mobShear, shearRes)
 
 -- * Functions to Generate the Website Through Drasil
 
@@ -63,16 +68,35 @@ webSys :: Document -> FolderLocation -> DrasilWebsite
 webSys d@(Document _ _ _ ss) fl = mkDrasilWebsite meta d
   where
     meta = mkSystemMeta projName [] [] [] [] [] db'
+    -- Insert in dependency order: the links and tables that sections point to
+    -- must already be in the database before the sections themselves.
     db' = insertAll allExampleProjNames
-        $ insertAll (allRefs fl)
+        $ insertAll (linksFirst ss)
         $ insertAll (websiteLCs fl)
-        $ insertAll ss symbMap
+        $ insertAll (allRefs fl) symbMap
 webSys Notebook{} _ = error "DrasilWebsite expects a `Document`"
+
+-- | Orders sections so that each one comes after the sections it links to.
+-- The database needs a chunk's dependencies to be inserted before the chunk
+-- itself, and the page order does not promise that (e.g., 'aboutSec' links to
+-- sections that appear after it). Sections that do not depend on each other
+-- keep their page order.
+linksFirst :: [Section] -> [Section]
+linksFirst = go []
+  where
+    go placed [] = placed
+    go placed waiting
+      | null ready = error "linksFirst: the sections link to each other in a cycle"
+      | otherwise  = go (placed <> ready) blocked
+      where
+        waitingIds       = Set.fromList [s ^. uid | s <- waiting]
+        isReady s        = Set.null (chunkRefs s `Set.intersection` waitingIds)
+        (ready, blocked) = partition isReady waiting
 
 -- | Puts all the sections in order. Basically the website version of the SRS declaration.
 sections :: FolderLocation -> [Section]
 sections fl = [headerSec, introSec, gettingStartedSec quickStartWiki newWorkspaceSetupWiki contribGuideWiki workflowWiki
-  createProjWiki debuggingWiki, aboutSec (ref caseStudySec) (ref $ docsSec $ docsRt fl) (ref $ analysisSec (analysisRt fl)
+  createProjWiki debuggingWiki, aboutSec caseStudySec (docsSec $ docsRt fl) (analysisSec (analysisRt fl)
   (typeGraphFolder fl) (classInstFolder fl) (graphRt fl) $ packages fl) gitHubRef wikiRef infoEncodingWiki chunksWiki recipesWiki
   paperGOOL papersWiki icsePositionPaper danPoster wellUnderstoodPaper, exampleSec (repoRt fl) (exRt fl), caseStudySec, docsSec (docsRt fl),
   analysisSec (analysisRt fl) (typeGraphFolder fl) (classInstFolder fl) (graphRt fl) $ packages fl, footer fl]
@@ -86,10 +110,11 @@ cis = [phsChgMtrl]
 
 conceptChunks :: [ConceptChunk]
 conceptChunks = [pendulum, motion, rigidBody, blast, heatTrans, sWHT, water,
-  pidC, target, projectile, crtSlpSrf, shearForce, normForce, slpSrf, fsConcept]
+  pidC, target, projectile, crtSlpSrf, shearForce, normForce, slpSrf,
+  gravity, mobShear, shearRes]
 
 symbMap :: ChunkDB
-symbMap = withCommonKnowledge projName [] [] ideaDicts cis conceptChunks [] [] [] [] [] [] [] []
+symbMap = withCommonKnowledge projName [] [fs, force] ideaDicts cis conceptChunks [] [] [] [] [] [] [] []
 
 -- | Holds all references and links used in the website.
 allRefs :: FolderLocation -> [Reference]

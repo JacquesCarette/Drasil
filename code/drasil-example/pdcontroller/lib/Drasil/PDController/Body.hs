@@ -8,16 +8,17 @@ import Drasil.Generator (withCommonKnowledge)
 import qualified Language.Drasil.Sentence.Combinators as S
 
 import Data.Drasil.Concepts.Math (ode)
+import Data.Drasil.People (naveen)
 import Data.Drasil.Quantities.Physics (physicscon)
 import Data.Drasil.Concepts.PhysicalProperties (physicalcon)
-import Data.Drasil.Concepts.Physics (angular, linear) -- FIXME: should not be needed?
+import Data.Drasil.Concepts.Physics (angular, linear, rigidBody, stress) -- FIXME: should not be needed?
 import Data.Drasil.Quantities.PhysicalProperties (mass)
 import Data.Drasil.Quantities.Math (posInf, negInf)
 
 import Drasil.PDController.Assumptions (assumptions)
 import Drasil.PDController.Changes (likelyChgs)
-import Drasil.PDController.Concepts (acronyms, pidC, termDefs, defs,
-  pdControllerCI, proportionalCI, piCI, pidCI)
+import Drasil.PDController.Concepts (acronyms, pidC, termDefs,
+  pdControllerCI, proportionalCI, piCI, pidCI, ccLaplaceTransform)
 import Drasil.PDController.DataDefs (dataDefinitions)
 import Drasil.PDController.GenDefs (genDefns)
 import Drasil.PDController.LabelledContent (labelledContent, gsdSysContextFig, sysFigure)
@@ -25,18 +26,16 @@ import Drasil.PDController.MetaConcepts (projName)
 import Drasil.PDController.GenSysDesc
        (gsdSysContextList, gsdSysContextP1, gsdSysContextP2, gsduserCharacteristics)
 import Drasil.PDController.IModel (instanceModels, imPD)
-import Drasil.PDController.IntroSection (introPara, introPurposeOfDoc, externalLinkRef,
+import Drasil.PDController.IntroSection (introPara, introPurposeOfDoc,
        introUserChar1, introUserChar2, introscopeOfReq, scope)
 import Drasil.PDController.References (citations)
 import Drasil.PDController.Requirements (funcReqs, nonfuncReqs, funcReqsTables)
 import Drasil.PDController.SpSysDesc (goals, sysGoalInput, sysParts)
 import Drasil.PDController.TModel (theoreticalModels)
 import Drasil.PDController.Unitals (symbols, inputs, outputs, inputsUC,
-  inpConstrained, pidConstants)
+  inpConstrained, pidConstants, propGain, derGain, setPoint, processVariable, absTol, relTol,
+  dqdSimTime, dqdStepTime)
 import Drasil.PDController.ODEs (pidODEInfo)
-
-naveen :: Person
-naveen = person "Naveen Ganesh" "Muralidharan"
 
 mkSRS :: SRSDecl
 mkSRS
@@ -63,7 +62,7 @@ mkSRS
               -- extends `termDefs` with non-unique chunks containing
               -- alternative definitions for use in the `Terminology and
               -- Definitions` section.
-              [TermsAndDefs Nothing defs,
+              [TermsAndDefs Nothing (termDefs <> [cw dqdSimTime, cw processVariable, cw setPoint, cw propGain, cw derGain, ccLaplaceTransform, cw dqdStepTime, cw absTol, cw relTol]),
                PhySysDesc sysParts sysFigure [],
                Goals sysGoalInput],
           SSDSolChSpec $
@@ -78,7 +77,7 @@ mkSRS
                Constraints EmptyS inputsUC]],
 
      ReqrmntSec $ ReqsProg [FReqsSub funcReqsTables, NonFReqsSub], LCsSec,
-     TraceabilitySec $ TraceabilityProg $ traceMatStandard si, Bibliography]
+     TraceabilitySec, Bibliography]
 
 si :: SmithEtAlSRS
 si = mkSmithEtAlICO
@@ -111,23 +110,19 @@ orgSecEnd = foldlSent [
   ]
 
 conceptChunks :: [ConceptChunk]
-conceptChunks = physicalcon <> [linear, angular] <> termDefs
+conceptChunks = physicalcon <> [linear, angular, rigidBody, stress] <> termDefs
 
 allSymbols :: [DefinedQuantityDict]
 allSymbols = physicscon <> symbols <>
   [mass, posInf, negInf]
 
 symbMap :: ChunkDB
-symbMap = withCommonKnowledge projName allRefs allSymbols [] acronyms
+symbMap = withCommonKnowledge projName [] allSymbols [] acronyms
   conceptChunks [] dataDefinitions instanceModels genDefns theoreticalModels
   conceptInstances citations labelledContent'
 
 labelledContent' :: [LabelledContent]
 labelledContent' = labelledContent <> funcReqsTables
-
--- | Holds all references and links used in the document.
-allRefs :: [Reference]
-allRefs = [externalLinkRef]
 
 conceptInstances :: [ConceptInstance]
 conceptInstances = assumptions <> goals <> funcReqs <> nonfuncReqs <> likelyChgs

@@ -1,0 +1,190 @@
+{-# LANGUAGE OverloadedStrings #-}
+
+-- | Defines functions to print on plain files (for .txt, .log, etc.).
+module Drasil.Code.Printers.Plain (
+  -- * Types
+  SingleLine(..),
+  -- * Renderers
+  oneLineCodeSymbolDoc, oneLineSentenceDoc, oneLineExprDoc, oneLineCodeExprDoc,
+  oneLineUnitDoc
+) where
+
+import Prelude hiding ((<>))
+import qualified Prelude as P ((<>))
+import Data.List (partition)
+import Text.PrettyPrint.HughesPJ (Doc, (<>), (<+>), comma, double,
+  empty, hcat, hsep, integer, punctuate, space, text,
+  vcat, render)
+
+import Drasil.Code.CodeExpr (CodeExpr)
+import Language.Drasil (Symbol, USymb(..), codeSymb)
+import qualified Language.Drasil as L (HasSymbol(..), Sentence, Expr)
+import Drasil.Document.Layout.Internal (Expr(..), Spec(..), Ops(..), Fence(..),
+  OverSymb(..), Fonts(..), Spacing(..), LinkType(..), Special(..))
+import Language.Drasil.Printers (PrintingInformation, expr, spec, symbol,
+  codeExpr)
+
+import Drasil.Document.Printers.Common
+
+-- | Data is either linear or not.
+data SingleLine = OneLine | MultiLine
+
+-- | Render a symbol to a 'String' on one line.
+oneLineCodeSymbolDoc :: L.HasSymbol x => x -> String
+oneLineCodeSymbolDoc = render . pExprDoc OneLine . symbol . codeSymb
+
+-- | Creates a 'OneLine' 'Implementation'-stage 'sentenceDoc'.
+oneLineSentenceDoc :: PrintingInformation -> L.Sentence -> Doc
+oneLineSentenceDoc pinfo = specDoc OneLine . spec pinfo
+
+-- | Creates a 'OneLine' 'Implementation'-stage 'exprDoc'.
+oneLineExprDoc :: PrintingInformation -> L.Expr -> Doc
+oneLineExprDoc pinfo e = pExprDoc OneLine (expr e pinfo)
+
+oneLineCodeExprDoc :: PrintingInformation -> CodeExpr -> Doc
+oneLineCodeExprDoc pinfo = pExprDoc OneLine . codeExpr pinfo
+
+-- | Creates a 'OneLine' 'unitDoc'.
+oneLineUnitDoc :: USymb -> Doc
+oneLineUnitDoc = unitDoc OneLine
+
+-- | Helper for printing expressions in 'Doc' format. Display format of an expression may change regarding the 'SingleLine'.
+pExprDoc :: SingleLine -> Expr -> Doc
+pExprDoc _ (Dbl d) = double d
+pExprDoc _ (Int i) = integer i
+pExprDoc _ (Str s) = text s
+pExprDoc f (Case cs) = caseDoc f cs
+pExprDoc f (Mtx rs) = mtxDoc f rs
+pExprDoc f (Row es) = hcat $ pExprDoc f <$> es
+pExprDoc f (Set es) = hcat $ pExprDoc f <$> es
+pExprDoc _ (Ident s) = text s
+pExprDoc _ (Label s) = text s
+pExprDoc _ (Spec s) = specialDoc s
+pExprDoc f (Sub e) = text "_" <> pExprDoc f e
+pExprDoc f (Sup e) = text "_" <> pExprDoc f e
+pExprDoc _ (MO o) = opsDoc o
+pExprDoc f (Over Hat e) = pExprDoc f e <> text "_hat"
+pExprDoc f (Fenced l r e) = fenceDocL l <> pExprDoc f e <> fenceDocR r
+pExprDoc f (Font Bold e) = pExprDoc f e <> text "_vect"
+pExprDoc f (Font Emph e) = wrap "_" "_" $ pExprDoc f e
+pExprDoc f (Div n d) = paren (pExprDoc f n) <> text "/" <> paren (pExprDoc f d)
+pExprDoc f (Sqrt e) = text "sqrt" <> paren (pExprDoc f e)
+pExprDoc _ (Spc Thin) = space
+
+-- | Helper for printing sentences ('Spec's) in 'Doc' format.
+specDoc :: SingleLine -> Spec -> Doc
+specDoc f (E e) = pExprDoc f e
+specDoc _ (S s) = text s
+specDoc f (Tooltip _ s) = specDoc f s
+specDoc _ (Sp s) = specialDoc s
+specDoc f (Ref (Cite2 n) r _) = specDoc f n <+> text ("Ref: " P.<> r)
+specDoc f (Ref _ r s) = specDoc f s <+> text ("Ref: " P.<> r) --may need to change?
+specDoc f (s1 :+: s2) = specDoc f s1 <> specDoc f s2
+specDoc _ EmptyS = empty
+specDoc f (Quote s) = dquote $ specDoc f s
+
+-- | Helper for printing units in 'Doc' format.
+unitDoc :: SingleLine -> USymb -> Doc
+unitDoc f (US us) = formatu t b
+  where
+  (t,b) = partition ((> 0) . snd) us
+  formatu :: [(Symbol,Integer)] -> [(Symbol,Integer)] -> Doc
+  formatu [] l = line l
+  formatu l [] = hsep $ pow <$> l
+  formatu nu de = line nu <> text "/" <> line ((\(s,i) -> (s,-i)) <$> de)
+  line :: [(Symbol,Integer)] -> Doc
+  line []  = empty
+  line [x] = pow x
+  line l   = paren $ hsep $ pow <$> l
+  pow :: (Symbol,Integer) -> Doc
+  pow (x,1) = pExprDoc f $ symbol x
+  pow (x,p) = pExprDoc f (symbol x) <> text "^" <> integer p
+
+-- | Helper for printing multicase expressions differently based on linearity (SingleLine).
+caseDoc :: SingleLine -> [(Expr, Expr)] -> Doc
+caseDoc OneLine cs = hsep $ punctuate comma $ (\(e,c) -> pExprDoc OneLine c
+  <+> text "=>" <+> pExprDoc OneLine e) <$> cs
+caseDoc MultiLine cs = vcat $ (\(e,c) -> pExprDoc MultiLine e <> comma <+>
+  pExprDoc MultiLine c) <$> cs
+
+-- | Helper for printing matrices.
+mtxDoc :: SingleLine -> [[Expr]] -> Doc
+mtxDoc OneLine rs = brak $ hsep $ brak . hsep . fmap (pExprDoc
+  OneLine) <$> rs
+mtxDoc MultiLine rs = brak $ vcat $ hsep . fmap (pExprDoc MultiLine) <$> rs
+
+-- TODO: Double check that this is valid in all output languages
+-- | Helper for printing special characters (for degrees and partial derivatives).
+specialDoc :: Special -> Doc
+specialDoc Circle  = text "degree"
+
+-- | Helper for printing operators.
+opsDoc :: Ops -> Doc
+opsDoc IsIn = text " is in "
+opsDoc Integer = text "integers"
+opsDoc Real = text "real numbers"
+opsDoc Rational = text "rational numbers"
+opsDoc Natural = text "natural numbers"
+opsDoc Boolean = text "booleans"
+opsDoc Comma = comma <> space
+opsDoc Prime = text "'"
+opsDoc Log = text "log"
+opsDoc Ln = text "ln"
+opsDoc Sin = text "sin"
+opsDoc Cos = text "cos"
+opsDoc Tan = text "tan"
+opsDoc Sec = text "sec"
+opsDoc Csc = text "csc"
+opsDoc Cot = text "cot"
+opsDoc Arcsin = text "arcsin"
+opsDoc Arccos = text "arccos"
+opsDoc Arctan = text "arctan"
+opsDoc Not = text "!"
+opsDoc Dim = text "dim"
+opsDoc Exp = text "exp"
+opsDoc Neg = text "-"
+opsDoc Cross = text " cross "
+opsDoc VAdd = text " + "
+opsDoc VSub = text " - "
+opsDoc Dot = text " dot "
+opsDoc Scale = text " * "
+opsDoc Eq = text " == "
+opsDoc NEq = text " != "
+opsDoc Lt = text " < "
+opsDoc Gt = text " > "
+opsDoc LEq = text " <= "
+opsDoc GEq = text " >= "
+opsDoc Impl = text " => "
+opsDoc Iff = text "iff "
+opsDoc Subt = text " - "
+opsDoc And = text " && "
+opsDoc Or = text " || "
+opsDoc Add = text " + "
+opsDoc SAdd = text " + "
+opsDoc SRemove = text " - "
+opsDoc SContains = text " in "
+opsDoc SUnion = text "+"
+opsDoc Mul = text " * "
+opsDoc Summ = text "sum "
+opsDoc Inte = text "integral "
+opsDoc Prod = text "product "
+opsDoc Point = text "."
+opsDoc Perc = text "%"
+opsDoc LArrow = text " <- "
+opsDoc RArrow = text " -> "
+opsDoc ForAll = text " ForAll "
+opsDoc Partial = text "partial"
+
+-- | Helper for printing the left side of some characters "(, {, \\|, |".
+fenceDocL :: Fence -> Doc
+fenceDocL Paren = text "("
+fenceDocL Curly = text "{"
+fenceDocL Norm = text "\\|"
+fenceDocL Abs = text "|"
+
+-- | Helper for printing the right side of some characters "), }, \\|, |".
+fenceDocR :: Fence -> Doc
+fenceDocR Paren = text ")"
+fenceDocR Curly = text "}"
+fenceDocR Norm = text "\\|"
+fenceDocR Abs = text "|"

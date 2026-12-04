@@ -23,7 +23,7 @@ import Data.Drasil.Concepts.Documentation as Doc (appendix, assumption,
 import Data.Drasil.Concepts.Education as Edu (civilEng, scndYrCalculus, structuralMechanics)
 import Data.Drasil.Concepts.Math (graph)
 import Data.Drasil.Concepts.PhysicalProperties (dimension, physicalcon, materialProprty)
-import Data.Drasil.Concepts.Physics (distance)
+import Data.Drasil.Quantities.Physics (distance)
 import Data.Drasil.Concepts.Software (softwarecon)
 import Data.Drasil.Concepts.Theory as M (dataDefn)
 
@@ -32,20 +32,22 @@ import Data.Drasil.People (mCampidelli, nikitha, spencerSmith)
 import Drasil.GlassBR.Assumptions (assumptionConstants, assumptions)
 import Drasil.GlassBR.Changes (likelyChgs, unlikelyChgs)
 import Drasil.GlassBR.Concepts (blastRisk, glaPlane, glaSlab, ptOfExplsn, con',
-  glass, blast, blastTy, bomb, explosion, glassTy, glBreakage, load, probBreak,
-  stdOffDist, cis')
+  glass, blast, blastTy, bomb, explosion, glassTy, glBreakage, probBreak,
+  cis')
 import qualified Drasil.GlassBR.DataDefs as GB (dataDefs)
 import Drasil.GlassBR.LabelledContent
 import Drasil.GlassBR.Goals (goals)
 import Drasil.GlassBR.IMods (iMods, instModIntro)
 import Drasil.GlassBR.MetaConcepts (projName)
 import Drasil.GlassBR.ModuleDefs (implVars)
-import Drasil.GlassBR.References (astm2009, astm2012, astm2016, citations)
+import Drasil.GlassBR.References (astm2009, astm2012, astm2016, citations,
+  glassBROriginal)
 import Drasil.GlassBR.Requirements (funcReqs, funcReqsTables, nonfuncReqs)
 import Drasil.GlassBR.TMods (tMods)
-import Drasil.GlassBR.Unitals (constants, constrained, inputs, outputs,
-  specParamVals, glassTypes, lateralLoad, loadTypes, pbTol, probBr, stressDistFac,
-  termsWithAccDefn, termsWithDefsOnly, concepts, dataConstraints, symbols)
+import Drasil.GlassBR.Unitals (constants, constrained, eqTNTWeight, inputs, outputs,
+  specParamVals, glassTypes, lateralLoad, loadTypes, pbTol, probBr, probBrCon, stressDistFacCon,
+  termsWithDefsOnly, tmDemand, concepts, dataConstraints, symbols,
+  loadSF, gTF, aspectRatio, standOffDist, lRe, nonFactorL)
 import Drasil.GlassBR.Units (units)
 
 si :: SmithEtAlSRS
@@ -83,7 +85,7 @@ mkSRS = [TableOfContents,
         , DDs [] ([Label, Symbol, Units] <> stdFields) ShowDerivation
         , IMs [instModIntro] ([Label, Input, Output, InConstraints, OutConstraints] <> stdFields) HideDerivation
         , Constraints auxSpecSent dataConstraints
-        , CorrSolnPpties [probBr, stressDistFac] []
+        , CorrSolnPpties [probBrCon, stressDistFacCon] []
         ]
       ],
   ReqrmntSec $ ReqsProg [
@@ -92,7 +94,7 @@ mkSRS = [TableOfContents,
   ],
   LCsSec,
   UCsSec,
-  TraceabilitySec $ TraceabilityProg $ traceMatStandard si,
+  TraceabilitySec,
   AuxConstntSec $ AuxConsProg auxiliaryConstants,
   Bibliography,
   AppndxSec $ AppndxProg [appdxIntro, LlC demandVsSDFig, LlC dimlessloadVsARFig]]
@@ -111,18 +113,14 @@ ideaDicts =
   [lateralLoad, materialProprty] <> con'
 
 conceptChunks :: [ConceptChunk]
-conceptChunks = distance : concepts <> softwarecon <> physicalcon
+conceptChunks = concepts <> softwarecon <> physicalcon
 
 symbMap :: ChunkDB
-symbMap = withCommonKnowledge projName allRefs symbolsWCodeSymbols ideaDicts cis'
+symbMap = withCommonKnowledge projName [] (distance : symbolsWCodeSymbols) ideaDicts cis'
   conceptChunks units GB.dataDefs iMods [] tMods concIns citations labCon
 
 symbolsWCodeSymbols :: [DefinedQuantityDict]
 symbolsWCodeSymbols = implVars <> symbols
-
--- | Holds all references and links used in the document.
-allRefs :: [Reference]
-allRefs = [externalLinkRef]
 
 concIns :: [ConceptInstance]
 concIns = assumptions <> goals <> likelyChgs <> unlikelyChgs <> funcReqs <> nonfuncReqs
@@ -138,10 +136,10 @@ termsAndDescBullets :: Contents
 termsAndDescBullets = UlC $ ulcc $ Enumeration$
   Numeric $
     noRefs $
-      fmap tAndDOnly termsWithDefsOnly
+      fmap tAndDOnly termsWithDefsOnly <> [tAndDOnly eqTNTWeight]
       <> termsAndDescBulletsGlTySubSec
       <> termsAndDescBulletsLoadSubSec
-      <> fmap tAndDWAcc termsWithAccDefn
+      <> [tAndDOnly standOffDist, tAndDOnly loadSF, tAndDOnly gTF, tAndDOnly aspectRatio]
       <> [tAndDWSym probBreak probBr]
    --FIXME: merge? Needs 2 arguments because there is no instance for (SymbolForm ConceptChunk)...
 
@@ -150,10 +148,8 @@ termsAndDescBulletsGlTySubSec, termsAndDescBulletsLoadSubSec :: [ItemType]
 termsAndDescBulletsGlTySubSec = [Nested (EmptyS +: titleize glassTy) $
   Bullet $ noRefs $ tAndDWAcc <$> glassTypes]
 
-termsAndDescBulletsLoadSubSec = [Nested (atStart load `sDash` capSent (load ^. defn) !.) $
-  Bullet $ noRefs $ fmap tAndDWAcc (take 2 loadTypes)
-  <>
-  fmap tAndDOnly (drop 2 loadTypes)]
+termsAndDescBulletsLoadSubSec = [Nested (atStart tmDemand `sDash` capSent (tmDemand ^. defn) !.) $
+  Bullet $ noRefs $ [tAndDOnly lRe, tAndDOnly nonFactorL] <> fmap tAndDOnly loadTypes]
 
 --Used in "Values of Auxiliary Constants" Section--
 auxiliaryConstants :: [ConstQDef]
@@ -173,12 +169,7 @@ startIntro prgm _ = foldlSent [
   S "from a small fertilizer truck bomb." +:+
   S "The document describes the program called", projAbrvS projName,
   S ", which is based" `S.onThe` S "original" `sC` S "manually created version of" +:+
-  namedRef externalLinkRef (S "GlassBR")]
-
-externalLinkRef :: Reference
-externalLinkRef = makeURI "glassBRSRSLink"
-  "https://github.com/smiths/caseStudies/tree/master/CaseStudies/glass"
-  (shortname' $ S "glassBRSRSLink")
+  S "GlassBR" +:+ refS glassBROriginal]
 
 undIR, appStanddIR :: [Sentence]
 undIR = [phrase scndYrCalculus, phrase structuralMechanics, phrase glBreakage,
@@ -284,7 +275,7 @@ termsAndDesc = termDefnF' (Just (S "All of the" +:+ plural term_ +:+
 physSystParts :: [Sentence]
 physSystParts = [(D.toSent (atStartNP (the glaSlab))!.),
   foldlSent [(D.toSent (atStartNP (the ptOfExplsn)) !.), S "Where the", phrase bomb `sC`
-  S "or", (blast ^. defn) `sC` (S "is located" !.), D.toSent (atStartNP (the stdOffDist)) `S.isThe`
+  S "or", (blast ^. defn) `sC` (S "is located" !.), D.toSent (atStartNP (the standOffDist)) `S.isThe`
   phrase distance, S "between the", phrase ptOfExplsn `S.and_` D.toSent (phraseNP (the glass))]]
 
 {--Goal Statements--}

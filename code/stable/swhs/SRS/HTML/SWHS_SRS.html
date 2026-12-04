@@ -714,7 +714,7 @@
         Due to increasing costs, diminishing availability, and negative environmental impact of fossil fuels, the demand is high for renewable energy sources and energy storage technology. Solar water heating systems (<span title="solar water heating system">SWHS</span>) incorporating phase change material (<span title="phase change material">PCM</span>) use a renewable energy source and provide a novel way of storing energy. Solar water heating systems incorporating <span title="phase change material">PCM</span> improve over the traditional solar water heating systems because of their smaller size. The smaller size is possible because of the ability of <span title="phase change material">PCM</span> to store thermal energy as latent heat, which allows higher thermal energy storage capacity per unit weight.
       </p>
       <p class="paragraph">
-        The following section provides an overview of the software requirements specification (<span title="software requirements specification">SRS</span>) for <span title="Solar Water Heating Systems incorporating PCM">SWHS</span>. The program is based on the original, manually created version of <a href="https://github.com/smiths/swhs/tree/master">SWHS</a>. This section explains the purpose of this document, the scope of the requirements, the characteristics of the intended reader, and the organization of the document.
+        The following section provides an overview of the software requirements specification (<span title="software requirements specification">SRS</span>) for <span title="Solar Water Heating Systems incorporating PCM">SWHS</span>. The program is based on the original, manually created version of SWHS <a href="#swhsOriginal">swhsOriginal</a>. This section explains the purpose of this document, the scope of the requirements, the characteristics of the intended reader, and the organization of the document.
       </p>
       <section id="Sec:DocPurpose" class="subsection">
         <h2>Purpose of Document</h2>
@@ -1178,7 +1178,7 @@
             <tr>
               <th>RefBy</th>
               <td><p class="paragraph">
-                <a href="#GD:rocTempSimp">GD:rocTempSimp</a>, <a href="#IM:eBalanceOnWtr">IM:eBalanceOnWtr</a>, and <a href="#IM:eBalanceOnPCM">IM:eBalanceOnPCM</a>
+                <a href="#IM:eBalanceOnWtr">IM:eBalanceOnWtr</a> and <a href="#IM:eBalanceOnPCM">IM:eBalanceOnPCM</a>
               </p></td>
             </tr>
           </table>
@@ -1197,7 +1197,7 @@
             </p>
             \[{q_{\text{in}}}\,{A_{\text{in}}}-{q_{\text{out}}}\,{A_{\text{out}}}+g\,V=\int_{V}{ρ\,C\,\frac{\,\partial{}T}{\,\partial{}t}}\,dV\]
             <p class="paragraph">
-              Where <em>q<sub>in</sub></em>, <em>q<sub>out</sub></em>, <em>A<sub>in</sub></em>, and <em>A<sub>out</sub></em> are explained in <a href="#GD:rocTempSimp">GD:rocTempSimp</a>. The integral over the surface could be simplified because the thermal flux is assumed constant over <em>A<sub>in</sub></em> and <em>A<sub>out</sub></em> and <em>0</em> on all other surfaces. Outward flux is considered positive. Assuming <em>ρ</em>, <em>C</em>, and <em>T</em> are constant over the volume, which is true in our case by <a href="#assumpCWTAT">A:Constant-Water-Temp-Across-Tank</a>, <a href="#assumpTPCAV">A:Temp-PCM-Constant-Across-Volume</a>, <a href="#assumpDWPCoV">A:Density-Water-PCM-Constant-over-Volume</a>, and <a href="#assumpSHECov">A:Specific-Heat-Energy-Constant-over-Volume</a>, we have:
+              Where <em>q<sub>in</sub></em>, <em>q<sub>out</sub></em>, <em>A<sub>in</sub></em>, and <em>A<sub>out</sub></em> are defined in the description row above. The integral over the surface could be simplified because the thermal flux is assumed constant over <em>A<sub>in</sub></em> and <em>A<sub>out</sub></em> and <em>0</em> on all other surfaces. Outward flux is considered positive. Assuming <em>ρ</em>, <em>C</em>, and <em>T</em> are constant over the volume, which is true in our case by <a href="#assumpCWTAT">A:Constant-Water-Temp-Across-Tank</a>, <a href="#assumpTPCAV">A:Temp-PCM-Constant-Across-Volume</a>, <a href="#assumpDWPCoV">A:Density-Water-PCM-Constant-over-Volume</a>, and <a href="#assumpSHECov">A:Specific-Heat-Energy-Constant-over-Volume</a>, we have:
             </p>
             \[ρ\,C\,V\,\frac{\,dT}{\,dt}={q_{\text{in}}}\,{A_{\text{in}}}-{q_{\text{out}}}\,{A_{\text{out}}}+g\,V\]
             <p class="paragraph">
@@ -1349,6 +1349,12 @@
               </ul></td>
             </tr>
             <tr>
+              <th>Notes</th>
+              <td><p class="paragraph">
+                <em>V<sub>W</sub></em> is defined in <a href="#DD:waterVolume_pcm">DD:waterVolume_pcm</a>.
+              </p></td>
+            </tr>
+            <tr>
               <th>Source</th>
               <td><p class="paragraph">
                 --
@@ -1357,7 +1363,7 @@
             <tr>
               <th>RefBy</th>
               <td><p class="paragraph">
-                <a href="#findMass">FR:Find-Mass</a>
+                <a href="#findMass">FR:Find-Mass</a> and <a href="#DD:balanceDecayRate">DD:balanceDecayRate</a>
               </p></td>
             </tr>
           </table>
@@ -1411,7 +1417,7 @@
             <tr>
               <th>RefBy</th>
               <td><p class="paragraph">
-                <a href="#findMass">FR:Find-Mass</a>
+                <a href="#findMass">FR:Find-Mass</a> and <a href="#DD:waterMass">DD:waterMass</a>
               </p></td>
             </tr>
           </table>
@@ -1500,6 +1506,12 @@
                 <li><em>h<sub>C</sub></em> is the convective heat transfer coefficient between coil and water (<em>\(\frac{\text{W}}{\text{m}^{2}{}^{\circ}\text{C}}\)</em>)</li>
                 <li><em>A<sub>C</sub></em> is the heating coil surface area (<em>m<sup>2</sup></em>)</li>
               </ul></td>
+            </tr>
+            <tr>
+              <th>Notes</th>
+              <td><p class="paragraph">
+                <em>m<sub>W</sub></em> is defined in <a href="#DD:waterMass">DD:waterMass</a>.
+              </p></td>
             </tr>
             <tr>
               <th>Source</th>
@@ -1901,7 +1913,7 @@
             <tr>
               <th>RefBy</th>
               <td><p class="paragraph">
-                <a href="#IM:eBalanceOnWtr">IM:eBalanceOnWtr</a>, <a href="#IM:eBalanceOnPCM">IM:eBalanceOnPCM</a>, <a href="#unlikeChgNIHG">UC:No-Internal-Heat-Generation</a>, <a href="#outputValues">FR:Output-Values</a>, <a href="#findMass">FR:Find-Mass</a>, and <a href="#calcValues">FR:Calculate-Values</a>
+                <a href="#IM:eBalanceOnPCM">IM:eBalanceOnPCM</a>, <a href="#unlikeChgNIHG">UC:No-Internal-Heat-Generation</a>, <a href="#outputValues">FR:Output-Values</a>, <a href="#findMass">FR:Find-Mass</a>, and <a href="#calcValues">FR:Calculate-Values</a>
               </p></td>
             </tr>
           </table>
@@ -1932,7 +1944,7 @@
             </p>
             \[\frac{\,d{T_{\text{W}}}}{\,dt}=\frac{1}{{τ_{\text{W}}}}\,\left({T_{\text{C}}}-{T_{\text{W}}}\right)+\frac{η}{{τ_{\text{W}}}}\,\left({T_{\text{P}}}-{T_{\text{W}}}\right)\]
             <p class="paragraph">
-              Finally, factoring out <em>\(\frac{1}{{τ_{\text{W}}}}\)</em>, we are left with the governing <span title="ordinary differential equation">ODE</span> for <a href="#IM:eBalanceOnWtr">IM:eBalanceOnWtr</a>:
+              Finally, factoring out <em>\(\frac{1}{{τ_{\text{W}}}}\)</em>, we are left with the governing <span title="ordinary differential equation">ODE</span>:
             </p>
             \[\frac{\,d{T_{\text{W}}}}{\,dt}=\frac{1}{{τ_{\text{W}}}}\,\left({T_{\text{C}}}-{T_{\text{W}}}+η\,\left({T_{\text{P}}}-{T_{\text{W}}}\right)\right)\]
           </section>
@@ -4178,7 +4190,7 @@
           <tr>
             <td><a href="#DD:waterMass">DD:waterMass</a></td>
             <td></td>
-            <td></td>
+            <td>X</td>
             <td></td>
             <td></td>
             <td></td>
@@ -4249,7 +4261,7 @@
           </tr>
           <tr>
             <td><a href="#DD:balanceDecayRate">DD:balanceDecayRate</a></td>
-            <td></td>
+            <td>X</td>
             <td></td>
             <td></td>
             <td></td>
@@ -4527,7 +4539,7 @@
             <td></td>
             <td></td>
             <td></td>
-            <td>X</td>
+            <td></td>
             <td></td>
             <td></td>
             <td></td>
@@ -4602,7 +4614,7 @@
             <td>X</td>
             <td>X</td>
             <td>X</td>
-            <td>X</td>
+            <td></td>
             <td>X</td>
             <td></td>
             <td></td>
@@ -5630,6 +5642,10 @@
         <dt id="incroperaEtAl2007">[<b>incroperaEtAl2007</b>]</dt>
         <dd>
           Incropera, F. P., Dewitt, D. P., Bergman, T. L., and Lavine, A. S. <em>Fundamentals of Heat and Mass Transfer</em>. 6th. ed., Hoboken, New Jersey: John Wiley and Sons, 2007.  Print.
+        </dd>
+        <dt id="swhsOriginal">[<b>swhsOriginal</b>]</dt>
+        <dd>
+          Jegatheesan, Thulasi, MacLachlan, Brooks, and Smith, W. Spencer. <em>Software Requirements Specification for Solar Water Heating Systems Incorporating Phase Change Material</em>. <a href="https://github.com/smiths/swhs/tree/master">https://github.com/smiths/swhs/tree/master</a>. 
         </dd>
         <dt id="koothoor2013">[<b>koothoor2013</b>]</dt>
         <dd>

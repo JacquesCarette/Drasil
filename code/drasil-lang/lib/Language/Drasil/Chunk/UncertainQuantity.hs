@@ -4,27 +4,25 @@ module Language.Drasil.Chunk.UncertainQuantity (
   -- * Chunk Types
   UncertQ,
   -- * Constructors
-  uq, uqc,
-  uqcND,
+  uq,
   -- * Direct constructor (preserves ConstrConcept fields)
   uqDirect) where
 
 import Control.Lens ((^.), makeLenses, view)
+import qualified Data.Set as S (unions)
 
 import Drasil.Database (HasUID(..), HasChunkRefs(..), UID)
 
 import Language.Drasil.Chunk.DefinedQuantity (DefinedQuantityDict, dqdWr)
-import Language.Drasil.Chunk.Constrained (ConstrConcept(..), cuc')
+import Language.Drasil.Chunk.Constrained (ConstrConcept(..))
 import Language.Drasil.Symbol
 import Language.Drasil.Classes (NamedIdea(term), Idea(getA), Express(express),
   Definition(defn), Concept, Quantity,
   Constrained(constraints), HasReasVal(reasVal))
 import Language.Drasil.Constraint (ConstraintE)
-import Language.Drasil.Chunk.UnitDefn (MayHaveUnit(getUnit), UnitDefn)
-import Language.Drasil.Expr.Lang (Expr)
+import Language.Drasil.Chunk.UnitDefn (MayHaveUnit(getUnit))
 import Language.Drasil.Expr.Class (sy)
-import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
-import Language.Drasil.Space (Space, HasSpace(..))
+import Language.Drasil.Space (HasSpace(..))
 import Language.Drasil.Uncertainty
 import Language.Drasil.ReasonableValue (ReasonableValue)
 
@@ -41,7 +39,7 @@ data UncertQ = UQ { _uu         :: UID
 makeLenses ''UncertQ
 
 instance HasChunkRefs UncertQ where
-  chunkRefs c = chunkRefs (c ^. defq)
+  chunkRefs (UQ _ dq cs rv uncV) = S.unions [chunkRefs dq, chunkRefs cs, chunkRefs rv, chunkRefs uncV]
   {-# INLINABLE chunkRefs #-}
 
 -- | Equal if 'UID's are equal.
@@ -74,17 +72,6 @@ instance Express        UncertQ where express = sy
 uq :: (Quantity c, Constrained c, Concept c, HasReasVal c, MayHaveUnit c) =>
   c -> Uncertainty -> UncertQ
 uq q = UQ (q ^. uid) (dqdWr q) (q ^. constraints) (q ^. reasVal)
-
---FIXME: this is kind of crazy and probably shouldn't be used!
--- | Uncertainty quantity ('uq') but with a constraint.
-uqc :: String -> NP -> String -> Symbol -> UnitDefn -> Space
-                -> [ConstraintE] -> Expr -> Uncertainty -> UncertQ
-uqc nam trm desc sym un space cs val = uq (cuc' nam trm desc sym un space cs val)
-
--- | Uncertainty quantity constraint ('uqc') without a description.
-uqcND :: String -> NP -> Symbol -> UnitDefn -> Space -> [ConstraintE]
-                  -> Expr -> Uncertainty -> UncertQ
-uqcND nam trm sym un space cs val = uq (cuc' nam trm "" sym un space cs val)
 
 -- | Directly wraps a 'ConstrConcept' with an 'Uncertainty', preserving all fields (including rationale).
 uqDirect :: ConstrConcept -> Uncertainty -> UncertQ

@@ -15,10 +15,10 @@ import Drasil.Shared.InterfaceCommon (UnRepr(..), Label, Body, Value, Variable,
   NumericExpression(..), BooleanExpression(..), Comparison(..),
   ValueExpression(..), funcApp, extFuncApp, libFuncApp, IndexTranslator(..),
   Reference(..), Array(..), List(..), ListStatement(..), Set(..),
-  NativeVector(..), InternalList(..), EmptyStatement(..), MultiStatement(..),
-  ValueStatement(..), AssignStatement(..), DeclStatement(..), PrintConsole(..),
-  ReadConsole(..), FileHandling(..), PrintFile(..), ReadFile(..),
-  StringStatement(..), FuncAppStatement(..), CommentStatement(..),
+  NativeVectorType(..), NativeVector(..), InternalList(..), EmptyStatement(..),
+  MultiStatement(..), ValueStatement(..), AssignStatement(..), DeclStatement(..),
+  PrintConsole(..), ReadConsole(..), FileHandling(..), PrintFile(..),
+  ReadFile(..), StringStatement(..), FuncAppStatement(..), CommentStatement(..),
   ControlStatement(..), VisibilitySym(..), ScopeSym(..), ParameterSym(..),
   BinderSym(..), BinderElim(..), MethodSym(..), (&=), switchAsIf, convScope)
 import Drasil.GProc.InterfaceProc (ProcProg, ProgramSym(..), FileSym(..),
@@ -30,13 +30,12 @@ import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   InternalVarElim(variableBind), RenderValue(..), ValueElim(..),
   InternalListFunc(..), RenderFunction(..), FunctionElim(functionType),
   InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
-  RenderStatement(..), StatementElim(statementTerm), RenderVisibility(..),
-  VisibilityElim, MethodTypeSym(..), RenderParam(..),
-  ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
-  BlockCommentSym(..), BlockCommentElim, ScopeElim(..), InternalBinderElim(..))
-import qualified Drasil.Shared.RendererClassesCommon as RC (import', body, block,
-  uOp, bOp, variable, value, function, statement, visibility, parameter, method,
-  blockComment')
+  RenderStatement(..), StatementElim(..), RenderVisibility(..), VisibilityElim,
+  MethodTypeSym(..), RenderParam(..), ParamElim(parameterName, parameterType),
+  RenderMethod(..), MethodElim, BlockCommentSym(..), ScopeElim(..),
+  InternalBinderElim(..))
+import qualified Drasil.Shared.RendererClassesCommon as RC (body, block, uOp,
+  bOp, variable, value, valueInt, function, visibility, parameter, method)
 import Drasil.GProc.RendererClassesProc (ProcRenderSym, RenderFile(..),
   RenderMod(..), ModuleElim, ProcRenderMethod(..))
 import qualified Drasil.GProc.RendererClassesProc as RC (module')
@@ -44,20 +43,19 @@ import Drasil.Shared.LanguageRenderer (printLabel, listSep, listSep',
   parameterList, forLabel, inLabel, tryLabel, catchLabel,
   valueList, binderList)
 import qualified Drasil.Shared.LanguageRenderer as R (sqrt, abs, log10, log,
-  exp, sin, cos, tan, asin, acos, atan, floor, ceil, multiStmt, body,
-  addComments, blockCmt, docCmt, commentedMod, commentedItem, break, continue,
-  constDec', assign, subAssign, addAssign)
+  exp, sin, cos, tan, asin, acos, atan, floor, ceil, body, addComments, blockCmt,
+  docCmt, commentedMod, commentedItem, break, continue, constDec', assign,
+  subAssign, addAssign, return', comment)
 import Drasil.Shared.LanguageRenderer.Constructors (mkVal, mkStateVal, VSOp,
   unOpPrec, powerPrec, unExpr, unExpr', binExpr, multPrec, typeUnExpr,
-  typeBinExpr, mkStmtNoEnd, typeFromData)
+  typeBinExpr, typeFromData)
 import Drasil.Shared.LanguageRenderer.LanguagePolymorphic (OptionalSpace(..))
 import qualified Drasil.Shared.LanguageRenderer.LanguagePolymorphic as G (
   block, multiBlock, litChar, litDouble, litInt, litString, valueOf, negateOp,
   equalOp, notEqualOp, greaterOp, greaterEqualOp, lessOp, lessEqualOp, plusOp,
   minusOp, multOp, divideOp, moduloOp, call, funcAppMixedArgs, lambda,
-  listAccess, tryCatch, csc, multiBody, sec, cot, stmt, loopStmt, emptyStmt,
-  print, comment, valStmt, returnStmt, param, docFunc, throw, arg, argsList,
-  ifCond, smartAdd, local, var, smartSub)
+  listAccess, csc, multiBody, sec, cot, print, param, docFunc, arg, argsList,
+  ifCond, smartAdd, local, var, smartSub, varDecInit)
 import Drasil.GProc.Renderers (renderType)
 
 import qualified Drasil.Shared.LanguageRenderer.Common as CS
@@ -72,32 +70,38 @@ import qualified Drasil.Shared.LanguageRenderer.CLike as C (litTrue, litFalse,
 
 import qualified Drasil.GProc.LanguageRenderer.AbstractProc as A (fileDoc,
   fileFromData, buildModule, docMod, modFromData, listAppend, listAdd,
-  innerType, arrayElem, funcDecDef, function)
+  innerType, arrayElem, function)
 import qualified Drasil.Shared.LanguageRenderer.Macros as M (increment1,
   decrement1, ifExists, stringListVals, stringListLists, arrayDecAsList)
-import Drasil.Shared.AST (Terminator(..), FileType(..), fileD, FuncData(..),
-  ModData(..), md, updateMod, MethodData(..), mthd, OpData(..), ParamData(..),
-  ProgData(..), TypeData(..), ValData(..), vd, VarData(..), vard, progD, fd, pd,
-  updateMthd, ScopeTag(..), ScopeData(..), sd, BinderD(..), bindFormD, FileData)
+import Drasil.Shared.AST (FileType(..), fileD, FuncData(..), ModData(..), md,
+  updateMod, MethodData(..), mthd, OpData(..), ParamData(..), ProgData(..),
+  TypeData(..), ValData(..), vd, VarData(..), vard, progD, fd, pd, updateMthd,
+  ScopeTag(..), ScopeData(..), sd, BinderD(..), bindFormD, FileData)
 import Drasil.Shared.Helpers (vibcat, toCode, toState, onCodeValue, onStateValue,
   on2CodeValues, on2StateValues, onCodeList, onStateList, emptyIfEmpty)
 import Drasil.Shared.State (FS, MS, VS, lensGStoFS, revFiles, setFileType,
   lensMStoVS, getModuleImports, addModuleImportVS, getLangImports, getLibImports,
-  addLibImportVS, useVarName, getMainDoc, genVarNameIf, setVarScope, getVarScope)
+  addLibImportVS, useVarName, getMainDoc, genVarNameIf, setVarScope, getVarScope,
+  currParameters)
 
 import Prelude hiding (break,print,sin,cos,tan,floor,(<>))
 import qualified Prelude as P ((<>))
 import Data.Maybe (fromMaybe, isNothing)
 import Data.Functor ((<&>))
+import Control.Lens ((^.))
+import qualified Control.Lens as L
 import Control.Lens.Zoom (zoom)
 import Control.Monad.State (modify)
+import qualified Control.Monad.State as M
 import Data.List (intercalate, sort)
-import Text.PrettyPrint.HughesPJ (Doc, text, (<>), (<+>), empty, brackets, vcat,
-  quotes, doubleQuotes, parens, equals, colon)
+import Text.PrettyPrint.HughesPJ (Doc, text, (<>), (<+>), empty,
+  brackets, vcat, quotes, doubleQuotes, parens, equals, colon)
 import qualified Text.PrettyPrint.HughesPJ as D (float)
 
 jlExt :: String
 jlExt = "jl"
+
+type Statement = Doc
 
 newtype JuliaCode a = JLC {unJLC :: a} deriving Functor
 
@@ -108,7 +112,7 @@ instance Applicative JuliaCode where
 instance Monad JuliaCode where
   JLC x >>= f = f x
 
-instance ProcProg JuliaCode Doc ScopeData TypeData ParamData Value (Doc, Terminator) MethodData ProgData FileData ModData Body Block
+instance ProcProg JuliaCode ProgData FileData ModData MethodData Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 
 instance ProgramSym JuliaCode ProgData FileData where
   prog n st files = do
@@ -116,8 +120,8 @@ instance ProgramSym JuliaCode ProgData FileData where
     modify revFiles
     pure $ onCodeList (progD n st) fs
 
-instance CommonRenderSym JuliaCode Doc ScopeData TypeData ParamData Value (Doc, Terminator) MethodData Body Block
-instance ProcRenderSym JuliaCode Doc ScopeData TypeData ParamData Value (Doc, Terminator) MethodData FileData ModData Body Block
+instance CommonRenderSym JuliaCode MethodData Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
+instance ProcRenderSym JuliaCode FileData ModData MethodData Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 
 instance UnRepr JuliaCode inner where
   unRepr = unJLC
@@ -128,15 +132,17 @@ instance FileSym JuliaCode FileData ModData where
     A.fileDoc jlExt m
   docMod = A.docMod jlExt
 
-instance RenderFile JuliaCode FileData ModData where
+instance RenderFile JuliaCode FileData ModData Statement where
   top _ = toCode empty
   bottom = toCode empty
 
-  commentedMod = on2StateValues (on2CodeValues R.commentedMod)
+  commentedMod fl' cmt' = do
+    fl <- fl'
+    pure . R.commentedMod (unJLC fl) <$> cmt'
 
   fileFromData = A.fileFromData (onCodeValue . fileD)
 
-instance ImportSym JuliaCode where
+instance ImportSym JuliaCode Statement where
   langImport n = let modName = text n
     in toCode $ importLabel <+> modName
   modImport n = let modName = text n
@@ -155,7 +161,7 @@ instance RenderBody JuliaCode Body where
 instance BodyElim JuliaCode Body where
   body = unJLC
 
-instance BlockSym JuliaCode Block (Doc, Terminator) where
+instance BlockSym JuliaCode Block Statement where
   block = G.block
 
 instance RenderBlock JuliaCode Block where
@@ -237,31 +243,31 @@ instance ScopeSym JuliaCode ScopeData where
 instance ScopeElim JuliaCode ScopeData where
   scopeData = unJLC
 
-instance VariableSym JuliaCode TypeData where
+instance VariableSym JuliaCode Variable TypeData where
   var = G.var
   constant = var
   extVar l n t = modify (addModuleImportVS l) >> CS.extVar l n t
 
-instance VariableElim JuliaCode TypeData where
+instance VariableElim JuliaCode Variable TypeData where
   variableName = varName . unJLC
   variableType = onCodeValue varType
 
-instance InternalVarElim JuliaCode where
+instance InternalVarElim JuliaCode Variable where
   variableBind = varBind . unJLC
   variable = varDoc . unJLC
 
-instance RenderVariable JuliaCode TypeData where
+instance RenderVariable JuliaCode Variable TypeData where
   varFromData b n t' d = do
     t <- t'
     toState $ on2CodeValues (vard b n) t (toCode d)
 
-instance ValueSym JuliaCode TypeData Value where
+instance ValueSym JuliaCode Value TypeData where
   valueType v = valType <$> v
 
 instance Argument JuliaCode Value where
   pointerArg = id
 
-instance Literal JuliaCode TypeData Value where
+instance Literal JuliaCode Value TypeData where
   litTrue = C.litTrue
   litFalse = C.litFalse
   litChar = G.litChar quotes
@@ -277,7 +283,7 @@ instance MathConstant JuliaCode Value where
   pi :: VS (JuliaCode Value)
   pi = mkStateVal double jlPi
 
-instance VariableValue JuliaCode Value where
+instance VariableValue JuliaCode Variable Value where
   valueOf = G.valueOf
 
 instance CommandLineArgs JuliaCode Value where
@@ -330,7 +336,7 @@ instance Comparison JuliaCode Value where
   (?==) = typeBinExpr equalOp bool
   (?!=) = typeBinExpr notEqualOp bool
 
-instance ValueExpression JuliaCode TypeData Value where
+instance ValueExpression JuliaCode Variable Value BinderD TypeData where
   inlineIf = C.inlineIf
 
   funcAppMixedArgs = G.funcAppMixedArgs
@@ -345,7 +351,7 @@ instance ValueExpression JuliaCode TypeData Value where
 
   notNull = CP.notNull jlNull
 
-instance RenderValue JuliaCode TypeData Value where
+instance RenderValue JuliaCode Variable Value TypeData where
   inputFunc = mkStateVal string (jlReadLine <> parens empty)
   printFunc = mkStateVal void jlPrintFunc
   printLnFunc = mkStateVal void jlPrintLnFunc
@@ -373,7 +379,7 @@ instance Reference JuliaCode Value where
   makeRef = id
   maybeDeref = id
 
-instance Array JuliaCode Value where
+instance Array JuliaCode Variable Value where
   arrayElem = A.arrayElem
   arrayLength = listSize
   arrayCopy arr = let
@@ -383,9 +389,17 @@ instance Array JuliaCode Value where
 instance List JuliaCode Value where
   listSize = CS.listSize jlListSize
   listAccess = G.listAccess
+  listAccessFromEnd v n = do
+    v' <- v
+    n' <- n
+    let t = innerType $ pure $ valueType v'
+        idx = case RC.valueInt n' of
+          Just 0  -> text "end"
+          _       -> text "end" <+> text "-" <+> RC.value n'
+    mkStateVal t (RC.value v' <> brackets idx)
   indexOf = jlIndexOf
 
-instance ListStatement JuliaCode Value (Doc, Terminator) where
+instance ListStatement JuliaCode Statement Value where
   listAdd = A.listAdd jlListAdd
   listAppend = A.listAppend jlListAppend
   listSet = CP.listSet
@@ -396,8 +410,10 @@ instance Set JuliaCode Value where
   setRemove s e = funcApp "delete!" void [s, e]
   setUnion a b = funcApp "union!" void [a, b]
 
-instance NativeVector JuliaCode TypeData Value where
+instance NativeVectorType JuliaCode TypeData where
   vecType = listType
+
+instance NativeVector JuliaCode Value TypeData where
   litVec = litList
   vecScale = binExpr multOp
   vecAdd   = binExpr plusOp
@@ -406,20 +422,20 @@ instance NativeVector JuliaCode TypeData Value where
   vecMag a   = libFuncApp "LinearAlgebra" "norm" double [a]
   vecUnit a  = a #/ vecMag a
 
-instance InternalList JuliaCode Value Block where
+instance InternalList JuliaCode Block Variable Value where
   listSlice' b e s vn vo = jlListSlice vn vo b e (fromMaybe (litInt 1) s)
 
-instance InternalListFunc JuliaCode TypeData Value where
+instance InternalListFunc JuliaCode Value TypeData where
   listAccessFunc = CS.listAccessFunc
 
-instance BinderSym JuliaCode TypeData where
+instance BinderSym JuliaCode BinderD TypeData where
   binder nm tp = onCodeValue (bindFormD nm) <$> tp
 
-instance BinderElim JuliaCode TypeData where
+instance BinderElim JuliaCode BinderD TypeData where
   binderName = bindName . unJLC
   binderType = onCodeValue bindType
 
-instance InternalBinderElim JuliaCode where
+instance InternalBinderElim JuliaCode BinderD where
   binderElim = text . bindName . unJLC
 
 instance RenderFunction JuliaCode TypeData where
@@ -429,41 +445,43 @@ instance FunctionElim JuliaCode TypeData where
   functionType = onCodeValue fType
   function = funcDoc . unJLC
 
-instance InternalAssignStmt JuliaCode Value (Doc, Terminator) where
+instance InternalAssignStmt JuliaCode Statement Variable Value where
   multiAssign = CP.multiAssign id
 
-instance InternalIOStmt JuliaCode Value (Doc, Terminator) where
+instance InternalIOStmt JuliaCode Statement Value where
   printSt = jlPrint
 
-instance InternalControlStmt JuliaCode Value (Doc, Terminator) where
+instance InternalControlStmt JuliaCode Statement Value where
   multiReturn = CP.multiReturn id
 
-instance RenderStatement JuliaCode (Doc, Terminator) where
-  stmt = G.stmt
-  loopStmt = G.loopStmt
-  stmtFromData d t = toState $ toCode (d, t)
+instance RenderStatement JuliaCode Statement where
+  loopStmt s' = do
+    s <- s'
+    stmtFromData (preStatement s)
 
-instance StatementElim JuliaCode (Doc, Terminator) where
-  statement = fst . unJLC
-  statementTerm = snd . unJLC
+instance StatementElim JuliaCode Statement where
+  statement = preStatement
+  preStatement = unJLC
 
-instance EmptyStatement JuliaCode (Doc, Terminator) where
-  emptyStmt = G.emptyStmt
+instance EmptyStatement JuliaCode Statement where
+  emptyStmt = stmtFromData empty
 
-instance MultiStatement JuliaCode (Doc, Terminator) where
-  multi = onStateList (onCodeList R.multiStmt)
+instance MultiStatement JuliaCode Statement where
+  multi = onStateList (onCodeList vcat)
 
-instance ValueStatement JuliaCode Value (Doc, Terminator) where
-  valStmt = G.valStmt Empty
+instance ValueStatement JuliaCode Statement Value where
+  valStmt v' = do
+    v <- zoom lensMStoVS v'
+    stmtFromData (RC.value v)
 
-instance AssignStatement JuliaCode Value (Doc, Terminator) where
+instance AssignStatement JuliaCode Statement Variable Value where
   assign = jlAssign
   (&-=) = jlSubAssign
   (&+=) = jlIncrement
   (&++) = M.increment1
   (&--) = M.decrement1
 
-instance DeclStatement JuliaCode ScopeData Value (Doc, Terminator) Body where
+instance DeclStatement JuliaCode Body Statement Variable ScopeData Value where
   varDec v scp = CS.varDecDef v scp Nothing
   varDecDef v scp e = CS.varDecDef v scp (Just e)
   setDec = varDec
@@ -473,66 +491,93 @@ instance DeclStatement JuliaCode ScopeData Value (Doc, Terminator) Body where
   arrayDec = M.arrayDecAsList
   arrayDecDef = listDecDef
   constDecDef = jlConstDecDef
-  funcDecDef = A.funcDecDef
+  funcDecDef vr' scp ps b = do
+    vr <- zoom lensMStoVS vr'
+    G.varDecInit vr scp
+    s <- M.get
+    f <- function (variableName vr) private (pure $ variableType vr) (param <$> ps) b
+    modify (L.set currParameters (s ^. currParameters))
+    stmtFromData (RC.method f)
 
-instance PrintConsole JuliaCode Value (Doc, Terminator) where
+instance PrintConsole JuliaCode Statement Value where
   print      = jlOut False Nothing printFunc
   printLn    = jlOut True  Nothing printLnFunc
   printStr   = jlOut False Nothing printFunc   . litString
   printStrLn = jlOut True  Nothing printLnFunc . litString
 
-instance ReadConsole JuliaCode (Doc, Terminator) where
+instance ReadConsole JuliaCode Statement Variable where
   getInput = jlInput inputFunc
   discardInput = valStmt inputFunc
 
-instance FileHandling JuliaCode Value (Doc, Terminator) where
+instance FileHandling JuliaCode Statement Variable Value where
   openFileR f n = f &= CP.openFileR' n
   openFileW f n = f &= CP.openFileW' n
   openFileA f n = f &= CP.openFileA' n
   closeFile f = valStmt $ funcApp jlCloseFunc void [f]
 
-instance PrintFile JuliaCode Value (Doc, Terminator) where
+instance PrintFile JuliaCode Statement Value where
   printFile f      = jlOut False (Just f) printFunc
   printFileLn f    = jlOut True (Just f) printLnFunc
   printFileStr f   = printFile   f . litString
   printFileStrLn f = printFileLn f . litString
 
-instance ReadFile JuliaCode Value (Doc, Terminator) where
+instance ReadFile JuliaCode Statement Variable Value where
   getFileInput f = jlInput (readLine f)
   discardFileInput f = valStmt (readLine f)
   getFileInputLine = getFileInput
   discardFileLine = discardFileInput
   getFileInputAll f v = v &= readLines f
 
-instance StringStatement JuliaCode Value (Doc, Terminator) where
+instance StringStatement JuliaCode Statement Variable Value where
   stringSplit d vnew s = vnew &= funcApp jlSplit (listType string) [s, litString [d]]
   stringListVals = M.stringListVals
   stringListLists = M.stringListLists
 
-instance FuncAppStatement JuliaCode Value (Doc, Terminator) where
+instance FuncAppStatement JuliaCode Statement Variable Value where
   inOutCall = CP.inOutCall funcApp
   extInOutCall m = CP.inOutCall (extFuncApp m)
 
-instance CommentStatement JuliaCode (Doc, Terminator) where
-  comment = G.comment jlCmtStart
+instance CommentStatement JuliaCode Statement where
+  comment c = stmtFromData (R.comment c jlCmtStart)
 
-instance ControlStatement JuliaCode Value (Doc, Terminator) Body where
-  break = mkStmtNoEnd R.break
-  continue = mkStmtNoEnd R.continue
-  returnStmt = G.returnStmt Empty
-  throw = G.throw jlThrow Empty
-  ifCond = G.ifCond id empty jlSpace elseIfLabel empty jlEnd
+instance ControlStatement JuliaCode Body Statement Variable Value where
+  break = stmtFromData R.break
+  continue = stmtFromData R.continue
+  returnStmt v' = do
+    v <- zoom lensMStoVS v'
+    stmtFromData (R.return' [v])
+  throw msg' = do
+    msg <- zoom lensMStoVS (litString msg')
+    stmtFromData (jlThrow msg)
+  ifCond cs eBody = do
+    let condPair (v, b) = on2StateValues
+          (\val bd -> (RC.value val, RC.body bd)) (zoom lensMStoVS v) b
+    condPair' <- traverse condPair cs
+    elseSec <- onStateValue (\bd -> emptyIfEmpty (RC.body bd) (RC.body bd)) eBody
+    stmtFromData
+      (G.ifCond id empty jlSpace elseIfLabel empty jlEnd condPair' elseSec)
   switch = switchAsIf
   ifExists = M.ifExists
   for _ _ _ _ = error $ CP.forLoopError jlName
   forRange i initv finalv stepv = forEach i (jlRange initv finalv stepv)
-  forEach = CS.forEach' jlForEach
-  while = C.while id empty jlEnd
-  tryCatch = G.tryCatch jlTryCatch
+  forEach i' v' b' = do
+    i <- zoom lensMStoVS i'
+    v <- zoom lensMStoVS v'
+    b <- b'
+    stmtFromData (jlForEach i v b)
+  while val' bod' = do
+    val <- zoom lensMStoVS val'
+    bod <- bod'
+    stmtFromData
+      (C.while id empty jlEnd (RC.value val) (RC.body bod))
+  tryCatch try' catch' = do
+    try <- try'
+    catch <- catch'
+    stmtFromData (jlTryCatch try catch)
   assert condition errorMessage = do
     cond <- zoom lensMStoVS condition
     errMsg <- zoom lensMStoVS errorMessage
-    mkStmtNoEnd (jlAssert cond errMsg)
+    stmtFromData (jlAssert cond errMsg)
 
 instance VisibilitySym JuliaCode Doc where
 
@@ -548,21 +593,21 @@ instance VisibilityElim JuliaCode Doc where
 instance MethodTypeSym JuliaCode TypeData where
   mType = zoom lensMStoVS
 
-instance ParameterSym JuliaCode ParamData where
+instance ParameterSym JuliaCode ParamData Variable where
   param = G.param jlParam
   pointerParam = param
 
-instance RenderParam JuliaCode ParamData where
+instance RenderParam JuliaCode ParamData Variable where
   paramFromData v' d = do
     v <- zoom lensMStoVS v'
     toState $ on2CodeValues pd v (toCode d)
 
-instance ParamElim JuliaCode TypeData ParamData where
+instance ParamElim JuliaCode ParamData TypeData where
   parameterName = variableName . onCodeValue paramVar
   parameterType = variableType . onCodeValue paramVar
   parameter = paramDoc . unJLC
 
-instance MethodSym JuliaCode Doc TypeData ParamData MethodData Body where
+instance MethodSym JuliaCode MethodData Doc ParamData Body Variable TypeData where
   docMain = mainFunction
   function = A.function
   mainFunction = CP.mainBody
@@ -571,12 +616,12 @@ instance MethodSym JuliaCode Doc TypeData ParamData MethodData Body where
   inOutFunc n s = CP.inOutFunc (function n s)
   docInOutFunc n s = CP.docInOutFunc' CP.functionDoc (inOutFunc n s)
 
-instance RenderMethod JuliaCode MethodData where
+instance RenderMethod JuliaCode MethodData Statement where
   commentedFunc cmt m = on2StateValues (on2CodeValues updateMthd) m
     (onStateValue (onCodeValue R.commentedItem) cmt)
   mthdFromData _ d = toState $ toCode $ mthd "" d
 
-instance ProcRenderMethod JuliaCode Doc TypeData ParamData MethodData Body where
+instance ProcRenderMethod JuliaCode MethodData Doc ParamData Body TypeData where
   intFunc _ n _ _ ps b = do
     pms <- sequence ps
     toCode . mthd n . jlIntFunc n pms <$> b
@@ -595,18 +640,18 @@ instance RenderMod JuliaCode ModData where
 instance ModuleElim JuliaCode ModData where
   module' = modDoc . unJLC
 
-instance BlockCommentSym JuliaCode where
+instance BlockCommentSym JuliaCode Statement where
   blockComment lns = toCode $ R.blockCmt lns jlBlockCmtStart jlBlockCmtEnd
   docComment = onStateValue (\lns -> toCode $ R.docCmt lns jlDocCmtStart
     jlDocCmtEnd)
-
-instance BlockCommentElim JuliaCode where
-  blockComment' = unJLC
 
 -- convenience
 jlName, jlVersion :: String
 jlName = "Julia"
 jlVersion = "1.10.3"
+
+stmtFromData :: Doc -> MS (JuliaCode Statement)
+stmtFromData = toState . toCode
 
 -- Concrete versions of each Julia datatype
 jlIntConc, jlFloatConc, jlDoubleConc, jlCharConc, jlStringConc, jlListConc,
@@ -622,7 +667,7 @@ jlFile = "IOStream"
 jlVoid = "Nothing"
 
 -- The only consistent way of creating floats is by casting
-jlLitFloat :: (RenderValue r typ val, TypeSym r typ) => Float -> VS (r val)
+jlLitFloat :: (RenderValue r var val typ, TypeSym r typ) => Float -> VS (r val)
 jlLitFloat f = mkStateVal float (text jlFloatConc <> parens (D.float f))
 
 jlLitList
@@ -658,32 +703,32 @@ jlCast t' v' = do
 jlAssign
   :: VS (JuliaCode Variable)
   -> VS (JuliaCode Value)
-  -> MS (JuliaCode (Doc, Terminator))
+  -> MS (JuliaCode Statement)
 jlAssign vr' v' = do
   vr <- zoom lensMStoVS vr'
   v <- zoom lensMStoVS v'
   scpData <- getVarScope (variableName vr) -- Need to do global declarations
-  mkStmtNoEnd $ jlGlobalDec scpData <+> R.assign vr v
+  stmtFromData (jlGlobalDec scpData <+> R.assign vr v)
 
 jlSubAssign
   :: VS (JuliaCode Variable)
   -> VS (JuliaCode Value)
-  -> MS (JuliaCode (Doc, Terminator))
+  -> MS (JuliaCode Statement)
 jlSubAssign vr' v' = do
   vr <- zoom lensMStoVS vr'
   v <- zoom lensMStoVS v'
   scpData <- getVarScope (variableName vr) -- Need to do global declarations
-  mkStmtNoEnd $ jlGlobalDec scpData <+> R.subAssign vr v
+  stmtFromData (jlGlobalDec scpData <+> R.subAssign vr v)
 
 jlIncrement
   :: VS (JuliaCode Variable)
   -> VS (JuliaCode Value)
-  -> MS (JuliaCode (Doc, Terminator))
+  -> MS (JuliaCode Statement)
 jlIncrement vr' v'= do
   vr <- zoom lensMStoVS vr'
   v <- zoom lensMStoVS v'
   scpData <- getVarScope (variableName vr) -- Need to do global declarations
-  mkStmtNoEnd $ jlGlobalDec scpData <+> R.addAssign vr v
+  stmtFromData (jlGlobalDec scpData <+> R.addAssign vr v)
 
 jlGlobalDec :: ScopeData -> Doc
 jlGlobalDec scp = if scopeTag scp == Global then jlGlobal else empty
@@ -695,7 +740,7 @@ jlConstDecDef
   :: VS (JuliaCode Variable)
   -> JuliaCode ScopeData
   -> VS (JuliaCode Value)
-  -> MS (JuliaCode (Doc, Terminator))
+  -> MS (JuliaCode Statement)
 jlConstDecDef v' scp def' = do
   let scpData = scopeData scp
   v <- zoom lensMStoVS v'
@@ -703,7 +748,7 @@ jlConstDecDef v' scp def' = do
   modify $ useVarName $ variableName v
   modify $ setVarScope (variableName v) scpData
   let decDoc = if scopeTag scpData == Global then R.constDec' else empty
-  mkStmtNoEnd $ decDoc <+> RC.variable v <+> equals <+> RC.value def
+  stmtFromData (decDoc <+> RC.variable v <+> equals <+> RC.value def)
 
 -- List API
 jlListSize, jlListAdd, jlListAppend, jlListAbsdex :: Label
@@ -714,12 +759,12 @@ jlListAbsdex = "findfirst"
 
 jlIndexOf
   ::
-    ( ValueSym r typ val
+    ( ValueSym r val typ
     , IndexTranslator r val
-    , ValueExpression r typ val
-    , BinderSym r typ
-    , VariableSym r typ
-    , VariableValue r val
+    , ValueExpression r var val binder typ
+    , BinderSym r binder typ
+    , VariableSym r var typ
+    , VariableValue r var val
     , Comparison r val
     )
   => VS (r val)
@@ -795,7 +840,7 @@ jlListSlice'
   -> VS (JuliaCode Value)
   -> VS (JuliaCode Value)
   -> Maybe Integer
-  -> MS (JuliaCode (Doc, Terminator))
+  -> MS (JuliaCode Statement)
 jlListSlice' vn vo beg end step mStep = do
   vold  <- zoom lensMStoVS vo
   beg'  <- zoom lensMStoVS beg
@@ -865,8 +910,8 @@ jlSpace = OSpace {oSpace = empty}
 
 -- | Creates a for-each loop in Julia
 jlForEach
-  :: (BodyElim r bod, InternalVarElim r, ValueElim r val)
-  => r Variable -> r val -> r bod -> Doc
+  :: (BodyElim r bod, InternalVarElim r var, ValueElim r val)
+  => r var -> r val -> r bod -> Doc
 jlForEach i lstVar b = vcat [
   forLabel <+> RC.variable i <+> inLabel <+> RC.value lstVar,
   indent $ RC.body b,
@@ -880,11 +925,11 @@ jlModContents n is = A.buildModule n (do
   libis <- getLibImports
   mis <- getModuleImports
   pure $ vibcat [
-    vcat (RC.import' . li <$> lis),
-    vcat (RC.import' . li <$> sort (is P.<> libis)),
-    vcat (RC.import' . mi <$> mis)])
+    vcat (statement . li <$> lis),
+    vcat (statement . li <$> sort (is P.<> libis)),
+    vcat (statement . mi <$> mis)])
   (do getMainDoc)
-  where mi, li :: Label -> JuliaCode Doc
+  where mi, li :: Label -> JuliaCode Statement
         mi = modImport
         li = langImport
 
@@ -892,7 +937,7 @@ jlModContents n is = A.buildModule n (do
 -- | Creates a function.  n is function name, pms is list of parameters, and
 --   bod is body.
 jlIntFunc
-  :: (BodyElim r bod, ParamElim r typ param)
+  :: (BodyElim r bod, ParamElim r param typ)
   => Label -> [r param] -> r bod -> Doc
 jlIntFunc n pms bod = do
   vcat [jlFunc <+> text n <> parens (parameterList pms),
@@ -900,12 +945,12 @@ jlIntFunc n pms bod = do
         jlEnd]
 
 jlLambda
-  :: (InternalBinderElim r, ValueElim r val)
-  => [r BinderD] -> r val -> Doc
+  :: (InternalBinderElim r binder, ValueElim r val)
+  => [r binder] -> r val -> Doc
 jlLambda ps ex = binderList ps <+> arrow <+> RC.value ex
 
 -- Exceptions
-jlThrow :: (ValueElim r val) => r val -> Doc
+jlThrow :: JuliaCode Value -> Doc
 jlThrow errMsg = jlThrowLabel <> parens (RC.value errMsg)
 
 jlTryCatch :: (BodyElim r bod) => r bod -> r bod -> Doc
@@ -995,14 +1040,14 @@ jlPrint
   -> Maybe (VS (JuliaCode Value))
   -> VS (JuliaCode Value)
   -> VS (JuliaCode Value)
-  -> MS (JuliaCode (Doc, Terminator))
+  -> MS (JuliaCode Statement)
 -- Printing to console
 jlPrint _ f' p' v' = do
   f <- zoom lensMStoVS $ fromMaybe (mkStateVal void empty) f' -- The file to print to
   prf <- zoom lensMStoVS p' -- The print function to use
   v <- zoom lensMStoVS v' -- The value to print
   let fl = emptyIfEmpty (RC.value f) $ RC.value f <> listSep'
-  mkStmtNoEnd $ RC.value prf <> parens (fl <> RC.value v)
+  stmtFromData (RC.value prf <> parens (fl <> RC.value v))
 
 -- jlPrint can handle lists, so don't use G.print for lists
 jlOut
@@ -1010,22 +1055,22 @@ jlOut
     ( BodySym r bod block
     , BlockSym r block stmt
     , TypeSym r typ
-    , ValueSym r typ val
-    , Literal r typ val
+    , ValueSym r val typ
+    , Literal r val typ
     , NumericExpression r val
     , Comparison r val
     , ScopeSym r scope
-    , VariableSym r typ
-    , VariableValue r val
+    , VariableSym r var typ
+    , VariableValue r var val
     , List r val
     , MultiStatement r stmt
-    , DeclStatement r scope val stmt bod
-    , AssignStatement r val stmt
-    , ControlStatement r val stmt bod
-    , PrintConsole r val stmt
-    , PrintFile r val stmt
+    , DeclStatement r bod stmt var scope val
+    , AssignStatement r stmt var val
+    , ControlStatement r bod stmt var val
+    , PrintConsole r stmt val
+    , PrintFile r stmt val
     , TypeElim r typ
-    , InternalIOStmt r val stmt
+    , InternalIOStmt r stmt val
     )
   => Bool -> Maybe (VS (r val)) -> VS (r val) -> VS (r val) -> MS (r stmt)
 jlOut newLn f printFn v = zoom lensMStoVS v >>= jlOut' . getCodeType . valueType
@@ -1035,7 +1080,7 @@ jlOut newLn f printFn v = zoom lensMStoVS v >>= jlOut' . getCodeType . valueType
 jlInput
   :: VS (JuliaCode Value)
   -> VS (JuliaCode Variable)
-  -> MS (JuliaCode (Doc, Terminator))
+  -> MS (JuliaCode Statement)
 jlInput inSrc v = v &= (v >>= jlInput' . getCodeType . variableType)
   where jlInput' Integer = jlParse jlIntConc int inSrc
         jlInput' Float = jlParse jlFloatConc float inSrc
@@ -1046,7 +1091,7 @@ jlInput inSrc v = v &= (v >>= jlInput' . getCodeType . variableType)
         jlInput' _ = error "Attempt to read a value of unreadable type"
 
 readLine, readLines
-  :: (TypeSym r typ, ValueExpression r typ val)
+  :: (TypeSym r typ, ValueExpression r var val binder typ)
   => VS (r val) -> VS (r val)
 readLine f = funcApp jlReadLineFunc string [f]
 readLines f = funcApp jlReadLinesFunc (listType string) [f]
@@ -1063,7 +1108,11 @@ jlArgs :: Label
 jlArgs = "ARGS"
 
 jlParse
-  :: (TypeSym r typ, RenderValue r typ val, ValueExpression r typ val)
+  ::
+    ( TypeSym r typ
+    , RenderValue r var val typ
+    , ValueExpression r var val binder typ
+    )
   => Label -> VS (r typ) -> VS (r val) -> VS (r val)
 jlParse tl tp v = let
   typeLabel = mkStateVal void (text tl)

@@ -61,19 +61,19 @@ fi
 
 copy_docs() {
   rm -rf "$DOC_DEST"
-  cp -r "$CUR_DIR$DOC_DEST" "$DOC_DEST"
+  cp -R "$CUR_DIR$DOC_DEST" "$DOC_DEST"
 }
 
 copy_datafiles() {
   echo "FIXME: Drasil should copy needed images and resources to the appropriate output directory to avoid needing the entirety of datafiles (for HTML)."
   rm -rf datafiles
   mkdir -p datafiles
-  cp -r "$CUR_DIR/datafiles/." datafiles/
+  cp -R "$CUR_DIR/datafiles/." datafiles/
 }
 
 copy_graphs() {
   rm -rf "$GRAPH_FOLDER"
-  cp -r "$CUR_DIR$GRAPH_FOLDER." "$GRAPH_FOLDER"
+  cp -R "$CUR_DIR$GRAPH_FOLDER." "$GRAPH_FOLDER"
 }
 
 copy_examples() {
@@ -93,17 +93,17 @@ copy_examples() {
         cp "$example/SRS/PDF/"*.pdf "$target_srs_dir/PDF"
       fi
       if [ -d "$example/SRS/HTML" ]; then
-        cp -r "$example/SRS/HTML/." "$target_srs_dir/HTML"
+        cp -R "$example/SRS/HTML/." "$target_srs_dir/HTML"
       fi
       if [ -d "$example/SRS/mdBook" ]; then
-        cp -r "$example/SRS/mdBook/book/" "$target_srs_dir/mdBook"
+        cp -R "$example/SRS/mdBook/book/" "$target_srs_dir/mdBook"
       fi
       if [ -d "$example/SRS/Jupyter" ]; then
-        cp -r "$example/SRS/Jupyter/"*.html "$target_srs_dir/Jupyter"
+        cp -R "$example/SRS/Jupyter/"*.html "$target_srs_dir/Jupyter"
       fi
       if [ -d "$example/TraceyGraph" ]; then
         mkdir -p "$EXAMPLE_DEST$example_name/TraceyGraph"
-        cp -r "$example/TraceyGraph/"*.{png,pdf,svg} "$EXAMPLE_DEST$example_name/TraceyGraph"
+        cp -R "$example/TraceyGraph/"*.{png,pdf,svg} "$EXAMPLE_DEST$example_name/TraceyGraph"
       fi
       if [ -d "$example/src" ]; then
         mkdir -p "$EXAMPLE_DEST$example_name/$DOX_DEST"
@@ -111,7 +111,7 @@ copy_examples() {
           lang_name=$(basename "$lang")
           if [ "$lang_name" != "swift" ]; then
             mkdir -p "$EXAMPLE_DEST$example_name/$DOX_DEST$lang_name"
-            cp -r "$lang/html/." "$EXAMPLE_DEST$example_name/$DOX_DEST$lang_name/"
+            cp -R "$lang/html/." "$EXAMPLE_DEST$example_name/$DOX_DEST$lang_name/"
           fi
         done
         src_stub
@@ -125,7 +125,7 @@ copy_examples() {
             lang_name=$(basename "$lang")
             if [ "$lang_name" != "swift" ]; then
               mkdir -p "$EXAMPLE_DEST$example_name/$DOX_DEST$v_name/$lang_name"
-              cp -r "$lang/html/." "$EXAMPLE_DEST$example_name/$DOX_DEST$v_name/$lang_name/"
+              cp -R "$lang/html/." "$EXAMPLE_DEST$example_name/$DOX_DEST$v_name/$lang_name/"
             fi
           done
         done
@@ -148,17 +148,17 @@ src_stub() {
 copy_images() {
   rm -rf "$CUR_DIR/deploy/images"
   mkdir -p "$CUR_DIR/deploy/images"
-  cp -r "$CUR_DIR/drasil-website/WebInfo/images/" "$CUR_DIR/deploy/"
+  cp -R "$CUR_DIR/drasil-website/WebInfo/images/" "$CUR_DIR/deploy/"
 }
 
 copy_analysis() {
   rm -rf "$ANALYSIS_FOLDER"
-  cp -r "$CUR_DIR$ANALYSIS_FOLDER". "$ANALYSIS_FOLDER"
+  cp -R "$CUR_DIR$ANALYSIS_FOLDER". "$ANALYSIS_FOLDER"
 }
 
 copy_website() {
   cd "$CUR_DIR$DEPLOY_FOLDER" || exit 1
-  cp -r "$CUR_DIR$WEBSITE_FOLDER". .
+  cp -R "$CUR_DIR$WEBSITE_FOLDER". .
 
   # src stubs were consumed by site generator; safe to delete those.
   rm "$EXAMPLE_DEST"*/src

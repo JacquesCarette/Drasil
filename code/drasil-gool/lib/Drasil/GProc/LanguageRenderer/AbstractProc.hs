@@ -2,36 +2,34 @@
 
 module Drasil.GProc.LanguageRenderer.AbstractProc (fileDoc, fileFromData,
   buildModule, docMod, modFromData, innerType, arrayElem, listAppend,
-  listAdd, funcDecDef, function
+  listAdd, function
 ) where
 
-import Drasil.Shared.InterfaceCommon (Label, Variable,
-  VariableElim(variableName, variableType), TypeSym, VisibilitySym(..), funcApp,
-  getCodeType, convType, ValueStatement(..), ValueExpression, IndexTranslator)
+import Drasil.Shared.InterfaceCommon (Label,
+   TypeSym, funcApp, getCodeType, convType, ValueStatement(..),
+   ValueExpression, IndexTranslator)
 import qualified Drasil.Shared.InterfaceCommon as IC
 import qualified Drasil.Shared.RendererClassesCommon as RC
 import qualified Drasil.GProc.RendererClassesProc as RP
-import Drasil.Shared.AST (isSource, ScopeData)
+import Drasil.Shared.AST (isSource)
 import Drasil.Shared.Helpers (vibcat, toState, emptyIfEmpty, getInnerType,
   onStateValue)
 import Drasil.Shared.LanguageRenderer (addExt)
 import qualified Drasil.Shared.LanguageRenderer.CommonPseudoOO as CP (modDoc')
-import Drasil.Shared.LanguageRenderer.Constructors (mkStmtNoEnd, mkStateVar)
-import Drasil.Shared.State (MS, VS, FS, lensFStoGS, lensFStoMS, lensMStoVS,
-  getModuleName, setModuleName, setMainMod, currFileType, currMain, addFile,
-  useVarName, currParameters, setVarScope)
+import Drasil.Shared.LanguageRenderer.Constructors (mkStateVar)
+import Drasil.Shared.State (MS, VS, FS, lensFStoGS, lensFStoMS,
+  getModuleName, setModuleName, setMainMod, currFileType, currMain, addFile)
 
 import Prelude hiding ((<>))
 import qualified Prelude as P ((<>))
-import Control.Monad.State (get, modify)
+import Control.Monad.State (modify)
 import Control.Lens ((^.), over)
-import qualified Control.Lens as L (set)
 import Control.Lens.Zoom (zoom)
 import Text.PrettyPrint.HughesPJ (Doc, isEmpty, brackets, (<>), render)
 
 -- Files --
 
-fileDoc :: (RP.RenderFile r file mod) => String -> FS (r mod) -> FS (r file)
+fileDoc :: (RP.RenderFile r file mod stmt) => String -> FS (r mod) -> FS (r file)
 fileDoc ext md = do
   m <- md
   nm <- getModuleName
@@ -66,7 +64,7 @@ buildModule n imps bot fs = RP.modFromData n (do
   pure $ emptyIfEmpty fnDocs (vibcat (filter (not . isEmpty) [is, fnDocs])))
 
 docMod
-  :: (RC.BlockCommentSym r, RP.RenderFile r file mod)
+  :: (RC.BlockCommentSym r stmt, RP.RenderFile r file mod stmt)
   => String -> String -> String -> [String] -> String -> FS (r file) -> FS (r file)
 docMod e d wm a dt fl = RP.commentedMod fl
   (RC.docComment $ CP.modDoc' d wm a dt . addExt e <$> getModuleName)
@@ -81,7 +79,11 @@ innerType t = t >>= (convType . getInnerType . getCodeType)
 
 -- | Call to append a value to a list using a function call
 listAppend
-  :: (TypeSym r typ, ValueStatement r val stmt, ValueExpression r typ val)
+  ::
+    ( TypeSym r typ
+    , ValueStatement r stmt val
+    , ValueExpression r var val binder typ
+    )
   => String -> VS (r val) -> VS (r val) -> MS (r stmt)
 listAppend fnName list val = valStmt $
   funcApp fnName IC.void [list, val]
@@ -91,8 +93,8 @@ listAdd
   ::
     ( TypeSym r typ
     , IndexTranslator r val
-    , ValueStatement r val stmt
-    , ValueExpression r typ val
+    , ValueStatement r stmt val
+    , ValueExpression r var val binder typ
     )
   => String -> VS (r val) -> VS (r val) -> VS (r val) -> MS (r stmt)
 listAdd fnName list idx val = valStmt $
@@ -101,13 +103,13 @@ listAdd fnName list idx val = valStmt $
 arrayElem
   ::
     ( TypeSym r typ
-    , IC.ValueSym r typ val
+    , IC.ValueSym r val typ
     , IndexTranslator r val
-    , RC.RenderVariable r typ
+    , RC.RenderVariable r var typ
     , IC.TypeElim r typ
     , RC.ValueElim r val
     )
-  => VS (r val) -> VS (r val) -> VS (r Variable)
+  => VS (r val) -> VS (r val) -> VS (r var)
 arrayElem arr' i' = do
   i <- IC.intToIndex i'
   arr <- arr'
@@ -116,25 +118,8 @@ arrayElem arr' i' = do
       vRender = RC.value arr <> brackets (RC.value i)
   mkStateVar vName vType vRender
 
-funcDecDef
-  :: (RP.ProcRenderSym r vis ScopeData typ param val stmt mthd file mod bod block)
-  => VS (r Variable)
-  -> r ScopeData
-  -> [VS (r Variable)]
-  -> MS (r bod)
-  -> MS (r stmt)
-funcDecDef v scp ps b = do
-  vr <- zoom lensMStoVS v
-  modify $ useVarName $ variableName vr
-  modify $ setVarScope (variableName vr) (RC.scopeData scp)
-  s <- get
-  f <- IC.function (variableName vr) private (pure $ variableType vr)
-    (IC.param <$> ps) b
-  modify (L.set currParameters (s ^. currParameters))
-  mkStmtNoEnd $ RC.method f
-
 function
-  :: (RC.MethodTypeSym r typ, RP.ProcRenderMethod r vis typ param mthd bod)
+  :: (RC.MethodTypeSym r typ, RP.ProcRenderMethod r mthd vis param bod typ)
   => Label
   -> r vis
   -> VS (r typ)

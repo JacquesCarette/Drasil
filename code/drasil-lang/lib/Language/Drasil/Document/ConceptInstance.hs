@@ -1,17 +1,18 @@
 {-# Language TemplateHaskell #-}
 module Language.Drasil.Document.ConceptInstance (
   ConceptInstance,
-  cic
+  cic,
+  conceptType
 ) where
 
 import Control.Lens (makeLenses, (^.), view)
 
-import Drasil.Database (UID, HasUID(..), declareHasChunkRefs, Generically(..), nsUid, mkUid)
+import Drasil.Database (UID, UIDRef, HasUID(..), hide, declareHasChunkRefs,
+  Generically(..), nsUid, mkUid)
 
-import Language.Drasil.Chunk.Concept.Core (ConceptChunk, sDom)
+import Language.Drasil.Chunk.Concept.Core (ConceptChunk, ConceptDomain(cdom))
 import Language.Drasil.Document.ShortName (HasShortName(..), ShortName, shortname')
-import Language.Drasil.Classes (NamedIdea(term), Idea(getA),
-  Definition(defn), ConceptDomain(cdom), Concept)
+import Language.Drasil.Classes (NamedIdea(term), Idea(getA), Definition(defn))
 import Language.Drasil.Document.Labels ((+::+), defer, name, raw,
   LblType(..), Referable(..), HasRefAddress(..))
 import Language.Drasil.Sentence (Sentence (S))
@@ -28,7 +29,9 @@ import Language.Drasil.Chunk.Concept (cncpt')
 data ConceptInstance = ConInst { _ciuid :: UID
                                , _cc :: ConceptChunk
                                , ra :: String
-                               , shnm :: ShortName}
+                               , shnm :: ShortName
+                               , _conceptType :: UIDRef ConceptChunk
+                               }
 makeLenses ''ConceptInstance
 declareHasChunkRefs ''ConceptInstance
 
@@ -47,7 +50,8 @@ instance ConceptDomain ConceptInstance where cdom = cdom . view cc
 -- | Finds the 'ShortName' contained in a 'ConceptInstance'.
 instance HasShortName  ConceptInstance where shortname = shnm
 -- | Finds the reference address contained in a 'ConceptInstance'.
-instance HasRefAddress ConceptInstance where getRefAdd l = RP (defer (sDom $ cdom l) +::+ raw ":" +::+ name) (ra l)
+instance HasRefAddress ConceptInstance where
+  getRefAdd l = RP (defer (l ^. conceptType) +::+ raw ":" +::+ name) (ra l)
 -- | Finds the reference information contained in a 'ConceptInstance'.
 instance Referable     ConceptInstance where
   refAdd      = ra        -- Finds the reference address contained in a ConceptInstance.
@@ -56,7 +60,8 @@ instance Referable     ConceptInstance where
 -- | Constructor for a 'ConceptInstance'. Takes in the Reference Address
 -- ('String'), a definition ('Sentence'), a short name ('String'), and a domain
 -- (for explicit tagging).
-cic :: Concept c => String -> Sentence -> String -> c -> ConceptInstance
-cic u d sn dom = ConInst (nsUid "instance" $ icc ^. uid) icc u $ shortname' (S sn)
+cic :: String -> Sentence -> String -> ConceptChunk -> ConceptInstance
+cic u d sn dom =
+  ConInst (nsUid "instance" $ icc ^. uid) icc u (shortname' (S sn)) (hide dom)
   where
-    icc = cncpt' (mkUid u) (pn sn) d [dom]
+    icc = cncpt' (mkUid u) (pn sn) d dom

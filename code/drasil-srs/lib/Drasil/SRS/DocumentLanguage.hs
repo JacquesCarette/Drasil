@@ -10,28 +10,20 @@ module Drasil.SRS.DocumentLanguage (mkDoc) where
 import Control.Lens ((^.), set)
 import Data.Either (rights)
 import Data.Function (on)
-import Data.List (nub, sortBy, (\\))
-import Data.Maybe (maybeToList, isJust, fromMaybe)
-import qualified Data.Map as Map (keys)
-import qualified Data.Set as Set
+import Data.List (nub, sortBy)
+import Data.Maybe (maybeToList, fromMaybe)
 
 -- General Drasil
+import Drasil.Database (insertAll, HasUID(..))
 import Language.Drasil
 import Language.Drasil.Document
 import Language.Drasil.Display (compsy)
-import Language.Drasil.Development (shortdep)
-
-import Drasil.Database (ChunkDB, insertAll, UID, HasUID(..), invert)
-import Drasil.Database.SearchTools (TermAbbr, shortForm, termResolve')
-
 import Drasil.System (HasSystemMeta(..), HasProjectName(..), projTitleS, ProjectName)
-import Drasil.SRS.SmithEtAlSRS (SmithEtAlSRS, HasSmithEtAlSRS(..))
-import Drasil.SRS.GetChunks (resolveAllVars)
 
 -- Vocabulary
 import Drasil.Metadata.Documentation (likelyChg, section_, software, srs,
-  unlikelyChg, requirement, software, assumption, goalStmt, refBy, refName)
-import Drasil.Metadata.TheoryConcepts (dataDefn, genDefn, inModel, thModel)
+  unlikelyChg)
+import Drasil.Metadata.TheoryConcepts (inModel)
 
 -- Other docLang
 import Drasil.SRS.DocDecl (SRSDecl, mkDocDesc)
@@ -45,13 +37,15 @@ import Drasil.SRS.DocumentLanguage.Core (AppndxSec(..), AuxConstntSec(..),
   TSIntro(..), UCsSec(..))
 import Drasil.SRS.DocumentLanguage.Definitions (ddefn, derivation, instanceModel,
   gdefn, tmodel)
-import Drasil.SRS.ExtractDocDesc (getDocDesc, egetDocDesc, extractUnits)
-import Drasil.SRS.TraceTable (generateTraceMap)
+import Drasil.SRS.ExtractDocDesc (getDocDesc, egetDocDesc, extractUnits,
+  collectDocumentAbbreviations)
+import Drasil.SRS.GetChunks (resolveAllVars)
+import Drasil.SRS.SmithEtAlSRS (SmithEtAlSRS)
 
 import Drasil.SRS.Sections.TableOfAbbAndAcronyms (tableAbbAccGen)
 import Drasil.SRS.Sections.TableOfContents (toToC)
-import Drasil.SRS.Sections.TableOfSymbols (table, tsIntro)
-import Drasil.SRS.Sections.TableOfUnits (tOfUnitSIName, tuIntro, defaultTUI)
+import Drasil.SRS.Sections.TableOfSymbols (table, tsContents)
+import Drasil.SRS.Sections.TableOfUnits (tOfUnitSIName, tuContents, defaultTUI)
 import qualified Drasil.SRS.Concepts as SRS (appendix,
   genSysDes, likeChg, unlikeChg, reference, solCharSpec,
   stakeholder, tOfCont, tOfSymb, tOfUnit, userChar, offShelfSol, refMat,
@@ -69,10 +63,9 @@ import qualified Drasil.SRS.Sections.SpecificSystemDescription as SSD (assumpF,
 import qualified Drasil.SRS.Sections.Stakeholders as Stk (stakeholderIntro,
   tClientF, tCustomerF)
 import qualified Drasil.SRS.DocumentLanguage.TraceabilityMatrix as TM (
-  generateTraceTableView, traceMHeader, layoutUIDs)
+  generateTraceTableView, layoutUIDs)
 import qualified Drasil.SRS.DocumentLanguage.TraceabilityGraph as TG (traceMGF)
 import Drasil.SRS.DocumentLanguage.TraceabilityGraph (traceyGraphGetRefs, genTraceGraphLabCons)
-import Drasil.SRS.Sections.TraceabilityMandGs (traceMatStandard)
 import Drasil.SRS.Sections.ReferenceMaterial (emptySectSentPlu)
 
 -- * Main Function
@@ -82,56 +75,43 @@ import Drasil.SRS.Sections.ReferenceMaterial (emptySectSentPlu)
 mkDoc :: SmithEtAlSRS -> SRSDecl -> (Sentence -> Sentence -> Sentence) -> (Document, SmithEtAlSRS)
 mkDoc si srsDecl headingComb =
   let dd = mkDocDesc si srsDecl
-      -- /Pre-generate/ the SRS artifact. It is missing content involving
-      -- 'Reference's and 'LabelledContent' for potential traceability graphs as
-      -- well as 'Citation's.
-      sections = mkSections si dd Nothing
-      -- Extract all referenced 'Citations' from the pre-generated artifact.
-      refdCites = extractSectionsBib (si ^. systemdb) sections
       -- Injects "traceability" maps into the 'ChunkDB' and adds missing
       -- 'LabelledContent' (the generated traceability-related tables).
-      si' = buildTraceMaps dd si
+      si' = insertTraceChunks dd si
+      -- /Pre-generate/ the SRS artifact. It is only missing its bibliography
+      -- ('Citation's).
+      sections = mkSections si' dd Nothing
+      -- Extract all referenced 'Citations' from the pre-generated artifact.
+      refdCites = extractSectionsBib (si' ^. systemdb) sections
       -- Now, the /real generation/ of the SRS artifact can begin, with the
       -- 'Reference' map now full (so 'Reference' references can resolve to
       -- 'Reference's) and the true list of bibliography entries known.
       heading = titleize srs `headingComb` projTitleS (si ^. projectName)
       authorsList = foldlList Comma List $ S . fullName <$> si ^. authors
       toc = findToC srsDecl
-      dd' = mkDocDesc si' srsDecl
-      sections' = mkSections si' dd' (Just refdCites)
+      sections' = mkSections si' dd (Just refdCites)
   in (Document heading authorsList toc sections', si')
 
 -- * Functions to Fill 'ChunkDB'
 
--- FIXME: None of these 'fill$x$InTheCDB' should exist here. Generating new
--- chunks and inserting them into the ChunkDB is not an issue, but:
--- - The traceability-stuff should be internal to ChunkDB.
--- - The References and LabelledContent entirely need to be rebuilt. Some will
---   be chunks that are manually written, others will not be chunks.
-
--- | If a traceability section is present in the document description, builds
--- the "trace" (refers to) and "refBy" (referenced by) maps, placing them in the
--- output 'System', and generating corresponding 'LabelledContent' chunks for
--- the traceability graphs to be used in the SRS.
-buildTraceMaps :: DocDesc -> SmithEtAlSRS -> SmithEtAlSRS
-buildTraceMaps sd si
+-- | If a traceability section is present in the document description, generates
+-- the 'LabelledContent' chunks for the traceability matrices and graphs (and
+-- the 'Reference's to the graphs) to be used in the SRS, placing them in the
+-- 'ChunkDB' of the output 'SmithEtAlSRS'. FIXME: Hacky. This should be done
+-- on-the-fly.
+insertTraceChunks :: DocDesc -> SmithEtAlSRS -> SmithEtAlSRS
+insertTraceChunks sd si
   | containsTraceSec sd =
     let db = si ^. systemdb
         -- Generate a copy to the /future/ SVG-based 'LabelledContent's
         -- containing the traceability graphs.
         tglcs = genTraceGraphLabCons
-        -- Generates the traceability map from the 'DocDesc' for use in the
-        -- later generation pipeline that produces the ".dot" files for which
-        -- the main Drasil Makefile converts to SVGs (via `make tracegraphs`).
-        tdb = generateTraceMap sd
         traceMats = (\(TraceConfig u _ desc cols rows) ->
-          TM.generateTraceTableView u desc cols rows si) <$> traceMatStandard si
+          TM.generateTraceTableView u desc cols rows si) <$> traceConfigs sd
         db' = insertAll tglcs
             $ insertAll traceMats
             $ insertAll traceyGraphGetRefs db
-    in set systemdb db'
-     $ set traceTable tdb
-     $ set refbyTable (invert tdb) si
+    in set systemdb db' si
   | otherwise = si
   where
     containsTraceSec :: DocDesc -> Bool
@@ -139,12 +119,23 @@ buildTraceMaps sd si
     containsTraceSec (_:ss)                = containsTraceSec ss
     containsTraceSec []                    = False
 
+    traceConfigs :: DocDesc -> [TraceConfig]
+    traceConfigs ((TraceabilitySec (TraceabilityProg ps)):_) = ps
+    traceConfigs (_:ss)                                     = traceConfigs ss
+    traceConfigs []                                         = []
+
 -- * Section Creator Functions
 
 -- | Helper for creating the different document sections.
 mkSections :: SmithEtAlSRS -> DocDesc -> Maybe BibRef -> [Section]
-mkSections si dd mbib = either renderRefSec id <$> partialRender
+mkSections si dd mbib = secs
   where
+    -- The finished sections. The table of contents is built from them, itself
+    -- included, which works because it only reads their titles, labels and
+    -- subsections.
+    secs :: [Section]
+    secs = either renderRefSec id <$> partialRender
+
     delayRenderRefSec :: DocSection -> Either RefSec Section
     delayRenderRefSec (RefSec rs) = Left rs
     delayRenderRefSec x           = Right (render x)
@@ -159,7 +150,7 @@ mkSections si dd mbib = either renderRefSec id <$> partialRender
     renderRefSec rs = mkRefSec si dd rs nonRefSecs
 
     render :: DocSection -> Section
-    render TableOfContents      = mkToC dd
+    render TableOfContents      = mkToC secs
     render (IntroSec is)        = mkIntroSec si is
     render (StkhldrSec sts)     = mkStkhldrSec (si ^. projName) sts
     render (SSDSec ss)          = mkSSDSec si ss
@@ -177,9 +168,10 @@ mkSections si dd mbib = either renderRefSec id <$> partialRender
 
 -- ** Table of Contents
 
--- | Helper for making the Table of Contents section.
-mkToC :: DocDesc -> Section
-mkToC dd = SRS.tOfCont [intro, UlC $ ulcc $ Enumeration $ Bullet $ (, Nothing) . toToC <$> dd] []
+-- | Helper for making the Table of Contents section, listing the given
+-- sections.
+mkToC :: [Section] -> Section
+mkToC secs = SRS.tOfCont [intro, UlC $ ulcc $ Enumeration $ Bullet $ (, Nothing) . toToC <$> secs] []
   where
     intro = mkParagraph $ S "An outline of all sections included in this SRS is recorded here for easy reference."
 
@@ -190,52 +182,33 @@ mkToC dd = SRS.tOfCont [intro, UlC $ ulcc $ Enumeration $ Bullet $ (, Nothing) .
 mkRefSec :: SmithEtAlSRS -> DocDesc -> RefSec -> [Section] -> Section
 mkRefSec si dd (RefProg c l) renderedSecs = SRS.refMat [c] (mkSubRef <$> l)
   where
-    projNameUID = si ^. projName . uid
     db = si ^. systemdb
 
     mkSubRef :: RefTab -> Section
     mkSubRef TUnits = mkSubRef $ TUnits' defaultTUI tOfUnitSIName
-    mkSubRef (TUnits' con f) =
-        SRS.tOfUnit [tuIntro con, LlC $ f (nub $ sortBy compUnitDefn $ extractUnits dd db)] []
-    mkSubRef (TSymb con) =
-      SRS.tOfSymb
-      [tsIntro con,
-                LlC $ table Equational (sortBySymbol
-                $ filter (`hasStageSymbol` Equational)
-                (nub $ resolveAllVars (getDocDesc dd) (egetDocDesc dd) db))
-                atStart] []
+    mkSubRef (TUnits' con f) = SRS.tOfUnit (tuContents con tbl) []
+      where tbl = f (nub $ sortBy compUnitDefn $ extractUnits dd db)
+    mkSubRef (TSymb con) = SRS.tOfSymb (tsContents con tbl) []
+      where tbl = table Equational (sortBySymbol
+              $ filter (`hasStageSymbol` Equational)
+              (nub $ resolveAllVars (getDocDesc dd) (egetDocDesc dd) db))
+              atStart
     mkSubRef (TSymb' f con) =
       mkTSymb (resolveAllVars (getDocDesc dd) (egetDocDesc dd) db) f con
 
     mkSubRef TAandA =
       SRS.tOfAbbAcc
-        [LlC $ tableAbbAccGen $ collectDocumentAbbreviations [projNameUID] renderedSecs db]
+        [LlC $ tableAbbAccGen $ collectDocumentAbbreviations [hideIdea $ si ^. projName] renderedSecs db]
         []
-
-collectDocumentAbbreviations :: [UID] -> [Section] -> ChunkDB -> [TermAbbr]
-collectDocumentAbbreviations rms renderedSecs cdb =
-  filter (isJust . shortForm) allTerms
-  where
-    -- Terms found in the document using the list of `Sentence`s extracted from
-    -- the sections.
-    foundInDoc = concatMap (Set.toList . shortdep) $ concatMap getSec renderedSecs
-    -- Terms that could not be found in `Sentence`s, but are important to
-    -- include in the table of abbreviations and acronyms.
-    missingFromDocHACK = (^. uid) <$> [assumption, dataDefn, genDefn, goalStmt,
-      inModel, requirement, thModel, refName, refBy]
-    -- Filter out the system name and duplicates
-    filtered = nub (foundInDoc <> missingFromDocHACK) \\ rms
-    allTerms = termResolve' cdb <$> filtered
 
 -- | Helper for creating the table of symbols.
 mkTSymb :: (Quantity e, Concept e, Eq e, MayHaveUnit e) =>
   [e] -> LFunc -> [TSIntro] -> Section
-mkTSymb v f c = SRS.tOfSymb [tsIntro c,
-  LlC $ table Equational
-    (sortBy (compsy `on` eqSymb) $ filter (`hasStageSymbol` Equational) (nub v))
-    (lf f)]
-    []
-  where lf Term = atStart
+mkTSymb v f c = SRS.tOfSymb (tsContents c tbl) []
+  where tbl = table Equational
+          (sortBy (compsy `on` eqSymb) $ filter (`hasStageSymbol` Equational) (nub v))
+          (lf f)
+        lf Term = atStart
         lf Defn = capSent . (^. defn)
         lf (TermExcept cs) = \x -> if (x ^. uid) `elem` fmap (^. uid) cs then
           capSent (x ^. defn) else atStart x --Compare chunk uids, since we don't
@@ -367,13 +340,9 @@ mkTraceabilitySec (TraceabilityProg progs) si = TG.traceMGF trace
   where
     trace = (\(TraceConfig u _ desc cols rows) ->
       TM.generateTraceTableView u desc cols rows si) <$> fProgs
-    notNull xs = not (null (header (TM.layoutUIDs xs si) si))
+    notNull xs = not (null (TM.layoutUIDs xs si))
     fProgs = filter (\(TraceConfig _ _ _ cols rows) ->
       notNull rows && notNull cols) progs
-
--- | Helper to get headers of rows and columns
-header :: ([UID] -> [UID]) -> SmithEtAlSRS -> [Sentence]
-header f = TM.traceMHeader (f . Map.keys . (^. refbyTable))
 
 -- ** Off the Shelf Solutions
 

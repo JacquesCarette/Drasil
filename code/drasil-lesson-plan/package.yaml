@@ -17,17 +17,19 @@ dependencies:
 - base >= 4.7 && < 5
 - lens
 - containers
+- drasil-data-formats
 - drasil-database
+- drasil-document-printers
 - drasil-file-handling
 - drasil-lang
 - drasil-metadata
-- drasil-printers
 - drasil-system
 
 ghc-options:
 - -Wall
 - -Wredundant-constraints
 - -Wmissing-export-lists
+- -Wunused-packages
 
 library:
   source-dirs: lib

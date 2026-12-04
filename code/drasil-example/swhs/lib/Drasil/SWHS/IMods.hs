@@ -17,11 +17,15 @@ import Data.Drasil.Citations
 
 import Data.Drasil.Concepts.Documentation (assumption, condition, constraint,
   goal, input_, solution, output_)
-import Data.Drasil.Concepts.Math (change, equation, ode, rightSide, rOfChng, surArea)
-import Data.Drasil.Concepts.PhysicalProperties (liquid, mass, solid, vol)
-import Data.Drasil.Concepts.Thermodynamics (boilPt, boiling, heat, heatCapSpec,
-  heatTrans, htFlux, latentHeat, melting, phaseChange, sensHeat, temp)
+import Data.Drasil.Concepts.Math (change, equation, ode, rightSide, rOfChng)
+import Data.Drasil.Concepts.PhysicalProperties (liquid, solid)
+import Data.Drasil.Concepts.Thermodynamics (boiling, heat,
+  heatTrans, melting, phaseChange)
+import Data.Drasil.Quantities.Math (surArea)
+import Data.Drasil.Quantities.PhysicalProperties (mass, vol)
 import Data.Drasil.Quantities.Physics (energy, time)
+import Data.Drasil.Quantities.Thermodynamics (boilPt, heatCapSpec, htFlux,
+  latentHeat, sensHeat, temp)
 
 import Drasil.SWHS.Assumptions (assumpCTNOD, assumpSITWP, assumpPIS, assumpWAL,
   assumpPIT, assumpNIHGBWP, assumpVCMPN, assumpNGSP, assumpAPT, assumpTHCCoL,
@@ -50,7 +54,7 @@ eBalanceOnWtr = im (deModel' eBalanceOnWtrRC)
   ,qwUC tempPCM, qwUC timeFinal, qwC tempC $ UpFrom (Exc, sy tempInit)
   ,qwUC tempInit]
   -- [sy tempInit $< sy tempC]
-  (dqdWr tempW) []
+  tempW []
   -- [0 $<= sy time $<= sy timeFinal]
   [dRef koothoor2013] (Just eBalanceOnWtrDeriv) "eBalanceOnWtr" balWtrDesc
 
@@ -148,7 +152,7 @@ eBalanceOnWtrDerivDesc6 = substitute [balanceDecayRate, balanceDecayTime]
 
 eBalanceOnWtrDerivDesc7 :: Expr -> Sentence
 eBalanceOnWtrDerivDesc7 eq22 = foldlSentCol [S "Finally, factoring out", eS' eq22 `sC`
-  S "we" `S.are` S "left with the governing", short ode `S.for` refS eBalanceOnWtr]
+  S "we" `S.are` S "left with the governing", short ode]
 
 eq1, eq2 :: Expr
 eq1 = sy wMass $* sy htCapW
@@ -161,7 +165,7 @@ eBalanceOnPCM :: InstanceModel
 eBalanceOnPCM = im (deModel' eBalanceOnPCMRC) [qwC tempMeltP $ UpFrom (Exc, sy tempInit)
   , qwUC timeFinal, qwUC tempInit, qwUC pcmSA
   , qwUC pcmHTC, qwUC pcmMass, qwUC htCapSP, qwUC htCapLP]
-  (dqdWr tempPCM) []
+  tempPCM []
   [dRef koothoor2013] (Just eBalanceOnPCMDeriv) "eBalanceOnPCM" balPCMNotes
 
 eBalanceOnPCMRC :: RelationConcept
@@ -273,7 +277,7 @@ eq6_2 = (deriv (sy tempPCM) time) $= 0
 heatEInWtr :: InstanceModel
 heatEInWtr = imNoDeriv heatEInWtrMK
   [qwUC tempInit, qwUC wMass, qwUC htCapW, qwUC wMass]
-  (dqdWr watE) [] [dRef koothoor2013]
+  watE [] [dRef koothoor2013]
   "heatEInWtr" htWtrNotes
 
 heatEInWtrMK :: ModelKind Expr
@@ -304,7 +308,7 @@ heatEInPCM :: InstanceModel
 heatEInPCM = imNoDeriv (deModel' heatEInPCMRC) [qwC tempMeltP $ UpFrom (Exc, sy tempInit)
   , qwUC timeFinal, qwUC tempInit, qwUC pcmSA, qwUC pcmHTC
   , qwUC pcmMass, qwUC htCapSP, qwUC htCapLP, qwUC tempPCM, qwUC htFusion, qwUC tInitMelt]
-  (dqdWr pcmE)
+  pcmE
   [] [dRef koothoor2013]
   "heatEInPCM" htPCMNotes
 

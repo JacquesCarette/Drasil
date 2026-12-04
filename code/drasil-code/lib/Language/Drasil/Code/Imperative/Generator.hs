@@ -1,4 +1,4 @@
-{-# LANGUAGE PatternSynonyms, QuasiQuotes #-}
+{-# LANGUAGE QuasiQuotes #-}
 -- | Defines generation functions for SCS code packages.
 module Language.Drasil.Code.Imperative.Generator (
   SomeProgGenerator(..),
@@ -20,7 +20,8 @@ import Drasil.GOOL (OOProg, FS, VisibilityTag(..), headers, sources, mainMod,
 import qualified Drasil.GOOL as OO (GSProgram, ProgramSym(..), unCI)
 import Drasil.GProc (ProcProg, NativeVector)
 import qualified Drasil.GProc as Proc (GSProgram, ProgramSym(..))
-import Language.Drasil.Printers (piSys, Notation(..), oneLineSentenceDoc)
+import Language.Drasil.Printers (piSys, Notation(..))
+import Drasil.Code.Printers.Plain (oneLineSentenceDoc)
 import Drasil.System (HasSystemMeta(..), HasProjectName(..))
 
 import Language.Drasil.Code.Imperative.ConceptMatch (chooseConcept)
@@ -45,15 +46,15 @@ import Language.Drasil.Code.Imperative.DrasilState (GenState, DrasilState(..),
 import Language.Drasil.SoftwareDossier.SoftwareDossierSym (makeSds,
   SoftwareDossierSym(..))
 import Language.Drasil.Code.Imperative.README.Core (ReadMeInfo(..))
-import Language.Drasil.Code.PackageData (PackageData(..), pattern PackageData,
-  package)
+import Language.Drasil.Code.PackageData (PackageData(..), package)
 import Language.Drasil.SoftwareDossier.FileNames(sampleInputName)
 import Language.Drasil.Code.ExtLibImport (auxMods, imports, modExports)
 import Language.Drasil.Code.Lang (Lang(..))
 import Language.Drasil.Choices (Choices(..), Modularity(..), Architecture(..),
   Visibility(..), DataInfo(..), Constraints(..), choicesSent, DocConfig(..),
   LogConfig(..), OptionalFeatures(..), InternalConcept(..))
-import Language.Drasil.CodeSpec (CodeSpec, HasCodeSpec(..), getODE)
+import Language.Drasil.CodeSpec (CodeSpec, HasCodeSpec(..), getODE,
+  HasAbstractICOProgram(..))
 
 -- | Initializes the generator's 'DrasilState'.
 -- 'String' parameter is a string representing the date.
@@ -118,7 +119,8 @@ generator l dt sd chs cs = let
 
 data SomeProgGenerator where
   SomeProgGenerator
-    :: forall repr vis scope typ param val stmt mthd stvr attch prg file mod bod block. (OOProg repr vis scope typ param val stmt mthd stvr attch prg file mod bod block)
+    :: forall repr prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+       . (OOProg repr prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
     => (repr prg -> ProgData) -> SomeProgGenerator
 
 -- | Generates a package with the given 'DrasilState'. The passed
@@ -176,7 +178,7 @@ insertFile (p, d) m =
 -- used by the language renderer.
 genPackage
   ::
-    ( OOProg progRepr vis scope typ param val stmt mthd stvr attch prg file mod bod block
+    ( OOProg progRepr prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
     , SoftwareDossierSym packRepr
     , Monad packRepr
     )
@@ -221,7 +223,7 @@ genPackage unRepr = do
 
 -- | Generates an SCS program based on the problem and the user's design choices.
 genProgram
-  :: (OOProg r vis scope typ param val stmt mthd stvr attch prg file mod bod block)
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => GenState (OO.GSProgram r prg)
 genProgram = do
   g <- get
@@ -234,14 +236,14 @@ genProgram = do
 -- | Generates either a single module or many modules, based on the users choice
 -- of modularity.
 chooseModules
-  :: (OOProg r vis scope typ param val stmt mthd stvr attch prg file mod bod block)
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => Modularity -> GenState [FS (r file)]
 chooseModules Unmodular = liftS genUnmodular
 chooseModules Modular = genModules
 
 -- | Generates an entire SCS program as a single module.
 genUnmodular
-  :: (OOProg r vis scope typ param val stmt mthd stvr attch prg file mod bod block)
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => GenState (FS (r file))
 genUnmodular = do
   g <- get
@@ -262,7 +264,7 @@ genUnmodular = do
 
 -- | Generates all modules for an SCS program.
 genModules
-  :: (OOProg r vis scope typ param val stmt mthd stvr attch prg file mod bod block)
+  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => GenState [FS (r file)]
 genModules = do
   g <- get
@@ -281,8 +283,8 @@ genModules = do
 -- be generated in.
 generateCodeProc
   ::
-    ( NativeVector progRepr typ val
-    , ProcProg progRepr vis scope typ param val stmt mthd prg file mod bod block
+    ( NativeVector progRepr val typ
+    , ProcProg progRepr prg file mod mthd vis param bod block stmt var scope val binder typ
     , SoftwareDossierSym packRepr
     , Monad packRepr
     )
@@ -312,8 +314,8 @@ generateCodeProc l unReprProg unReprPack g =
 -- used by the language renderer.
 genPackageProc
   ::
-    ( NativeVector progRepr typ val
-    , ProcProg progRepr vis scope typ param val stmt mthd prg file mod bod block
+    ( NativeVector progRepr val typ
+    , ProcProg progRepr prg file mod mthd vis param bod block stmt var scope val binder typ
     , SoftwareDossierSym packRepr
     , Monad packRepr
     )
@@ -355,7 +357,10 @@ genPackageProc unRepr = do
 
 -- | Generates an SCS program based on the problem and the user's design choices.
 genProgramProc
-  :: (NativeVector r typ val, ProcProg r vis scope typ param val stmt mthd prg file mod bod block)
+  ::
+    ( NativeVector r val typ
+    , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
+    )
   => GenState (Proc.GSProgram r prg)
 genProgramProc = do
   g <- get
@@ -367,14 +372,20 @@ genProgramProc = do
 -- | Generates either a single module or many modules, based on the users choice
 -- of modularity.
 chooseModulesProc
-  :: (NativeVector r typ val, ProcProg r vis scope typ param val stmt mthd prg file mod bod block)
+  ::
+    ( NativeVector r val typ
+    , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
+    )
   => Modularity -> GenState [FS (r file)]
 chooseModulesProc Unmodular = liftS genUnmodularProc
 chooseModulesProc Modular = genModulesProc
 
 -- | Generates an entire SCS program as a single module.
 genUnmodularProc
-  :: (NativeVector r typ val, ProcProg r vis scope typ param val stmt mthd prg file mod bod block)
+  ::
+    ( NativeVector r val typ
+    , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
+    )
   => GenState (FS (r file))
 genUnmodularProc = do
   g <- get
@@ -394,7 +405,10 @@ genUnmodularProc = do
 
 -- | Generates all modules for an SCS program.
 genModulesProc
-  :: ( NativeVector r typ val, ProcProg r vis scope typ param val stmt mthd prg file mod bod block)
+  ::
+    ( NativeVector r val typ
+    , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
+    )
   => GenState [FS (r file)]
 genModulesProc = do
   g <- get

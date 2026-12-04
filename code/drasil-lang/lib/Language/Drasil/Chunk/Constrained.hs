@@ -4,20 +4,21 @@ module Language.Drasil.Chunk.Constrained (
   -- * Constrained Chunks
   -- ** From a Concept
   ConstrConcept(..),
-  cnstrw', constrained', constrainedNRV', constrainedWithRationale, cuc', cuc'', cucNoUnit') where
+  cnstrw', constrained', constrainedNRV', constrainedWithRationale, cuc', cuc'') where
 
 import Control.Lens ((^.), makeLenses, view)
+import qualified Data.Set as S (unions)
 
 import Drasil.Database (HasUID(..), HasChunkRefs(..), UID, mkUid)
 
-import Language.Drasil.Chunk.DefinedQuantity (DefinedQuantityDict, dqdWr, quant, quantAU, quantNoUnit)
+import Language.Drasil.Chunk.DefinedQuantity (DefinedQuantityDict, dqdWr, quant, quantAU)
 import Language.Drasil.Symbol (HasSymbol(..), Symbol)
 import Language.Drasil.Classes (NamedIdea(term), Idea(getA), Express(express),
   Definition(defn), Concept, Quantity,
   Constrained(constraints), HasReasVal(reasVal))
 import Language.Drasil.Constraint (ConstraintE)
 import Language.Drasil.Chunk.UnitDefn (MayHaveUnit(getUnit), UnitDefn)
-import Language.Drasil.Expr.Lang (Expr(..))
+import Language.Drasil.Expr.Lang (Expr)
 import Language.Drasil.Expr.Class (sy)
 import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
 import Language.Drasil.Sentence (Sentence(S))
@@ -38,7 +39,7 @@ data ConstrConcept = ConstrConcept { _uu         :: UID
 makeLenses ''ConstrConcept
 
 instance HasChunkRefs ConstrConcept where
-  chunkRefs c = chunkRefs (c ^. defq)
+  chunkRefs (ConstrConcept _ dq cs rv) = S.unions [chunkRefs dq, chunkRefs cs, chunkRefs rv]
   {-# INLINABLE chunkRefs #-}
 
 -- | Finds 'UID' of the 'DefinedQuantityDict' used to make the 'ConstrConcept'.
@@ -86,19 +87,11 @@ cuc' nam trm desc sym un space cs rv =
   ConstrConcept u (quant u trm (S desc) sym space un) cs $ Just $ reasonableValue rv Nothing
   where u = mkUid nam
 
--- | Similar to cuc', but does not include a unit.
-cucNoUnit' :: String -> NP -> String -> Symbol
+-- | Similar to 'cuc'', but takes a 'UID' and 'Symbol' is dependent on 'Stage'.
+cuc'' :: UID -> NP -> String -> (Stage -> Symbol) -> UnitDefn
             -> Space -> [ConstraintE] -> Expr -> ConstrConcept
-cucNoUnit' nam trm desc sym space cs rv =
-  ConstrConcept u (quantNoUnit u trm (S desc) sym space) cs $ Just $ reasonableValue rv Nothing
-  where u = mkUid nam
-
--- | Similar to 'cuc'', but 'Symbol' is dependent on 'Stage'.
-cuc'' :: String -> NP -> String -> (Stage -> Symbol) -> UnitDefn
-            -> Space -> [ConstraintE] -> Expr -> ConstrConcept
-cuc'' nam trm desc sym un space cs rv =
+cuc'' u trm desc sym un space cs rv =
   ConstrConcept u (quantAU u trm (S desc) Nothing sym space (Just un)) cs $ Just $ reasonableValue rv Nothing
-  where u = mkUid nam
 
 -- | Similar to 'cnstrw', but types must also have a 'Concept'.
 cnstrw' :: (Quantity c, Concept c, Constrained c, HasReasVal c, MayHaveUnit c) => c -> ConstrConcept

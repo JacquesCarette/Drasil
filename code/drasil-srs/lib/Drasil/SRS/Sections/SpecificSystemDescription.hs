@@ -49,7 +49,7 @@ import Drasil.Metadata.Concepts.Math (equation, parameter)
 import Drasil.Metadata.TheoryConcepts (inModel, thModel, dataDefn, genDefn)
 
 -- other docLang
-import Drasil.SRS.DocumentLanguage.Definitions (helperRefs)
+import Drasil.SRS.DocumentLanguage.Definitions (traceRefs)
 import qualified Drasil.SRS.Concepts as SRS
 import Drasil.SRS.Sections.ReferenceMaterial(emptySectSentPlu)
 import Drasil.System (ProjectName, projAbrvS)
@@ -302,6 +302,7 @@ foldConstraints c e  = E $ foldr1 ($&&) $ constraintToExpr <$> e
   where
     constraintToExpr (Range _ ri) = express $ realInterval c ri
     constraintToExpr (Elem _ set) = express set
+    constraintToExpr (Eqn _ rel) = express rel
 
 -- | Creates the Properties of a Correct Solution section.
 -- If there are variables in c with any constraints, the table will be generated.
@@ -327,7 +328,7 @@ outputTableSent = foldlSent [S "The", namedRef (outDataConstTbl ([] :: [UncertQ]
 -- | Helper for making a 'ConceptInstance' with a reference to the system information.
 -- Used to find where a particular assumption is referenced.
 helperCI :: ConceptInstance -> SmithEtAlSRS -> ConceptInstance
-helperCI a c = over defn (\x -> foldlSent_ [x, refby $ helperRefs a c]) a
+helperCI a c = over defn (\x -> foldlSent_ [x, refby $ traceRefs a c]) a
   where
     refby EmptyS = EmptyS
     refby sent   = sParen $ short refBy :+: S ":" +:+. sent

@@ -16,7 +16,6 @@ extra-source-files: []
 
 dependencies:
 - base >= 4.7 && < 5
-- Decimal
 - lens
 - containers
 - pretty
@@ -24,12 +23,12 @@ dependencies:
 - multiplate
 - drasil-database
 - drasil-data-formats
+- drasil-document-printers
 - drasil-file-handling
 - drasil-lang
 - drasil-makefile
 - drasil-metadata
 - drasil-natural-language
-- drasil-printers
 - drasil-system
 - drasil-theory
 - drasil-utils
@@ -38,6 +37,7 @@ ghc-options:
 - -Wall
 - -Wredundant-constraints
 - -Wmissing-export-lists
+- -Wunused-packages
 
 library:
   source-dirs: lib

@@ -13,10 +13,14 @@ module Language.Drasil.Code (
   module Language.Drasil.CodeSpec,
   module Language.Drasil.Mod,
   module Language.Drasil.Chunk.Code,
+  module Language.Drasil.Chunk.CodeBase,
+  module Language.Drasil.Chunk.CodeDefinition,
+  module Language.Drasil.Chunk.ConstraintMap,
   module Language.Drasil.Chunk.NamedArgument,
   module Language.Drasil.Data.ODEInfo,
   module Language.Drasil.Data.ODELibPckg,
-  module Language.Drasil.Code.CodeQuantityDicts
+  module Language.Drasil.Code.CodeQuantityDicts,
+  module Drasil.Code.Printers.Plain
 ) where
 
 import Prelude hiding (break, print, return, log, exp)
@@ -65,15 +69,20 @@ import Language.Drasil.Choices (Choices(..), Comments(..), Verbosity(..),
   Visibility(..), defaultChoices, makeArchit, Architecture(..), DataInfo(..),
   makeData, Maps(..), makeMaps, spaceToCodeType, makeConstraints, makeODE,
   makeDocConfig, makeLogConfig, LogConfig(..), OptionalFeatures(..),
-  makeOptFeats, ExtLib(..))
-import Language.Drasil.CodeSpec (CodeSpec, HasCodeSpec(..),
-  mkCodeSpec, funcUID, asVC)
+  makeOptFeats, ExtLib(..), odeInfoReqs, odeLibReqs)
+import Language.Drasil.CodeSpec (CodeSpec, HasCodeSpec(..), Input, Const,
+  mkCodeSpec, getODE, mapODE, asVC, AbstractICOProgram, mkAbstractICOProgram,
+  HasAbstractICOProgram(..))
 import Language.Drasil.Mod (($:=), Mod(Mod), StateVariable, Func, FuncStmt(..),
   pubStateVar, privStateVar, fDecDef, ffor, fforRange, funcData, funcDef, packmod)
 import Language.Drasil.Chunk.Code (ccObjVar)
+import Language.Drasil.Chunk.CodeBase (codevars, codevars')
+import Language.Drasil.Chunk.CodeDefinition (CodeDefinition, qtov, qtoc, auxExprs)
+import Language.Drasil.Chunk.ConstraintMap (constraintMap)
 import Language.Drasil.Chunk.NamedArgument (NamedArgument, narg)
 import Language.Drasil.Data.ODEInfo (ODEInfo(..), odeInfo, odeInfo', ODEOptions(..),
   odeOptions, ODEMethod(..))
 import Language.Drasil.Data.ODELibPckg (ODELibPckg(..), mkODELib,
   mkODELibNoPath)
 import Language.Drasil.Code.CodeQuantityDicts (codeDQDs)
+import Drasil.Code.Printers.Plain (oneLineCodeSymbolDoc)

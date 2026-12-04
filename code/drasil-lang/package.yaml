@@ -19,13 +19,12 @@ extra-source-files: []
 
 dependencies:
 - base >= 4.7 && < 5
-- aeson
 - lens
 - split
-- text
 - Decimal
 - unicode-names >= 3.2.0.0
 - drasil-database
+- drasil-document-layout
 - drasil-natural-language
 - drasil-utils
 - containers
@@ -34,6 +33,7 @@ ghc-options:
 - -Wall
 - -Wredundant-constraints
 - -Wmissing-export-lists
+- -Wunused-packages
 
 library:
   source-dirs: lib
@@ -50,5 +50,6 @@ library:
   - Language.Drasil.Expr.Development
   - Language.Drasil.Literal.Development
   - Language.Drasil.ModelExpr.Development
+  - Language.Drasil.Printers
   - Language.Drasil.Sentence.Combinators
   - Language.Drasil.ShortHands

@@ -15,42 +15,40 @@ ghc-options:
 - -Wall
 - -Wredundant-constraints
 - -Wmissing-export-lists
+- -Wunused-packages
 
 extra-source-files: []
 
 dependencies:
 - base >= 4.7 && < 5
-- containers
-- lens
-- split
-- directory
-- prettyprinter
 - drasil-gen
 - drasil-lang
-- sglpend
-- dblpend
-- gamephysics
-- glassbr
-- hghc
-- swhsnopcm
-- pdcontroller
-- projectile
-- ssp
-- swhs
-- bss
-- template
 
 library:
   dependencies:
+  - containers
+  - lens
+  - prettyprinter
   - drasil-code
   - drasil-data
   - drasil-database
+  - drasil-document-printers
   - drasil-file-handling
   - drasil-gool
-  - drasil-printers
   - drasil-srs
   - drasil-system
   - drasil-data-formats
+  - sglpend
+  - dblpend
+  - gamephysics
+  - glassbr
+  - hghc
+  - swhsnopcm
+  - pdcontroller
+  - projectile
+  - ssp
+  - swhs
+  - bss
   source-dirs: lib
 
 executables:

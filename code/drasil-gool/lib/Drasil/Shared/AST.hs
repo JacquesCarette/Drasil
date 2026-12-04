@@ -3,12 +3,12 @@ module Drasil.Shared.AST (Terminator(..), VisibilityTag(..), ScopeTag(..),
   AttachmentTag(..), onAttachment, AttachmentData(attachment, attachmentDoc), ad, FileData(filePath,
   fileMod), fileD, updateFileMod, FuncData(fType, funcDoc), fd, ModData(name,
   modDoc), md, updateMod, MethodData(mthdName, mthdDoc), mthd, updateMthd, OpData(opPrec,
-  opDoc), od, ParamData(paramVar, paramDoc), pd, paramName, updateParam,
+  opDoc), od, ParamData(paramVar, paramDoc), pd, updateParam,
   ProgData(progName, progPurp, progMods), progD, emptyProg,
   StateVarData(getStVarScp, stVar), svd, TypeData(cType,
   typeString, typeDoc), td, ValData(valPrec, valInt, valType, val), vd,
   updateValDoc, VarData(varBind, varName, varType, varDoc), vard,
-  BinderD(bindName, bindType), bindFormD
+  BinderD(bindName, bindType), bindFormD, Statement
   ) where
 
 import Drasil.Shared.CodeType (CodeType)
@@ -99,9 +99,6 @@ data ParamData = PD {paramVar :: VarData, paramDoc :: Doc}
 pd :: VarData -> Doc -> ParamData
 pd = PD
 
-paramName :: ParamData -> String
-paramName = varName . paramVar
-
 updateParam :: (Doc -> Doc) -> ParamData -> ParamData
 updateParam f v = pd (paramVar v) ((f . paramDoc) v)
 
@@ -159,3 +156,6 @@ data BinderD = BindFormD {bindName :: String, bindType :: TypeData}
 
 bindFormD :: String -> TypeData -> BinderD
 bindFormD = BindFormD
+
+-- (Current) underlying type of Statement
+type Statement = (Doc, Terminator)

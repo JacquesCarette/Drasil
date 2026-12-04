@@ -5,9 +5,9 @@ import Prelude hiding (sin, cos, tan)
 
 import Drasil.Database (ChunkDB)
 import Language.Drasil hiding (variable)
-import Language.Drasil.Document (fig, llccFig, makeURI, ulcc, Contents(..),
+import Language.Drasil.Document (fig, llccFig, ulcc, Contents(..),
   LabelledContent, RawContent(..), Reference, namedRef, refS, foldlSP,
-  foldlSPCol, bulletNested, bulletFlat, ConceptInstance, shortname')
+  foldlSPCol, bulletNested, bulletFlat, ConceptInstance)
 import qualified Language.Drasil.Development as D
 import Drasil.SRS
 import Drasil.Generator (withCommonKnowledge)
@@ -24,12 +24,14 @@ import Data.Drasil.Concepts.Documentation as Doc (analysis, assumption,
   physical, physics, problem, software, softwareSys, symbol_,
   sysCont, system, type_, user, value, variable, datumConstraint)
 import Data.Drasil.Concepts.Education (solidMechanics, undergraduate)
-import Data.Drasil.Concepts.Math (equation, shape, surface,
-  number)
-import Data.Drasil.Concepts.PhysicalProperties (dimension, mass, physicalcon)
+import Data.Drasil.Concepts.Math (equation, shape, number)
+import Data.Drasil.Concepts.PhysicalProperties (dimension, physicalcon)
 import Data.Drasil.Concepts.Theory (inModel)
-import Data.Drasil.Concepts.Physics (cohesion, fbd, force, gravity, isotropy,
-  strain, stress, time, twoD, distance, friction, linear, velocity, position)
+import Data.Drasil.Concepts.Physics (fbd, gravity, isotropy,
+  stress, twoD, friction, linear)
+import Data.Drasil.Quantities.Math (surface)
+import Data.Drasil.Quantities.PhysicalProperties (mass)
+import Data.Drasil.Quantities.Physics (cohesion, force, strain, time)
 import Data.Drasil.Concepts.Software (program, softwarecon)
 import Data.Drasil.Concepts.SolidMechanics (mobShear, normForce, shearForce,
   shearRes, solidcon)
@@ -41,17 +43,17 @@ import Data.Drasil.SI_Units (degree)
 import Drasil.SSP.Assumptions (assumptions)
 import Drasil.SSP.Changes (likelyChgs, unlikelyChgs)
 import Drasil.SSP.DataDefs (dataDefs)
-import Drasil.SSP.Defs (crtSlpSrf, defs, defs', effFandS, factor, fsConcept,
+import Drasil.SSP.Defs (crtSlpSrf, defs, defs', effFandS, factor,
   intrslce, layer, morPrice, mtrlPrpty, plnStrn, slice, slip, slope, slpSrf, soil,
   soilLyr, soilMechanics, soilPrpty, ssa, stabAnalysis, waterTable)
 import Drasil.SSP.GenDefs (generalDefinitions)
 import Drasil.SSP.Goals (goals)
 import Drasil.SSP.MetaConcepts (projName)
 import Drasil.SSP.IMods (instModIntro, iMods)
-import Drasil.SSP.References (citations, morgenstern1965)
+import Drasil.SSP.References (citations, sspOriginal, morgenstern1965)
 import Drasil.SSP.Requirements (funcReqs, funcReqTables, nonFuncReqs)
 import Drasil.SSP.TMods (tMods)
-import Drasil.SSP.Unitals (constrained, effCohesion, fricAngle, fs, index,
+import Drasil.SSP.Unitals (constrained, effCohesion, fricAngle, fs, fsCon, index,
   inputs, inputsWUncrtn, outputs, symbols)
 
 resourcePath :: String
@@ -96,7 +98,7 @@ mkSRS = [TableOfContents,
         , DDs [] ([Label, Symbol, Units] <> stdFields) ShowDerivation
         , IMs instModIntro ([Label, Input, Output, InConstraints, OutConstraints] <> stdFields) ShowDerivation
         , Constraints EmptyS (NE.toList inputsWUncrtn) --FIXME: issue #295
-        , CorrSolnPpties (NE.toList outputs) []
+        , CorrSolnPpties [fsCon] []
         ]
       ],
   ReqrmntSec $ ReqsProg
@@ -105,7 +107,7 @@ mkSRS = [TableOfContents,
     ],
   LCsSec,
   UCsSec,
-  TraceabilitySec $ TraceabilityProg $ traceMatStandard si,
+  TraceabilitySec,
   AuxConstntSec $ AuxConsProg [],
   Bibliography]
 
@@ -131,7 +133,7 @@ ideaDicts =
 conceptChunks :: [ConceptChunk]
 conceptChunks =
   defs' <> softwarecon <> solidcon <> physicalcon <>
-  [distance, friction, linear, velocity, gravity, stress, fbd, position]
+  [friction, linear, gravity, stress, strain, fbd]
 
 symbMap :: ChunkDB
 symbMap = withCommonKnowledge projName allRefs symbols ideaDicts [] conceptChunks
@@ -139,7 +141,7 @@ symbMap = withCommonKnowledge projName allRefs symbols ideaDicts [] conceptChunk
 
 -- | Holds all references and links used in the document.
 allRefs :: [Reference]
-allRefs = [externalLinkRef, weightSrc, hsPressureSrc]
+allRefs = [weightSrc, hsPressureSrc]
 
 -- SECTION 1 --
 --automatically generated in mkSRS -
@@ -177,12 +179,7 @@ startIntro = foldlSent [D.toSent (atStartNP (a_ slope)), S "of geological",
 
 extraInfoSent = foldlSent [S "The", phrase program,
   S "is based on the original, manually created version of",
-  namedRef externalLinkRef (S "SSP")]
-
-externalLinkRef :: Reference
-externalLinkRef = makeURI "SSP"
-  "https://github.com/smiths/caseStudies/blob/master/CaseStudies/ssp"
-  (shortname' $ S "SSP")
+  S "SSP", refS sspOriginal]
 
 -- SECTION 2.1 --
 -- Purpose of Document automatically generated in IPurpose
@@ -244,7 +241,7 @@ sysCtxSysResp = [S "Detect data" +:+ phrase type_ +:+ S "mismatch, such as" +:+
   phrase physical `S.and_` S "other" +:+ namedRef (SRS.datCon [] []) (plural datumConstraint),
   S "Identify the" +:+ phrase crtSlpSrf +:+ S "within the possible" +:+
   phrase input_ +:+ S "range",
-  S "Find the" +:+ phrase fsConcept +:+ S "for the" +:+ phrase slope,
+  S "Find the" +:+ phrase fs +:+ S "for the" +:+ phrase slope,
   S "Find the" +:+ phrase intrslce +:+ D.toSent (phraseNP (normForce `and_` shearForce)) +:+
   S "along the" +:+ phrase crtSlpSrf]
 
@@ -294,7 +291,7 @@ From when solution was used in Problem Description:
 
 -- SECTION 4.1.1 --
 terms :: [ConceptChunk]
-terms = [fsConcept, slpSrf, crtSlpSrf, waterTable, stress, strain, normForce,
+terms = [cw fs, slpSrf, crtSlpSrf, waterTable, stress, strain, normForce,
   shearForce, mobShear, shearRes, effFandS, cohesion, isotropy, plnStrn]
 
   -- most of these are in concepts (physics or solidMechanics)

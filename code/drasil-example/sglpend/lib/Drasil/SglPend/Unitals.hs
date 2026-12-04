@@ -15,10 +15,10 @@ import qualified Drasil.NaturalLanguage.English.NounPhrase.Combinators as NP
 import Data.Drasil.Constraints (gtZeroConstr)
 import Data.Drasil.Quantities.PhysicalProperties as QPP (len, mass)
 import Data.Drasil.SI_Units (metre, newton, radian)
-import qualified Data.Drasil.Quantities.Physics as QP (position, ixPos, xPos, force, velocity,
-  angularVelocity, angularAccel, gravitationalAccel, tension, acceleration, yAccel,
+import qualified Data.Drasil.Quantities.Physics as QP (position, iPos, ixPos, xPos, force, velocity,
+  angularVelocity, angularAccel, gravitationalAccel, gravitationalConst, weight, tension, acceleration, yAccel,
   xAccel, yVel, xVel, iyPos, yPos, time, torque, momentOfInertia, angularDisplacement,
-  angularFrequency, frequency, period)
+  angularFrequency, frequency, period, displacement)
 import Data.Drasil.Concepts.Physics (pendulum)
 import Data.Drasil.Concepts.Math as CM (angle, iAngle)
 import Data.Drasil.Quantities.Math as QM (pi_)
@@ -35,11 +35,11 @@ outputs :: NE.NonEmpty DefinedQuantityDict
 outputs = NE.singleton pendDisplacementAngle
 
 unitalChunks :: [DefinedQuantityDict]
-unitalChunks = [QPP.len, QP.force, QP.ixPos, QP.xPos, QP.yPos,
+unitalChunks = [QPP.len, QP.force, QP.iPos, QP.ixPos, QP.xPos, QP.yPos,
    QP.angularVelocity, QP.gravitationalAccel, QP.tension, QP.acceleration,
    QP.yAccel, QP.xAccel, QP.yVel, QP.xVel, QP.iyPos, QP.time, QP.velocity, QP.position, QP.torque,
    QP.momentOfInertia, QP.angularDisplacement, xForce, yForce,
-   QP.angularFrequency, QP.frequency, QP.period]
+   QP.angularFrequency, QP.frequency, QP.period, QP.gravitationalConst, QP.weight, QP.displacement]
 
 lenRod, xForce, yForce, pendDisplacementAngle, initialPendAngle :: DefinedQuantityDict
 

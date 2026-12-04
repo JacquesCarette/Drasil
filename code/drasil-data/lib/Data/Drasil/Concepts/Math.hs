@@ -32,15 +32,14 @@ mathcon' = [de, leftSide, ode, pde, rightSide]
 
 -- * Mathematical Concepts
 
-amplitude, angle, area, axis, calculation, cartesian, centre, change, component, constraint, diameter,
-  direction, euclidN, euclidSpace, gradient, laplaceTransform, law, line, matrix, norm, normal, normalV,
-  number, orient, origin, perp, perpV, pi_, negInf, posInf, positive, negative, point, probability,
-  rOfChng, rate, rightHand, shape, surArea, surface, unitV, vector, xAxis, xCoord, xComp, xDir,
+amplitude, angle, axis, calculation, cartesian, centre, change, component, constraint,
+  direction, euclidSpace, laplaceTransform, law, line, matrix, norm, normal,
+  number, origin, perp, positive, negative, point, probability,
+  rOfChng, rate, rightHand, shape, surface, vector, xAxis, xCoord, xComp, xDir,
   yAxis, yCoord,  yComp, yDir, zAxis, zCoord, zComp, zDir, iAngle :: ConceptChunk
 
 amplitude   = cncpt''' (mkUid "amplitude")   (nounPhraseSP "amplitude")  (D.S "The peak deviation of a function from zero")
 angle       = cncpt''' (mkUid "angle")       (cn' "angle")               (D.S "the amount of rotation needed to bring one line or plane into coincidence with another")
-area        = cncpt''' (mkUid "area")        (cn' "area")                (D.S "a part of an object or surface")
 axis        = cncpt''' (mkUid "axis")        (cn' "axis")                (D.S "a fixed reference line for the measurement of coordinates")
 calculation = cncpt''' (mkUid "calculation") (cn' "calculation")         (D.S "a mathematical determination of the size or number of something")
 cartesian   = cncpt''' (mkUid "cartesian") (pn' "Cartesian coordinate system") $ D.S "a coordinate system that specifies each point uniquely in a plane by a set" `S.of_`
@@ -52,12 +51,9 @@ change       = cncpt''' (mkUid "change")        (cn' "change")           (D.S "D
 component    = cncpt''' (mkUid "mathComponent") (nounPhrase "component" "components") (D.S ("The scalar quantity defining the contribution " <>
                                                                         "of a vector in one of the coordinate directions"))
 constraint   = cncpt''' (mkUid "mathConstraint") (cn' "constraint")      (D.S "A condition that the solution must satisfy")
-diameter     = cncpt''' (mkUid "diameter")       (cn' "diameter")        (D.S ("Any straight line segment that passes through the center of the circle" <>
-                                                                         "and whose endpoints lie on the circle."))
 direction    = cncpt''' (mkUid "direction")      (cn' "direction")       (D.S "'which way' a vector points, extending from the tail to the tip")
 euclidSpace  = cncpt''' (mkUid "euclidSpace")    (cn' "Euclidean")       (D.S ("Denoting the system of geometry corresponding to the geometry of ordinary" <>
                                                                          "experience"))
-gradient     = cncpt'''  (mkUid "gradient")      (cn' "gradient")        (D.S "degree of steepness of a graph at any point")
 laplaceTransform = cncpt''' (mkUid "laplaceTransform") (cn' "laplace transform") (D.S ("An integral transform that converts a function of a real variable t "
                                                                          <> "(often time) to a function of a complex variable s (complex frequency)"))
 law          = cncpt''' (mkUid "law") (cn' "law")                        (D.S "a generalization based on a fact or event perceived to be recurrent")
@@ -67,12 +63,8 @@ matrix       = cncpt''' (mkUid "matrix") (cnICES "matrix")               (D.S ("
 norm         = cncpt''' (mkUid "norm")         (cn' "norm")              (D.S "the positive length or size of a vector")
 normal       = cncpt''' (mkUid "normal")       (cn' "normal" )           (D.S "an object that is perpendicular to a given object")
 number       = cncpt''' (mkUid "number")       (cn' "number")            (D.S "a mathematical object used to count, measure, and label")
-orient       = cncpt''' (mkUid "orientation")  (cn' "orientation")       (D.S "the relative physical position or direction of something")
 origin       = cncpt''' (mkUid "origin")       (cn' "origin")            (D.S "a fixed point of reference for the geometry of the surrounding space")
 perp         = cncpt''' (mkUid "perp")         (cn' "perpendicular")     (D.S "At right angles")
-pi_          = cncpt''' (mkUid "pi")           (cn' "ratio of circumference to diameter for any circle") (D.S "The ratio of a circle's circumference to its diameter")
-posInf       = cncpt''' (mkUid "PosInf")       (cn' "Positive Infinity") (D.S "the limit of a sequence or function that eventually exceeds any prescribed bound")
-negInf       = cncpt''' (mkUid "NegInf")       (cn' "Negative Infinity") (D.S "Opposite of positive infinity")
 positive     = cncpt''' (mkUid "positive")     (cn' "positive")          (D.S "greater than zero")
 negative     = cncpt''' (mkUid "negative")     (cn' "negative")          (D.S "less than zero")
 point        = cncpt''' (mkUid "point")     (pn' "point")                   $ D.S "An exact location, it has no size, only position" +:+
@@ -112,9 +104,4 @@ rightSide = commonIdea (mkUid "rightSide") (nounPhrase "right-hand side" "right-
 
 --FIXME: COMBINATION HACK (all below)
 -- do we really need fterms here? Would combineNINI work?
-euclidN = cncpt''' (mkUid "euclidNorm")    (combineNINI euclidSpace norm) (D.S "euclidean norm")
-normalV = cncpt''' (mkUid "normal vector") (combineNINI normal vector)    (D.S "unit outward normal vector for a surface")
-perpV   = cncpt''' (mkUid "perp_vect")     (combineNINI perp vector)      (D.S "vector perpendicular or 90 degrees to another vector")
 rOfChng = cncpt''' (mkUid "rOfChng")       (rate `of_` change) (D.S "ratio between a change in one variable relative to a corresponding change in another")
-surArea = cncpt''' (mkUid "surArea")       (combineNINI surface area)     (D.S "a measure of the total area that the surface of the object occupies")
-unitV   = cncpt''' (mkUid "unit_vect")     (combineNINI unit_ vector)     (D.S "a vector that has a magnitude of one")

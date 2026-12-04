@@ -30,17 +30,17 @@ resolver: lts-24.51
 #   - wai
 packages:
 - .
-- ../drasil-code
 - ../drasil-data-formats
 - ../drasil-file-handling
 - ../drasil-metadata
-- ../drasil-data
 - ../drasil-database
-- ../drasil-gool
+- ../drasil-document-layout
+- ../drasil-document-printers
 - ../drasil-lang
 - ../drasil-makefile
-- ../drasil-printers
+- ../drasil-natural-language
 - ../drasil-system
+- ../drasil-testing-kit
 - ../drasil-theory
 - ../drasil-utils
 
@@ -57,7 +57,6 @@ extra-deps:
 - multiplate-0.0.3@sha256:5d2ffc50d23c55008100b7a8b70f77b5fcce08c6f23822c5a6adc5b5b9356a32,1311
 - unicode-names-3.2.0.0@sha256:fef7241d93170e26265e84553090253a5e8ee207645d47cf271816f5834d07d2,470
 - unicode-properties-3.2.0.0@sha256:239766a6ac4322329353f6b9cd546024fd8c5f0235c8e32b3cba2d6bd245a699,1000
-- transformers-0.6.1.1@sha256:80d128763c6965dfcddca2155b3dec3bb1970d476f0c8cceb4bb28608ab75e7c,3243
 
 # This configuration option allows the use of newer versions of dependencies than what is specified
 allow-newer: true

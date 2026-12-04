@@ -5,16 +5,16 @@
 module Drasil.GlassBR.ModuleDefs (readTableMod, allMods, implVars, interpY, interpZ) where
 
 import Drasil.Code.CodeExpr (CodeExpr, LiteralC(int))
+import Drasil.Code.CodeVar (implVar)
 import Drasil.Database (IsChunk, mkUid)
 import Language.Drasil (Space(..), nounPhraseSP,
-  label, sub, HasSymbol(..), Symbol, ExprC(..), DefinedQuantityDict, implVar)
+  label, sub, HasSymbol(..), Symbol, ExprC(..), DefinedQuantityDict)
 import Language.Drasil.Display (Symbol(Integ))
 import Language.Drasil.ShortHands (lX, lY, lZ, lV, lI, lJ, lK)
 import Language.Drasil.Code (($:=), Func, FuncStmt(..), Mod,
   asVC, funcDef, fDecDef, ffor, funcData, quantvar,
-  multiLine, packmod, repeated, singleLine)
+  multiLine, packmod, repeated, singleLine, oneLineCodeSymbolDoc)
 import qualified Drasil.GlassBR.Unitals as U (interpY, interpZ)
-import Language.Drasil.Printers (showHasSymbImpl)
 
 allMods :: [Mod]
 allMods = [readTableMod, interpMod]
@@ -174,7 +174,7 @@ extractColumnCT = funcDef "extractColumn" "Extracts a column from a 2D matrix"
 -- counterparts. Unfortunately, cannot change the `UID` here because it creates
 -- an error "call to non-existent function interpY"
 interpY :: Func
-interpY = funcDef (showHasSymbImpl U.interpY)
+interpY = funcDef (oneLineCodeSymbolDoc U.interpY)
   "Linearly interpolates a y value at given x and z values"
   [filename, x, z] Real (Just "y value interpolated at given x and z values")
   [
@@ -200,7 +200,7 @@ interpY = funcDef (showHasSymbImpl U.interpY)
   ]
 
 interpZ :: Func
-interpZ = funcDef (showHasSymbImpl U.interpZ)
+interpZ = funcDef (oneLineCodeSymbolDoc U.interpZ)
   "Linearly interpolates a z value at given x and y values"
   [filename, x, y] Real (Just "z value interpolated at given x and y values")
   [

@@ -7,13 +7,14 @@ module Language.Drasil.Sentence.Fold (
   -- * Folding Functions
   -- ** Sentence-related
   foldlEnumList, foldlList, foldlSent, foldlSent_,
-  foldlSentCol, foldOpts, foldNums, numList
+  foldlSentCol, foldOpts, foldNums
 ) where
 
 import Language.Drasil.Sentence (Sentence(S, EmptyS, (:+:)), sParen, (+:+), sC,
   (+:+.), (+:))
 import qualified Language.Drasil.Sentence.Combinators as S (and_, or_)
 import Data.List.Extras (foldle, foldle1)
+import Data.String.Extras (numList)
 
 -- | Partial function application of 'foldle' for sentences specifically.
 -- Folds with spaces and adds a period (".") at the end.
@@ -75,26 +76,3 @@ sep SemiCol = \a b -> a :+: S ";" +:+ b
 -- | Parses a list of integers into a nice sentence (ie. S "1, 4-7, and 13").
 foldNums :: String -> [Int] -> Sentence
 foldNums s x = foldlList Comma List $ S <$> numList s x
-
--- | Parses a list of integers into a list of strings (ie. ["1", "4-7", "13"]).
-numList :: String -> [Int] -> [String]
-numList _ []  = error "Empty list used with foldNums"
-numList _ [y] = [show y]
-numList s [y, z]
-  | z == y + 1 = [rangeSep y z s]
-  | otherwise  = show <$> [y, z]
-numList s (y:z:xs)
-  | z == y + 1 = range y z xs
-  | otherwise  = show y : numList s (z:xs)
-  where
-    range a b []   = [rangeSep a b s]
-    range a b [n]
-      | n == b + 1 = [rangeSep a n s]
-      | otherwise  = [rangeSep a b s, show n]
-    range a b l@(n:ns)
-      | n == b + 1 = range a n ns
-      | otherwise  = rangeSep a b s : numList s l
-
--- | Helper for numList that concatenates integers to strings.
-rangeSep :: Int -> Int -> String -> String
-rangeSep p q s = show p <> s <> show q

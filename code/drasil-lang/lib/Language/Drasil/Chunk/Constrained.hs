@@ -87,12 +87,11 @@ cuc' nam trm desc sym un space cs rv =
   ConstrConcept u (quant u trm (S desc) sym space un) cs $ Just $ reasonableValue rv Nothing
   where u = mkUid nam
 
--- | Similar to 'cuc'', but 'Symbol' is dependent on 'Stage'.
-cuc'' :: String -> NP -> String -> (Stage -> Symbol) -> UnitDefn
+-- | Similar to 'cuc'', but takes a 'UID' and 'Symbol' is dependent on 'Stage'.
+cuc'' :: UID -> NP -> String -> (Stage -> Symbol) -> UnitDefn
             -> Space -> [ConstraintE] -> Expr -> ConstrConcept
-cuc'' nam trm desc sym un space cs rv =
+cuc'' u trm desc sym un space cs rv =
   ConstrConcept u (quantAU u trm (S desc) Nothing sym space (Just un)) cs $ Just $ reasonableValue rv Nothing
-  where u = mkUid nam
 
 -- | Similar to 'cnstrw', but types must also have a 'Concept'.
 cnstrw' :: (Quantity c, Concept c, Constrained c, HasReasVal c, MayHaveUnit c) => c -> ConstrConcept

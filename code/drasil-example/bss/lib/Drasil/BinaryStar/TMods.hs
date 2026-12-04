@@ -48,10 +48,8 @@ centerOfMassRels =
   ]
 
 centerOfMassCS :: ConstraintSet ModelExpr
-centerOfMassCS = mkConstraintSet
-  (cncpt''' (mkUid "centerOfMassCS")
-    (nounPhraseSP "center-of-mass constraint")
-    centerOfMassNote) $
+centerOfMassCS = mkConstraintSet (mkUid "centerOfMassCS")
+  (nounPhraseSP "center-of-mass constraint") centerOfMassNote $
   NE.fromList centerOfMassRels
 
 centerOfMassNote :: Sentence

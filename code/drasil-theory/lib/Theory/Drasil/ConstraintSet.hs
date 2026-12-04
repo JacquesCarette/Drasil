@@ -11,9 +11,13 @@ import Control.Lens (makeLenses, (^.))
 import qualified Data.List.NonEmpty as NE
 
 import Language.Drasil
-import Drasil.Database (HasUID(..), HasChunkRefs(..))
+import Drasil.Database (UID, HasUID(..), HasChunkRefs(..))
 
 -- | 'ConstraintSet's are sets of invariants that always hold for underlying domains.
+--
+-- The nested 'ConceptChunk' is internal to this module. 'mkConstraintSet' builds
+-- it, and the 'ConstraintSet' takes its 'UID', term, and definition from it. Do
+-- not export it or add a constructor that takes one.
 data ConstraintSet e = CL {
   _con  :: ConceptChunk,
   _invs :: NE.NonEmpty e
@@ -44,6 +48,7 @@ instance Express e => Express (ConstraintSet e) where
 instance RequiresChecking (ConstraintSet Expr) Expr Space where
   requiredChecks cs = (,Boolean) <$> NE.toList (cs ^. invs)
 
--- | Smart constructor for building ConstraintSets
-mkConstraintSet :: ConceptChunk -> NE.NonEmpty e -> ConstraintSet e
-mkConstraintSet = CL
+-- | Smart constructor for building 'ConstraintSet's from a 'UID', term,
+-- definition, and invariants.
+mkConstraintSet :: UID -> NP -> Sentence -> NE.NonEmpty e -> ConstraintSet e
+mkConstraintSet u trm dfn = CL (cncpt''' u trm dfn)

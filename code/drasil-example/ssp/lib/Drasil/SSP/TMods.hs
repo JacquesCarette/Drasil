@@ -58,8 +58,8 @@ equilibriumRels = ($= int 0) . sumAll (variable "i") . sy <$> [fx, fy, genericM]
 
 -- FIXME: variable "i" is a hack. But we need to sum over something!
 equilibriumCS :: ConstraintSet ModelExpr
-equilibriumCS = mkConstraintSet
-  (cncpt''' (mkUid "equilibriumCS") (nounPhraseSP "equilibrium") eqDesc) $
+equilibriumCS = mkConstraintSet (mkUid "equilibriumCS")
+  (nounPhraseSP "equilibrium") eqDesc $
   NE.fromList equilibriumRels
 -- makeRC "equilibriumRC" (nounPhraseSP "equilibrium") eqDesc eqRel
 

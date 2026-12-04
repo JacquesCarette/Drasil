@@ -33,13 +33,13 @@ packages:
 - ../drasil-data-formats
 - ../drasil-database
 - ../drasil-document-layout
+- ../drasil-document-printers
 - ../drasil-file-handling
 - ../drasil-gool
 - ../drasil-lang
 - ../drasil-makefile
 - ../drasil-metadata
 - ../drasil-natural-language
-- ../drasil-printers
 - ../drasil-system
 - ../drasil-testing-kit
 - ../drasil-theory

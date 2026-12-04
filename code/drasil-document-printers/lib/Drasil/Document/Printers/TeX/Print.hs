@@ -1,4 +1,4 @@
--- | Defines main LaTeX printer functions. For more information on each of the helper functions, please view the [source files](https://jacquescarette.github.io/Drasil/docs/full/drasil-printers-0.1.10.0/src/Language.Drasil.TeX.Print.html).
+-- | Defines main LaTeX printer functions. For more information on each of the helper functions, please view the [source files](https://jacquescarette.github.io/Drasil/docs/full/drasil-document-printers-0.1.10.0/src/Drasil.Document.Printers.TeX.Print.html).
 module Drasil.Document.Printers.TeX.Print (genTeX, pExpr, spec, fence,
   OpenClose(..), pMatrix, cases, printMath) where
 

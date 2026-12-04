@@ -26,15 +26,15 @@ import Drasil.GProc.InterfaceProc (ProcProg, ProgramSym(..), FileSym(..),
 
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  OpElim(uOpPrec, bOpPrec), RenderVariable(..), InternalVarElim(variableBind),
-  RenderValue(..), ValueElim(..), InternalListFunc(..), RenderFunction(..),
+  RenderVariable(..), InternalVarElim(variableBind), RenderValue(..),
+  ValueElim(..), InternalListFunc(..), RenderFunction(..),
   FunctionElim(functionType), InternalAssignStmt(..), InternalIOStmt(..),
   InternalControlStmt(..), RenderStatement(..), StatementElim(..),
   RenderVisibility(..), VisibilityElim, MethodTypeSym(..), RenderParam(..),
   ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
   BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC (import', body, block,
-  uOp, bOp, variable, value, valueInt, function, visibility, parameter, method)
+  variable, value, valueInt, function, visibility, parameter, method)
 import Drasil.GProc.RendererClassesProc (ProcRenderSym, RenderFile(..),
   RenderMod(..), ModuleElim, ProcRenderMethod(..))
 import qualified Drasil.GProc.RendererClassesProc as RC (module')
@@ -73,9 +73,9 @@ import qualified Drasil.GProc.LanguageRenderer.AbstractProc as A (fileDoc,
 import qualified Drasil.Shared.LanguageRenderer.Macros as M (increment1,
   decrement1, ifExists, stringListVals, stringListLists, arrayDecAsList)
 import Drasil.Shared.AST (FileType(..), fileD, FuncData(..), ModData(..), md,
-  updateMod, MethodData(..), mthd, OpData(..), ParamData(..), ProgData(..),
-  TypeData(..), ValData(..), vd, VarData(..), vard, progD, fd, pd, updateMthd,
-  ScopeTag(..), ScopeData(..), sd, BinderD(..), bindFormD, FileData)
+  updateMod, MethodData(..), mthd, ParamData(..), ProgData(..), TypeData(..),
+  ValData(..), vd, VarData(..), vard, progD, fd, pd, updateMthd, ScopeTag(..),
+  ScopeData(..), sd, BinderD(..), bindFormD, FileData)
 import Drasil.Shared.Helpers (vibcat, toCode, toState, onCodeValue, onStateValue,
   on2CodeValues, on2StateValues, onCodeList, onStateList, emptyIfEmpty)
 import Drasil.Shared.State (FS, MS, VS, lensGStoFS, revFiles, setFileType,
@@ -194,12 +194,6 @@ instance RenderType JuliaCode TypeData where
     typs <- sequence ts
     let mt = jlTuple $ getTypeString <$> typs
     typeFromData Void mt (text mt)
-
-instance OpElim JuliaCode where
-  uOp = opDoc . unJLC
-  bOp = opDoc . unJLC
-  uOpPrec = opPrec . unJLC
-  bOpPrec = opPrec . unJLC
 
 instance ScopeSym JuliaCode ScopeData where
   global = toCode $ sd Global
@@ -850,7 +844,7 @@ jlTuple :: [String] -> String
 jlTuple ts = "Tuple{" P.<> intercalate listSep ts P.<> "}"
 
 -- Operators
-jlUnaryMath :: (Monad r) => String -> VSOp r
+jlUnaryMath :: String -> VSOp
 jlUnaryMath = unOpPrec
 
 jlPower, jlIntDiv :: String

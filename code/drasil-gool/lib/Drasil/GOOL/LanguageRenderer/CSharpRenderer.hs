@@ -30,16 +30,15 @@ import Drasil.GOOL.InterfaceGOOL (OOProg, Class, StateVar, ProgramSym(..),
   StrategyPattern(..), OOMethodSym(..), attachmentTag)
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  OpElim(uOpPrec, bOpPrec), RenderVariable(..), InternalVarElim(variableBind),
-  RenderValue(..), ValueElim(valuePrec, valueInt), InternalListFunc(..),
-  RenderFunction(..), FunctionElim(functionType), InternalAssignStmt(..),
-  InternalIOStmt(..), InternalControlStmt(..), RenderStatement(..),
-  StatementElim(..), StatementTerm(..), RenderVisibility(..), VisibilityElim,
-  MethodTypeSym(..), RenderParam(..), ParamElim(parameterName, parameterType),
-  RenderMethod(..), MethodElim, BlockCommentSym(..), ScopeElim(..),
-  InternalBinderElim(..))
-import qualified Drasil.Shared.RendererClassesCommon as RC (body, block, uOp,
-  bOp, variable, value, function, visibility, parameter, method)
+  RenderVariable(..), InternalVarElim(variableBind), RenderValue(..),
+  ValueElim(valuePrec, valueInt), InternalListFunc(..), RenderFunction(..),
+  FunctionElim(functionType), InternalAssignStmt(..), InternalIOStmt(..),
+  InternalControlStmt(..), RenderStatement(..), StatementElim(..),
+  StatementTerm(..), RenderVisibility(..), VisibilityElim, MethodTypeSym(..),
+  RenderParam(..), ParamElim(parameterName, parameterType), RenderMethod(..),
+  MethodElim, BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
+import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
+  variable, value, function, visibility, parameter, method)
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
   PermElim(binding), InternalGetSet(..), OOMethodTypeSym(..), OORenderMethod(..),
   StateVarElim, RenderClass(..), ClassElim, RenderMod(..), ModuleElim)
@@ -89,9 +88,9 @@ import qualified Drasil.Shared.LanguageRenderer.Macros as M (ifExists,
   runStrategy, listSlice, stringListVals, stringListLists, forRange,
   notifyObservers)
 import Drasil.Shared.AST (Terminator(..), FileType(..), fileD, FuncData(..), fd,
-  ModData(..), md, updateMod, MethodData(..), mthd, updateMthd, OpData(..),
-  ParamData(..), pd, updateParam, ProgData(..), progD, TypeData(..), ValData(..),
-  vd, updateValDoc, AttachmentTag(..), VarData(..), vard, ScopeData, BinderD(..),
+  ModData(..), md, updateMod, MethodData(..), mthd, updateMthd, ParamData(..),
+  pd, updateParam, ProgData(..), progD, TypeData(..), ValData(..), vd,
+  updateValDoc, AttachmentTag(..), VarData(..), vard, ScopeData, BinderD(..),
   bindFormD, FileData, Statement)
 import Drasil.Shared.Helpers (angles, hicat, toCode, toState, onCodeValue,
   onStateValue, on2CodeValues, on2StateValues, on3CodeValues, on3StateValues,
@@ -219,12 +218,6 @@ instance OOTypeSym CSharpCode TypeData where
 
 instance RenderType CSharpCode TypeData where
   multiType _ = error $ C.multiTypeError csName
-
-instance OpElim CSharpCode where
-  uOp = opDoc . unCSC
-  bOp = opDoc . unCSC
-  uOpPrec = opPrec . unCSC
-  bOpPrec = opPrec . unCSC
 
 instance ScopeSym CSharpCode ScopeData where
   global = CP.global
@@ -839,7 +832,7 @@ csUnionWith = "UnionWith"
 csSysAccess :: String -> String
 csSysAccess = access csSystem
 
-csUnaryMath :: (Monad r) => String -> VSOp r
+csUnaryMath :: String -> VSOp
 csUnaryMath = addSystemImport . unOpPrec . mathFunc
 
 csInfileType :: (Monad r) => VS (r TypeData)

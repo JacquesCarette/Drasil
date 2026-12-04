@@ -87,7 +87,7 @@ obj n = typeFromData (Object n) n (text n)
 
 -- Unary Operators --
 
-negateOp :: (Monad r) => VSOp r
+negateOp :: VSOp
 negateOp = unOpPrec "-"
 
 csc
@@ -160,37 +160,37 @@ smartSub v1 v2 = do
     (_, Just 0)        -> v1
     _                  -> v1 #- v2
 
-equalOp :: (Monad r) => VSOp r
+equalOp :: VSOp
 equalOp = compEqualPrec "=="
 
-notEqualOp :: (Monad r) => VSOp r
+notEqualOp :: VSOp
 notEqualOp = compEqualPrec "!="
 
-greaterOp :: (Monad r) => VSOp r
+greaterOp :: VSOp
 greaterOp = compPrec ">"
 
-greaterEqualOp :: (Monad r) => VSOp r
+greaterEqualOp :: VSOp
 greaterEqualOp = compPrec ">="
 
-lessOp :: (Monad r) => VSOp r
+lessOp :: VSOp
 lessOp = compPrec "<"
 
-lessEqualOp :: (Monad r) => VSOp r
+lessEqualOp :: VSOp
 lessEqualOp = compPrec "<="
 
-plusOp :: (Monad r) => VSOp r
+plusOp :: VSOp
 plusOp = addPrec "+"
 
-minusOp :: (Monad r) => VSOp r
+minusOp :: VSOp
 minusOp = addPrec "-"
 
-multOp :: (Monad r) => VSOp r
+multOp :: VSOp
 multOp = multPrec "*"
 
-divideOp :: (Monad r) => VSOp r
+divideOp :: VSOp
 divideOp = multPrec "/"
 
-moduloOp :: (Monad r) => VSOp r
+moduloOp :: VSOp
 moduloOp = multPrec "%"
 
 -- Variables --

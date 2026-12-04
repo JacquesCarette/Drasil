@@ -2,14 +2,14 @@
 {-# LANGUAGE FunctionalDependencies #-}
 module Drasil.Shared.RendererClassesCommon (
   CommonRenderSym, ImportSym(..), import', RenderBody(..), BodyElim(..),
-  RenderBlock(..), BlockElim(..), RenderType(..), VSUnOp, VSBinOp,
-  OpElim(..), RenderVariable(..), InternalVarElim(..), InternalBinderElim(..),
-  RenderValue(..), ValueElim(..), InternalListFunc(..), RenderFunction(..),
-  FunctionElim(..), InternalAssignStmt(..), InternalIOStmt(..),
-  InternalControlStmt(..), RenderStatement(..), StatementElim(..),
-  StatementTerm(..), RenderVisibility(..), VisibilityElim(..), MethodTypeSym(..),
-  RenderParam(..), ParamElim(..), RenderMethod(..), MethodElim(..),
-  BlockCommentSym(..), ScopeElim(..)
+  RenderBlock(..), BlockElim(..), RenderType(..), RenderVariable(..),
+  InternalVarElim(..), InternalBinderElim(..), RenderValue(..), ValueElim(..),
+  InternalListFunc(..), RenderFunction(..), FunctionElim(..),
+  InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
+  RenderStatement(..), StatementElim(..), StatementTerm(..),
+  RenderVisibility(..), VisibilityElim(..), MethodTypeSym(..), RenderParam(..),
+  ParamElim(..), RenderMethod(..), MethodElim(..), BlockCommentSym(..),
+  ScopeElim(..)
 ) where
 
 import Drasil.Shared.InterfaceCommon (Label, Library, MixedCall, TypeSym(..),
@@ -20,8 +20,7 @@ import Drasil.Shared.InterfaceCommon (Label, Library, MixedCall, TypeSym(..),
   AssignStatement(..), ScopeSym, DeclStatement(..), StringStatement(..),
   FuncAppStatement(..), CommentStatement(..), ControlStatement(..),
   ParameterSym(..), BinderElim(..), UnRepr(..), BodySym, BlockSym)
-import Drasil.Shared.AST (AttachmentTag, Terminator, VisibilityTag, OpData,
-  FuncData)
+import Drasil.Shared.AST (AttachmentTag, Terminator, VisibilityTag, FuncData)
 import Drasil.Shared.State (MS, VS)
 
 import Control.Monad.State (State)
@@ -38,7 +37,7 @@ class (BodySym r bod block, BlockSym r block stmt,
   ListStatement r stmt val, InternalList r block var val, VariableElim r var typ,
   BinderElim r binder typ, RenderBlock r block, BlockElim r block, RenderBody r bod,
   BodyElim r bod, InternalListFunc r val typ, RenderFunction r typ,
-  FunctionElim r typ, OpElim r, RenderParam r param var, ParamElim r param typ,
+  FunctionElim r typ, RenderParam r param var, ParamElim r param typ,
   RenderVisibility r vis, VisibilityElim r vis,
   InternalAssignStmt r stmt var val, InternalIOStmt r stmt val,
   InternalControlStmt r stmt val, RenderStatement r stmt, StatementElim r stmt,
@@ -74,16 +73,6 @@ class BlockElim r block | r -> block where
 
 class RenderType r typ | r -> typ where
   multiType :: [VS (r typ)] -> VS (r typ)
-
-type VSUnOp a = VS (a OpData)
-
-type VSBinOp a = VS (a OpData)
-
-class OpElim r where
-  uOp :: r OpData -> Doc
-  bOp :: r OpData -> Doc
-  uOpPrec :: r OpData -> Int
-  bOpPrec :: r OpData -> Int
 
 class ScopeElim r scope | r -> scope where
   scopeData :: r scope -> scope

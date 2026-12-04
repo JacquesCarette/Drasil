@@ -30,16 +30,15 @@ import Drasil.GOOL.InterfaceGOOL (CSStateVar, OOProg, Class, ProgramSym(..),
 import Drasil.GOOL.Renderers (renderType, renderParam, renderConstDecDef,)
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  OpElim(uOpPrec, bOpPrec), RenderVariable(..), InternalVarElim(variableBind),
-  InternalBinderElim(..), RenderValue(..), ValueElim(valuePrec, valueInt),
-  InternalListFunc(..), RenderFunction(..), FunctionElim(functionType),
-  InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
-  RenderStatement(..), StatementElim(..), StatementTerm(..),
-  RenderVisibility(..), VisibilityElim, MethodTypeSym(..), RenderParam(..),
-  ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
-  BlockCommentSym(..), ScopeElim(..))
+  RenderVariable(..), InternalVarElim(variableBind), InternalBinderElim(..),
+  RenderValue(..), ValueElim(valuePrec, valueInt), InternalListFunc(..),
+  RenderFunction(..), FunctionElim(functionType), InternalAssignStmt(..),
+  InternalIOStmt(..), InternalControlStmt(..), RenderStatement(..),
+  StatementElim(..), StatementTerm(..), RenderVisibility(..), VisibilityElim,
+  MethodTypeSym(..), RenderParam(..), ParamElim(parameterName, parameterType),
+  RenderMethod(..), MethodElim, BlockCommentSym(..), ScopeElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC (import', body, block,
-  uOp, bOp, variable, value, function, visibility, parameter, method,
+  variable, value, function, visibility, parameter, method,
   InternalBinderElim(binderElim), RenderValue(call))
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
   PermElim(binding), InternalGetSet(..), OOMethodTypeSym(..),
@@ -88,10 +87,9 @@ import qualified Drasil.Shared.LanguageRenderer.Macros as M (runStrategy,
   listSlice, stringListVals, stringListLists, forRange, notifyObservers)
 import Drasil.Shared.AST (Terminator(..), VisibilityTag(..), AttachmentTag(..),
   onAttachment, AttachmentData(..), ad, FileType(..), FileData(..), fileD,
-  FuncData(..), fd, ModData(..), md, updateMod, OpData(..), ParamData(..), pd,
-  ProgData(..), progD, emptyProg, StateVarData(..), svd, TypeData(..),
-  ValData(..), vd, VarData(..), vard, BinderD(..), bindFormD, ScopeData,
-  Statement)
+  FuncData(..), fd, ModData(..), md, updateMod, ParamData(..), pd, ProgData(..),
+  progD, emptyProg, StateVarData(..), svd, TypeData(..), ValData(..), vd,
+  VarData(..), vard, BinderD(..), bindFormD, ScopeData, Statement)
 import Drasil.Shared.Classes (Pair(..))
 import Drasil.Shared.Helpers (angles, doubleQuotedText, hicat, vibcat,
   emptyIfEmpty, toCode, toState, onCodeValue, onStateValue, on2CodeValues,
@@ -908,12 +906,6 @@ instance OOTypeSym CppSrcCode TypeData where
 instance RenderType CppSrcCode TypeData where
   multiType _ = error $ C.multiTypeError cppName
 
-instance OpElim CppSrcCode where
-  uOp = opDoc . unCPPSC
-  bOp = opDoc . unCPPSC
-  uOpPrec = opPrec . unCPPSC
-  bOpPrec = opPrec . unCPPSC
-
 instance ScopeSym CppSrcCode ScopeData where
   global = CP.global
   mainFn = local
@@ -1655,12 +1647,6 @@ instance OOTypeSym CppHdrCode TypeData where
 instance RenderType CppHdrCode TypeData where
   multiType _ = error $ C.multiTypeError cppName
 
-instance OpElim CppHdrCode where
-  uOp = opDoc . unCPPHC
-  bOp = opDoc . unCPPHC
-  uOpPrec = opPrec . unCPPHC
-  bOpPrec = opPrec . unCPPHC
-
 instance ScopeSym CppHdrCode ScopeData where
   global = CP.global
   mainFn = local
@@ -2328,49 +2314,49 @@ argcDesc = "Number of command-line arguments"
 argvDesc = "List of command-line arguments"
 mainReturnDesc = "exit code"
 
-cppSqrtOp :: (Monad r) => VSOp r
+cppSqrtOp :: VSOp
 cppSqrtOp = cppUnaryMath R.sqrt
 
-cppAbsOp :: (Monad r) => VSOp r
+cppAbsOp :: VSOp
 cppAbsOp = cppUnaryMath R.fabs
 
-cppLogOp :: (Monad r) => VSOp r
+cppLogOp :: VSOp
 cppLogOp = cppUnaryMath R.log10
 
-cppLnOp :: (Monad r) => VSOp r
+cppLnOp :: VSOp
 cppLnOp = cppUnaryMath R.log
 
-cppExpOp :: (Monad r) => VSOp r
+cppExpOp :: VSOp
 cppExpOp = cppUnaryMath R.exp
 
-cppSinOp :: (Monad r) => VSOp r
+cppSinOp :: VSOp
 cppSinOp = cppUnaryMath R.sin
 
-cppCosOp :: (Monad r) => VSOp r
+cppCosOp :: VSOp
 cppCosOp = cppUnaryMath R.cos
 
-cppTanOp :: (Monad r) => VSOp r
+cppTanOp :: VSOp
 cppTanOp = cppUnaryMath R.tan
 
-cppAsinOp :: (Monad r) => VSOp r
+cppAsinOp :: VSOp
 cppAsinOp = cppUnaryMath R.asin
 
-cppAcosOp :: (Monad r) => VSOp r
+cppAcosOp :: VSOp
 cppAcosOp = cppUnaryMath R.acos
 
-cppAtanOp :: (Monad r) => VSOp r
+cppAtanOp :: VSOp
 cppAtanOp = cppUnaryMath R.atan
 
-cppFloorOp :: (Monad r) => VSOp r
+cppFloorOp :: VSOp
 cppFloorOp = cppUnaryMath R.floor
 
-cppCeilOp :: (Monad r) => VSOp r
+cppCeilOp :: VSOp
 cppCeilOp = cppUnaryMath R.ceil
 
-cppUnaryMath :: (Monad r) => String -> VSOp r
+cppUnaryMath :: String -> VSOp
 cppUnaryMath = addMathHImport . unOpPrec
 
-cppPowerOp :: (Monad r) => VSOp r
+cppPowerOp :: VSOp
 cppPowerOp = powerPrec R.pow
 
 getLineFunc

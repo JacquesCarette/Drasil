@@ -74,15 +74,15 @@ void = typeFromData Void voidRender (text voidRender)
 
 -- Unary Operators --
 
-notOp :: (Monad r) => VSOp r
+notOp :: VSOp
 notOp = unOpPrec "!"
 
 -- Binary Operators --
 
-andOp :: (Monad r) => VSOp r
+andOp :: VSOp
 andOp = andPrec "&&"
 
-orOp :: (Monad r) => VSOp r
+orOp :: VSOp
 orOp = orPrec "||"
 -- Variables --
 

@@ -24,15 +24,15 @@ import Drasil.GProc.InterfaceProc (ProcProg, ProgramSym(..),
 
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  OpElim(uOpPrec, bOpPrec), RenderVariable(..), InternalVarElim(variableBind),
-  RenderValue(..), ValueElim(..), InternalListFunc(..), RenderFunction(..),
+  RenderVariable(..), InternalVarElim(variableBind), RenderValue(..),
+  ValueElim(..), InternalListFunc(..), RenderFunction(..),
   FunctionElim(functionType), InternalAssignStmt(..), InternalIOStmt(..),
   InternalControlStmt(..), RenderStatement(..), StatementElim(..),
   StatementTerm(..), RenderVisibility(..), VisibilityElim, MethodTypeSym(..),
   RenderParam(..), ParamElim(parameterName, parameterType), RenderMethod(..),
   MethodElim, BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
-import qualified Drasil.Shared.RendererClassesCommon as RC (body, block, uOp,
-  bOp, variable, value, valueInt, function, visibility, parameter, method)
+import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
+  variable, value, valueInt, function, visibility, parameter, method)
 import Drasil.GProc.RendererClassesProc (ProcRenderSym, RenderFile(..),
   RenderMod(..), ModuleElim, ProcRenderMethod(..))
 import qualified Drasil.GProc.LanguageRenderer.AbstractProc as A (fileDoc,
@@ -57,11 +57,11 @@ import qualified Drasil.Shared.LanguageRenderer.Common as CS (varDecDef,
 import qualified Drasil.Shared.LanguageRenderer.Macros as M (ifExists,
   increment1, decrement1, listSlice, stringListVals, stringListLists)
 import Drasil.Shared.AST (Terminator(..), FileType(Combined), fileD, md,
-  updateMod, MethodData, mthd, mthdName, updateMthd, ParamData, paramVar, paramDoc, pd,
-  ProgData, TypeData, cType, vd, val, valPrec, valInt, valType, opDoc, opPrec,
+  updateMod, MethodData, mthd, mthdName, updateMthd, ParamData, paramVar,
+  paramDoc, pd, ProgData, TypeData, cType, vd, val, valPrec, valInt, valType,
   varName, varType, varBind, varDoc, vard, progD, mthdDoc, modDoc,
-  FuncData(fType, funcDoc), fd, ScopeData, sd, ScopeTag(..),
-  BinderD(..), bindFormD, Statement, FileData, ModData)
+  FuncData(fType, funcDoc), fd, ScopeData, sd, ScopeTag(..), BinderD(..),
+  bindFormD, Statement, FileData, ModData)
 import Drasil.Shared.CodeType (CodeType(..))
 import Drasil.Shared.LanguageRenderer.Constructors (typeFromData, unOpPrec,
   powerPrec, multPrec, unExpr, unExpr', binExpr, binExpr', mkStateVal, mkVal,
@@ -172,12 +172,6 @@ instance RenderType MatlabCode TypeData where
     typs <- sequence ts
     let mt = intercalate ", " $ fmap getTypeString typs
     typeFromData Void mt (text mt)
-
-instance OpElim MatlabCode where
-  uOp = opDoc . unMLC
-  bOp = opDoc . unMLC
-  uOpPrec = opPrec . unMLC
-  bOpPrec = opPrec . unMLC
 
 instance ScopeSym MatlabCode ScopeData where
   global = toCode $ sd Global

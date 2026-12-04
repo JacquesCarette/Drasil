@@ -29,15 +29,15 @@ import Drasil.GOOL.InterfaceGOOL (OOProg, Class, StateVar, ProgramSym(..),
   ObserverPattern(..), StrategyPattern(..), OOMethodSym(..))
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  OpElim(uOpPrec, bOpPrec), RenderVariable(..), InternalVarElim(variableBind),
-  RenderValue(..), ValueElim(valuePrec, valueInt), InternalListFunc(..),
-  RenderFunction(..), FunctionElim(functionType), InternalAssignStmt(..),
-  InternalIOStmt(..), InternalControlStmt(..), RenderStatement(..),
-  StatementElim(..), RenderVisibility(..), VisibilityElim, MethodTypeSym(..),
-  RenderParam(..), ParamElim(parameterName, parameterType), RenderMethod(..),
-  MethodElim, BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
+  RenderVariable(..), InternalVarElim(variableBind), RenderValue(..),
+  ValueElim(valuePrec, valueInt), InternalListFunc(..), RenderFunction(..),
+  FunctionElim(functionType), InternalAssignStmt(..), InternalIOStmt(..),
+  InternalControlStmt(..), RenderStatement(..), StatementElim(..),
+  RenderVisibility(..), VisibilityElim, MethodTypeSym(..), RenderParam(..),
+  ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
+  BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC (import', body, block,
-  uOp, bOp, variable, value, function, visibility, parameter, method)
+  variable, value, function, visibility, parameter, method)
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
   PermElim(binding), InternalGetSet(..), OOMethodTypeSym(..),
   OORenderMethod(..), StateVarElim, RenderClass(..), ClassElim, RenderMod(..),
@@ -73,10 +73,9 @@ import qualified Drasil.Shared.LanguageRenderer.Macros as M (ifExists,
 import qualified Drasil.GOOL.LanguageRenderer.CommonGOOL as CG (classMethodCall,
   listAppend, listAdd, innerType)
 import Drasil.Shared.AST (FileType(..), fileD, FuncData(..), fd, ModData(..), md,
-  updateMod, MethodData(..), mthd, updateMthd, OpData(..), ParamData(..), pd,
-  ProgData(..), progD, TypeData(..), ValData(..), vd, VarData(..), vard,
-  BinderD(..), bindFormD, AttachmentTag(..), AttachmentData(..), ad, FileData,
-  ScopeData)
+  updateMod, MethodData(..), mthd, updateMthd, ParamData(..), pd, ProgData(..),
+  progD, TypeData(..), ValData(..), vd, VarData(..), vard, BinderD(..),
+  bindFormD, AttachmentTag(..), AttachmentData(..), ad, FileData, ScopeData)
 import Drasil.Shared.Helpers (vibcat, emptyIfEmpty, toCode, toState, onCodeValue,
   onStateValue, on2CodeValues, on2StateValues, onCodeList, onStateList,
   on2StateWrapped)
@@ -208,12 +207,6 @@ instance OOTypeSym PythonCode TypeData where
 
 instance RenderType PythonCode TypeData where
   multiType _ = typeFromData Void "" empty
-
-instance OpElim PythonCode where
-  uOp = opDoc . unPC
-  bOp = opDoc . unPC
-  uOpPrec = opPrec . unPC
-  bOpPrec = opPrec . unPC
 
 instance ScopeSym PythonCode ScopeData where
   global = CP.global
@@ -829,52 +822,52 @@ pyNamedArgSep = equals
 pySpace :: OptionalSpace
 pySpace = OSpace {oSpace = empty}
 
-pyNotOp :: (Monad r) => VSOp r
+pyNotOp :: VSOp
 pyNotOp = unOpPrec "not"
 
-pySqrtOp :: (Monad r) => VSOp r
+pySqrtOp :: VSOp
 pySqrtOp = mathFunc R.sqrt
 
-pyAbsOp :: (Monad r) => VSOp r
+pyAbsOp :: VSOp
 pyAbsOp = mathFunc R.fabs
 
-pyLogOp :: (Monad r) => VSOp r
+pyLogOp :: VSOp
 pyLogOp = mathFunc R.log10
 
-pyLnOp :: (Monad r) => VSOp r
+pyLnOp :: VSOp
 pyLnOp = mathFunc R.log
 
-pyExpOp :: (Monad r) => VSOp r
+pyExpOp :: VSOp
 pyExpOp = mathFunc R.exp
 
-pySinOp :: (Monad r) => VSOp r
+pySinOp :: VSOp
 pySinOp = mathFunc R.sin
 
-pyCosOp :: (Monad r) => VSOp r
+pyCosOp :: VSOp
 pyCosOp = mathFunc R.cos
 
-pyTanOp :: (Monad r) => VSOp r
+pyTanOp :: VSOp
 pyTanOp = mathFunc R.tan
 
-pyAsinOp :: (Monad r) => VSOp r
+pyAsinOp :: VSOp
 pyAsinOp = mathFunc R.asin
 
-pyAcosOp :: (Monad r) => VSOp r
+pyAcosOp :: VSOp
 pyAcosOp = mathFunc R.acos
 
-pyAtanOp :: (Monad r) => VSOp r
+pyAtanOp :: VSOp
 pyAtanOp = mathFunc R.atan
 
-pyFloorOp :: (Monad r) => VSOp r
+pyFloorOp :: VSOp
 pyFloorOp = mathFunc R.floor
 
-pyCeilOp :: (Monad r) => VSOp r
+pyCeilOp :: VSOp
 pyCeilOp = mathFunc R.ceil
 
 addmathImport :: VS a -> VS a
 addmathImport = (>>) $ modify (addLangImportVS pyMath)
 
-mathFunc :: (Monad r) => String -> VSOp r
+mathFunc :: String -> VSOp
 mathFunc = addmathImport . unOpPrec . access pyMath
 
 splitFunc

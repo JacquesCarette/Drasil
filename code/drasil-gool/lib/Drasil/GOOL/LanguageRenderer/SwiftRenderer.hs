@@ -32,16 +32,16 @@ import Drasil.GOOL.InterfaceGOOL (OOProg, Class, StateVar, ProgramSym(..),
   OOMethodSym(..), Initializers, convTypeOO)
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  OpElim(uOpPrec, bOpPrec), RenderVariable(..), InternalVarElim(variableBind),
-  RenderValue(..), ValueElim(valuePrec, valueInt), InternalListFunc(..),
-  RenderFunction(..), FunctionElim(functionType), InternalAssignStmt(..),
-  InternalIOStmt(..), InternalControlStmt(..), RenderStatement(..),
-  StatementElim(..), RenderVisibility(..), VisibilityElim, MethodTypeSym(..),
-  RenderParam(..), ParamElim(parameterName, parameterType), RenderMethod(..),
-  MethodElim, BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
+  RenderVariable(..), InternalVarElim(variableBind), RenderValue(..),
+  ValueElim(valuePrec, valueInt), InternalListFunc(..), RenderFunction(..),
+  FunctionElim(functionType), InternalAssignStmt(..), InternalIOStmt(..),
+  InternalControlStmt(..), RenderStatement(..), StatementElim(..),
+  RenderVisibility(..), VisibilityElim, MethodTypeSym(..), RenderParam(..),
+  ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
+  BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC (import', body, block,
-  uOp, bOp, variable, binderElim, value, function, preStatement, visibility,
-  parameter, method)
+  variable, binderElim, value, function, preStatement, visibility, parameter,
+  method)
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
   PermElim(binding), InternalGetSet(..), OOMethodTypeSym(..),
   OORenderMethod(..), StateVarElim, RenderClass(..), ClassElim, RenderMod(..),
@@ -89,8 +89,8 @@ import qualified Drasil.GOOL.LanguageRenderer.CommonGOOL as CG (classMethodCall,
   listAppend, innerType)
 import Drasil.Shared.AST (VisibilityTag(..), qualName, FileType(..), fileD,
   FuncData(..), fd, ModData(..), md, updateMod, MethodData(..), mthd, updateMthd,
-  OpData(..), ParamData(..), pd, ProgData(..), progD, TypeData(..), ValData(..),
-  vd, AttachmentTag(..), VarData(..), vard, ScopeData, BinderD(..), bindFormD,
+  ParamData(..), pd, ProgData(..), progD, TypeData(..), ValData(..), vd,
+  AttachmentTag(..), VarData(..), vard, ScopeData, BinderD(..), bindFormD,
   FileData)
 import Drasil.Shared.Helpers (hicat, emptyIfNull, toCode, toState, onCodeValue,
   onStateValue, on2CodeValues, on2StateValues, onCodeList, onStateList, emptyIfEmpty)
@@ -225,12 +225,6 @@ instance RenderType SwiftCode TypeData where
     typs <- sequence ts
     let mt = tuple $ getTypeString <$> typs
     typeFromData Void mt (text mt)
-
-instance OpElim SwiftCode where
-  uOp = opDoc . unSC
-  bOp = opDoc . unSC
-  uOpPrec = opPrec . unSC
-  bOpPrec = opPrec . unSC
 
 instance ScopeSym SwiftCode ScopeData where
   global = CP.global
@@ -946,7 +940,7 @@ swiftContains = "contains"
 swiftSet = "Set"
 swiftUnion = "union"
 
-swiftUnaryMath :: (Monad r) => String -> VSOp r
+swiftUnaryMath :: String -> VSOp
 swiftUnaryMath = addMathImport . unOpPrec
 
 swiftNumBinExpr

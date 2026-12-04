@@ -5,8 +5,6 @@ module Theory.Drasil.MultiDefn(
   MultiDefn, DefiningExpr,
   -- * Constructors
   mkMultiDefn, mkMultiDefnForQuant, mkDefiningExpr,
-  -- * Functions
-  multiDefnGenQD, multiDefnGenQDByUID,
 ) where
 
 import Control.Lens (makeLenses, view, (^.))
@@ -43,8 +41,8 @@ instance HasChunkRefs e => HasChunkRefs (DefiningExpr e) where
     ]
   {-# INLINABLE chunkRefs #-}
 
--- | 'MultiDefn's are 'QDefinition' factories, used for showing one or more
--- formulas which define a 'DefinedQuantityDict'.
+-- | 'MultiDefn's are used for showing one or more formulas which define a
+-- 'DefinedQuantityDict'.
 data MultiDefn e = MultiDefn{
   -- | UID
   _rUid :: UID,
@@ -99,25 +97,3 @@ mkMultiDefnForQuant q = mkMultiDefn (q ^. uid) q
 -- | Smart constructor for 'DefiningExpr's.
 mkDefiningExpr :: String -> Sentence -> e -> DefiningExpr e
 mkDefiningExpr u = DefiningExpr (mkUid u)
-
--- | Convert 'MultiDefn's into 'QDefinition's via a specific 'DefiningExpr'.
-multiDefnGenQD :: MultiDefn e -> DefiningExpr e -> QDefinition e
-multiDefnGenQD md de =
-  mkQDefSt
-    (md ^. qd . uid)
-    (md ^. qd . term)
-    (md ^. defn)
-    (symbol md)
-    (md ^. typ)
-    (getUnit md)
-    (de ^. expr)
-
--- | Convert 'MultiDefn's into 'QDefinition's via a specific 'DefiningExpr' (by 'UID').
-multiDefnGenQDByUID :: MultiDefn e -> UID -> QDefinition e
-multiDefnGenQDByUID md u =
-  case matches of
-    [ matched ] ->  multiDefnGenQD md matched
-    _           -> error $
-      "Invalid defining expression `" <> show u <> "` for QDef creation in MultiDefn `" <> show u <> "`"
-  where
-    matches = NE.filter (\x -> x ^. uid == u) (md ^. rvs)

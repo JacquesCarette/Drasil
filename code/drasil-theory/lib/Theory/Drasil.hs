@@ -20,7 +20,6 @@ module Theory.Drasil (
   -- * MultiDefn
   , MultiDefn, DefiningExpr
   , mkMultiDefn, mkMultiDefnForQuant, mkDefiningExpr
-  , multiDefnGenQD, multiDefnGenQDByUID
   -- * ModelKinds
   , ModelKind
   , newDEModel, deModel, equationalConstraints, equationalModel, equationalRealm, othModel
@@ -66,6 +65,6 @@ import Theory.Drasil.InstanceModel (InstanceModel,
   getEqModQdsFromIm)
 import Theory.Drasil.MultiDefn (MultiDefn, DefiningExpr,
   mkDefiningExpr, mkMultiDefn,
-  mkMultiDefnForQuant, multiDefnGenQD, multiDefnGenQDByUID)
+  mkMultiDefnForQuant)
 import Theory.Drasil.RelationConcept (RelationConcept, makeRC)
 import Theory.Drasil.Theory (tm, tmNoRefs, TheoryModel)

@@ -45,10 +45,9 @@ consThermE = tm (equationalConstraints' consThermECS) [dRef consThemESrc]
   "consThermE" consThermENotes
 
 consThermECS :: ConstraintSet ModelExpr
-consThermECS = mkConstraintSet consCC rels
-  where consCC = cncpt''' (mkUid "consThermECS")
-          (nounPhraseSP "Conservation of thermal energy") (lawConsEnergy ^. defn)
-        rels   = NE.fromList [consThermERel]
+consThermECS = mkConstraintSet (mkUid "consThermECS")
+  (nounPhraseSP "Conservation of thermal energy") (lawConsEnergy ^. defn) rels
+  where rels = NE.fromList [consThermERel]
 
 consThermERel :: ModelExpr
 consThermERel = negVec (sy gradient) $. sy thFluxVect $+ sy volHtGen $=

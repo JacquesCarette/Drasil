@@ -30,16 +30,15 @@ import Drasil.GOOL.InterfaceGOOL (OOProg, Class, StateVar, ProgramSym(..),
   StrategyPattern(..), OOMethodSym(..), attachmentTag)
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  UnaryOpSym(..), BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
-  InternalVarElim(variableBind), RenderValue(..), ValueElim(valuePrec, valueInt),
-  InternalListFunc(..), RenderFunction(..), FunctionElim(functionType),
-  InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
-  RenderStatement(..), StatementElim(..), StatementTerm(..),
-  RenderVisibility(..), VisibilityElim, MethodTypeSym(..), RenderParam(..),
-  ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
-  BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
-import qualified Drasil.Shared.RendererClassesCommon as RC (body, block, uOp,
-  bOp, variable, value, function, visibility, parameter, method)
+  RenderVariable(..), InternalVarElim(variableBind), RenderValue(..),
+  ValueElim(valuePrec, valueInt), InternalListFunc(..), RenderFunction(..),
+  FunctionElim(functionType), InternalAssignStmt(..), InternalIOStmt(..),
+  InternalControlStmt(..), RenderStatement(..), StatementElim(..),
+  StatementTerm(..), RenderVisibility(..), VisibilityElim, MethodTypeSym(..),
+  RenderParam(..), ParamElim(parameterName, parameterType), RenderMethod(..),
+  MethodElim, BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
+import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
+  variable, value, function, visibility, parameter, method)
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
   PermElim(binding), InternalGetSet(..), OOMethodTypeSym(..), OORenderMethod(..),
   StateVarElim, RenderClass(..), ClassElim, RenderMod(..), ModuleElim)
@@ -89,9 +88,9 @@ import qualified Drasil.Shared.LanguageRenderer.Macros as M (ifExists,
   runStrategy, listSlice, stringListVals, stringListLists, forRange,
   notifyObservers)
 import Drasil.Shared.AST (Terminator(..), FileType(..), fileD, FuncData(..), fd,
-  ModData(..), md, updateMod, MethodData(..), mthd, updateMthd, OpData(..),
-  ParamData(..), pd, updateParam, ProgData(..), progD, TypeData(..), ValData(..),
-  vd, updateValDoc, AttachmentTag(..), VarData(..), vard, ScopeData, BinderD(..),
+  ModData(..), md, updateMod, MethodData(..), mthd, updateMthd, ParamData(..),
+  pd, updateParam, ProgData(..), progD, TypeData(..), ValData(..), vd,
+  updateValDoc, AttachmentTag(..), VarData(..), vard, ScopeData, BinderD(..),
   bindFormD, FileData, Statement)
 import Drasil.Shared.Helpers (angles, hicat, toCode, toState, onCodeValue,
   onStateValue, on2CodeValues, on2StateValues, on3CodeValues, on3StateValues,
@@ -220,45 +219,6 @@ instance OOTypeSym CSharpCode TypeData where
 instance RenderType CSharpCode TypeData where
   multiType _ = error $ C.multiTypeError csName
 
-instance UnaryOpSym CSharpCode where
-  notOp = C.notOp
-  negateOp = G.negateOp
-  sqrtOp = csUnaryMath "Sqrt"
-  absOp = csUnaryMath "Abs"
-  logOp = csUnaryMath "Log10"
-  lnOp = csUnaryMath "Log"
-  expOp = csUnaryMath "Exp"
-  sinOp = csUnaryMath "Sin"
-  cosOp = csUnaryMath "Cos"
-  tanOp = csUnaryMath "Tan"
-  asinOp = csUnaryMath "Asin"
-  acosOp = csUnaryMath "Acos"
-  atanOp = csUnaryMath "Atan"
-  floorOp = csUnaryMath "Floor"
-  ceilOp = csUnaryMath "Ceiling"
-
-instance BinaryOpSym CSharpCode where
-  equalOp = G.equalOp
-  notEqualOp = G.notEqualOp
-  greaterOp = G.greaterOp
-  greaterEqualOp = G.greaterEqualOp
-  lessOp = G.lessOp
-  lessEqualOp = G.lessEqualOp
-  plusOp = G.plusOp
-  minusOp = G.minusOp
-  multOp = G.multOp
-  divideOp = G.divideOp
-  powerOp = addSystemImport $ powerPrec $ mathFunc "Pow"
-  moduloOp = G.moduloOp
-  andOp = C.andOp
-  orOp = C.orOp
-
-instance OpElim CSharpCode where
-  uOp = opDoc . unCSC
-  bOp = opDoc . unCSC
-  uOpPrec = opPrec . unCSC
-  bOpPrec = opPrec . unCSC
-
 instance ScopeSym CSharpCode ScopeData where
   global = CP.global
   mainFn = local
@@ -325,43 +285,43 @@ instance CommandLineArgs CSharpCode Value where
   argExists i = listSize argsList ?> litInt (fromIntegral i)
 
 instance NumericExpression CSharpCode Value where
-  (#~) = unExpr' negateOp
-  (#/^) = unExprNumDbl sqrtOp
-  (#|) = unExpr absOp
-  (#+) = binExpr plusOp
-  (#-) = binExpr minusOp
-  (#*) = binExpr multOp
-  (#/) = binExpr divideOp
-  (#%) = binExpr moduloOp
-  (#^) = binExprNumDbl' powerOp
+  (#~) = unExpr' G.negateOp
+  (#/^) = unExprNumDbl $ csUnaryMath "Sqrt"
+  (#|) = unExpr $ csUnaryMath "Abs"
+  (#+) = binExpr G.plusOp
+  (#-) = binExpr G.minusOp
+  (#*) = binExpr G.multOp
+  (#/) = binExpr G.divideOp
+  (#%) = binExpr G.moduloOp
+  (#^) = binExprNumDbl' $ addSystemImport $ powerPrec $ mathFunc "Pow"
 
-  log = unExprNumDbl logOp
-  ln = unExprNumDbl lnOp
-  exp = unExprNumDbl expOp
-  sin = unExprNumDbl sinOp
-  cos = unExprNumDbl cosOp
-  tan = unExprNumDbl tanOp
+  log = unExprNumDbl $ csUnaryMath "Log10"
+  ln = unExprNumDbl $ csUnaryMath "Log"
+  exp = unExprNumDbl $ csUnaryMath "Exp"
+  sin = unExprNumDbl $ csUnaryMath "Sin"
+  cos = unExprNumDbl $ csUnaryMath "Cos"
+  tan = unExprNumDbl $ csUnaryMath "Tan"
   csc = G.csc
   sec = G.sec
   cot = G.cot
-  arcsin = unExprNumDbl asinOp
-  arccos = unExprNumDbl acosOp
-  arctan = unExprNumDbl atanOp
-  floor = unExpr floorOp
-  ceil = unExpr ceilOp
+  arcsin = unExprNumDbl $ csUnaryMath "Asin"
+  arccos = unExprNumDbl $ csUnaryMath "Acos"
+  arctan = unExprNumDbl $ csUnaryMath "Atan"
+  floor = unExpr $ csUnaryMath "Floor"
+  ceil = unExpr $ csUnaryMath "Ceiling"
 
 instance BooleanExpression CSharpCode Value where
-  (?!) = typeUnExpr notOp bool
-  (?&&) = typeBinExpr andOp bool
-  (?||) = typeBinExpr orOp bool
+  (?!) = typeUnExpr C.notOp bool
+  (?&&) = typeBinExpr C.andOp bool
+  (?||) = typeBinExpr C.orOp bool
 
 instance Comparison CSharpCode Value where
-  (?<) = typeBinExpr lessOp bool
-  (?<=) = typeBinExpr lessEqualOp bool
-  (?>) = typeBinExpr greaterOp bool
-  (?>=) = typeBinExpr greaterEqualOp bool
-  (?==) = typeBinExpr equalOp bool
-  (?!=) = typeBinExpr notEqualOp bool
+  (?<) = typeBinExpr G.lessOp bool
+  (?<=) = typeBinExpr G.lessEqualOp bool
+  (?>) = typeBinExpr G.greaterOp bool
+  (?>=) = typeBinExpr G.greaterEqualOp bool
+  (?==) = typeBinExpr G.equalOp bool
+  (?!=) = typeBinExpr G.notEqualOp bool
 
 instance ValueExpression CSharpCode Variable Value BinderD TypeData where
   inlineIf = C.inlineIf
@@ -872,7 +832,7 @@ csUnionWith = "UnionWith"
 csSysAccess :: String -> String
 csSysAccess = access csSystem
 
-csUnaryMath :: (Monad r) => String -> VSOp r
+csUnaryMath :: String -> VSOp
 csUnaryMath = addSystemImport . unOpPrec . mathFunc
 
 csInfileType :: (Monad r) => VS (r TypeData)

@@ -26,16 +26,15 @@ import Drasil.GProc.InterfaceProc (ProcProg, ProgramSym(..), FileSym(..),
 
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  UnaryOpSym(..), BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
-  InternalVarElim(variableBind), RenderValue(..), ValueElim(..),
-  InternalListFunc(..), RenderFunction(..), FunctionElim(functionType),
-  InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
-  RenderStatement(..), StatementElim(..), RenderVisibility(..), VisibilityElim,
-  MethodTypeSym(..), RenderParam(..), ParamElim(parameterName, parameterType),
-  RenderMethod(..), MethodElim, BlockCommentSym(..), ScopeElim(..),
-  InternalBinderElim(..))
-import qualified Drasil.Shared.RendererClassesCommon as RC (body, block, uOp,
-  bOp, variable, value, valueInt, function, visibility, parameter, method)
+  RenderVariable(..), InternalVarElim(variableBind), RenderValue(..),
+  ValueElim(..), InternalListFunc(..), RenderFunction(..),
+  FunctionElim(functionType), InternalAssignStmt(..), InternalIOStmt(..),
+  InternalControlStmt(..), RenderStatement(..), StatementElim(..),
+  RenderVisibility(..), VisibilityElim, MethodTypeSym(..), RenderParam(..),
+  ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
+  BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
+import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
+  variable, value, valueInt, function, visibility, parameter, method)
 import Drasil.GProc.RendererClassesProc (ProcRenderSym, RenderFile(..),
   RenderMod(..), ModuleElim, ProcRenderMethod(..))
 import qualified Drasil.GProc.RendererClassesProc as RC (module')
@@ -74,9 +73,9 @@ import qualified Drasil.GProc.LanguageRenderer.AbstractProc as A (fileDoc,
 import qualified Drasil.Shared.LanguageRenderer.Macros as M (increment1,
   decrement1, ifExists, stringListVals, stringListLists, arrayDecAsList)
 import Drasil.Shared.AST (FileType(..), fileD, FuncData(..), ModData(..), md,
-  updateMod, MethodData(..), mthd, OpData(..), ParamData(..), ProgData(..),
-  TypeData(..), ValData(..), vd, VarData(..), vard, progD, fd, pd, updateMthd,
-  ScopeTag(..), ScopeData(..), sd, BinderD(..), bindFormD, FileData)
+  updateMod, MethodData(..), mthd, ParamData(..), ProgData(..), TypeData(..),
+  ValData(..), vd, VarData(..), vard, progD, fd, pd, updateMthd, ScopeTag(..),
+  ScopeData(..), sd, BinderD(..), bindFormD, FileData)
 import Drasil.Shared.Helpers (vibcat, toCode, toState, onCodeValue, onStateValue,
   on2CodeValues, on2StateValues, onCodeList, onStateList, emptyIfEmpty)
 import Drasil.Shared.State (FS, MS, VS, lensGStoFS, revFiles, setFileType,
@@ -196,45 +195,6 @@ instance RenderType JuliaCode TypeData where
     let mt = jlTuple $ getTypeString <$> typs
     typeFromData Void mt (text mt)
 
-instance UnaryOpSym JuliaCode where
-  notOp = C.notOp
-  negateOp = G.negateOp
-  sqrtOp = jlUnaryMath R.sqrt
-  absOp = jlUnaryMath R.abs
-  logOp = jlUnaryMath R.log10
-  lnOp = jlUnaryMath R.log
-  expOp = jlUnaryMath R.exp
-  sinOp = jlUnaryMath R.sin
-  cosOp = jlUnaryMath R.cos
-  tanOp = jlUnaryMath R.tan
-  asinOp = jlUnaryMath R.asin
-  acosOp = jlUnaryMath R.acos
-  atanOp = jlUnaryMath R.atan
-  floorOp = jlUnaryMath R.floor
-  ceilOp = jlUnaryMath R.ceil
-
-instance BinaryOpSym JuliaCode where
-  equalOp = G.equalOp
-  notEqualOp = G.notEqualOp
-  greaterOp = G.greaterOp
-  greaterEqualOp = G.greaterEqualOp
-  lessOp = G.lessOp
-  lessEqualOp = G.lessEqualOp
-  plusOp = G.plusOp
-  minusOp = G.minusOp
-  multOp = G.multOp
-  divideOp = G.divideOp
-  powerOp = powerPrec jlPower
-  moduloOp = G.moduloOp
-  andOp = C.andOp
-  orOp = C.orOp
-
-instance OpElim JuliaCode where
-  uOp = opDoc . unJLC
-  bOp = opDoc . unJLC
-  uOpPrec = opPrec . unJLC
-  bOpPrec = opPrec . unJLC
-
 instance ScopeSym JuliaCode ScopeData where
   global = toCode $ sd Global
   mainFn = global
@@ -292,49 +252,49 @@ instance CommandLineArgs JuliaCode Value where
   argExists = CP.argExists
 
 instance NumericExpression JuliaCode Value where
-  (#~) = unExpr' negateOp
-  (#/^) = unExpr sqrtOp
-  (#|) = unExpr absOp
-  (#+) = binExpr plusOp
-  (#-) = binExpr minusOp
-  (#*) = binExpr multOp
+  (#~) = unExpr' G.negateOp
+  (#/^) = unExpr $ jlUnaryMath R.sqrt
+  (#|) = unExpr $ jlUnaryMath R.abs
+  (#+) = binExpr G.plusOp
+  (#-) = binExpr G.minusOp
+  (#*) = binExpr G.multOp
   (#/) v1' v2' = do -- Julia has integer division via `÷` or `div()`
     v1 <- v1'
     v2 <- v2'
     let jlDivision Integer Integer = binExpr (multPrec jlIntDiv)
-        jlDivision _ _ = binExpr divideOp
+        jlDivision _ _ = binExpr G.divideOp
     jlDivision (getCodeType $ valueType v1) (getCodeType $ valueType v2)
         (pure v1) (pure v2)
-  (#%) = binExpr moduloOp
-  (#^) = binExpr powerOp
+  (#%) = binExpr G.moduloOp
+  (#^) = binExpr $ powerPrec jlPower
 
-  log = unExpr logOp
-  ln = unExpr lnOp
-  exp = unExpr expOp
-  sin = unExpr sinOp
-  cos = unExpr cosOp
-  tan = unExpr tanOp
+  log = unExpr $ jlUnaryMath R.log10
+  ln = unExpr $ jlUnaryMath R.log
+  exp = unExpr $ jlUnaryMath R.exp
+  sin = unExpr $ jlUnaryMath R.sin
+  cos = unExpr $ jlUnaryMath R.cos
+  tan = unExpr $ jlUnaryMath R.tan
   csc = G.csc
   sec = G.sec
   cot = G.cot
-  arcsin = unExpr asinOp
-  arccos = unExpr acosOp
-  arctan = unExpr atanOp
-  floor = unExpr floorOp
-  ceil = unExpr ceilOp
+  arcsin = unExpr $ jlUnaryMath R.asin
+  arccos = unExpr $ jlUnaryMath R.acos
+  arctan = unExpr $ jlUnaryMath R.atan
+  floor = unExpr $ jlUnaryMath R.floor
+  ceil = unExpr $ jlUnaryMath R.ceil
 
 instance BooleanExpression JuliaCode Value where
-  (?!) = typeUnExpr notOp bool
-  (?&&) = typeBinExpr andOp bool
-  (?||) = typeBinExpr orOp bool
+  (?!) = typeUnExpr C.notOp bool
+  (?&&) = typeBinExpr C.andOp bool
+  (?||) = typeBinExpr C.orOp bool
 
 instance Comparison JuliaCode Value where
-  (?<) = typeBinExpr lessOp bool
-  (?<=) = typeBinExpr lessEqualOp bool
-  (?>) = typeBinExpr greaterOp bool
-  (?>=) = typeBinExpr greaterEqualOp bool
-  (?==) = typeBinExpr equalOp bool
-  (?!=) = typeBinExpr notEqualOp bool
+  (?<) = typeBinExpr G.lessOp bool
+  (?<=) = typeBinExpr G.lessEqualOp bool
+  (?>) = typeBinExpr G.greaterOp bool
+  (?>=) = typeBinExpr G.greaterEqualOp bool
+  (?==) = typeBinExpr G.equalOp bool
+  (?!=) = typeBinExpr G.notEqualOp bool
 
 instance ValueExpression JuliaCode Variable Value BinderD TypeData where
   inlineIf = C.inlineIf
@@ -415,8 +375,8 @@ instance NativeVectorType JuliaCode TypeData where
 
 instance NativeVector JuliaCode Value TypeData where
   litVec = litList
-  vecScale = binExpr multOp
-  vecAdd   = binExpr plusOp
+  vecScale = binExpr G.multOp
+  vecAdd   = binExpr G.plusOp
   vecIndex = G.listAccess
   vecDot a b = libFuncApp "LinearAlgebra" "dot" double [a, b]
   vecMag a   = libFuncApp "LinearAlgebra" "norm" double [a]
@@ -884,7 +844,7 @@ jlTuple :: [String] -> String
 jlTuple ts = "Tuple{" P.<> intercalate listSep ts P.<> "}"
 
 -- Operators
-jlUnaryMath :: (Monad r) => String -> VSOp r
+jlUnaryMath :: String -> VSOp
 jlUnaryMath = unOpPrec
 
 jlPower, jlIntDiv :: String

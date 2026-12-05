@@ -29,16 +29,15 @@ import Drasil.GOOL.InterfaceGOOL (OOProg, Class, StateVar, ProgramSym(..),
   ObserverPattern(..), StrategyPattern(..), OOMethodSym(..))
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  UnaryOpSym(..), BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
-  InternalVarElim(variableBind), RenderValue(..), ValueElim(valuePrec, valueInt),
-  InternalListFunc(..), RenderFunction(..), FunctionElim(functionType),
-  InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
-  RenderStatement(..), StatementElim(..), RenderVisibility(..), VisibilityElim,
-  MethodTypeSym(..), RenderParam(..), ParamElim(parameterName, parameterType),
-  RenderMethod(..), MethodElim, BlockCommentSym(..), ScopeElim(..),
-  InternalBinderElim(..))
-import qualified Drasil.Shared.RendererClassesCommon as RC (body, block, uOp,
-  bOp, variable, value, function, visibility, parameter, method)
+  RenderVariable(..), InternalVarElim(variableBind), RenderValue(..),
+  ValueElim(valuePrec, valueInt), InternalListFunc(..), RenderFunction(..),
+  FunctionElim(functionType), InternalAssignStmt(..), InternalIOStmt(..),
+  InternalControlStmt(..), RenderStatement(..), StatementElim(..),
+  RenderVisibility(..), VisibilityElim, MethodTypeSym(..), RenderParam(..),
+  ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
+  BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
+import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
+  variable, value, function, visibility, parameter, method)
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
   PermElim(binding), InternalGetSet(..), OOMethodTypeSym(..),
   OORenderMethod(..), StateVarElim, RenderClass(..), ClassElim, RenderMod(..),
@@ -74,10 +73,9 @@ import qualified Drasil.Shared.LanguageRenderer.Macros as M (ifExists,
 import qualified Drasil.GOOL.LanguageRenderer.CommonGOOL as CG (classMethodCall,
   listAppend, listAdd, innerType)
 import Drasil.Shared.AST (FileType(..), fileD, FuncData(..), fd, ModData(..), md,
-  updateMod, MethodData(..), mthd, updateMthd, OpData(..), ParamData(..), pd,
-  ProgData(..), progD, TypeData(..), ValData(..), vd, VarData(..), vard,
-  BinderD(..), bindFormD, AttachmentTag(..), AttachmentData(..), ad, FileData,
-  ScopeData)
+  updateMod, MethodData(..), mthd, updateMthd, ParamData(..), pd, ProgData(..),
+  progD, TypeData(..), ValData(..), vd, VarData(..), vard, BinderD(..),
+  bindFormD, AttachmentTag(..), AttachmentData(..), ad, FileData, ScopeData)
 import Drasil.Shared.Helpers (vibcat, emptyIfEmpty, toCode, toState, onCodeValue,
   onStateValue, on2CodeValues, on2StateValues, onCodeList, onStateList,
   on2StateWrapped)
@@ -210,45 +208,6 @@ instance OOTypeSym PythonCode TypeData where
 instance RenderType PythonCode TypeData where
   multiType _ = typeFromData Void "" empty
 
-instance UnaryOpSym PythonCode where
-  notOp = pyNotOp
-  negateOp = G.negateOp
-  sqrtOp = pySqrtOp
-  absOp = pyAbsOp
-  logOp = pyLogOp
-  lnOp = pyLnOp
-  expOp = pyExpOp
-  sinOp = pySinOp
-  cosOp = pyCosOp
-  tanOp = pyTanOp
-  asinOp = pyAsinOp
-  acosOp = pyAcosOp
-  atanOp = pyAtanOp
-  floorOp = pyFloorOp
-  ceilOp = pyCeilOp
-
-instance BinaryOpSym PythonCode where
-  equalOp = G.equalOp
-  notEqualOp = G.notEqualOp
-  greaterOp = G.greaterOp
-  greaterEqualOp = G.greaterEqualOp
-  lessOp = G.lessOp
-  lessEqualOp = G.lessEqualOp
-  plusOp = G.plusOp
-  minusOp = G.minusOp
-  multOp = G.multOp
-  divideOp = G.divideOp
-  powerOp = powerPrec pyPower
-  moduloOp = G.moduloOp
-  andOp = andPrec pyAnd
-  orOp = orPrec pyOr
-
-instance OpElim PythonCode where
-  uOp = opDoc . unPC
-  bOp = opDoc . unPC
-  uOpPrec = opPrec . unPC
-  bOpPrec = opPrec . unPC
-
 instance ScopeSym PythonCode ScopeData where
   global = CP.global
   mainFn = global
@@ -319,49 +278,49 @@ instance CommandLineArgs PythonCode Value where
   argExists = CP.argExists
 
 instance NumericExpression PythonCode Value where
-  (#~) = unExpr' negateOp
-  (#/^) = unExpr sqrtOp
-  (#|) = unExpr absOp
-  (#+) = binExpr plusOp
-  (#-) = binExpr minusOp
-  (#*) = binExpr multOp
+  (#~) = unExpr' G.negateOp
+  (#/^) = unExpr pySqrtOp
+  (#|) = unExpr pyAbsOp
+  (#+) = binExpr G.plusOp
+  (#-) = binExpr G.minusOp
+  (#*) = binExpr G.multOp
   (#/) v1' v2' = do
     v1 <- v1'
     v2 <- v2'
     let pyDivision Integer Integer = binExpr (multPrec pyIntDiv)
-        pyDivision _ _ = binExpr divideOp
+        pyDivision _ _ = binExpr G.divideOp
     pyDivision (getCodeType $ valueType v1) (getCodeType $ valueType v2) (pure v1)
       (pure v2)
-  (#%) = binExpr moduloOp
-  (#^) = binExpr powerOp
+  (#%) = binExpr G.moduloOp
+  (#^) = binExpr $ powerPrec pyPower
 
-  log = unExpr logOp
-  ln = unExpr lnOp
-  exp = unExpr expOp
-  sin = unExpr sinOp
-  cos = unExpr cosOp
-  tan = unExpr tanOp
+  log = unExpr pyLogOp
+  ln = unExpr pyLnOp
+  exp = unExpr pyExpOp
+  sin = unExpr pySinOp
+  cos = unExpr pyCosOp
+  tan = unExpr pyTanOp
   csc = G.csc
   sec = G.sec
   cot = G.cot
-  arcsin = unExpr asinOp
-  arccos = unExpr acosOp
-  arctan = unExpr atanOp
-  floor = unExpr floorOp
-  ceil = unExpr ceilOp
+  arcsin = unExpr pyAsinOp
+  arccos = unExpr pyAcosOp
+  arctan = unExpr pyAtanOp
+  floor = unExpr pyFloorOp
+  ceil = unExpr pyCeilOp
 
 instance BooleanExpression PythonCode Value where
-  (?!) = typeUnExpr notOp bool
-  (?&&) = typeBinExpr andOp bool
-  (?||) = typeBinExpr orOp bool
+  (?!) = typeUnExpr pyNotOp bool
+  (?&&) = typeBinExpr (andPrec pyAnd) bool
+  (?||) = typeBinExpr (orPrec pyOr) bool
 
 instance Comparison PythonCode Value where
-  (?<) = typeBinExpr lessOp bool
-  (?<=) = typeBinExpr lessEqualOp bool
-  (?>) = typeBinExpr greaterOp bool
-  (?>=) = typeBinExpr greaterEqualOp bool
-  (?==) = typeBinExpr equalOp bool
-  (?!=) = typeBinExpr notEqualOp bool
+  (?<) = typeBinExpr G.lessOp bool
+  (?<=) = typeBinExpr G.lessEqualOp bool
+  (?>) = typeBinExpr G.greaterOp bool
+  (?>=) = typeBinExpr G.greaterEqualOp bool
+  (?==) = typeBinExpr G.equalOp bool
+  (?!=) = typeBinExpr G.notEqualOp bool
 
 instance ValueExpression PythonCode Variable Value BinderD TypeData where
   inlineIf = pyInlineIf
@@ -863,52 +822,52 @@ pyNamedArgSep = equals
 pySpace :: OptionalSpace
 pySpace = OSpace {oSpace = empty}
 
-pyNotOp :: (Monad r) => VSOp r
+pyNotOp :: VSOp
 pyNotOp = unOpPrec "not"
 
-pySqrtOp :: (Monad r) => VSOp r
+pySqrtOp :: VSOp
 pySqrtOp = mathFunc R.sqrt
 
-pyAbsOp :: (Monad r) => VSOp r
+pyAbsOp :: VSOp
 pyAbsOp = mathFunc R.fabs
 
-pyLogOp :: (Monad r) => VSOp r
+pyLogOp :: VSOp
 pyLogOp = mathFunc R.log10
 
-pyLnOp :: (Monad r) => VSOp r
+pyLnOp :: VSOp
 pyLnOp = mathFunc R.log
 
-pyExpOp :: (Monad r) => VSOp r
+pyExpOp :: VSOp
 pyExpOp = mathFunc R.exp
 
-pySinOp :: (Monad r) => VSOp r
+pySinOp :: VSOp
 pySinOp = mathFunc R.sin
 
-pyCosOp :: (Monad r) => VSOp r
+pyCosOp :: VSOp
 pyCosOp = mathFunc R.cos
 
-pyTanOp :: (Monad r) => VSOp r
+pyTanOp :: VSOp
 pyTanOp = mathFunc R.tan
 
-pyAsinOp :: (Monad r) => VSOp r
+pyAsinOp :: VSOp
 pyAsinOp = mathFunc R.asin
 
-pyAcosOp :: (Monad r) => VSOp r
+pyAcosOp :: VSOp
 pyAcosOp = mathFunc R.acos
 
-pyAtanOp :: (Monad r) => VSOp r
+pyAtanOp :: VSOp
 pyAtanOp = mathFunc R.atan
 
-pyFloorOp :: (Monad r) => VSOp r
+pyFloorOp :: VSOp
 pyFloorOp = mathFunc R.floor
 
-pyCeilOp :: (Monad r) => VSOp r
+pyCeilOp :: VSOp
 pyCeilOp = mathFunc R.ceil
 
 addmathImport :: VS a -> VS a
 addmathImport = (>>) $ modify (addLangImportVS pyMath)
 
-mathFunc :: (Monad r) => String -> VSOp r
+mathFunc :: String -> VSOp
 mathFunc = addmathImport . unOpPrec . access pyMath
 
 splitFunc

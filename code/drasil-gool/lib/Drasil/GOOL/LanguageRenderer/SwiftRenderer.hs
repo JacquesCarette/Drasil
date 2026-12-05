@@ -32,17 +32,16 @@ import Drasil.GOOL.InterfaceGOOL (OOProg, Class, StateVar, ProgramSym(..),
   OOMethodSym(..), Initializers, convTypeOO)
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  UnaryOpSym(..), BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
-  InternalVarElim(variableBind), RenderValue(..), ValueElim(valuePrec, valueInt),
-  InternalListFunc(..), RenderFunction(..), FunctionElim(functionType),
-  InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
-  RenderStatement(..), StatementElim(..), RenderVisibility(..), VisibilityElim,
-  MethodTypeSym(..), RenderParam(..), ParamElim(parameterName, parameterType),
-  RenderMethod(..), MethodElim, BlockCommentSym(..), ScopeElim(..),
-  InternalBinderElim(..))
-import qualified Drasil.Shared.RendererClassesCommon as RC (body, block, uOp,
-  bOp, variable, binderElim, value, function, preStatement, visibility,
-  parameter, method)
+  RenderVariable(..), InternalVarElim(variableBind), RenderValue(..),
+  ValueElim(valuePrec, valueInt), InternalListFunc(..), RenderFunction(..),
+  FunctionElim(functionType), InternalAssignStmt(..), InternalIOStmt(..),
+  InternalControlStmt(..), RenderStatement(..), StatementElim(..),
+  RenderVisibility(..), VisibilityElim, MethodTypeSym(..), RenderParam(..),
+  ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
+  BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
+import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
+  variable, binderElim, value, function, preStatement, visibility, parameter,
+  method)
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
   PermElim(binding), InternalGetSet(..), OOMethodTypeSym(..),
   OORenderMethod(..), StateVarElim, RenderClass(..), ClassElim, RenderMod(..),
@@ -90,8 +89,8 @@ import qualified Drasil.GOOL.LanguageRenderer.CommonGOOL as CG (classMethodCall,
   listAppend, innerType)
 import Drasil.Shared.AST (VisibilityTag(..), qualName, FileType(..), fileD,
   FuncData(..), fd, ModData(..), md, updateMod, MethodData(..), mthd, updateMthd,
-  OpData(..), ParamData(..), pd, ProgData(..), progD, TypeData(..), ValData(..),
-  vd, AttachmentTag(..), VarData(..), vard, ScopeData, BinderD(..), bindFormD,
+  ParamData(..), pd, ProgData(..), progD, TypeData(..), ValData(..), vd,
+  AttachmentTag(..), VarData(..), vard, ScopeData, BinderD(..), bindFormD,
   FileData)
 import Drasil.Shared.Helpers (hicat, emptyIfNull, toCode, toState, onCodeValue,
   onStateValue, on2CodeValues, on2StateValues, onCodeList, onStateList, emptyIfEmpty)
@@ -227,45 +226,6 @@ instance RenderType SwiftCode TypeData where
     let mt = tuple $ getTypeString <$> typs
     typeFromData Void mt (text mt)
 
-instance UnaryOpSym SwiftCode where
-  notOp = C.notOp
-  negateOp = G.negateOp
-  sqrtOp = swiftUnaryMath R.sqrt
-  absOp = swiftUnaryMath R.abs
-  logOp = swiftUnaryMath R.log10
-  lnOp = swiftUnaryMath R.log
-  expOp = swiftUnaryMath R.exp
-  sinOp = swiftUnaryMath R.sin
-  cosOp = swiftUnaryMath R.cos
-  tanOp = swiftUnaryMath R.tan
-  asinOp = swiftUnaryMath R.asin
-  acosOp = swiftUnaryMath R.acos
-  atanOp = swiftUnaryMath R.atan
-  floorOp = swiftUnaryMath R.floor
-  ceilOp = swiftUnaryMath R.ceil
-
-instance BinaryOpSym SwiftCode where
-  equalOp = G.equalOp
-  notEqualOp = G.notEqualOp
-  greaterOp = G.greaterOp
-  greaterEqualOp = G.greaterEqualOp
-  lessOp = G.lessOp
-  lessEqualOp = G.lessEqualOp
-  plusOp = G.plusOp
-  minusOp = G.minusOp
-  multOp = G.multOp
-  divideOp = G.divideOp
-  powerOp = addMathImport $ powerPrec R.pow
-  moduloOp = G.moduloOp
-  andOp = C.andOp
-  orOp = C.orOp
-
-instance OpElim SwiftCode where
-  uOp = opDoc . unSC
-  bOp = opDoc . unSC
-  uOpPrec = opPrec . unSC
-  bOpPrec = opPrec . unSC
-
 instance ScopeSym SwiftCode ScopeData where
   global = CP.global
   mainFn = global
@@ -332,50 +292,51 @@ instance CommandLineArgs SwiftCode Value where
   argExists i = listSize argsList ?> litInt (fromIntegral i)
 
 instance NumericExpression SwiftCode Value where
-  (#~) = unExpr' negateOp
-  (#/^) = unExpr sqrtOp
-  (#|) = unExpr absOp
-  (#+) = swiftNumBinExpr (binExpr plusOp)
-  (#-) = swiftNumBinExpr (binExpr minusOp)
-  (#*) = swiftNumBinExpr (binExpr multOp)
-  (#/) = swiftNumBinExpr (binExpr divideOp)
-  (#%) = binExpr moduloOp
+  (#~) = unExpr' G.negateOp
+  (#/^) = unExpr $ swiftUnaryMath R.sqrt
+  (#|) = unExpr $ swiftUnaryMath R.abs
+  (#+) = swiftNumBinExpr (binExpr G.plusOp)
+  (#-) = swiftNumBinExpr (binExpr G.minusOp)
+  (#*) = swiftNumBinExpr (binExpr G.multOp)
+  (#/) = swiftNumBinExpr (binExpr G.divideOp)
+  (#%) = binExpr G.moduloOp
   (#^) v1' v2' = do
     v1 <- v1'
     v2 <- v2'
-    let swiftPower Integer Integer b e = cast int $ binExpr' powerOp
+    let powerOp = addMathImport $ powerPrec R.pow
+        swiftPower Integer Integer b e = cast int $ binExpr' powerOp
           (cast double b) (cast double e)
         swiftPower _ _ b e = binExpr' powerOp b e
     swiftPower (getCodeType $ valueType v1) (getCodeType $ valueType v2) (pure v1)
       (pure v2)
 
-  log = unExpr logOp
-  ln = unExpr lnOp
-  exp = unExpr expOp
-  sin = unExpr sinOp
-  cos = unExpr cosOp
-  tan = unExpr tanOp
+  log = unExpr $ swiftUnaryMath R.log10
+  ln = unExpr $ swiftUnaryMath R.log
+  exp = unExpr $ swiftUnaryMath R.exp
+  sin = unExpr $ swiftUnaryMath R.sin
+  cos = unExpr $ swiftUnaryMath R.cos
+  tan = unExpr $ swiftUnaryMath R.tan
   csc = G.csc
   sec = G.sec
   cot = G.cot
-  arcsin = unExpr asinOp
-  arccos = unExpr acosOp
-  arctan = unExpr atanOp
-  floor = unExpr floorOp
-  ceil = unExpr ceilOp
+  arcsin = unExpr $ swiftUnaryMath R.asin
+  arccos = unExpr $ swiftUnaryMath R.acos
+  arctan = unExpr $ swiftUnaryMath R.atan
+  floor = unExpr $ swiftUnaryMath R.floor
+  ceil = unExpr $ swiftUnaryMath R.ceil
 
 instance BooleanExpression SwiftCode Value where
-  (?!) = typeUnExpr notOp bool
-  (?&&) = typeBinExpr andOp bool
-  (?||) = typeBinExpr orOp bool
+  (?!) = typeUnExpr C.notOp bool
+  (?&&) = typeBinExpr C.andOp bool
+  (?||) = typeBinExpr C.orOp bool
 
 instance Comparison SwiftCode Value where
-  (?<) = swiftNumBinExpr (typeBinExpr lessOp bool)
-  (?<=) = swiftNumBinExpr (typeBinExpr lessEqualOp bool)
-  (?>) = swiftNumBinExpr (typeBinExpr greaterOp bool)
-  (?>=) = swiftNumBinExpr (typeBinExpr greaterEqualOp bool)
-  (?==) = swiftNumBinExpr (typeBinExpr equalOp bool)
-  (?!=) = swiftNumBinExpr (typeBinExpr notEqualOp bool)
+  (?<) = swiftNumBinExpr (typeBinExpr G.lessOp bool)
+  (?<=) = swiftNumBinExpr (typeBinExpr G.lessEqualOp bool)
+  (?>) = swiftNumBinExpr (typeBinExpr G.greaterOp bool)
+  (?>=) = swiftNumBinExpr (typeBinExpr G.greaterEqualOp bool)
+  (?==) = swiftNumBinExpr (typeBinExpr G.equalOp bool)
+  (?!=) = swiftNumBinExpr (typeBinExpr G.notEqualOp bool)
 
 instance ValueExpression SwiftCode Variable Value BinderD TypeData where
   inlineIf = C.inlineIf
@@ -979,7 +940,7 @@ swiftContains = "contains"
 swiftSet = "Set"
 swiftUnion = "union"
 
-swiftUnaryMath :: (Monad r) => String -> VSOp r
+swiftUnaryMath :: String -> VSOp
 swiftUnaryMath = addMathImport . unOpPrec
 
 swiftNumBinExpr

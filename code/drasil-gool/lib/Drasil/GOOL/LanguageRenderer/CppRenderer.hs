@@ -30,16 +30,15 @@ import Drasil.GOOL.InterfaceGOOL (CSStateVar, OOProg, Class, ProgramSym(..),
 import Drasil.GOOL.Renderers (renderType, renderParam, renderConstDecDef,)
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  UnaryOpSym(..), BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
-  InternalVarElim(variableBind), InternalBinderElim(..), RenderValue(..),
-  ValueElim(valuePrec, valueInt), InternalListFunc(..), RenderFunction(..),
-  FunctionElim(functionType), InternalAssignStmt(..), InternalIOStmt(..),
-  InternalControlStmt(..), RenderStatement(..), StatementElim(..),
-  StatementTerm(..), RenderVisibility(..), VisibilityElim, MethodTypeSym(..),
-  RenderParam(..), ParamElim(parameterName, parameterType), RenderMethod(..),
-  MethodElim, BlockCommentSym(..), ScopeElim(..))
-import qualified Drasil.Shared.RendererClassesCommon as RC (body, block, uOp,
-  bOp, variable, value, function, visibility, parameter, method,
+  RenderVariable(..), InternalVarElim(variableBind), InternalBinderElim(..),
+  RenderValue(..), ValueElim(valuePrec, valueInt), InternalListFunc(..),
+  RenderFunction(..), FunctionElim(functionType), InternalAssignStmt(..),
+  InternalIOStmt(..), InternalControlStmt(..), RenderStatement(..),
+  StatementElim(..), StatementTerm(..), RenderVisibility(..), VisibilityElim,
+  MethodTypeSym(..), RenderParam(..), ParamElim(parameterName, parameterType),
+  RenderMethod(..), MethodElim, BlockCommentSym(..), ScopeElim(..))
+import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
+  variable, value, function, visibility, parameter, method,
   InternalBinderElim(binderElim), RenderValue(call))
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
   PermElim(binding), InternalGetSet(..), OOMethodTypeSym(..),
@@ -60,8 +59,8 @@ import qualified Drasil.Shared.LanguageRenderer as R (this', this, sqrt, fabs,
   commentedItem, addAssign, increment, decrement, switch, assign, subAssign,
   return', comment)
 import Drasil.Shared.LanguageRenderer.Constructors (mkStateVal, mkVal,
-  mkStateVar, mkVar, typeFromData, VSOp, mkOp, unOpPrec, powerPrec, unExpr,
-  unExpr', typeUnExpr, binExpr, binExpr', typeBinExpr)
+  mkStateVar, mkVar, typeFromData, VSOp, unOpPrec, powerPrec, unExpr, unExpr',
+  typeUnExpr, binExpr, binExpr', typeBinExpr)
 import qualified Drasil.Shared.LanguageRenderer.LanguagePolymorphic as G (
   multiBody, block, multiBlock, obj, negateOp, csc, sec, cot, equalOp,
   notEqualOp, greaterOp, greaterEqualOp, lessOp, lessEqualOp, plusOp, minusOp,
@@ -88,10 +87,9 @@ import qualified Drasil.Shared.LanguageRenderer.Macros as M (runStrategy,
   listSlice, stringListVals, stringListLists, forRange, notifyObservers)
 import Drasil.Shared.AST (Terminator(..), VisibilityTag(..), AttachmentTag(..),
   onAttachment, AttachmentData(..), ad, FileType(..), FileData(..), fileD,
-  FuncData(..), fd, ModData(..), md, updateMod, OpData(..), ParamData(..), pd,
-  ProgData(..), progD, emptyProg, StateVarData(..), svd, TypeData(..),
-  ValData(..), vd, VarData(..), vard, BinderD(..), bindFormD, ScopeData,
-  Statement)
+  FuncData(..), fd, ModData(..), md, updateMod, ParamData(..), pd, ProgData(..),
+  progD, emptyProg, StateVarData(..), svd, TypeData(..), ValData(..), vd,
+  VarData(..), vard, BinderD(..), bindFormD, ScopeData, Statement)
 import Drasil.Shared.Classes (Pair(..))
 import Drasil.Shared.Helpers (angles, doubleQuotedText, hicat, vibcat,
   emptyIfEmpty, toCode, toState, onCodeValue, onStateValue, on2CodeValues,
@@ -907,45 +905,6 @@ instance OOTypeSym CppSrcCode TypeData where
 instance RenderType CppSrcCode TypeData where
   multiType _ = error $ C.multiTypeError cppName
 
-instance UnaryOpSym CppSrcCode where
-  notOp = C.notOp
-  negateOp = G.negateOp
-  sqrtOp = cppSqrtOp
-  absOp = cppAbsOp
-  logOp = cppLogOp
-  lnOp = cppLnOp
-  expOp = cppExpOp
-  sinOp = cppSinOp
-  cosOp = cppCosOp
-  tanOp = cppTanOp
-  asinOp = cppAsinOp
-  acosOp = cppAcosOp
-  atanOp = cppAtanOp
-  floorOp = cppFloorOp
-  ceilOp = cppCeilOp
-
-instance BinaryOpSym CppSrcCode where
-  equalOp = G.equalOp
-  notEqualOp = G.notEqualOp
-  greaterOp = G.greaterOp
-  greaterEqualOp = G.greaterEqualOp
-  lessOp = G.lessOp
-  lessEqualOp = G.lessEqualOp
-  plusOp = G.plusOp
-  minusOp = G.minusOp
-  multOp = G.multOp
-  divideOp = G.divideOp
-  powerOp = addMathHImport cppPowerOp
-  moduloOp = G.moduloOp
-  andOp = C.andOp
-  orOp = C.orOp
-
-instance OpElim CppSrcCode where
-  uOp = opDoc . unCPPSC
-  bOp = opDoc . unCPPSC
-  uOpPrec = opPrec . unCPPSC
-  bOpPrec = opPrec . unCPPSC
-
 instance ScopeSym CppSrcCode ScopeData where
   global = CP.global
   mainFn = local
@@ -1038,43 +997,43 @@ instance CommandLineArgs CppSrcCode Value where
   argExists i = listSize argsList ?> litInt (fromIntegral $ i+1)
 
 instance NumericExpression CppSrcCode Value where
-  (#~) = unExpr' negateOp
-  (#/^) = unExpr sqrtOp
-  (#|) = unExpr absOp
-  (#+) = binExpr plusOp
-  (#-) = binExpr minusOp
-  (#*) = binExpr multOp
-  (#/) = binExpr divideOp
-  (#%) = binExpr moduloOp
-  (#^) = binExpr' powerOp
+  (#~) = unExpr' G.negateOp
+  (#/^) = unExpr cppSqrtOp
+  (#|) = unExpr cppAbsOp
+  (#+) = binExpr G.plusOp
+  (#-) = binExpr G.minusOp
+  (#*) = binExpr G.multOp
+  (#/) = binExpr G.divideOp
+  (#%) = binExpr G.moduloOp
+  (#^) = binExpr' $ addMathHImport cppPowerOp
 
-  log = unExpr logOp
-  ln = unExpr lnOp
-  exp = unExpr expOp
-  sin = unExpr sinOp
-  cos = unExpr cosOp
-  tan = unExpr tanOp
+  log = unExpr cppLogOp
+  ln = unExpr cppLnOp
+  exp = unExpr cppExpOp
+  sin = unExpr cppSinOp
+  cos = unExpr cppCosOp
+  tan = unExpr cppTanOp
   csc = G.csc
   sec = G.sec
   cot = G.cot
-  arcsin = unExpr asinOp
-  arccos = unExpr acosOp
-  arctan = unExpr atanOp
-  floor = unExpr floorOp
-  ceil = unExpr ceilOp
+  arcsin = unExpr cppAsinOp
+  arccos = unExpr cppAcosOp
+  arctan = unExpr cppAtanOp
+  floor = unExpr cppFloorOp
+  ceil = unExpr cppCeilOp
 
 instance BooleanExpression CppSrcCode Value where
-  (?!) = typeUnExpr notOp bool
-  (?&&) = typeBinExpr andOp bool
-  (?||) = typeBinExpr orOp bool
+  (?!) = typeUnExpr C.notOp bool
+  (?&&) = typeBinExpr C.andOp bool
+  (?||) = typeBinExpr C.orOp bool
 
 instance Comparison CppSrcCode Value where
-  (?<) = typeBinExpr lessOp bool
-  (?<=) = typeBinExpr lessEqualOp bool
-  (?>) = typeBinExpr greaterOp bool
-  (?>=) = typeBinExpr greaterEqualOp bool
-  (?==) = typeBinExpr equalOp bool
-  (?!=) = typeBinExpr notEqualOp bool
+  (?<) = typeBinExpr G.lessOp bool
+  (?<=) = typeBinExpr G.lessEqualOp bool
+  (?>) = typeBinExpr G.greaterOp bool
+  (?>=) = typeBinExpr G.greaterEqualOp bool
+  (?==) = typeBinExpr G.equalOp bool
+  (?!=) = typeBinExpr G.notEqualOp bool
 
 instance ValueExpression CppSrcCode Variable Value BinderD TypeData where
   inlineIf = C.inlineIf
@@ -1686,45 +1645,6 @@ instance OOTypeSym CppHdrCode TypeData where
 
 instance RenderType CppHdrCode TypeData where
   multiType _ = error $ C.multiTypeError cppName
-
-instance UnaryOpSym CppHdrCode where
-  notOp = mkOp 0 empty
-  negateOp = mkOp 0 empty
-  sqrtOp = mkOp 0 empty
-  absOp = mkOp 0 empty
-  logOp = mkOp 0 empty
-  lnOp = mkOp 0 empty
-  expOp = mkOp 0 empty
-  sinOp = mkOp 0 empty
-  cosOp = mkOp 0 empty
-  tanOp = mkOp 0 empty
-  asinOp = mkOp 0 empty
-  acosOp = mkOp 0 empty
-  atanOp = mkOp 0 empty
-  floorOp = mkOp 0 empty
-  ceilOp = mkOp 0 empty
-
-instance BinaryOpSym CppHdrCode where
-  equalOp = mkOp 0 empty
-  notEqualOp = mkOp 0 empty
-  greaterOp = mkOp 0 empty
-  greaterEqualOp = mkOp 0 empty
-  lessOp = mkOp 0 empty
-  lessEqualOp = mkOp 0 empty
-  plusOp = mkOp 0 empty
-  minusOp = mkOp 0 empty
-  multOp = mkOp 0 empty
-  divideOp = mkOp 0 empty
-  powerOp = mkOp 0 empty
-  moduloOp = mkOp 0 empty
-  andOp = mkOp 0 empty
-  orOp = mkOp 0 empty
-
-instance OpElim CppHdrCode where
-  uOp = opDoc . unCPPHC
-  bOp = opDoc . unCPPHC
-  uOpPrec = opPrec . unCPPHC
-  bOpPrec = opPrec . unCPPHC
 
 instance ScopeSym CppHdrCode ScopeData where
   global = CP.global
@@ -2393,49 +2313,49 @@ argcDesc = "Number of command-line arguments"
 argvDesc = "List of command-line arguments"
 mainReturnDesc = "exit code"
 
-cppSqrtOp :: (Monad r) => VSOp r
+cppSqrtOp :: VSOp
 cppSqrtOp = cppUnaryMath R.sqrt
 
-cppAbsOp :: (Monad r) => VSOp r
+cppAbsOp :: VSOp
 cppAbsOp = cppUnaryMath R.fabs
 
-cppLogOp :: (Monad r) => VSOp r
+cppLogOp :: VSOp
 cppLogOp = cppUnaryMath R.log10
 
-cppLnOp :: (Monad r) => VSOp r
+cppLnOp :: VSOp
 cppLnOp = cppUnaryMath R.log
 
-cppExpOp :: (Monad r) => VSOp r
+cppExpOp :: VSOp
 cppExpOp = cppUnaryMath R.exp
 
-cppSinOp :: (Monad r) => VSOp r
+cppSinOp :: VSOp
 cppSinOp = cppUnaryMath R.sin
 
-cppCosOp :: (Monad r) => VSOp r
+cppCosOp :: VSOp
 cppCosOp = cppUnaryMath R.cos
 
-cppTanOp :: (Monad r) => VSOp r
+cppTanOp :: VSOp
 cppTanOp = cppUnaryMath R.tan
 
-cppAsinOp :: (Monad r) => VSOp r
+cppAsinOp :: VSOp
 cppAsinOp = cppUnaryMath R.asin
 
-cppAcosOp :: (Monad r) => VSOp r
+cppAcosOp :: VSOp
 cppAcosOp = cppUnaryMath R.acos
 
-cppAtanOp :: (Monad r) => VSOp r
+cppAtanOp :: VSOp
 cppAtanOp = cppUnaryMath R.atan
 
-cppFloorOp :: (Monad r) => VSOp r
+cppFloorOp :: VSOp
 cppFloorOp = cppUnaryMath R.floor
 
-cppCeilOp :: (Monad r) => VSOp r
+cppCeilOp :: VSOp
 cppCeilOp = cppUnaryMath R.ceil
 
-cppUnaryMath :: (Monad r) => String -> VSOp r
+cppUnaryMath :: String -> VSOp
 cppUnaryMath = addMathHImport . unOpPrec
 
-cppPowerOp :: (Monad r) => VSOp r
+cppPowerOp :: VSOp
 cppPowerOp = powerPrec R.pow
 
 getLineFunc

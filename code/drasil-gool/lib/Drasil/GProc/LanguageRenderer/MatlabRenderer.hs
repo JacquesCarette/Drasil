@@ -24,16 +24,15 @@ import Drasil.GProc.InterfaceProc (ProcProg, ProgramSym(..),
 
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  UnaryOpSym(..), BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
-  InternalVarElim(variableBind), RenderValue(..), ValueElim(..),
-  InternalListFunc(..), RenderFunction(..), FunctionElim(functionType),
-  InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
-  RenderStatement(..), StatementElim(..), StatementTerm(..),
-  RenderVisibility(..), VisibilityElim, MethodTypeSym(..), RenderParam(..),
-  ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
-  BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
-import qualified Drasil.Shared.RendererClassesCommon as RC (body, block, uOp,
-  bOp, variable, value, valueInt, function, visibility, parameter, method)
+  RenderVariable(..), InternalVarElim(variableBind), RenderValue(..),
+  ValueElim(..), InternalListFunc(..), RenderFunction(..),
+  FunctionElim(functionType), InternalAssignStmt(..), InternalIOStmt(..),
+  InternalControlStmt(..), RenderStatement(..), StatementElim(..),
+  StatementTerm(..), RenderVisibility(..), VisibilityElim, MethodTypeSym(..),
+  RenderParam(..), ParamElim(parameterName, parameterType), RenderMethod(..),
+  MethodElim, BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
+import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
+  variable, value, valueInt, function, visibility, parameter, method)
 import Drasil.GProc.RendererClassesProc (ProcRenderSym, RenderFile(..),
   RenderMod(..), ModuleElim, ProcRenderMethod(..))
 import qualified Drasil.GProc.LanguageRenderer.AbstractProc as A (fileDoc,
@@ -58,11 +57,11 @@ import qualified Drasil.Shared.LanguageRenderer.Common as CS (varDecDef,
 import qualified Drasil.Shared.LanguageRenderer.Macros as M (ifExists,
   increment1, decrement1, listSlice, stringListVals, stringListLists)
 import Drasil.Shared.AST (Terminator(..), FileType(Combined), fileD, md,
-  updateMod, MethodData, mthd, mthdName, updateMthd, ParamData, paramVar, paramDoc, pd,
-  ProgData, TypeData, cType, vd, val, valPrec, valInt, valType, opDoc, opPrec,
+  updateMod, MethodData, mthd, mthdName, updateMthd, ParamData, paramVar,
+  paramDoc, pd, ProgData, TypeData, cType, vd, val, valPrec, valInt, valType,
   varName, varType, varBind, varDoc, vard, progD, mthdDoc, modDoc,
-  FuncData(fType, funcDoc), fd, ScopeData, sd, ScopeTag(..),
-  BinderD(..), bindFormD, Statement, FileData, ModData)
+  FuncData(fType, funcDoc), fd, ScopeData, sd, ScopeTag(..), BinderD(..),
+  bindFormD, Statement, FileData, ModData)
 import Drasil.Shared.CodeType (CodeType(..))
 import Drasil.Shared.LanguageRenderer.Constructors (typeFromData, unOpPrec,
   powerPrec, multPrec, unExpr, unExpr', binExpr, binExpr', mkStateVal, mkVal,
@@ -174,45 +173,6 @@ instance RenderType MatlabCode TypeData where
     let mt = intercalate ", " $ fmap getTypeString typs
     typeFromData Void mt (text mt)
 
-instance UnaryOpSym MatlabCode where
-  notOp = unOpPrec "~"
-  negateOp = G.negateOp
-  sqrtOp = unOpPrec R.sqrt
-  absOp = unOpPrec R.abs
-  logOp = unOpPrec R.log10
-  lnOp = unOpPrec R.log
-  expOp = unOpPrec R.exp
-  sinOp = unOpPrec R.sin
-  cosOp = unOpPrec R.cos
-  tanOp = unOpPrec R.tan
-  asinOp = unOpPrec R.asin
-  acosOp = unOpPrec R.acos
-  atanOp = unOpPrec R.atan
-  floorOp = unOpPrec R.floor
-  ceilOp = unOpPrec R.ceil
-
-instance BinaryOpSym MatlabCode where
-  equalOp = G.equalOp
-  notEqualOp = compEqualPrec "~="
-  greaterOp = G.greaterOp
-  greaterEqualOp = G.greaterEqualOp
-  lessOp = G.lessOp
-  lessEqualOp = G.lessEqualOp
-  plusOp = G.plusOp
-  minusOp = G.minusOp
-  multOp = G.multOp
-  divideOp = G.divideOp
-  powerOp = powerPrec "^"
-  moduloOp = multPrec "mod"
-  andOp = C.andOp
-  orOp = C.orOp
-
-instance OpElim MatlabCode where
-  uOp = opDoc . unMLC
-  bOp = opDoc . unMLC
-  uOpPrec = opPrec . unMLC
-  bOpPrec = opPrec . unMLC
-
 instance ScopeSym MatlabCode ScopeData where
   global = toCode $ sd Global
   mainFn = global
@@ -270,40 +230,40 @@ instance CommandLineArgs MatlabCode Value where
   argExists = CP.argExists
 
 instance NumericExpression MatlabCode Value where
-  (#~) = unExpr' negateOp
-  (#/^) = unExpr sqrtOp
-  (#|) = unExpr absOp
-  (#+) = binExpr plusOp
-  (#-) = binExpr minusOp
-  (#*) = binExpr multOp
-  (#/) = binExpr divideOp
-  (#%) = binExpr' moduloOp
-  (#^) = binExpr powerOp
-  log = unExpr logOp
-  ln = unExpr lnOp
-  exp = unExpr expOp
-  sin = unExpr sinOp
-  cos = unExpr cosOp
-  tan = unExpr tanOp
+  (#~) = unExpr' G.negateOp
+  (#/^) = unExpr $ unOpPrec R.sqrt
+  (#|) = unExpr $ unOpPrec R.abs
+  (#+) = binExpr G.plusOp
+  (#-) = binExpr G.minusOp
+  (#*) = binExpr G.multOp
+  (#/) = binExpr G.divideOp
+  (#%) = binExpr' $ multPrec "mod"
+  (#^) = binExpr $ powerPrec "^"
+  log = unExpr $ unOpPrec R.log10
+  ln = unExpr $ unOpPrec R.log
+  exp = unExpr $ unOpPrec R.exp
+  sin = unExpr $ unOpPrec R.sin
+  cos = unExpr $ unOpPrec R.cos
+  tan = unExpr $ unOpPrec R.tan
   csc = G.csc
   sec = G.sec
   cot = G.cot
-  arcsin = unExpr asinOp
-  arccos = unExpr acosOp
-  arctan = unExpr atanOp
-  floor = unExpr floorOp
-  ceil = unExpr ceilOp
+  arcsin = unExpr $ unOpPrec R.asin
+  arccos = unExpr $ unOpPrec R.acos
+  arctan = unExpr $ unOpPrec R.atan
+  floor = unExpr $ unOpPrec R.floor
+  ceil = unExpr $ unOpPrec R.ceil
 
 instance BooleanExpression MatlabCode Value where
-  (?!) = typeUnExpr notOp bool
-  (?&&) = typeBinExpr andOp bool
-  (?||) = typeBinExpr orOp bool
+  (?!) = typeUnExpr (unOpPrec "~") bool
+  (?&&) = typeBinExpr C.andOp bool
+  (?||) = typeBinExpr C.orOp bool
 
 instance Comparison MatlabCode Value where
-  (?<) = typeBinExpr lessOp bool
-  (?<=) = typeBinExpr lessEqualOp bool
-  (?>) = typeBinExpr greaterOp bool
-  (?>=) = typeBinExpr greaterEqualOp bool
+  (?<) = typeBinExpr G.lessOp bool
+  (?<=) = typeBinExpr G.lessEqualOp bool
+  (?>) = typeBinExpr G.greaterOp bool
+  (?>=) = typeBinExpr G.greaterEqualOp bool
   (?==) = mlEqOp False
   (?!=) = mlEqOp True
 
@@ -375,8 +335,8 @@ instance NativeVectorType MatlabCode TypeData where
 
 instance NativeVector MatlabCode Value TypeData where
   litVec = litList
-  vecScale = binExpr multOp           -- s * v
-  vecAdd   = binExpr plusOp           -- a + b
+  vecScale = binExpr G.multOp           -- s * v
+  vecAdd   = binExpr G.plusOp           -- a + b
   vecIndex = mlVecIndex               -- a(1) / a(i + 1)
   vecDot a b = funcApp "dot" double [a, b]   -- dot(a, b)
   vecMag a = funcApp "norm" double [a]       -- norm(a)
@@ -829,8 +789,8 @@ mlEqOp neg v1' v2' = do
       strDoc = if neg then text "~" <> d else d
   case tp of
     String -> mkVal t strDoc
-    _      -> if neg then typeBinExpr notEqualOp bool (pure v1) (pure v2)
-                     else typeBinExpr equalOp bool (pure v1) (pure v2)
+    _      -> if neg then typeBinExpr (compEqualPrec "~=") bool (pure v1) (pure v2)
+                     else typeBinExpr G.equalOp bool (pure v1) (pure v2)
 
 mlListDec
   :: VS (MatlabCode Variable)

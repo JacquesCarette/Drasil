@@ -2,8 +2,7 @@
 {-# LANGUAGE FunctionalDependencies #-}
 module Drasil.Shared.RendererClassesCommon (
   CommonRenderSym, ImportSym(..), RenderBody(..), BodyElim(..), RenderBlock(..),
-  BlockElim(..), RenderType(..), VSUnOp, UnaryOpSym(..), VSBinOp,
-  BinaryOpSym(..), OpElim(..), RenderVariable(..), InternalVarElim(..),
+  BlockElim(..), RenderType(..), RenderVariable(..), InternalVarElim(..),
   InternalBinderElim(..), RenderValue(..), ValueElim(..), InternalListFunc(..),
   RenderFunction(..), FunctionElim(..), InternalAssignStmt(..),
   InternalIOStmt(..), InternalControlStmt(..), RenderStatement(..),
@@ -20,8 +19,7 @@ import Drasil.Shared.InterfaceCommon (Label, Library, MixedCall, TypeSym(..),
   AssignStatement(..), ScopeSym, DeclStatement(..), StringStatement(..),
   FuncAppStatement(..), CommentStatement(..), ControlStatement(..),
   ParameterSym(..), BinderElim(..), BodySym, BlockSym)
-import Drasil.Shared.AST (AttachmentTag, Terminator, VisibilityTag, OpData,
-  FuncData)
+import Drasil.Shared.AST (AttachmentTag, Terminator, VisibilityTag, FuncData)
 import Drasil.Shared.State (MS, VS)
 
 import Control.Monad.State (State)
@@ -38,16 +36,15 @@ class (BodySym r bod block, BlockSym r block stmt,
   ListStatement r stmt val, InternalList r block var val, VariableElim r var typ,
   BinderElim r binder typ, RenderBlock r block, BlockElim r block, RenderBody r bod,
   BodyElim r bod, InternalListFunc r val typ, RenderFunction r typ,
-  FunctionElim r typ, OpElim r, RenderParam r param var, ParamElim r param typ,
+  FunctionElim r typ, RenderParam r param var, ParamElim r param typ,
   RenderVisibility r vis, VisibilityElim r vis,
   InternalAssignStmt r stmt var val, InternalIOStmt r stmt val,
   InternalControlStmt r stmt val, RenderStatement r stmt, StatementElim r stmt,
   RenderType r typ, RenderValue r var val typ, ValueElim r val,
   RenderVariable r var typ, InternalVarElim r var, InternalBinderElim r binder,
-  ImportSym r stmt, UnaryOpSym r, BinaryOpSym r, BlockCommentSym r stmt,
-  ValueExpression r var val binder typ, TypeSym r typ, MethodTypeSym r typ,
-  RenderMethod r mthd stmt, MethodElim r mthd, ParameterSym r param var,
-  ScopeElim r scope
+  ImportSym r stmt, BlockCommentSym r stmt, ValueExpression r var val binder typ,
+  TypeSym r typ, MethodTypeSym r typ, RenderMethod r mthd stmt,
+  MethodElim r mthd, ParameterSym r param var, ScopeElim r scope
   ) => CommonRenderSym r mthd vis param bod block stmt var scope val binder typ
 
 -- Common Typeclasses --
@@ -72,49 +69,6 @@ class BlockElim r block | r -> block where
 
 class RenderType r typ | r -> typ where
   multiType :: [VS (r typ)] -> VS (r typ)
-
-type VSUnOp a = VS (a OpData)
-
-class UnaryOpSym r where
-  notOp    :: VSUnOp r
-  negateOp :: VSUnOp r
-  sqrtOp   :: VSUnOp r
-  absOp    :: VSUnOp r
-  logOp    :: VSUnOp r
-  lnOp     :: VSUnOp r
-  expOp    :: VSUnOp r
-  sinOp    :: VSUnOp r
-  cosOp    :: VSUnOp r
-  tanOp    :: VSUnOp r
-  asinOp   :: VSUnOp r
-  acosOp   :: VSUnOp r
-  atanOp   :: VSUnOp r
-  floorOp  :: VSUnOp r
-  ceilOp   :: VSUnOp r
-
-type VSBinOp a = VS (a OpData)
-
-class BinaryOpSym r where
-  equalOp        :: VSBinOp r
-  notEqualOp     :: VSBinOp r
-  greaterOp      :: VSBinOp r
-  greaterEqualOp :: VSBinOp r
-  lessOp         :: VSBinOp r
-  lessEqualOp    :: VSBinOp r
-  plusOp         :: VSBinOp r
-  minusOp        :: VSBinOp r
-  multOp         :: VSBinOp r
-  divideOp       :: VSBinOp r
-  powerOp        :: VSBinOp r
-  moduloOp       :: VSBinOp r
-  andOp          :: VSBinOp r
-  orOp           :: VSBinOp r
-
-class OpElim r where
-  uOp :: r OpData -> Doc
-  bOp :: r OpData -> Doc
-  uOpPrec :: r OpData -> Int
-  bOpPrec :: r OpData -> Int
 
 class ScopeElim r scope | r -> scope where
   scopeData :: r scope -> scope

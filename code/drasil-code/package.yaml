@@ -47,7 +47,6 @@ library:
   - drasil-utils
   source-dirs: lib
   exposed-modules:
-  - Drasil.Code.CodeExpr.Development
   - Language.Drasil.Code
   - Language.Drasil.GOOL
   - Data.Drasil.ExternalLibraries.ODELibraries

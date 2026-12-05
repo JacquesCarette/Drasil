@@ -5,7 +5,7 @@ module Drasil.Code.CodeVar (
   CodeVarChunk(..), ccv, obv, CodeFuncChunk(..),  ccf,
   funcPrefix, listToArray, quantvar, quantfunc,
   -- * Constructors
-  implVar, implVar', implVarAU, implVarAU'
+  implVar, implVar', implVarAU'
 ) where
 
 import Control.Lens ((^.), view, makeLenses, Lens')
@@ -149,14 +149,6 @@ implVar' i ter desc sp sym = quantNoUnit' i ter desc f sp
     f :: Stage -> Symbol
     f Implementation = sym
     f Equational = Empty
-
--- | Similar to 'implVar' but allows specification of abbreviation and unit.
-implVarAU :: UID -> NP -> String -> Maybe String -> Space -> Symbol ->
-  Maybe UnitDefn -> DefinedQuantityDict
-implVarAU s np desc a t sym = quantAU s np (S desc) a f t
-  where f :: Stage -> Symbol
-        f Implementation = sym
-        f Equational = Empty
 
 -- | Similar to 'implVarAU' but takes a Sentence for the description rather than a String.
 implVarAU' :: UID -> NP -> Sentence -> Maybe String -> Space -> Symbol ->

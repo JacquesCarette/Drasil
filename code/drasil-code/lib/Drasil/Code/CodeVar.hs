@@ -3,7 +3,7 @@
 module Drasil.Code.CodeVar (
   CodeIdea(..), DefiningCodeExpr(..), VarOrFunc(..), CodeChunk(..), qc,
   CodeVarChunk(..), ccv, obv, CodeFuncChunk(..),  ccf,
-  funcPrefix, listToArray, quantvar, quantfunc,
+  funcPrefix, listToArray, ccObjVar, quantvar, quantfunc,
   -- * Constructors
   implVar, implVar', implVarAU
 ) where
@@ -103,6 +103,13 @@ instance CodeIdea      CodeVarChunk where
 -- | Construct a 'CodeVarChunk' from a 'Quantity'.
 quantvar :: (Quantity c, MayHaveUnit c, Concept c) => c -> CodeVarChunk
 quantvar c = CodeVC (CodeC (dqdWr c) Var) Nothing
+
+-- | Combine an Object-type 'CodeChunk' with another 'CodeChunk' to create a new
+-- 'CodeChunk' which represents a field of the first. ex. @ccObjVar obj f = obj.f@.
+ccObjVar :: CodeVarChunk -> CodeVarChunk -> CodeVarChunk
+ccObjVar c1 c2 = checkObj (c1 ^. typ)
+  where checkObj (Actor _) = CodeVC (codeChunk c2) (Just $ codeChunk c1)
+        checkObj _ = error "First CodeChunk passed to ccObjVar must have Actor space"
 
 -- | Chunk representing a function.
 newtype CodeFuncChunk = CodeFC {_ccf :: CodeChunk}

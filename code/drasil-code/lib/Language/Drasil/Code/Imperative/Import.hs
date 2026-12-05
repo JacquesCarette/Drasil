@@ -15,7 +15,7 @@ import Control.Monad.State (get, modify)
 import Data.List ((\\), intersect)
 
 import Drasil.Code.CodeVar (CodeIdea(codeName), CodeVarChunk, obv, quantvar,
-  quantfunc, DefiningCodeExpr(..))
+  quantfunc, DefiningCodeExpr(..), ccObjVar)
 import qualified Drasil.Code.CodeExpr.Lang as S (CodeExpr(Set))
 import Drasil.Code.CodeExpr.Lang (CodeExpr(..))
 import Drasil.Database (UID, HasUID(..), IsChunk)
@@ -34,7 +34,6 @@ import Language.Drasil.Code.Imperative.Helpers (convScope)
 import Language.Drasil.Code.Imperative.Logging (logBody)
 import Language.Drasil.Code.Imperative.DrasilState (GenState, DrasilState(..),
   ScopeType(..), genICName, lookupC, HasChoices(..))
-import Language.Drasil.Chunk.Code (ccObjVar)
 import Language.Drasil.Chunk.Parameter (ParameterChunk(..), PassBy(..), pcAuto)
 import Language.Drasil.Code.CodeQuantityDicts (inFileName, inParams, consts)
 import Language.Drasil.Choices (Comments(..), ConstantRepr(..),

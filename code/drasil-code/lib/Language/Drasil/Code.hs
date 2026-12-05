@@ -12,7 +12,6 @@ module Language.Drasil.Code (
   module Language.Drasil.Choices,
   module Language.Drasil.CodeSpec,
   module Language.Drasil.Mod,
-  module Language.Drasil.Chunk.Code,
   module Language.Drasil.Chunk.CodeBase,
   module Language.Drasil.Chunk.CodeDefinition,
   module Language.Drasil.Chunk.ConstraintMap,
@@ -25,7 +24,7 @@ module Language.Drasil.Code (
 
 import Drasil.Code.CodeExpr.Class (field)
 import Drasil.Code.CodeVar (CodeChunk, CodeVarChunk, CodeFuncChunk, quantvar,
-  quantfunc, listToArray, implVar, DefiningCodeExpr(..))
+  quantfunc, listToArray, implVar, DefiningCodeExpr(..), ccObjVar)
 import Language.Drasil.SoftwareDossier.SoftwareDossierSym (
   SoftwareDossierState, makeSds)
 import Language.Drasil.Code.Imperative.Generator
@@ -73,7 +72,6 @@ import Language.Drasil.CodeSpec (CodeSpec, HasCodeSpec(..), Input, Const,
   HasAbstractICOProgram(..))
 import Language.Drasil.Mod (($:=), Mod(Mod), StateVariable, Func, FuncStmt(..),
   pubStateVar, privStateVar, fDecDef, ffor, fforRange, funcData, funcDef, packmod)
-import Language.Drasil.Chunk.Code (ccObjVar)
 import Language.Drasil.Chunk.CodeBase (codevars, codevars')
 import Language.Drasil.Chunk.CodeDefinition (CodeDefinition, qtov, qtoc, auxExprs)
 import Language.Drasil.Chunk.ConstraintMap (constraintMap)

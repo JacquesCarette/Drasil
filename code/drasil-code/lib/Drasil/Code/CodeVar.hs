@@ -5,7 +5,7 @@ module Drasil.Code.CodeVar (
   CodeVarChunk(..), ccv, obv, CodeFuncChunk(..),  ccf,
   funcPrefix, listToArray, quantvar, quantfunc,
   -- * Constructors
-  implVar, implVar', implVarAU'
+  implVar, implVar', implVarAU
 ) where
 
 import Control.Lens ((^.), view, makeLenses, Lens')
@@ -127,7 +127,7 @@ quantfunc c = CodeFC $ CodeC (dqdWr c) Func
 -- Changes a 'CodeVarChunk'\'s space from 'Vect' to 'Array'.
 listToArray :: CodeVarChunk -> CodeVarChunk
 listToArray c = newSpc (c ^. typ)
-  where newSpc (Vect t) = CodeVC (CodeC (implVarAU' (c +++ "_array")
+  where newSpc (Vect t) = CodeVC (CodeC (implVarAU (c +++ "_array")
           (c ^. term) (c ^. defn) (getA c)
           (Array t) (symbol c Implementation) (getUnit c)) Var) (c ^. obv)
         newSpc _ = c
@@ -150,10 +150,10 @@ implVar' i ter desc sp sym = quantNoUnit' i ter desc f sp
     f Implementation = sym
     f Equational = Empty
 
--- | Similar to 'implVarAU' but takes a Sentence for the description rather than a String.
-implVarAU' :: UID -> NP -> Sentence -> Maybe String -> Space -> Symbol ->
+-- | Similar to 'implVarAU but takes a Sentence for the description rather than a String.
+implVarAU :: UID -> NP -> Sentence -> Maybe String -> Space -> Symbol ->
   Maybe UnitDefn -> DefinedQuantityDict
-implVarAU' s np desc a t sym = quantAU s np desc a f t
+implVarAU s np desc a t sym = quantAU s np desc a f t
   where f :: Stage -> Symbol
         f Implementation = sym
         f Equational = Empty

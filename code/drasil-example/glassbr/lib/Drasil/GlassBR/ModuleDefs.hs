@@ -4,15 +4,13 @@
 
 module Drasil.GlassBR.ModuleDefs (readTableMod, allMods, implVars, interpY, interpZ) where
 
-import Drasil.Code.CodeExpr (CodeExpr, LiteralC(int))
-import Drasil.Code.CodeVar (implVar)
-import Drasil.Database (IsChunk, mkUid)
-import Language.Drasil (Space(..), nounPhraseSP,
-  label, sub, HasSymbol(..), Symbol, ExprC(..), DefinedQuantityDict)
+import Drasil.Database (mkUid)
+import Language.Drasil (Space(..), nounPhraseSP, LiteralC(int), Quantity,
+  label, sub, Symbol, ExprC(..), DefinedQuantityDict)
 import Language.Drasil.Display (Symbol(Integ))
 import Language.Drasil.ShortHands (lX, lY, lZ, lV, lI, lJ, lK)
 import Language.Drasil.Code (($:=), Func, FuncStmt(..), Mod,
-  asVC, funcDef, fDecDef, ffor, funcData, quantvar,
+  asVC, funcDef, fDecDef, ffor, funcData, quantvar, implVar,
   multiLine, packmod, repeated, singleLine, oneLineCodeSymbolDoc)
 import qualified Drasil.GlassBR.Unitals as U (interpY, interpZ)
 
@@ -100,40 +98,39 @@ filename = var "filename" "name of file with x y and z data"
 -- Some semantic functions
 
 -- Given two points (x1,y1) and (x2,y2), return the slope of the line going through them
-slope :: (CodeExpr, CodeExpr) -> (CodeExpr, CodeExpr) -> CodeExpr
+slope :: ExprC e => (e, e) -> (e, e) -> e
 slope (x1, y1) (x2, y2) = (y2 $- y1) $/ (x2 $- x1)
 
 -- Given two points (x1,y1) and (x2,y2), and an x ordinate, return
 -- extrapoled y on the straight line in between
-onLine :: (CodeExpr, CodeExpr) -> (CodeExpr, CodeExpr) -> CodeExpr -> CodeExpr
+onLine :: ExprC e => (e, e) -> (e, e) -> e -> e
 onLine p1@(x1, y1) p2 x_ = (m $* (x_ $- x1)) $+ y1
                  where m = slope p1 p2
 
 ------------------------------------------------------------------------------------------
 -- Code Template helper functions
 
-vLook :: (HasSymbol a, HasSymbol i, IsChunk a, IsChunk i) => a -> i -> CodeExpr -> CodeExpr
+vLook :: (Quantity a, Quantity i, ExprC e) => a -> i -> e -> e
 vLook a i_ p = idx (sy a) (sy i_ $+ p)
 
-aLook :: (HasSymbol a, HasSymbol i, HasSymbol j, IsChunk a, IsChunk i, IsChunk j) =>
-  a -> i -> j -> CodeExpr
+aLook :: (Quantity a, Quantity i, Quantity j, ExprC e) =>
+  a -> i -> j -> e
 aLook a i_ j_ = idx (idx (sy a) (sy i_)) (sy j_)
 
-getCol :: (HasSymbol a, HasSymbol i, IsChunk a, IsChunk i) => a -> i -> CodeExpr -> CodeExpr
+getCol :: (Quantity a, Quantity i, ExprC e) => a -> i -> e -> e
 getCol a_ i_ p = apply (asVC extractColumnCT) [sy a_, sy i_ $+ p]
 
 call :: Func -> [DefinedQuantityDict] -> FuncStmt
 call f l = FVal $ apply (asVC f) $ sy <$> l
 
-find :: (IsChunk zv, IsChunk z, HasSymbol zv, HasSymbol z) => zv -> z -> CodeExpr
+find :: (Quantity zv, Quantity z, ExprC e) => zv -> z -> e
 find zv z_ = apply (asVC findCT) [sy zv, sy z_]
 
-linInterp :: [CodeExpr] -> CodeExpr
+linInterp :: ExprC e => [e] -> e
 linInterp = apply (asVC linInterpCT)
 
-interpOver :: (IsChunk ptx, IsChunk pty, IsChunk ind, IsChunk vv,
-  HasSymbol ptx, HasSymbol pty, HasSymbol ind, HasSymbol vv) =>
-  ptx -> pty -> ind -> vv -> [CodeExpr]
+interpOver :: (Quantity ptx, Quantity pty, Quantity ind, Quantity vv, LiteralC e, ExprC e) =>
+  ptx -> pty -> ind -> vv -> [e]
 interpOver ptx pty ind vv =
   [ vLook ptx ind (int 0), vLook pty ind (int 0)
   , vLook ptx ind (int 1), vLook pty ind (int 1)

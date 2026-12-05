@@ -25,7 +25,7 @@ module Language.Drasil.Code (
 
 import Drasil.Code.CodeExpr (field)
 import Drasil.Code.CodeVar (CodeChunk, CodeVarChunk, CodeFuncChunk, quantvar,
-  quantfunc, listToArray)
+  quantfunc, listToArray, implVar)
 import Language.Drasil.SoftwareDossier.SoftwareDossierSym (
   SoftwareDossierState, makeSds)
 import Language.Drasil.Code.Imperative.Generator

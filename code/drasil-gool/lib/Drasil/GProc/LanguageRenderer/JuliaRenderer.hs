@@ -33,7 +33,7 @@ import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderVisibility(..), VisibilityElim, MethodTypeSym(..), RenderParam(..),
   ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
   BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
-import qualified Drasil.Shared.RendererClassesCommon as RC (import', body, block,
+import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
   variable, value, valueInt, function, visibility, parameter, method)
 import Drasil.GProc.RendererClassesProc (ProcRenderSym, RenderFile(..),
   RenderMod(..), ModuleElim, ProcRenderMethod(..))
@@ -141,7 +141,7 @@ instance RenderFile JuliaCode FileData ModData Statement where
 
   fileFromData = A.fileFromData (onCodeValue . fileD)
 
-instance ImportSym JuliaCode where
+instance ImportSym JuliaCode Statement where
   langImport n = let modName = text n
     in toCode $ importLabel <+> modName
   modImport n = let modName = text n
@@ -885,11 +885,11 @@ jlModContents n is = A.buildModule n (do
   libis <- getLibImports
   mis <- getModuleImports
   pure $ vibcat [
-    vcat (RC.import' . li <$> lis),
-    vcat (RC.import' . li <$> sort (is P.<> libis)),
-    vcat (RC.import' . mi <$> mis)])
+    vcat (statement . li <$> lis),
+    vcat (statement . li <$> sort (is P.<> libis)),
+    vcat (statement . mi <$> mis)])
   (do getMainDoc)
-  where mi, li :: Label -> JuliaCode Doc
+  where mi, li :: Label -> JuliaCode Statement
         mi = modImport
         li = langImport
 

@@ -1,5 +1,5 @@
 -- | Defines functions for printing symbols and units.
-module Language.Drasil.Printing.Import.Symbol (symbol, pUnit) where
+module Language.Drasil.Printing.Symbol (symbol, pUnit) where
 
 import Data.Bifunctor (second)
 import Data.List (partition)

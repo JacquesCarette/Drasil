@@ -32,9 +32,9 @@ library:
   - drasil-code
   - drasil-data
   - drasil-database
+  - drasil-document-printers
   - drasil-file-handling
   - drasil-gool
-  - drasil-printers
   - drasil-srs
   - drasil-system
   - drasil-data-formats

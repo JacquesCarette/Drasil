@@ -253,7 +253,7 @@ mobShearWODesc = (foldlList Comma List [slcWght `definedIn'''` sliceWghtGD,
 --
 momentEqlModel :: ModelKind ModelExpr
 momentEqlModel = equationalConstraints' $
-  mkConstraintSet (cncpt''' (mkUid "momentEql") (nounPhraseSP "moment equilibrium") momEqlDesc) $
+  mkConstraintSet (mkUid "momentEql") (nounPhraseSP "moment equilibrium") momEqlDesc $
   NE.fromList [express momEqlExpr]
 
 momEqlExpr :: Expr

@@ -7,6 +7,7 @@ packages:
 - ../../drasil-data-formats
 - ../../drasil-database
 - ../../drasil-document-layout
+- ../../drasil-document-printers
 - ../../drasil-srs
 - ../../drasil-file-handling
 - ../../drasil-gen
@@ -16,7 +17,6 @@ packages:
 - ../../drasil-makefile
 - ../../drasil-metadata
 - ../../drasil-natural-language
-- ../../drasil-printers
 - ../../drasil-system
 - ../../drasil-testing-kit
 - ../../drasil-theory

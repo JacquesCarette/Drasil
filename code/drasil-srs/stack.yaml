@@ -35,10 +35,10 @@ packages:
 - ../drasil-metadata
 - ../drasil-database
 - ../drasil-document-layout
+- ../drasil-document-printers
 - ../drasil-lang
 - ../drasil-makefile
 - ../drasil-natural-language
-- ../drasil-printers
 - ../drasil-system
 - ../drasil-testing-kit
 - ../drasil-theory

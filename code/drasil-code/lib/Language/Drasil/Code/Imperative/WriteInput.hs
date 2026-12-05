@@ -11,7 +11,7 @@ import Drasil.Code.CodeVar (ccv, qc)
 import Drasil.FileHandling.Legacy (blank)
 import Language.Drasil hiding (space)
 import Language.Drasil.Printers (PrintingInformation)
-import Drasil.Document.Printers (oneLineSentenceDoc, oneLineExprDoc,
+import Drasil.Code.Printers.Plain (oneLineSentenceDoc, oneLineExprDoc,
   oneLineUnitDoc)
 
 import Language.Drasil.Code.DataDesc (DataDesc, Data(..), Delim,

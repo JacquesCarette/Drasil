@@ -1,6 +1,6 @@
 {-# OPTIONS_GHC -Wno-redundant-constraints #-}
 -- | Printing helpers.
-module Language.Drasil.Printing.Import.ExprCommon (
+module Language.Drasil.Printing.ExprCommon (
   -- * Builders
   parens,
   -- * Symbol and Term Resolution

@@ -1,5 +1,5 @@
 -- | Defines functions to render 'CodeExpr's as printable 'P.Expr's.
-module Language.Drasil.Printing.Import.ModelExpr (modelExpr, modelExpr') where
+module Language.Drasil.Printing.ModelExpr (modelExpr, modelExpr') where
 
 import Control.Lens ((^.))
 import Data.List (intersperse)
@@ -19,10 +19,10 @@ import Language.Drasil.ModelExpr.Development (
 
 import qualified Drasil.Document.Layout.Internal as P
 import Language.Drasil.Printing.PrintingInformation (PrintingInformation, notation)
-import Language.Drasil.Printing.Import.ExprCommon (lookupC', parens)
-import Language.Drasil.Printing.Import.Literal (literal)
-import Language.Drasil.Printing.Import.Space (space)
-import Language.Drasil.Printing.Import.Symbol (symbol)
+import Language.Drasil.Printing.ExprCommon (lookupC', parens)
+import Language.Drasil.Printing.Literal (literal)
+import Language.Drasil.Printing.Space (space)
+import Language.Drasil.Printing.Symbol (symbol)
 
 -- | Helper that adds parenthesis to a display expression where appropriate.
 modelExpr' :: PrintingInformation -> Int -> ModelExpr -> P.Expr

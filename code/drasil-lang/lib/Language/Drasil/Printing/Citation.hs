@@ -1,4 +1,4 @@
-module Language.Drasil.Printing.Import.Citation (layCite) where
+module Language.Drasil.Printing.Citation (layCite) where
 
 import Control.Lens ((^.))
 

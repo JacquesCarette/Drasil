@@ -1,5 +1,5 @@
 -- | Defines helpers for printing 'Sentence's.
-module Language.Drasil.Printing.Import.Sentence (spec) where
+module Language.Drasil.Printing.Sentence (spec) where
 
 import Control.Lens ((^.))
 import Data.Char (toUpper)
@@ -16,9 +16,9 @@ import Language.Drasil.Document (IRefProg(..), LblType(..), ShortName,
   getSentSN, HasRefAddress(..), HasShortName(..))
 import qualified Drasil.Document.Layout.Internal as P
 import Language.Drasil.Printing.PrintingInformation (PrintingInformation, sysdb)
-import Language.Drasil.Printing.Import.ExprCommon (lookupSymb)
-import Language.Drasil.Printing.Import.ModelExpr (modelExpr)
-import Language.Drasil.Printing.Import.Symbol (symbol, pUnit)
+import Language.Drasil.Printing.ExprCommon (lookupSymb)
+import Language.Drasil.Printing.ModelExpr (modelExpr)
+import Language.Drasil.Printing.Symbol (symbol, pUnit)
 
 -- * Main Function
 

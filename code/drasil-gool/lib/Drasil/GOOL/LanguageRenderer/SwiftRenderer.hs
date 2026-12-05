@@ -39,7 +39,7 @@ import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderVisibility(..), VisibilityElim, MethodTypeSym(..), RenderParam(..),
   ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
   BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
-import qualified Drasil.Shared.RendererClassesCommon as RC (import', body, block,
+import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
   variable, binderElim, value, function, preStatement, visibility, parameter,
   method)
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
@@ -165,7 +165,7 @@ instance RenderFile SwiftCode FileData ModData Statement where
 
   fileFromData = G.fileFromData (onCodeValue . fileD)
 
-instance ImportSym SwiftCode where
+instance ImportSym SwiftCode Statement where
   langImport n = toCode $ importLabel <+> text n
   modImport = langImport
 
@@ -760,8 +760,8 @@ instance ModuleSym SwiftCode ModData Class MethodData where
     CP.buildModule modName (do
       lis <- getLangImports
       libis <- getLibImports
-      pure $ vcat $ RC.import' .
-          (langImport :: Label -> SwiftCode Doc)
+      pure $ vcat $ statement .
+          (langImport :: Label -> SwiftCode Statement)
           <$> sort (lis P.<> is P.<> libis))
       (zoom lensFStoMS swiftStringError) getMainDoc
         (pure <$> fns) (pure <$> cls)

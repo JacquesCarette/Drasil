@@ -1,36 +1,13 @@
-{-# OPTIONS_GHC -Wno-orphans #-}
 -- | Defines chunk types for use in code generation.
 module Language.Drasil.Chunk.Code (
   ccObjVar
 ) where
 
-import Control.Lens ((^.), view)
+import Control.Lens ((^.))
 
 import Language.Drasil
-import Drasil.Code.Printers.Plain (oneLineCodeSymbolDoc)
 
-import Drasil.Code.CodeVar (CodeChunk(..), CodeFuncChunk, CodeIdea(..),
-  CodeVarChunk(..), VarOrFunc(..), ccf, ccv, qc)
-
--- FIXME: This file really wants to move closer to the definitions of these
--- chunks. But, we can't do that because those chunks currently reside in
--- `drasil-lang`, and `drasil-printers` (which this file relies on) depends on
--- `drasil-lang`. i.e., a cycle!
-
--- | Finds the code name of a 'CodeChunk'.
-instance CodeIdea    CodeChunk where
-  codeName = oneLineCodeSymbolDoc . view qc
-  codeChunk = id
-
--- | Finds the code name and 'CodeChunk' within a 'CodeVarChunk'.
-instance CodeIdea    CodeVarChunk where
-  codeName = codeName . view ccv
-  codeChunk c = CodeC (view qc $ view ccv c) Var
-
--- | Finds the code name and 'CodeChunk' within a 'CodeFuncChunk'.
-instance CodeIdea    CodeFuncChunk where
-  codeName = codeName . view ccf
-  codeChunk c = CodeC (view qc $ view ccf c) Func
+import Drasil.Code.CodeVar (CodeIdea(..), CodeVarChunk(..))
 
 -- | Combine an Object-type 'CodeChunk' with another 'CodeChunk' to create a new
 -- 'CodeChunk' which represents a field of the first. ex. @ccObjVar obj f = obj.f@.

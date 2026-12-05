@@ -19,6 +19,7 @@ import Language.Drasil.Display (Symbol(Empty))
 
 import Drasil.Code.Classes (Callable)
 import Drasil.Code.CodeExpr.Lang (CodeExpr)
+import Drasil.Code.Printers.Plain (oneLineCodeSymbolDoc)
 
 -- | A 'CodeIdea' must include some code and its name.
 class CodeIdea c where
@@ -65,6 +66,10 @@ instance HasSymbol     CodeChunk where symbol = symbol . view qc
 instance Eq            CodeChunk where c1 == c2 = (c1 ^. uid) == (c2 ^. uid)
 -- | Finds the units of the 'DefinedQuantityDict' used to make the 'CodeChunk'.
 instance MayHaveUnit   CodeChunk where getUnit = getUnit . view qc
+-- | Finds the code name of a 'CodeChunk'.
+instance CodeIdea      CodeChunk where
+  codeName = oneLineCodeSymbolDoc . view qc
+  codeChunk = id
 
 -- | Chunk representing a variable. The @obv@ field represents the object containing
 -- this variable, if it is an object field.
@@ -90,6 +95,10 @@ instance HasSymbol     CodeVarChunk where symbol = symbol . view ccv
 instance Eq            CodeVarChunk where c1 == c2 = (c1 ^. uid) == (c2 ^. uid)
 -- | Finds the units of the 'CodeChunk' used to make the 'CodeVarChunk'.
 instance MayHaveUnit   CodeVarChunk where getUnit = getUnit . view ccv
+-- | Finds the code name and 'CodeChunk' within a 'CodeVarChunk'.
+instance CodeIdea      CodeVarChunk where
+  codeName = codeName . view ccv
+  codeChunk c = CodeC (view qc $ view ccv c) Var
 
 -- | Construct a 'CodeVarChunk' from a 'Quantity'.
 quantvar :: (Quantity c, MayHaveUnit c, Concept c) => c -> CodeVarChunk
@@ -118,6 +127,10 @@ instance Callable      CodeFuncChunk
 instance Eq            CodeFuncChunk where c1 == c2 = (c1 ^. uid) == (c2 ^. uid)
 -- | Finds the units of the 'CodeChunk' used to make the 'CodeFuncChunk'.
 instance MayHaveUnit   CodeFuncChunk where getUnit = getUnit . view ccf
+-- | Finds the code name and 'CodeChunk' within a 'CodeFuncChunk'.
+instance CodeIdea      CodeFuncChunk where
+  codeName = codeName . view ccf
+  codeChunk c = CodeC (view qc $ view ccf c) Func
 
 -- | Construct a 'CodeFuncChunk' from a 'Quantity'.
 quantfunc :: (Quantity c, MayHaveUnit c, Concept c) => c -> CodeFuncChunk

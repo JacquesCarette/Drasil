@@ -12,7 +12,6 @@ import Drasil.Code.CodeExpr.Convert (expr, CanGenCode(..))
 import Drasil.Code.CodeExpr.Lang (CodeExpr)
 import Drasil.Code.CodeVar (CodeIdea(..), DefiningCodeExpr(..),
   CodeChunk(CodeC), VarOrFunc(..), funcPrefix, quantvar, quantfunc, implVarAU)
-import Language.Drasil.Chunk.Code () -- Importing for the instances.
 import Language.Drasil.Data.ODEInfo (ODEInfo(..), ODEOptions(..))
 
 -- | The definition may be specialized to use ODEs.

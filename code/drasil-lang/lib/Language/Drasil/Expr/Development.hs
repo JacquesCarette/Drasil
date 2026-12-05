@@ -8,9 +8,13 @@ module Language.Drasil.Expr.Development (
   -- Expr.Extract
   , eDep, eNames, eNames', eNamesRI
   -- Expr.Precedence
-  , precA, precB, precC, eprec
+  , prec2Arith, prec2Eq, prec2LA, prec2Ord, prec2VVV, prec2VVN, prec2NVV
+  , prec2ESS, prec2ESB, precA, precB, precC, prec1, prec1B, prec1VV, prec1VN
+  , eprec
 ) where
 
 import Language.Drasil.Expr.Lang
 import Language.Drasil.Expr.Extract (eDep)
-import Language.Drasil.Expr.Precedence (precA, precB, precC, eprec)
+import Language.Drasil.Expr.Precedence (prec2Arith, prec2Eq, prec2LA, prec2Ord,
+  prec2VVV, prec2VVN, prec2NVV, prec2ESS, prec2ESB, precA, precB, precC, prec1,
+  prec1B, prec1VV, prec1VN, eprec)

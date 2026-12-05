@@ -5,7 +5,8 @@ module Language.Drasil.Chunk.CodeBase (
 import Drasil.Database (ChunkDB, findOrErr, UID)
 import Language.Drasil
 
-import Drasil.Code.CodeExpr.Development
+import Drasil.Code.CodeExpr.Extract (eDep, eDep')
+import Drasil.Code.CodeExpr.Lang (CodeExpr)
 import Drasil.Code.CodeVar (CodeVarChunk, quantvar)
 
 -- FIXME: These extractors are crucial to code generation!!! They don't look

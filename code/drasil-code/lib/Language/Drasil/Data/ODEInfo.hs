@@ -6,7 +6,8 @@ module Language.Drasil.Data.ODEInfo (
 import Theory.Drasil (makeAODESolverFormat, formEquations,
   DifferentialModel(..), ODESolverFormat(..), InitialValueProblem(..))
 
-import Drasil.Code.CodeExpr.Development
+import Drasil.Code.CodeExpr.Convert (expr)
+import Drasil.Code.CodeExpr.Lang (CodeExpr)
 import Drasil.Code.CodeVar (CodeVarChunk, quantvar)
 
 -- This may be temporary, but need a structure to hold ODE info for now.

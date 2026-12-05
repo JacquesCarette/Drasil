@@ -9,7 +9,6 @@ import Drasil.Database (HasUID(..), declareHasChunkRefs, Generically(..))
 import Language.Drasil hiding (Ref)
 
 import Drasil.Code.CodeVar (CodeIdea(..), CodeChunk)
-import Language.Drasil.Chunk.Code () -- Importing for the instances.
 
 -- | Determines whether a parameter is passed by value or by reference.
 data PassBy = Val | Ref

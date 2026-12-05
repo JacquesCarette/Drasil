@@ -12,12 +12,12 @@ import Data.List (nub, partition)
 import Data.List.NonEmpty (NonEmpty(..), (!!), toList)
 import Data.Maybe (isJust)
 
-import Language.Drasil (HasSpace(typ), getActorName)
+import Language.Drasil (HasSpace(typ), getActorName, ($&&), sy)
 
-import Drasil.Code.CodeExpr (CodeExpr, ($&&), applyWithNamedArgs,
-  msgWithNamedArgs, new, newWithNamedArgs, sy)
-import Drasil.Code.CodeVar (CodeVarChunk, CodeFuncChunk, codeName)
-import Language.Drasil.Chunk.Code (ccObjVar)
+import Drasil.Code.CodeExpr.Class (applyWithNamedArgs, msgWithNamedArgs, new,
+  newWithNamedArgs)
+import Drasil.Code.CodeExpr.Lang (CodeExpr)
+import Drasil.Code.CodeVar (CodeVarChunk, CodeFuncChunk, codeName, ccObjVar)
 import Language.Drasil.Chunk.Parameter (ParameterChunk)
 import Language.Drasil.Chunk.NamedArgument (NamedArgument)
 import Language.Drasil.Mod (Class, StateVariable, Func(..), Mod, Name,

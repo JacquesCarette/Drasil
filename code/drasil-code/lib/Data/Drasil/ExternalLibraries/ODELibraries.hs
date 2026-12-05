@@ -18,12 +18,13 @@ import Language.Drasil (HasSymbol(symbol), MayHaveUnit(getUnit),
   HasSpace(typ), Space (Actor, Natural, Real, Void, Boolean, String, Array,
   Vect, Reference), compoundPhrase, nounPhrase, nounPhraseSP,
   label, sub, Idea(getA), NamedIdea(term), Stage(..), Definition (defn), (+:+),
-  Sentence (S), DefinedQuantityDict, dqdWr)
+  Sentence (S), DefinedQuantityDict, dqdWr, sy, idx, matrix, ($+), int, str)
+import Language.Drasil.Expr.Development (UFunc(MakeRef))
 
-import Drasil.Code.CodeExpr
-import Drasil.Code.CodeExpr.Development
+import Drasil.Code.CodeExpr.Class (field)
+import Drasil.Code.CodeExpr.Lang (CodeExpr(..))
 import Drasil.Code.CodeVar (CodeVarChunk (..), CodeFuncChunk, quantvar, quantfunc,
-  listToArray, implVar, implVar', implVarAU')
+  listToArray, implVar, implVar', implVarAU)
 import Language.Drasil.Chunk.NamedArgument (NamedArgument, narg)
 import Language.Drasil.Code.Lang (Lang(..))
 import Language.Drasil.Code.ExternalLibrary
@@ -697,7 +698,7 @@ solListVar info isRef =
       np      = (if isRef then "reference to the " else "") <> "solution list"
       desc    = (if isRef then "reference to the " else "") <> "list of solutions for"
       outerTp = if isRef then Reference . Vect else Vect
-  in quantvar $ implVarAU' (dv +++ suffix)
+  in quantvar $ implVarAU (dv +++ suffix)
     (compoundPhrase (dv ^. term) (nounPhraseSP np))
     (S desc +:+ (dv ^. defn)) (getA dv)
     (outerTp (dv ^. typ)) (symbol dv Implementation) (getUnit dv)
@@ -705,7 +706,7 @@ solListVar info isRef =
 
 -- | Change in @X@ chunk constructor (where @X@ is a given argument).
 diffCodeChunk :: CodeVarChunk -> CodeVarChunk
-diffCodeChunk c = quantvar $ implVarAU' (c +++ "d" )
+diffCodeChunk c = quantvar $ implVarAU (c +++ "d" )
   (compoundPhrase (nounPhraseSP "change in") (c ^. term))
   (S "the change in" +:+ (c ^. defn)) (getA c)
   (c ^. typ) (label "d" <> symbol c Implementation) (getUnit c)

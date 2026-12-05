@@ -1,6 +1,6 @@
 -- | Re-export code-related smart constructors for external code writing and generation.
 module Language.Drasil.Code (
-  module Drasil.Code.CodeExpr,
+  module Drasil.Code.CodeExpr.Class,
   module Drasil.Code.CodeVar,
   module Language.Drasil.SoftwareDossier.SoftwareDossierSym,
   module Language.Drasil.Code.Imperative.Generator,
@@ -23,7 +23,7 @@ module Language.Drasil.Code (
   module Drasil.Code.Printers.Plain
 ) where
 
-import Drasil.Code.CodeExpr (field)
+import Drasil.Code.CodeExpr.Class (field)
 import Drasil.Code.CodeVar (CodeChunk, CodeVarChunk, CodeFuncChunk, quantvar,
   quantfunc, listToArray, implVar, DefiningCodeExpr(..))
 import Language.Drasil.SoftwareDossier.SoftwareDossierSym (

@@ -12,7 +12,7 @@ import Language.Drasil (Space, MayHaveUnit, Quantity, LiteralC(int), Concept)
 import Drasil.Database (ChunkDB)
 import Drasil.GOOL (VisibilityTag(..))
 
-import Drasil.Code.CodeExpr (CodeExpr)
+import Drasil.Code.CodeExpr.Lang (CodeExpr)
 import Drasil.Code.CodeVar (CodeVarChunk, CodeFuncChunk, quantvar)
 import Language.Drasil.Chunk.CodeBase (codevars, codevars')
 import Language.Drasil.Chunk.Parameter (ParameterChunk, pcAuto)

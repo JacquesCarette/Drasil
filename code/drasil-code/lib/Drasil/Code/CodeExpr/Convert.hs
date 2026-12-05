@@ -8,7 +8,7 @@ import Language.Drasil (RealInterval(..), DiscreteDomainDesc,
 import qualified Language.Drasil.Expr.Development as LD
 import qualified Language.Drasil.Literal.Development as LL
 
-import Drasil.Code.CodeExpr.Lang
+import Drasil.Code.CodeExpr.Lang (CodeExpr(..))
 
 import Data.Bifunctor (Bifunctor(bimap))
 

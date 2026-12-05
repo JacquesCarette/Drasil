@@ -14,17 +14,18 @@ import Control.Monad (liftM2,liftM3)
 import Control.Monad.State (get, modify)
 import Data.List ((\\), intersect)
 
-import Drasil.Code.CodeExpr (sy, ($<), ($>), ($<=), ($>=), ($&&), in')
 import Drasil.Code.CodeVar (CodeIdea(codeName), CodeVarChunk, obv, quantvar,
   quantfunc, DefiningCodeExpr(..))
-import qualified Drasil.Code.CodeExpr.Development as S (CodeExpr(..))
-import Drasil.Code.CodeExpr.Development (CodeExpr(..), ArithBinOp(..),
-  AssocArithOper(..), AssocBoolOper(..), AssocConcatOper(..), EqBinOp(..),
-  LABinOp(..), OrdBinOp(..), UFunc(..), UFuncB(..), UFuncVV(..), UFuncVN(..),
-  VVNBinOp(..), VVVBinOp(..), NVVBinOp(..), ESSBinOp(..), ESBBinOp(..))
+import qualified Drasil.Code.CodeExpr.Lang as S (CodeExpr(Set))
+import Drasil.Code.CodeExpr.Lang (CodeExpr(..))
 import Drasil.Database (UID, HasUID(..), IsChunk)
 import Language.Drasil (HasSymbol, HasSpace(..),
-  Space (Rational, Real), RealInterval(..), Constraint(..), Inclusive (..))
+  Space (Rational, Real), RealInterval(..), Constraint(..), Inclusive (..),
+  sy, ($<), ($>), ($<=), ($>=), ($&&), in')
+import Language.Drasil.Expr.Development (ArithBinOp(..), AssocArithOper(..),
+  AssocBoolOper(..), AssocConcatOper(..), EqBinOp(..), LABinOp(..),
+  OrdBinOp(..), UFunc(..), UFuncB(..), UFuncVV(..), UFuncVN(..), VVNBinOp(..),
+  VVVBinOp(..), NVVBinOp(..), ESSBinOp(..), ESBBinOp(..))
 import Language.Drasil.Code.Imperative.Comments (renderTermAndUnit)
 import Language.Drasil.Code.Imperative.ConceptMatch (conceptToGOOL)
 import Language.Drasil.Code.Imperative.GenerateGOOL (auxClass, fApp, fAppProc,

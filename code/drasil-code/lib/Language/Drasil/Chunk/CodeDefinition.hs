@@ -8,8 +8,10 @@ import Control.Lens ((^.), makeLenses, view)
 import Drasil.Database (HasUID(..), HasChunkRefs(..))
 import Language.Drasil
 
-import Drasil.Code.CodeExpr.Development (CodeExpr, expr, CanGenCode(..))
-import Drasil.Code.CodeVar
+import Drasil.Code.CodeExpr.Convert (expr, CanGenCode(..))
+import Drasil.Code.CodeExpr.Lang (CodeExpr)
+import Drasil.Code.CodeVar (CodeIdea(..), DefiningCodeExpr(..),
+  CodeChunk(CodeC), VarOrFunc(..), funcPrefix, quantvar, quantfunc, implVarAU')
 import Language.Drasil.Chunk.Code () -- Importing for the instances.
 import Language.Drasil.Data.ODEInfo (ODEInfo(..), ODEOptions(..))
 

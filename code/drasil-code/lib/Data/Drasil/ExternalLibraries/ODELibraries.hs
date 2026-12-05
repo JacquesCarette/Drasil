@@ -18,10 +18,11 @@ import Language.Drasil (HasSymbol(symbol), MayHaveUnit(getUnit),
   HasSpace(typ), Space (Actor, Natural, Real, Void, Boolean, String, Array,
   Vect, Reference), compoundPhrase, nounPhrase, nounPhraseSP,
   label, sub, Idea(getA), NamedIdea(term), Stage(..), Definition (defn), (+:+),
-  Sentence (S), DefinedQuantityDict, dqdWr)
+  Sentence (S), DefinedQuantityDict, dqdWr, sy, idx, matrix, ($+), int, str)
+import Language.Drasil.Expr.Development (UFunc(MakeRef))
 
-import Drasil.Code.CodeExpr
-import Drasil.Code.CodeExpr.Development
+import Drasil.Code.CodeExpr.Class (field)
+import Drasil.Code.CodeExpr.Lang (CodeExpr(..))
 import Drasil.Code.CodeVar (CodeVarChunk (..), CodeFuncChunk, quantvar, quantfunc,
   listToArray, implVar, implVar', implVarAU')
 import Language.Drasil.Chunk.NamedArgument (NamedArgument, narg)

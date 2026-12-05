@@ -39,7 +39,7 @@ import Drasil.GOOL (VS, CS, FS, MS, CSStateVar, OOProg, BodySym(..),
   OOValueExpression)
 import Drasil.GProc (ProcProg, NativeVector, ReadFile)
 
-import Drasil.Code.CodeExpr.Development
+import Drasil.Code.CodeExpr.Lang (CodeExpr(Lit, Case, Variable))
 import Drasil.Code.CodeVar (CodeIdea(codeName), CodeVarChunk, quantvar,
   DefiningCodeExpr(..))
 import Language.Drasil.Code.Imperative.Comments (renderTermAndUnit)

@@ -16,7 +16,7 @@ import Text.PrettyPrint.HughesPJ (Doc, (<>), (<+>), comma, double,
   empty, hcat, hsep, integer, punctuate, space, text,
   vcat, render)
 
-import Drasil.Code.CodeExpr (CodeExpr)
+import Drasil.Code.CodeExpr.Lang (CodeExpr)
 import Language.Drasil (Symbol, USymb(..), codeSymb)
 import qualified Language.Drasil as L (HasSymbol(..), Sentence, Expr)
 import Drasil.Document.Layout.Internal (Expr(..), Spec(..), Ops(..), Fence(..),

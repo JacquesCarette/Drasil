@@ -4,11 +4,16 @@ module Drasil.Code.Printers.CodeExpr (codeExpr) where
 import Control.Lens ((^.))
 import Data.List (intersperse)
 
-import Drasil.Code.CodeExpr.Development
+import Drasil.Code.CodeExpr.Lang (CodeExpr(..))
+import Drasil.Code.CodeExpr.Precedence (eprec, precA, precB)
 
 import Drasil.Database (UID)
 import Language.Drasil (DomainDesc(..), Inclusive(..), RTopology(..),
   RealInterval(..), LiteralC (int))
+import Language.Drasil.Expr.Development (ArithBinOp(..), EqBinOp(..),
+  LABinOp(..), OrdBinOp(..), VVVBinOp(..), VVNBinOp(..), NVVBinOp(..),
+  ESSBinOp(..), ESBBinOp(..), AssocArithOper(..), AssocBoolOper(..),
+  AssocConcatOper(..), UFunc(..), UFuncB(..), UFuncVV(..), UFuncVN(..))
 import qualified Language.Drasil.Display as S (Symbol(..))
 import Language.Drasil.Literal.Development (Literal(..))
 

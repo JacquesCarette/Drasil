@@ -118,6 +118,11 @@ renderHTMLTests =
       [ goldenTest "tagsHTMLTest" $
           file [ps|tags.html|] $ renderHTML testRenderOptions tagsHTMLTest,
 
+        goldenTest "tagsInlineHTMLTest" $
+          file [ps|tags-inline.html|] $
+            renderHTML (testRenderOptions {htmlLayout = InlineLayout})
+              tagsHTMLTest,
+
         goldenTest "escapingHTMLTest" $
           file [ps|escaping.html|] $ renderHTML testRenderOptions  escapingHTMLTest,
 

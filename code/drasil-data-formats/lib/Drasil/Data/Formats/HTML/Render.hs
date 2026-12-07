@@ -46,6 +46,8 @@ data HTMLLayout
   = VerticalLayout
     -- ^ Put block contents on indented lines.
     -- Inline elements add no layout line breaks.
+    Int
+    -- ^ The number of spaces to use for each level of indentation.
   | InlineLayout
     -- ^ Add no layout whitespace within elements or between fragment nodes.
     -- Preserve whitespace already present in the content.
@@ -53,15 +55,13 @@ data HTMLLayout
 data HTMLRenderOptions = HTMLRO
   { -- | What 'TagType' is each 'CustomTag'?
     customElementTagTypes :: M.Map CustomTag TagType,
-    -- | The number of spaces to use for each level of indentation.
-    indentationSize :: Int,
     -- | Layout used throughout the document or fragment.
     htmlLayout :: HTMLLayout
   }
 
 -- | Default 'HTMLRenderOptions' with standard indentation and no custom tags.
 defaultHTMLRO :: HTMLRenderOptions
-defaultHTMLRO = HTMLRO M.empty 2 VerticalLayout
+defaultHTMLRO = HTMLRO M.empty (VerticalLayout 2)
 
 -- | Render 'HTML' to a 'Doc'.
 -- The doctype is followed by a newline in both layouts.
@@ -87,7 +87,7 @@ renderFragment bodies = do
   docs <- traverse renderBody bodies
   layout <- asks htmlLayout
   pure $ case layout of
-    VerticalLayout -> vcat docs
+    VerticalLayout _ -> vcat docs
     InlineLayout -> hcat docs
 
 -- | Internal: Render the 'head' section
@@ -211,8 +211,7 @@ wrapBlockWith combineChildren tag attrs docs = do
   layout <- asks htmlLayout
   case layout of
     InlineLayout -> pure $ wrapLine tag attrs docs
-    VerticalLayout -> do
-      indentation <- asks indentationSize
+    VerticalLayout indentation ->
       pure $ vcat
         [ angles (pretty tag <> renderAttrs attrs),
           indent indentation (combineChildren docs),

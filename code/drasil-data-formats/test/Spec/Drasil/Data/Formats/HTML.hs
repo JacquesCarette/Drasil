@@ -94,6 +94,14 @@ tagsHTMLTest =
       ]
     ]
 
+multiLineHTMLTest :: HTML
+multiLineHTMLTest =
+  HTML
+    [Script [] "let a = 1;\nlet b = 2;"]
+    [ Comment "first line\nsecond line",
+      Custom (customTag "code") [] [RawText "x = 1\n  y = 2"]
+    ]
+
 escapingHTMLTest :: HTML
 escapingHTMLTest =
   HTML
@@ -122,6 +130,11 @@ renderHTMLTests =
           file [ps|tags-inline.html|] $
             renderHTML (testRenderOptions {htmlLayout = InlineLayout})
               tagsHTMLTest,
+
+        goldenTest "multiLineInlineHTMLTest" $
+          file [ps|multi-line-inline.html|] $
+            renderHTML (defaultHTMLRO {htmlLayout = InlineLayout})
+              multiLineHTMLTest,
 
         goldenTest "escapingHTMLTest" $
           file [ps|escaping.html|] $ renderHTML testRenderOptions  escapingHTMLTest,

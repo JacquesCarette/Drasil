@@ -63,6 +63,9 @@ data HTMLRenderOptions = HTMLRO
 defaultHTMLRO :: HTMLRenderOptions
 defaultHTMLRO = HTMLRO M.empty (VerticalLayout 2)
 
+-- | Internal: A 'Doc' built by reading the 'HTMLRenderOptions'.
+type HTMLDoc ann = Reader HTMLRenderOptions (Doc ann)
+
 -- | Render 'HTML' to a 'Doc'.
 -- The doctype is followed by a newline in both layouts.
 renderHTML :: HTMLRenderOptions -> HTML -> Doc ann
@@ -82,7 +85,7 @@ renderHTMLFragment opt bodies =
   runReader (renderFragment (normalizeBody bodies)) opt
 
 -- | Internal: Render already-normalized body nodes using the selected layout.
-renderFragment :: [HTMLBody] -> Reader HTMLRenderOptions (Doc ann)
+renderFragment :: [HTMLBody] -> HTMLDoc ann
 renderFragment bodies = do
   docs <- traverse renderBody bodies
   layout <- asks htmlLayout
@@ -91,19 +94,19 @@ renderFragment bodies = do
     InlineLayout -> hcat docs
 
 -- | Internal: Render the 'head' section
-renderHeadSec :: [HTMLHead] -> Reader HTMLRenderOptions (Doc ann)
+renderHeadSec :: [HTMLHead] -> HTMLDoc ann
 renderHeadSec heads = do
   headDocs <- traverse renderHead heads
   wrapBlock "head" [] headDocs
 
 -- | Internal: Render the 'body' section
-renderBodySec :: [HTMLBody] -> Reader HTMLRenderOptions (Doc ann)
+renderBodySec :: [HTMLBody] -> HTMLDoc ann
 renderBodySec bodies = do
   contents <- renderFragment bodies
   wrapBlock "body" [] [contents]
 
 -- | Internal: Render 'head' elements
-renderHead :: HTMLHead -> Reader HTMLRenderOptions (Doc ann)
+renderHead :: HTMLHead -> HTMLDoc ann
 renderHead (Link relation file attrs) =
   pure $ angles ("link" <> renderAttrs (Attr "rel" relation : Attr "href" file : attrs))
 renderHead (Title txt) = pure $ wrapLine "title" [] [pretty (escapeHTMLText txt)]
@@ -111,7 +114,7 @@ renderHead (Meta attrs) = pure $ angles ("meta" <> renderAttrs attrs)
 renderHead (Script attrs txt) = wrapBlock "script" attrs [pretty txt | not (T.null txt)]
 
 -- | Internal: Render 'body' elements
-renderBody :: HTMLBody -> Reader HTMLRenderOptions (Doc ann)
+renderBody :: HTMLBody -> HTMLDoc ann
 renderBody (Div attrs ch) = renderBlock "div" attrs ch
 renderBody (Paragraph attrs ch) = renderBlockInline "p" attrs ch
 renderBody (List Unordered attrs items) = do
@@ -173,25 +176,25 @@ headTag H5 = "h5"
 headTag H6 = "h6"
 
 -- | Internal: Render the element and its children in the same line
-renderLine :: Text -> [Attr] -> [HTMLBody] -> Reader HTMLRenderOptions (Doc ann)
+renderLine :: Text -> [Attr] -> [HTMLBody] -> HTMLDoc ann
 renderLine tag attrs ch = wrapLine tag attrs <$> traverse renderBody ch
 
 -- | Internal: In vertical layout, put children on separate lines.
-renderBlock :: Text -> [Attr] -> [HTMLBody] -> Reader HTMLRenderOptions (Doc ann)
+renderBlock :: Text -> [Attr] -> [HTMLBody] -> HTMLDoc ann
 renderBlock tag attrs ch = do
   childDocs <- traverse renderBody ch
   wrapBlock tag attrs childDocs
 
 -- | Internal: In vertical layout, indent concatenated children between the tags.
 -- Empty elements keep their opening and closing tags together.
-renderBlockInline :: Text -> [Attr] -> [HTMLBody] -> Reader HTMLRenderOptions (Doc ann)
+renderBlockInline :: Text -> [Attr] -> [HTMLBody] -> HTMLDoc ann
 renderBlockInline tag attrs [] = pure $ wrapLine tag attrs []
 renderBlockInline tag attrs ch = do
   childDocs <- traverse renderBody ch
   wrapBlockInline tag attrs childDocs
 
 -- | Internal: In vertical layout, separate the tags and each child by lines.
-wrapBlock :: Text -> [Attr] -> [Doc ann] -> Reader HTMLRenderOptions (Doc ann)
+wrapBlock :: Text -> [Attr] -> [Doc ann] -> HTMLDoc ann
 wrapBlock = wrapBlockWith vcat
 
 -- | Internal: Wrap an element with tag and its children in the same line
@@ -200,13 +203,13 @@ wrapLine tag attrs docs =
   angles (pretty tag <> renderAttrs attrs) <> hcat docs <> angles ("/" <> pretty tag)
 
 -- | Internal: In vertical layout, put concatenated children between tag lines.
-wrapBlockInline :: Text -> [Attr] -> [Doc ann] -> Reader HTMLRenderOptions (Doc ann)
+wrapBlockInline :: Text -> [Attr] -> [Doc ann] -> HTMLDoc ann
 wrapBlockInline = wrapBlockWith hcat
 
 -- | Internal: Wrap an element using the selected layout.
 -- The combining function controls child layout only in 'VerticalLayout'.
 wrapBlockWith :: ([Doc ann] -> Doc ann) -> Text -> [Attr] -> [Doc ann]
-  -> Reader HTMLRenderOptions (Doc ann)
+  -> HTMLDoc ann
 wrapBlockWith combineChildren tag attrs docs = do
   layout <- asks htmlLayout
   case layout of

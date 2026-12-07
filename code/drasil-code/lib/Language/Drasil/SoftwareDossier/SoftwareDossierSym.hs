@@ -9,20 +9,15 @@ module Language.Drasil.SoftwareDossier.SoftwareDossierSym (
   -- Typeclasses
   SoftwareDossierSym(..),
   -- Functions
-  sampleInput, sdsFromData
+  sdsFromData
 ) where
 
 import Text.PrettyPrint.HughesPJ (Doc)
 
 import Drasil.FileHandling (FileLayout, file, ps)
 import Drasil.GOOL (ProgData)
-import Drasil.Metadata.Software.FileNames (sampleInputName)
-import Language.Drasil.Printers (PrintingInformation)
 
-import Language.Drasil (Expr)
-import Language.Drasil.Code.DataDesc (DataDesc)
 import Language.Drasil.Choices (Comments, ImplementationType, Verbosity)
-import Language.Drasil.Code.Imperative.WriteInput (makeInputFile)
 import Language.Drasil.Code.Imperative.README.Core (ReadMeInfo(..))
 
 import Control.Lens (makeLenses)
@@ -55,10 +50,6 @@ class SoftwareDossierSym r where
     ProgData -> r FileLayout
 
   unReprDoc :: r Doc -> Doc
-
-sampleInput :: (Applicative r) => PrintingInformation -> DataDesc -> [Expr] ->
-  r FileLayout
-sampleInput db d sd = sdsFromData sampleInputName (makeInputFile db d sd)
 
 sdsFromData :: Applicative r => FilePath -> Doc -> r FileLayout
 sdsFromData fp d = pure $ file [ps|{fp}|] d

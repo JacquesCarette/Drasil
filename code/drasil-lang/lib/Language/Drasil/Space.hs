@@ -11,7 +11,7 @@ module Language.Drasil.Space (
   assertReal, assertNumeric, assertNonNatNumeric, assertEquivNumeric, assertIndexLike, assertBoolean,
   assertSet,
   assertVector, assertNumericVector, assertNonNatNumVector, assertRealVector,
-  assertFunction, assertNonFunction
+  assertFunction
 ) where
 
 import qualified Data.List.NonEmpty        as NE
@@ -243,9 +243,3 @@ assertRealVector t           msg = Left $ msg $ show t
 assertFunction :: Space -> (String -> String) -> Either String (NE.NonEmpty Primitive, Primitive)
 assertFunction (Function params out) _   = Right (params, out)
 assertFunction s                     msg = Left $ msg $ show s
-
--- | Assert that a 'Space' is anything but a 'Function' or return a formatted
--- error message.
-assertNonFunction :: Space -> (String -> String) -> Either String ()
-assertNonFunction f@Function{} msg = Left $ msg $ show f
-assertNonFunction _            _   = Right ()

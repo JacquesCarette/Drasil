@@ -16,8 +16,8 @@ import qualified Drasil.GProc as Proc (FileSym(..), ModuleSym(..))
 import Language.Drasil hiding (List)
 import Language.Drasil.Code.Imperative.DrasilState (GenState, DrasilState(..),
   getDoxOutput, getSoftwareDossierFiles, HasChoices(..))
-import Language.Drasil.SoftwareDossier.SoftwareDossierSym (SoftwareDossierSym(..),
-  SoftwareDossierState)
+import Language.Drasil.SoftwareDossier.SoftwareDossierSym (SoftwareDossierSym(..))
+import Language.Drasil.Code.SourceManifest (SourceManifest)
 import Language.Drasil.Code.Imperative.README.Core (ReadMeInfo(..))
 import Language.Drasil.Choices (Comments(..), SoftwareDossierFile(..))
 import Language.Drasil.Mod (Name, Description, Import)
@@ -65,7 +65,7 @@ genModule
 genModule n desc = genModuleWithImports n desc []
 
 -- | Generates a Doxygen configuration file if the user has comments enabled.
-genDoxConfig :: (SoftwareDossierSym r) => SoftwareDossierState ->
+genDoxConfig :: (SoftwareDossierSym r) => SourceManifest ->
   GenState (Maybe (r FileLayout))
 genDoxConfig s = do
   g <- get

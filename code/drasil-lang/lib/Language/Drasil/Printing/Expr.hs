@@ -9,7 +9,7 @@ import Language.Drasil (Expr, Symbol, RealInterval(..), LiteralC(int),
   DomainDesc(..), DiscreteDomainDesc, Inclusive(..), RTopology(..))
 import qualified Language.Drasil.Display as S (Symbol(..))
 import Language.Drasil.Expr.Development (ArithBinOp(..), AssocArithOper(..),
-  AssocBoolOper(..), AssocConcatOper(..), Completeness(..), EqBinOp(..),
+  AssocBoolOper(..), Completeness(..), EqBinOp(..),
   ExprAlg(..), ExprF(..), LABinOp(..), OrdBinOp(..), Sub, UFunc(..),
   UFuncB(..), UFuncVN(..), UFuncVV(..), VVNBinOp(..), VVVBinOp(..),
   NVVBinOp(..), ESSBinOp(..), ESBBinOp(..), eprec, paraExprF, precA, precB, precC)

@@ -36,7 +36,7 @@ import Drasil.Shared.RendererClassesCommon (InternalVarElim(variableBind),
   ValueElim (value), RenderVariable, ScopeElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(commentedMod),
-  OORenderMethod(intMethod), RenderClass, RenderMod(updateModuleDoc), ParentSpec)
+  OORenderMethod(intMethod), RenderClass, ParentSpec)
 import qualified Drasil.GOOL.RendererClassesOO as RO
 import Drasil.Shared.AST (AttachmentTag(..), isSource, ScopeTag(Local),
   ScopeData, sd, TypeData(..), FuncData)
@@ -694,15 +694,13 @@ modFromData n f d = modify (setModuleName n) >> onStateValue f d
 -- Files --
 
 fileDoc
-  :: (RC.BlockElim r block, RenderMod r mod, RenderFile r file mod stmt)
-  => String -> (r mod -> r block) -> r block -> FS (r mod) -> FS (r file)
-fileDoc ext topb botb mdl = do
+  :: (RenderFile r file mod stmt)
+  => String -> FS (r mod) -> FS (r file)
+fileDoc ext mdl = do
   m <- mdl
   nm <- getModuleName
   let fp = addExt ext nm
-      updm = updateModuleDoc (\d -> emptyIfEmpty d
-        (R.file (RC.block $ topb m) d (RC.block botb))) m
-  RO.fileFromData fp (toState updm)
+  RO.fileFromData fp (toState m)
 
 -- | Generates a file for a documented module.
 --   mdr is a function that takes description, author, and module name and

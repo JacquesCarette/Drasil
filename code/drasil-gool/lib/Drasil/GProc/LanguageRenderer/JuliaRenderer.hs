@@ -132,9 +132,6 @@ instance FileSym JuliaCode FileData ModData where
   docMod = A.docMod jlExt
 
 instance RenderFile JuliaCode FileData ModData Statement where
-  top _ = toCode empty
-  bottom = toCode empty
-
   commentedMod fl' cmt' = do
     fl <- fl'
     pure . R.commentedMod (unJLC fl) <$> cmt'

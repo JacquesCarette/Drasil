@@ -151,14 +151,11 @@ instance UnRepr SwiftCode contents where
 instance FileSym SwiftCode FileData ModData where
   fileDoc m = do
     modify (setFileType Combined)
-    G.fileDoc swiftExt top bottom m
+    G.fileDoc swiftExt m
 
   docMod = G.docMod CP.modDoc' swiftExt
 
 instance RenderFile SwiftCode FileData ModData Statement where
-  top _ = toCode empty
-  bottom = toCode empty
-
   commentedMod fl' cmt' = do
     fl <- fl'
     pure . R.commentedMod (unSC fl) <$> cmt'

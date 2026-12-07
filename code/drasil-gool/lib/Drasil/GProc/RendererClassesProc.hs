@@ -25,12 +25,6 @@ class (CommonRenderSym r mthd vis param bod block stmt var scope val binder typ,
 -- Procedural-Only Typeclasses --
 
 class RenderFile r file mod stmt | r -> file mod stmt where
-  -- top and bottom are only used for pre-processor guards for C++ header
-  -- files. FIXME: Remove them (generation of pre-processor guards can be
-  -- handled by fileDoc instead)
-  top :: r mod -> r Block
-  bottom :: r Block
-
   commentedMod :: FS (r file) -> FS (r stmt) -> FS (r file)
 
   fileFromData :: FilePath -> FS (r mod) -> FS (r file)

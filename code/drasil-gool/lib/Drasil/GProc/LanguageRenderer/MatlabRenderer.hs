@@ -117,8 +117,6 @@ instance FileSym MatlabCode FileData ModData where
   docMod = A.docMod mlExt
 
 instance RenderFile MatlabCode FileData ModData Statement where
-  top _ = toCode empty
-  bottom = toCode empty
   commentedMod fl' cmt' = do
     fl <- fl'
     pure . R.commentedMod (unMLC fl) <$> cmt'

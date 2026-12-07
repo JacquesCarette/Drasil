@@ -4,7 +4,7 @@ module Language.Drasil.Constraint (
   -- * Types
   Constraint(..), ConstraintE, ConstraintReason(..),
   -- * Functions
-  physRange, sfwrRange, sfwrElem, physEqn, isPhysC, isSfwrC
+  physRange, sfwrRange, physElem, sfwrElem, physEqn, isPhysC, isSfwrC
   ) where
 
 import Drasil.Database (HasChunkRefs(..))
@@ -40,6 +40,9 @@ instance HasChunkRefs a => HasChunkRefs (Constraint a) where
 -- | Smart constructor for range of 'Physical' constraints between two given expressions.
 physRange :: RealInterval Expr Expr -> ConstraintE
 physRange = Range Physical
+
+physElem :: Expr -> ConstraintE
+physElem = Elem Physical
 
 -- | Smart constructor for range of 'Software' constraints between two given expressions.
 sfwrRange :: RealInterval Expr Expr -> ConstraintE

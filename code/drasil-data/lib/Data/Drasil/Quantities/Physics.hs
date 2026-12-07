@@ -147,7 +147,7 @@ position               = quant (mkUid "position") (cn' "position")
 positionVec            = quant (mkUid "positionVec") (cn' "position vector")
                            (S "a vector from the origin" `S.ofThe` phrase cartesian +:+ S "defined"
                               `S.toThe` phrase point +:+ S "where the" +:+ phrase force +:+ S "is applied")
-                           (vec lR) Real metre
+                           (vec lR) (Vect Real) metre
 potEnergy              = quant (mkUid "potEnergy") (cn "potential energy")
                            (S "measure" `S.the_ofThe` phrase energy +:+ S "held by an object because of its" +:+ phrase position)
                            (cP <> cE) Real joule
@@ -171,7 +171,7 @@ time                   = quant (mkUid "time") (cn' "time")
                            lT Real second
 torque                 = quant (mkUid "torque") (cn' "torque")
                            (S "a twisting force that tends to cause rotation")
-                           (vec lTau) Real torqueU
+                           (vec lTau) (Vect Real) torqueU
 velocity               = quant (mkUid "velocity") (cnIES "velocity")
                            (S "the rate of change of a body's" +:+ phrase position)
                            (Concat [vec lV, label "(", lT, label ")"]) (Vect Real) velU

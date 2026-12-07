@@ -31,6 +31,11 @@ import Language.Drasil.Sentence (Sentence(..))
 -- Additionally, it contains a reference to the general concept the value is an instance of ('ConceptChunk').
 --
 -- Ex. A pendulum arm can be defined as a concept with a symbol (l), space (Real numbers), and units (cm, m, etc.).
+--
+-- The nested 'ConceptChunk' is internal to this module. Each constructor builds
+-- it with the same 'UID' as the 'DefinedQuantityDict', but 'uid' reads the
+-- type's own field. Do not export the nested field or add a constructor that
+-- takes the nested chunk.
 data DefinedQuantityDict = DQD { _uu :: UID
                                , _con :: ConceptChunk
                                , _symb :: Stage -> Symbol
@@ -49,7 +54,7 @@ instance HasChunkRefs DefinedQuantityDict where
     ]
   {-# INLINABLE chunkRefs #-}
 
--- | Finds the 'UID' of the 'ConceptChunk' used to make the 'DefinedQuantityDict'.
+-- | Finds the 'UID' of the 'DefinedQuantityDict'.
 instance HasUID        DefinedQuantityDict where uid = uu
 -- | Equal if 'UID's are equal.
 instance Eq            DefinedQuantityDict where a == b = (a ^. uid) == (b ^. uid)

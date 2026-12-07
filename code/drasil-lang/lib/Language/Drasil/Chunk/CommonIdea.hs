@@ -27,6 +27,10 @@ import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
 -- but this type also carries an abbreviation and related domains of knowledge.
 --
 -- Ex. The term "Operating System" has the abbreviation "OS" and comes from the domain of computer science.
+--
+-- The nested 'IdeaDict' is internal to this module. 'commonIdea' builds it, and
+-- the 'CI' takes its 'UID' and term from it. Do not export the nested field or
+-- add a constructor that takes the nested chunk.
 data CI = CI { _nc' :: IdeaDict, _ab :: String, cdom' :: [UID]}
 makeLenses ''CI
 

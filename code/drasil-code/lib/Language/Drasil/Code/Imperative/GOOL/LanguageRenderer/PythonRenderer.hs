@@ -5,14 +5,11 @@ module Language.Drasil.Code.Imperative.GOOL.LanguageRenderer.PythonRenderer (
 
 import Prelude hiding (break,print,sin,cos,tan,floor,(<>))
 
-import Drasil.GOOL (pyName, pyVersion)
-
 import Language.Drasil.SoftwareDossier.SoftwareDossierSym (SoftwareDossierSym(..))
-import Language.Drasil.Code.Imperative.README.Core (ReadMeInfo(..))
 
 import qualified
   Language.Drasil.Code.Imperative.GOOL.LanguageRenderer.LanguagePolymorphic as
-  G (doxConfig, readMe, makefile, noRunIfLib, doxDocConfig,
+  G (doxConfig, makefile, noRunIfLib, doxDocConfig,
   docIfEnabled)
 import Language.Drasil.Code.Imperative.Build.AST (Runnable, interpMM)
 import Language.Drasil.Code.Imperative.Doxygen.Import (yes)
@@ -32,10 +29,6 @@ instance Monad PythonProject where
 
 instance SoftwareDossierSym PythonProject where
   doxConfig n s v = Just $ G.doxConfig optimizeDox n s v
-  readMe rmi =
-    G.readMe rmi {
-        langName = pyName,
-        langVersion = pyVersion}
 
   optimizeDox = pure yes
 

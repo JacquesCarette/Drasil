@@ -6,13 +6,12 @@ module Language.Drasil.Code.Imperative.GOOL.LanguageRenderer.JuliaRenderer (
 import Prelude hiding (break,print,(<>),sin,cos,tan,floor)
 import qualified Prelude as P ((<>))
 
-import Drasil.GProc (jlName, jlVersion)
+import Drasil.GProc (jlName)
 
 import Language.Drasil.SoftwareDossier.SoftwareDossierSym (SoftwareDossierSym(..))
-import Language.Drasil.Code.Imperative.README.Core (ReadMeInfo(..))
 import qualified
   Language.Drasil.Code.Imperative.GOOL.LanguageRenderer.LanguagePolymorphic as
-  G (readMe, makefile, noRunIfLib, docIfEnabled)
+  G (makefile, noRunIfLib, docIfEnabled)
 import Language.Drasil.Code.Imperative.Build.AST (Runnable, DocConfig(..), interpMM)
 
 -- | Holds a Julia project
@@ -30,9 +29,6 @@ instance Monad JuliaProject where
 
 instance SoftwareDossierSym JuliaProject where
   doxConfig _ _ _ = Nothing -- Doxygen does not support Julia
-  readMe rmi = G.readMe rmi {
-        langName = jlName,
-        langVersion = jlVersion}
 
   optimizeDox = error doxError
 

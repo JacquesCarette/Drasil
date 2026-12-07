@@ -28,7 +28,7 @@ import Language.Drasil.Code.Imperative.ConceptMatch (chooseConcept)
 import Language.Drasil.Code.Imperative.Descriptions (unmodularDesc)
 import Language.Drasil.Code.Imperative.SpaceMatch (chooseSpace)
 import Language.Drasil.Code.Imperative.GenerateGOOL (ClassType(..),
-  genDoxConfig, genReadMe, genModuleWithImports, genModuleWithImportsProc)
+  genDoxConfig, genModuleWithImports, genModuleWithImportsProc)
 import Language.Drasil.Code.Imperative.GenODE (chooseODELib)
 import Language.Drasil.Code.Imperative.Helpers (liftS)
 import Language.Drasil.Code.Imperative.Import (genModDef, genModDefProc,
@@ -46,9 +46,8 @@ import Language.Drasil.Code.Imperative.DrasilState (GenState, DrasilState(..),
 import Language.Drasil.SoftwareDossier.SoftwareDossierSym (
   SoftwareDossierSym(..))
 import Language.Drasil.Code.SourceManifest (mkSourceManifest)
-import Language.Drasil.Code.Imperative.README.Core (ReadMeInfo(..))
+import Language.Drasil.Code.Imperative.README.Core (genReadMe)
 import Language.Drasil.Code.PackageData (PackageData(..), package)
-import Drasil.Metadata.Software.FileNames (sampleInputName)
 import Language.Drasil.Code.ExtLibImport (auxMods, imports, modExports)
 import Language.Drasil.Code.Lang (Lang(..))
 import Language.Drasil.Choices (Choices(..), Modularity(..), Architecture(..),
@@ -132,7 +131,7 @@ generateCode :: (SoftwareDossierSym packRepr, Monad packRepr) =>
   (packRepr PackageData -> PackageData) -> DrasilState -> FileLayout
 generateCode l (SomeProgGenerator unReprProg) unReprPack g =
   let dirName = getDir l
-      (pckg, ds) = runState (genPackage unReprProg) g
+      (pckg, ds) = runState (genPackage l unReprProg) g
       (PackageData prog progDossier) = unReprPack pckg
       designLogFile = [file [ps|designLog.txt|] (ds ^. designLog) |
                         not $ isEmpty $ ds ^. designLog]
@@ -183,9 +182,10 @@ genPackage
     , SoftwareDossierSym packRepr
     , Monad packRepr
     )
-  => (progRepr prg -> ProgData)
+  => Lang
+  -> (progRepr prg -> ProgData)
   -> GenState (packRepr PackageData)
-genPackage unRepr = do
+genPackage l unRepr = do
   g <- get
   ci <- genProgram
   p <- genProgram
@@ -194,33 +194,10 @@ genPackage unRepr = do
       fileInfoState = mkSourceManifest (s ^. headers) (s ^. sources) (s ^. mainMod)
       pd = unRepr reprPD
       m = makefile (libPaths g) (g ^. implType) (g ^. commented) fileInfoState pd
-      as = fullName <$> (g ^. authors)
-      cfp = g ^. configFiles
-      pinfo = printfo g
-      -- FIXME: The below code does `Doc -> String` conversion.
-      prps = show $ oneLineSentenceDoc pinfo (foldlSent $ g ^. purpose)
-      bckgrnd = show $ oneLineSentenceDoc pinfo (foldlSent $ g ^. background)
-      mtvtn = show $ oneLineSentenceDoc pinfo (foldlSent $ g ^. motivation)
-      scp = show $ oneLineSentenceDoc pinfo (foldlSent $ g ^. scope)
   i <- genSampleInput
   d <- genDoxConfig fileInfoState
-  rm <- genReadMe ReadMeInfo {
-        langName = "",
-        langVersion = "",
-        invalidOS = Nothing,
-        implementType = g ^. implType,
-        extLibNV = extLibNames g,
-        extLibFP = libPaths g,
-        contributors = as,
-        configFP = cfp,
-        caseName = "",
-        examplePurpose = prps,
-        exampleDescr = bckgrnd,
-        exampleMotivation = mtvtn,
-        exampleScope = scp,
-        folderNum = getVal g,
-        inputOutput = (sampleInputName, "output.txt")} -- This needs a more permanent solution
-  pure $ package pd (m:catMaybes [pure <$> i,rm,d])
+  rm <- genReadMe l
+  pure $ package pd (m:catMaybes [pure <$> i, pure <$> rm, d])
 
 -- | Generates an SCS program based on the problem and the user's design choices.
 genProgram
@@ -296,7 +273,7 @@ generateCodeProc
   -> FileLayout
 generateCodeProc l unReprProg unReprPack g =
   let dirName = getDir l
-      (pckg, ds) = runState (genPackageProc unReprProg) g
+      (pckg, ds) = runState (genPackageProc l unReprProg) g
       (PackageData prog progDossier) = unReprPack pckg
       designLogFile = [file [ps|designLog.txt|] (ds ^. designLog) |
                         not $ isEmpty $ ds ^. designLog]
@@ -320,41 +297,20 @@ genPackageProc
     , SoftwareDossierSym packRepr
     , Monad packRepr
     )
-  => (progRepr prg -> ProgData)
+  => Lang
+  -> (progRepr prg -> ProgData)
   -> GenState (packRepr PackageData)
-genPackageProc unRepr = do
+genPackageProc l unRepr = do
   g <- get
   p <- genProgramProc
   let (reprPD, s) = runState p initialState
       fileInfoState = mkSourceManifest (s ^. headers) (s ^. sources) (s ^. mainMod)
       pd = unRepr reprPD
       m = makefile (libPaths g) (g ^. implType) (g ^. commented) fileInfoState pd
-      as = fullName <$> (g ^. authors)
-      cfp = g ^. configFiles
-      pinfo = printfo g
-      prps = show $ oneLineSentenceDoc pinfo (foldlSent $ g ^. purpose)
-      bckgrnd = show $ oneLineSentenceDoc pinfo (foldlSent $ g ^. background)
-      mtvtn = show $ oneLineSentenceDoc pinfo (foldlSent $ g ^. motivation)
-      scp = show $ oneLineSentenceDoc pinfo (foldlSent $ g ^. scope)
   i <- genSampleInput
   d <- genDoxConfig fileInfoState
-  rm <- genReadMe ReadMeInfo {
-        langName = "",
-        langVersion = "",
-        invalidOS = Nothing,
-        implementType = g ^. implType,
-        extLibNV = extLibNames g,
-        extLibFP = libPaths g,
-        contributors = as,
-        configFP = cfp,
-        caseName = "",
-        examplePurpose = prps,
-        exampleDescr = bckgrnd,
-        exampleMotivation = mtvtn,
-        exampleScope = scp,
-        folderNum = getVal g,
-        inputOutput = (sampleInputName, "output.txt")} -- This needs a more permanent solution
-  pure $ package pd (m:catMaybes [pure <$> i,rm,d])
+  rm <- genReadMe l
+  pure $ package pd (m:catMaybes [pure <$> i, pure <$> rm, d])
 
 -- | Generates an SCS program based on the problem and the user's design choices.
 genProgramProc

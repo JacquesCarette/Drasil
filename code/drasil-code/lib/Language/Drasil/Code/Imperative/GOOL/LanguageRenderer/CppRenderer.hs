@@ -6,14 +6,11 @@ module Language.Drasil.Code.Imperative.GOOL.LanguageRenderer.CppRenderer (
 import Prelude hiding (break,print,(<>),sin,cos,tan,floor,const,log,exp)
 import qualified Prelude as P ((<>))
 
-import Drasil.GOOL (cppName, cppVersion)
-
 import Language.Drasil.Choices (ImplementationType(..))
 import Language.Drasil.SoftwareDossier.SoftwareDossierSym (SoftwareDossierSym(..))
-import Language.Drasil.Code.Imperative.README.Core (ReadMeInfo(..))
 import qualified
   Language.Drasil.Code.Imperative.GOOL.LanguageRenderer.LanguagePolymorphic as
-  G (doxConfig, readMe, makefile, noRunIfLib, doxDocConfig,
+  G (doxConfig, makefile, noRunIfLib, doxDocConfig,
   docIfEnabled)
 import Language.Drasil.Code.Imperative.Build.AST (BuildConfig, Runnable,
   asFragment, buildAll, cppCompiler, nativeBinary, executable, sharedLibrary)
@@ -34,10 +31,6 @@ instance Monad CppProject where
 
 instance SoftwareDossierSym CppProject where
   doxConfig n s v = Just $ G.doxConfig optimizeDox n s v
-  readMe rmi =
-    G.readMe rmi {
-        langName = cppName,
-        langVersion = cppVersion}
 
   optimizeDox = pure no
 

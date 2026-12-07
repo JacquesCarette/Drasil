@@ -15,7 +15,6 @@ import Drasil.FileHandling (FileLayout, file, ps)
 import Drasil.GOOL (ProgData)
 
 import Language.Drasil.Choices (Comments, ImplementationType, Verbosity)
-import Language.Drasil.Code.Imperative.README.Core (ReadMeInfo(..))
 import Language.Drasil.Code.SourceManifest (SourceManifest)
 
 -- | Members of this class must have a doxygen configuration, ReadMe file,
@@ -23,7 +22,6 @@ import Language.Drasil.Code.SourceManifest (SourceManifest)
 -- auxiliary helper documents
 class SoftwareDossierSym r where
   doxConfig :: String -> SourceManifest -> Verbosity -> Maybe (r FileLayout)
-  readMe ::  ReadMeInfo -> r FileLayout
 
   optimizeDox :: r Doc
 

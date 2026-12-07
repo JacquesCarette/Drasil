@@ -1,6 +1,6 @@
 module Language.Drasil.Code.Imperative.GenerateGOOL (ClassType(..),
   genModuleWithImports, genModuleWithImportsProc, genModule, genModuleProc,
-  genDoxConfig, genReadMe, primaryClass, auxClass, fApp, fAppProc, ctorCall,
+  genDoxConfig, primaryClass, auxClass, fApp, fAppProc, ctorCall,
   fAppInOut, fAppInOutProc
 ) where
 
@@ -15,11 +15,10 @@ import Drasil.GProc (ProcProg)
 import qualified Drasil.GProc as Proc (FileSym(..), ModuleSym(..))
 import Language.Drasil hiding (List)
 import Language.Drasil.Code.Imperative.DrasilState (GenState, DrasilState(..),
-  getDoxOutput, getSoftwareDossierFiles, HasChoices(..))
+  getDoxOutput, HasChoices(..))
 import Language.Drasil.SoftwareDossier.SoftwareDossierSym (SoftwareDossierSym(..))
 import Language.Drasil.Code.SourceManifest (SourceManifest)
-import Language.Drasil.Code.Imperative.README.Core (ReadMeInfo(..))
-import Language.Drasil.Choices (Comments(..), SoftwareDossierFile(..))
+import Language.Drasil.Choices (Comments(..))
 import Language.Drasil.Mod (Name, Description, Import)
 import Drasil.Metadata (watermark)
 import Drasil.System (HasSystemMeta(..), HasProjectName(..))
@@ -73,17 +72,6 @@ genDoxConfig s = do
       cms = g ^. commented
       v = getDoxOutput g
   pure $ if not (null cms) then doxConfig n s v else Nothing
-
--- | Generates a README file.
-genReadMe :: (SoftwareDossierSym r) => ReadMeInfo -> GenState (Maybe (r FileLayout))
-genReadMe rmi = do
-  g <- get
-  let n = g ^. projAbrv
-  pure $ getReadMe (getSoftwareDossierFiles g) rmi {caseName = n}
-
--- | Helper for generating a README file.
-getReadMe :: (SoftwareDossierSym r) => [SoftwareDossierFile] -> ReadMeInfo -> Maybe (r FileLayout)
-getReadMe auxl rmi = if ReadME `elem` auxl then Just (readMe rmi) else Nothing
 
 data ClassType = Primary | Auxiliary
 

@@ -8,13 +8,12 @@ import qualified Prelude as P ((<>))
 
 import Language.Drasil.Choices (ImplementationType(..))
 import Language.Drasil.SoftwareDossier.SoftwareDossierSym (SoftwareDossierSym(..))
-import Language.Drasil.Code.Imperative.README.Core (ReadMeInfo(..))
 
-import Drasil.GOOL (swiftName, swiftVersion)
+import Drasil.GOOL (swiftName)
 
 import qualified
   Language.Drasil.Code.Imperative.GOOL.LanguageRenderer.LanguagePolymorphic as
-  G (readMe, makefile, noRunIfLib, docIfEnabled)
+  G (makefile, noRunIfLib, docIfEnabled)
 import Language.Drasil.Code.Imperative.Build.AST (BuildConfig, Runnable,
   DocConfig(..), asFragment, buildAll, nativeBinary, executable, sharedLibrary)
 
@@ -33,9 +32,6 @@ instance Monad SwiftProject where
 
 instance SoftwareDossierSym SwiftProject where
   doxConfig _ _ _ = Nothing
-  readMe rmi = G.readMe rmi {
-        langName = swiftName,
-        langVersion = swiftVersion}
 
   optimizeDox = error doxError
 

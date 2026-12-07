@@ -6,13 +6,12 @@ module Language.Drasil.Code.Imperative.GOOL.LanguageRenderer.MatlabRenderer (
 import Prelude hiding (break,print,(<>),sin,cos,tan,floor)
 import qualified Prelude as P ((<>))
 
-import Drasil.GProc (mlName, mlVersion)
+import Drasil.GProc (mlName)
 
 import Language.Drasil.SoftwareDossier.SoftwareDossierSym (SoftwareDossierSym(..))
-import Language.Drasil.Code.Imperative.README.Core (ReadMeInfo(..))
 import qualified
   Language.Drasil.Code.Imperative.GOOL.LanguageRenderer.LanguagePolymorphic as
-  G (readMe, makefile, noRunIfLib, docIfEnabled)
+  G (makefile, noRunIfLib, docIfEnabled)
 import Language.Drasil.Code.Imperative.Build.AST (Runnable, DocConfig(..), interpMM)
 
 -- | Holds a MATLAB project
@@ -30,9 +29,6 @@ instance Monad MatlabProject where
 
 instance SoftwareDossierSym MatlabProject where
   doxConfig _ _ _ = Nothing
-  readMe rmi = G.readMe rmi {
-        langName = mlName,
-        langVersion = mlVersion}
 
   optimizeDox = error doxError
 

@@ -144,14 +144,11 @@ instance UnRepr JavaCode contents where
 instance FileSym JavaCode FileData ModData where
   fileDoc m = do
     modify (setFileType Combined)
-    G.fileDoc jExt top bottom m
+    G.fileDoc jExt m
 
   docMod = CP.doxMod jExt
 
 instance RenderFile JavaCode FileData ModData Statement where
-  top _ = toCode empty
-  bottom = toCode empty
-
   commentedMod fl' cmt' = do
     fl <- fl'
     pure . R.commentedMod (unJC fl) <$> cmt'

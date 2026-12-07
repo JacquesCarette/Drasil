@@ -7,8 +7,8 @@ module Drasil.GOOL.RendererClassesOO (
   ModuleElim(..), OORenderMethod(..), OOMethodTypeSym(..)
 ) where
 
-import Drasil.Shared.InterfaceCommon (Label, Block, TypeSym, ParameterSym,
-  MethodSym, ValueSym, VariableSym, VisibilitySym)
+import Drasil.Shared.InterfaceCommon (Label, TypeSym, ParameterSym, MethodSym,
+  ValueSym, VariableSym, VisibilitySym)
 import qualified Drasil.GOOL.InterfaceGOOL as IG (CSStateVar, OOTypeSym,
   OOVariableSym, SelfSym, OOValueExpression(..), InternalValueExp(..),
   FileSym(..), GetSet(..), ObserverPattern(..), StrategyPattern(..), ModuleSym,
@@ -40,12 +40,6 @@ class (CommonRenderSym r mthd vis param bod block stmt var scope val binder typ,
 -- OO-Only Typeclasses --
 
 class RenderFile r file mod stmt | r -> file mod stmt where
-  -- top and bottom are only used for pre-processor guards for C++ header
-  -- files. FIXME: Remove them (generation of pre-processor guards can be
-  -- handled by fileDoc instead)
-  top :: r mod -> r Block
-  bottom :: r Block
-
   commentedMod :: FS (r file) -> FS (r stmt) -> FS (r file)
 
   fileFromData :: FilePath -> FS (r mod) -> FS (r file)

@@ -26,6 +26,7 @@ import Data.Drasil.Quantities.PhysicalProperties (mass, vol)
 import Data.Drasil.Quantities.Physics (energy, time)
 import Data.Drasil.Quantities.Thermodynamics (boilPt, heatCapSpec, htFlux,
   latentHeat, sensHeat, temp)
+import Data.Drasil.SI_Units (centigrade, joule)
 
 import Drasil.SWHS.Assumptions (assumpCTNOD, assumpSITWP, assumpPIS, assumpWAL,
   assumpPIT, assumpNIHGBWP, assumpVCMPN, assumpNGSP, assumpAPT, assumpTHCCoL,
@@ -81,9 +82,9 @@ balWtrDesc = foldlSent <$> [
   [S "The initial", plural condition, S "for the", short ode `S.are`
    eS (apply tempW [exactDbl 0] $= apply tempPCM [exactDbl 0] $= sy tempInit) `follows` assumpSITWP],
   [S "The", short ode, S "applies as long as the", phrase water `S.is` EmptyS `S.in_`
-   phrase liquid, S "form" `sC` eS (realInterval tempW (Bounded (Exc, exactDbl 0) (Exc, exactDbl 100))),
-   unitInParen tempW, S "where", eS (exactDbl 0), unitInParen tempW `S.and_`
-   eS (exactDbl 100), unitInParen tempW `S.are` D.toSent (pluralNP (NP.the ((melting `and_`
+   phrase liquid, S "form" `sC` exprWUnit (realInterval tempW (Bounded (Exc, exactDbl 0) (Exc, exactDbl 100))) centigrade,
+   S "where", exprWUnit (exactDbl 0) centigrade `S.and_`
+   exprWUnit (exactDbl 100) centigrade `S.are` D.toSent (pluralNP (NP.the ((melting `and_`
    boilPt) `of_PSNPNI` water))) `sC` S "respectively",
    fromSources [assumpWAL, assumpAPT]]]
 
@@ -295,8 +296,8 @@ htWtrNotes :: [Sentence]
 htWtrNotes = foldlSent <$> [
   [S "The above", phrase equation `S.is` S "derived using", refS sensHtE],
   [D.toSent (atStartNP (NP.the (change `in_`temp))) `S.isThe` S "difference between the",
-   phrase temp, S "at", phrase time, ch time, unitInParen tInitMelt `sC`
-  ch tempW `S.andThe` phrase tempInit `sC` chWithUnit tempInit],
+  (introduceVar tempW `sC` (S "at" +:+ phrase time +:+ chWithUnit time))
+    `S.andThe` introduceVar tempInit],
   [S "This", phrase equation, S "applies as long as",
    eS (realInterval tempW (Bounded (Exc, exactDbl 0) (Exc, exactDbl 100))) :+:
   unitSym tempW, sParen $ refS assumpWAL `sC` refS assumpAPT]]
@@ -335,16 +336,16 @@ htPCMNotes = foldlSent <$> [
   [ch pcmE, S "for the", phrase solid, short phsChgMtrl `S.is` S "found using",
    refS sensHtE `S.for` phrase sensHeat :+: S "ing, with",
    D.toSent (phraseNP (heatCapSpec `the_ofThe` solid)), short phsChgMtrl `sC` chWithUnit htCapSP `S.andThe` phrase change `S.inThe`
-   short phsChgMtrl, phrase temp, S "from the", phrase tempInit, unitInParen tempInit],
+   short phsChgMtrl, phrase temp, S "from the", introduceVar tempInit],
   [ch pcmE, S "for the melted", short phsChgMtrl, sParen (eS (sy tempPCM $> sy pcmInitMltE)),
    S "is found using", refS sensHtE `S.for` D.toSent (phraseNP (sensHeat `ofThe` liquid)),
    short phsChgMtrl, S "plus the", phrase energy, S "when", phrase melting, S "starts" `sC`
    S "plus", (phrase energy +:+ S "required to melt all") `S.the_ofThe` short phsChgMtrl],
   [D.toSent (atStartNP (the energy)), S "required to melt all" `S.ofThe` short phsChgMtrl `S.is`
-   eS (sy htFusion $* sy pcmMass), unitInParen pcmInitMltE,
+   exprWUnit (sy htFusion $* sy pcmMass) joule,
    fromSource ddHtFusion],
-  [D.toSent (atStartNP (NP.the (change `in_` temp))) `S.is` eS (sy tempPCM $- sy tempMeltP),
-   unitInParen tempMeltP],
+  [D.toSent (atStartNP (NP.the (change `in_` temp))) `S.is`
+   exprWUnit (sy tempPCM $- sy tempMeltP) centigrade],
   [ch pcmE, S "during", phrase melting `S.ofThe` short phsChgMtrl `S.is` S "found using the",
    phrase energy, S "required at", S "instant" +:+
    phrase melting `S.the_ofThe` short phsChgMtrl, S "begins" `sC` ch pcmInitMltE, S "plus the",

@@ -51,6 +51,7 @@ data HTMLLayout
   | InlineLayout
     -- ^ Add no layout whitespace within elements or between fragment nodes.
     -- Preserve whitespace already present in the content.
+    -- A @script@ body still goes on its own lines.
 
 data HTMLRenderOptions = HTMLRO
   { -- | What 'TagType' is each 'CustomTag'?
@@ -111,7 +112,14 @@ renderHead (Link relation file attrs) =
   pure $ angles ("link" <> renderAttrs (Attr "rel" relation : Attr "href" file : attrs))
 renderHead (Title txt) = pure $ wrapLine "title" [] [pretty (escapeHTMLText txt)]
 renderHead (Meta attrs) = pure $ angles ("meta" <> renderAttrs attrs)
-renderHead (Script attrs txt) = wrapBlock "script" attrs [pretty txt | not (T.null txt)]
+renderHead (Script attrs txt) = do
+  layout <- asks htmlLayout
+  case layout of
+    VerticalLayout _ -> wrapBlock "script" attrs body
+    InlineLayout -> pure $ vcat $
+      [angles ("script" <> renderAttrs attrs)] <> body <> ["</script>"]
+  where
+    body = [pretty txt | not (T.null txt)]
 
 -- | Internal: Render 'body' elements
 renderBody :: HTMLBody -> HTMLDoc ann

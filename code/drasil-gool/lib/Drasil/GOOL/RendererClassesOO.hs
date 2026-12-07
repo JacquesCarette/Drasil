@@ -7,8 +7,8 @@ module Drasil.GOOL.RendererClassesOO (
   ModuleElim(..), OORenderMethod(..), OOMethodTypeSym(..)
 ) where
 
-import Drasil.Shared.InterfaceCommon (Label, Block, TypeSym, ParameterSym,
-  MethodSym, ValueSym, VariableSym, VisibilitySym)
+import Drasil.Shared.InterfaceCommon (Label, TypeSym, ParameterSym, MethodSym,
+  ValueSym, VariableSym, VisibilitySym)
 import qualified Drasil.GOOL.InterfaceGOOL as IG (CSStateVar, OOTypeSym,
   OOVariableSym, SelfSym, OOValueExpression(..), InternalValueExp(..),
   FileSym(..), GetSet(..), ObserverPattern(..), StrategyPattern(..), ModuleSym,

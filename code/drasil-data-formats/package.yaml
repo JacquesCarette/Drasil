@@ -30,6 +30,7 @@ ghc-options:
 library:
   dependencies:
   - prettyprinter
+  - transformers
   source-dirs: lib
   exposed-modules:
   - Drasil.Data.Formats.CSV

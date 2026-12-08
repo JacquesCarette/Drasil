@@ -1,4 +1,3 @@
-{-# OPTIONS_GHC -Wno-orphans #-}
 module Language.Drasil.NaturalLanguage.English.NounPhrase (
   -- * Types
   NounPhrase(..), NP,

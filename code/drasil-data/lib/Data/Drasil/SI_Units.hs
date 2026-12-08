@@ -2,7 +2,6 @@
 module Data.Drasil.SI_Units where
 
 import Language.Drasil
-import Language.Drasil.Display (Symbol(Special))
 import Language.Drasil.ShortHands (cOmega)
 
 -- * Lists of Units
@@ -35,7 +34,7 @@ candela  = baseUnit "candela"  (cn' "candela")  "luminous intensity"  (label "cd
 -- * Commonly Defined Units
 
 degree :: UnitDefn --FIXME: define degree in terms of radians and pi
-degree = baseUnit "degree" (cn' "degree") "angle" (Special Circle)
+degree = baseUnit "degree" (cn' "degree") "angle" circle
 
 -- Some of these units are easiest to define via others less common names,
 -- which we define first.
@@ -60,7 +59,7 @@ calorie = compoundUnitScale "calorie"
   (cn' "calorie") "energy" (label "cal") 4.184 joule
 
 centigrade = derivedUnitShift "centigrade"
-  (cn' "centigrade") "temperature" (Special Circle <> label "C")
+  (cn' "centigrade") "temperature" (circle <> label "C")
   273.15 kelvin
 
 coulomb = derivedUnit "coulomb"

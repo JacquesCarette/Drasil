@@ -11,7 +11,6 @@ module Language.Drasil.Symbol (
 
 import Drasil.Database (HasChunkRefs(..), declareHasChunkRefs, Generically(..))
 import Language.Drasil.Stages (Stage)
-import Language.Drasil.Unicode(Special)
 
 import Data.Char (toLower)
 
@@ -35,7 +34,7 @@ instance HasChunkRefs Decoration where
 --
 --     * @'Variable'@ (string such as "x" that represent a value that can vary)
 --     * @'Label'@ (strings such as "max" or "target" that represent a single idea)
---     * @'Special'@ characters (ex. unicode)
+--     * a @'Circle'@ character (a hack to be removed)
 --     * @Decorated@ symbols using 'Atop'
 --     * @Concatenations@ of symbols, including subscripts and superscripts
 --     * @'Empty'@! (this is to give this a monoid-like flavour)
@@ -45,10 +44,8 @@ data Symbol =
     -- ^ For when symbols need more context, but we don't want to add a new variable name.
     -- For example, @v_f@ may be encoded as @Concat [variable "v", label "f"]@.
   | Integ    Int -- ^ For using numbers in Symbols.
-  | Special  Special
-    -- ^ For now, special characters are the degree and partial
-    -- differentiation symbols. These should eventually move elsewhere
-    -- and the 'Special' type removed.
+  | Circle
+    -- ^ For now, the only special character is the degree symbol. Should be removed.
   | Atop     Decoration Symbol
     -- ^ Used to decorate symbols. For things like vectors (which need to be bold),
     -- primes, magnitudes, etc. See 'Decoration' for more details.
@@ -180,14 +177,14 @@ compsy (Atop d a) b =
     _ -> case compsy a b of
                   EQ -> GT
                   other -> other-}
-compsy (Special a)  (Special b)  = compare a b
+compsy  Circle      Circle       = EQ
 compsy (Integ    x) (Integ    y) = compare x y
 compsy (Variable x) (Variable y) = compsyLower x y
 compsy (Variable x) (Label y)    = compsyLower x y
 compsy (Label x)    (Variable y) = compsyLower x y
 compsy (Label x)    (Label y)    = compsyLower x y
-compsy (Special _)  _ = LT
-compsy _ (Special _)  = GT
+compsy Circle _       = LT
+compsy _ Circle       = GT
 compsy (Integ _) _    = LT
 compsy _ (Integ _)    = GT
 compsy (Variable _) _ = LT

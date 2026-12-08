@@ -1,7 +1,7 @@
 -- | Routines to help with Symbols and Stages.
 module Language.Drasil.Symbol.Helpers(eqSymb, codeSymb, hasStageSymbol,
   autoStage, hat, prime, staged, sub, subStr, sup, unicodeConv, upperLeft,
-  vec, label, variable, sortBySymbol, sortBySymbolTuple, compareBySymbol) where
+  vec, label, circle, variable, sortBySymbol, sortBySymbolTuple, compareBySymbol) where
 
 import Data.Char (isLatin1, toLower)
 import Data.Char.Properties.Names (getCharacterName)
@@ -68,6 +68,10 @@ vec = Atop Vector
 -- | Helper for creating a Vector symbol.
 prime :: Symbol -> Symbol
 prime = Atop Prime
+
+-- | Hack to not export the Symbol Circle directly
+circle :: Symbol
+circle = Circle
 
 -- | Helper for creating a symbol that depends on the stage.
 staged :: Symbol -> Symbol -> Stage -> Symbol

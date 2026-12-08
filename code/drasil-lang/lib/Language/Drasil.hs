@@ -30,11 +30,6 @@ module Language.Drasil (
   , DerivType
   , ModelExprC(..)
 
-  -- ** Unicode symbols
-  -- | Some expressions need special unicode characters.
-
-  -- Language.Drasil.Unicode
-  , Special(..), RenderSpecial(..)
   -- * The Drasil Language (Information Encoding)
   -- | This is the basis of the Drasil language for encoding information.
   -- Every chunk used in Drasil is defined here, along with some classes
@@ -169,7 +164,7 @@ module Language.Drasil (
   -- Language.Drasil.Symbol.Helpers
   , eqSymb, codeSymb, hasStageSymbol
   , sortBySymbol, sortBySymbolTuple
-  , autoStage, hat, prime, staged, sub, subStr, sup , unicodeConv, upperLeft, vec
+  , autoStage, hat, prime, circle, staged, sub, subStr, sup , unicodeConv, upperLeft, vec
   , label, variable
 
   -- * Type Synonyms
@@ -200,7 +195,6 @@ import Language.Drasil.Literal.Class (LiteralC(..))
 import Language.Drasil.Literal.Lang (Literal)
 import Language.Drasil.ModelExpr.Class (ModelExprC(..))
 import Language.Drasil.ModelExpr.Lang (ModelExpr, DerivType, ModelExpr(Spc))
-import Language.Drasil.Unicode (RenderSpecial(..), Special(..))
 import Language.Drasil.Symbol (HasSymbol(symbol), Decoration, Symbol)
 import Language.Drasil.Classes (Definition(defn), Concept, HasUnitSymbol(usymb),
   IsUnit(getUnits), CommonIdea(abrv), HasAdditionalNotes(getNotes), Constrained(constraints),
@@ -228,7 +222,7 @@ import Language.Drasil.Sentence (Sentence(..), SentenceStyle(..), TermCapitaliza
 import Language.Drasil.Sentence.Fold
 import Language.Drasil.Sentence.Generators (fterms, getTandS)
 import Language.Drasil.Symbol.Helpers (eqSymb, codeSymb, hasStageSymbol,
-  autoStage, hat, prime, staged, sub, subStr, sup, unicodeConv, upperLeft, vec,
+  autoStage, hat, prime, circle, staged, sub, subStr, sup, unicodeConv, upperLeft, vec,
   label, variable, sortBySymbol, sortBySymbolTuple)
 import Language.Drasil.Stages (Stage(..))
 import Language.Drasil.People (People, Person, person, HasName(..),

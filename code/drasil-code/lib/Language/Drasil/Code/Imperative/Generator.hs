@@ -44,11 +44,9 @@ import Language.Drasil.Code.Imperative.Modules (genInputMod, genInputModProc,
 import Language.Drasil.Code.Imperative.DrasilState (GenState, DrasilState(..),
   ScopeType(..), designLog, modExportMap, clsDefMap, genICName,
   makeSoftwareDossierInfo, makeChoicesInfo, HasChoices(..))
-import Language.Drasil.SoftwareDossier.SoftwareDossierSym (
-  SoftwareDossierSym(..))
 import Language.Drasil.Code.SourceManifest (mkSourceManifest)
+import Language.Drasil.Code.Imperative.Build.Import (genMakefile)
 import Language.Drasil.Code.Imperative.README.Core (genReadMe)
-import Language.Drasil.Code.PackageData (PackageData(..), package)
 import Language.Drasil.Code.ExtLibImport (auxMods, imports, modExports)
 import Language.Drasil.Code.Lang (Lang(..))
 import Language.Drasil.Choices (Choices(..), Modularity(..), Architecture(..),
@@ -127,13 +125,10 @@ data SomeProgGenerator where
 -- | Generates a package with the given 'DrasilState'. The passed
 -- un-representation functions determine which target language the package will
 -- be generated in.
-generateCode :: (SoftwareDossierSym packRepr, Monad packRepr) =>
-  Lang -> SomeProgGenerator ->
-  (packRepr PackageData -> PackageData) -> DrasilState -> FileLayout
-generateCode l (SomeProgGenerator unReprProg) unReprPack g =
+generateCode :: Lang -> SomeProgGenerator -> DrasilState -> FileLayout
+generateCode l (SomeProgGenerator unReprProg) g =
   let dirName = getDir l
-      (pckg, ds) = runState (genPackage l unReprProg) g
-      (PackageData prog progDossier) = unReprPack pckg
+      ((prog, progDossier), ds) = runState (genPackage l unReprProg) g
       designLogFile = [file [ps|designLog.txt|] (ds ^. designLog) |
                         not $ isEmpty $ ds ^. designLog]
       initFile = [exactFile [ps|__init__.py|] empty | l == Python]
@@ -178,14 +173,10 @@ insertFile (p, d) m =
 -- GOOL's static code analysis interpreter is called to initialize the state
 -- used by the language renderer.
 genPackage
-  ::
-    ( OOProg progRepr prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-    , SoftwareDossierSym packRepr
-    , Monad packRepr
-    )
+  :: (OOProg progRepr prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => Lang
   -> (progRepr prg -> ProgData)
-  -> GenState (packRepr PackageData)
+  -> GenState (ProgData, [FileLayout])
 genPackage l unRepr = do
   g <- get
   ci <- genProgram
@@ -195,10 +186,10 @@ genPackage l unRepr = do
       fileInfoState = mkSourceManifest (s ^. headers) (s ^. sources) (s ^. mainMod)
       pd = unRepr reprPD
   (d, docCfg) <- genDoxygen l fileInfoState
-  let m = makefile (libPaths g) (g ^. implType) docCfg fileInfoState pd
+  let m = genMakefile l (libPaths g) (g ^. implType) docCfg fileInfoState pd
   i <- genSampleInput
   rm <- genReadMe l
-  pure $ package pd (m:catMaybes [pure <$> i, pure <$> rm, pure <$> d])
+  pure (pd, m : catMaybes [i, rm, d])
 
 -- | Generates an SCS program based on the problem and the user's design choices.
 genProgram
@@ -264,18 +255,14 @@ generateCodeProc
   ::
     ( NativeVector progRepr val typ
     , ProcProg progRepr prg file mod mthd vis param bod block stmt var scope val binder typ
-    , SoftwareDossierSym packRepr
-    , Monad packRepr
     )
   => Lang
   -> (progRepr prg -> ProgData)
-  -> (packRepr PackageData -> PackageData)
   -> DrasilState
   -> FileLayout
-generateCodeProc l unReprProg unReprPack g =
+generateCodeProc l unReprProg g =
   let dirName = getDir l
-      (pckg, ds) = runState (genPackageProc l unReprProg) g
-      (PackageData prog progDossier) = unReprPack pckg
+      ((prog, progDossier), ds) = runState (genPackageProc l unReprProg) g
       designLogFile = [file [ps|designLog.txt|] (ds ^. designLog) |
                         not $ isEmpty $ ds ^. designLog]
       packageFiles = toFileLayout (progMods prog) <> progDossier
@@ -295,12 +282,10 @@ genPackageProc
   ::
     ( NativeVector progRepr val typ
     , ProcProg progRepr prg file mod mthd vis param bod block stmt var scope val binder typ
-    , SoftwareDossierSym packRepr
-    , Monad packRepr
     )
   => Lang
   -> (progRepr prg -> ProgData)
-  -> GenState (packRepr PackageData)
+  -> GenState (ProgData, [FileLayout])
 genPackageProc l unRepr = do
   g <- get
   p <- genProgramProc
@@ -308,10 +293,10 @@ genPackageProc l unRepr = do
       fileInfoState = mkSourceManifest (s ^. headers) (s ^. sources) (s ^. mainMod)
       pd = unRepr reprPD
   (d, docCfg) <- genDoxygen l fileInfoState
-  let m = makefile (libPaths g) (g ^. implType) docCfg fileInfoState pd
+  let m = genMakefile l (libPaths g) (g ^. implType) docCfg fileInfoState pd
   i <- genSampleInput
   rm <- genReadMe l
-  pure $ package pd (m:catMaybes [pure <$> i, pure <$> rm, pure <$> d])
+  pure (pd, m : catMaybes [i, rm, d])
 
 -- | Generates an SCS program based on the problem and the user's design choices.
 genProgramProc

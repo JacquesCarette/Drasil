@@ -47,7 +47,7 @@ import Language.Drasil.SoftwareDossier.SoftwareDossierSym (makeSds,
   SoftwareDossierSym(..))
 import Language.Drasil.Code.Imperative.README.Core (ReadMeInfo(..))
 import Language.Drasil.Code.PackageData (PackageData(..), package)
-import Language.Drasil.SoftwareDossier.FileNames(sampleInputName)
+import Drasil.Metadata.Software.FileNames (sampleInputName)
 import Language.Drasil.Code.ExtLibImport (auxMods, imports, modExports)
 import Language.Drasil.Code.Lang (Lang(..))
 import Language.Drasil.Choices (Choices(..), Modularity(..), Architecture(..),

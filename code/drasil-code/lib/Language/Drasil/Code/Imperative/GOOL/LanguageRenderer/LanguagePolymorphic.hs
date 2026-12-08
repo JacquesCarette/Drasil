@@ -9,13 +9,14 @@ import Text.PrettyPrint.HughesPJ (Doc)
 import Drasil.FileHandling (FileLayout)
 import Drasil.GOOL (ProgData)
 
+import Drasil.Metadata.Software.FileNames (doxConfigName, makefileName,
+  readMeName)
+
 import Language.Drasil.Choices (Comments, ImplementationType(..), Verbosity)
 import Language.Drasil.Code.Imperative.Doxygen.Import (makeDoxConfig)
 import Language.Drasil.Code.Imperative.Build.AST (BuildConfig, Runnable,
   DocConfig, doxygenDocConfig)
 import Language.Drasil.Code.Imperative.Build.Import (buildMakefile)
-import Language.Drasil.SoftwareDossier.FileNames (doxConfigName, makefileName,
-  readMeName)
 import Language.Drasil.SoftwareDossier.SoftwareDossierSym (
     SoftwareDossierSym(unReprDoc), sdsFromData, SoftwareDossierState)
 import Language.Drasil.Code.Imperative.README.Core (ReadMeInfo(..), makeReadMe)

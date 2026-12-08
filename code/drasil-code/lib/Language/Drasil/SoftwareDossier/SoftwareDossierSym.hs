@@ -16,11 +16,11 @@ import Text.PrettyPrint.HughesPJ (Doc)
 
 import Drasil.FileHandling (FileLayout, file, ps)
 import Drasil.GOOL (ProgData)
+import Drasil.Metadata.Software.FileNames (sampleInputName)
 import Language.Drasil.Printers (PrintingInformation)
 
 import Language.Drasil (Expr)
 import Language.Drasil.Code.DataDesc (DataDesc)
-import Language.Drasil.SoftwareDossier.FileNames (sampleInputName)
 import Language.Drasil.Choices (Comments, ImplementationType, Verbosity)
 import Language.Drasil.Code.Imperative.WriteInput (makeInputFile)
 import Language.Drasil.Code.Imperative.README.Core (ReadMeInfo(..))

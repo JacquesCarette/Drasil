@@ -11,7 +11,7 @@ import Control.Lens ((^.), makeLensesFor, makeClassyFor)
 import Data.Char (toLower, isAlphaNum, isPrint)
 import Data.List.Extras (replaceAll)
 
-import Drasil.Database (UID, HasUID(..), hide, declareHasChunkRefs, Generically(..))
+import Drasil.Database (UID, HasUID(..), hide, HasChunkRefs(..))
 import Language.Drasil (NP, NamedIdea(..), Idea(..), Sentence(Ch), SentenceStyle(..), TermCapitalization(CapW))
 
 -- | General software projects generally have at least 3 names: a human-readable
@@ -29,7 +29,11 @@ data ProjectName = PN
     -- | Preferred project repository name (slug).
     _repo         :: String
   }
-declareHasChunkRefs ''ProjectName
+
+-- contains no chunks, so no refs
+instance HasChunkRefs ProjectName where
+    chunkRefs _ = mempty
+
 makeLensesFor [("_pnUID", "pnUID")] ''ProjectName
 makeClassyFor "HasProjectName" "projectName" [("_title", "projTitle"), ("_abbreviation", "projAbrv"), ("_repo", "projRepoName")] ''ProjectName
 

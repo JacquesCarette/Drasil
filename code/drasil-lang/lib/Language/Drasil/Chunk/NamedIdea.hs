@@ -14,7 +14,7 @@ module Language.Drasil.Chunk.NamedIdea (
 import Control.Lens ((^.), makeLenses, Lens')
 
 import Drasil.Database (ChunkDB, UID, UIDRef, HasUID(..), HasChunkRefs(..),
-  declareHasChunkRefs, Generically(..), IsChunk, hide, raw, unhide)
+  IsChunk, hide, raw, unhide)
 import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
 
 -- | A NamedIdea is a 'term' that we've identified (has a 'UID') as being worthy
@@ -57,7 +57,7 @@ data IdeaDict = IdeaDict {
   _np :: NP,
   mabbr :: Maybe String
 }
-declareHasChunkRefs ''IdeaDict
+instance HasChunkRefs IdeaDict where chunkRefs _ = mempty
 makeLenses ''IdeaDict
 
 -- | Equal if 'UID's are equal.

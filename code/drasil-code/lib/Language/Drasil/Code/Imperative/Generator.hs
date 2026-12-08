@@ -43,11 +43,12 @@ import Language.Drasil.Code.Imperative.Modules (genInputMod, genInputModProc,
 import Language.Drasil.Code.Imperative.DrasilState (GenState, DrasilState(..),
   ScopeType(..), designLog, modExportMap, clsDefMap, genICName,
   makeSoftwareDossierInfo, makeChoicesInfo, HasChoices(..))
-import Language.Drasil.SoftwareDossier.SoftwareDossierSym (makeSds,
+import Language.Drasil.SoftwareDossier.SoftwareDossierSym (
   SoftwareDossierSym(..))
+import Language.Drasil.Code.SourceManifest (mkSourceManifest)
 import Language.Drasil.Code.Imperative.README.Core (ReadMeInfo(..))
 import Language.Drasil.Code.PackageData (PackageData(..), package)
-import Language.Drasil.SoftwareDossier.FileNames(sampleInputName)
+import Drasil.Metadata.Software.FileNames (sampleInputName)
 import Language.Drasil.Code.ExtLibImport (auxMods, imports, modExports)
 import Language.Drasil.Code.Lang (Lang(..))
 import Language.Drasil.Choices (Choices(..), Modularity(..), Architecture(..),
@@ -190,7 +191,7 @@ genPackage unRepr = do
   p <- genProgram
   let info = OO.unCI $ evalState ci initialState
       (reprPD, s) = runState p info
-      fileInfoState = makeSds (s ^. headers) (s ^. sources) (s ^. mainMod)
+      fileInfoState = mkSourceManifest (s ^. headers) (s ^. sources) (s ^. mainMod)
       pd = unRepr reprPD
       m = makefile (libPaths g) (g ^. implType) (g ^. commented) fileInfoState pd
       as = fullName <$> (g ^. authors)
@@ -219,7 +220,7 @@ genPackage unRepr = do
         exampleScope = scp,
         folderNum = getVal g,
         inputOutput = (sampleInputName, "output.txt")} -- This needs a more permanent solution
-  pure $ package pd (m:catMaybes [i,rm,d])
+  pure $ package pd (m:catMaybes [pure <$> i,rm,d])
 
 -- | Generates an SCS program based on the problem and the user's design choices.
 genProgram
@@ -325,7 +326,7 @@ genPackageProc unRepr = do
   g <- get
   p <- genProgramProc
   let (reprPD, s) = runState p initialState
-      fileInfoState = makeSds (s ^. headers) (s ^. sources) (s ^. mainMod)
+      fileInfoState = mkSourceManifest (s ^. headers) (s ^. sources) (s ^. mainMod)
       pd = unRepr reprPD
       m = makefile (libPaths g) (g ^. implType) (g ^. commented) fileInfoState pd
       as = fullName <$> (g ^. authors)
@@ -353,7 +354,7 @@ genPackageProc unRepr = do
         exampleScope = scp,
         folderNum = getVal g,
         inputOutput = (sampleInputName, "output.txt")} -- This needs a more permanent solution
-  pure $ package pd (m:catMaybes [i,rm,d])
+  pure $ package pd (m:catMaybes [pure <$> i,rm,d])
 
 -- | Generates an SCS program based on the problem and the user's design choices.
 genProgramProc

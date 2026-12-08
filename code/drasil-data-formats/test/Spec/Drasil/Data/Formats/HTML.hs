@@ -3,10 +3,10 @@
 module Spec.Drasil.Data.Formats.HTML (htmlTests) where
 
 import Drasil.Data.Formats.HTML (
-    HTML(..), HTMLBody(..), HTMLHead(..), TagType(..), HLevel(..), CustomTag(..),
+    HTML(..), HTMLBody(..), HTMLHead(..), TagType(..), HeadingLevel(..), CustomTag(..),
     Row(..), Cell(..), LItem(..), DItem(..), ListType(..), Attr(..), renderHTML,
     bold, emphasis, subscript, superscript, figureImage, customTag,
-    HTMLRenderOptions(..)
+    HTMLRenderOptions(..), defaultHTMLRO, HTMLLayout(..), renderHTMLFragment
   )
 
 import qualified Drasil.Data.Formats.HTML as HTML (span)
@@ -27,10 +27,11 @@ blockquoteTag = customTag "blockquote"
 inputTag      = customTag "input"
 
 testRenderOptions :: HTMLRenderOptions
-testRenderOptions = HTMLRO (M.fromList [
+testRenderOptions = defaultHTMLRO
+  {customElementTagTypes = M.fromList [
     (blockquoteTag, Standard),
     (inputTag, Void)
-  ]) 2
+  ]}
 
 tagsHTMLTest :: HTML
 tagsHTMLTest =
@@ -93,12 +94,26 @@ tagsHTMLTest =
       ]
     ]
 
+multiLineHTMLTest :: HTML
+multiLineHTMLTest =
+  HTML
+    [Script [] "let a = 1;\nlet b = 2;"]
+    [ Comment "first line\nsecond line",
+      Custom (customTag "code") [] [RawText "x = 1\n  y = 2"]
+    ]
+
 escapingHTMLTest :: HTML
 escapingHTMLTest =
   HTML
     [ Title "Escaping Characters" ]
     [ Paragraph []
         [ RawText "These characters should be escaped: <, >, &, \", and '." ]]
+
+fragmentHTMLTest :: [HTMLBody]
+fragmentHTMLTest =
+  [ Div [Attr "id" "main"] [Paragraph [] [RawText "First"]],
+    Paragraph [] [RawText "Second"]
+  ]
 
 renderHTMLTests :: TestTree
 renderHTMLTests =
@@ -111,7 +126,26 @@ renderHTMLTests =
       [ goldenTest "tagsHTMLTest" $
           file [ps|tags.html|] $ renderHTML testRenderOptions tagsHTMLTest,
 
+        goldenTest "tagsInlineHTMLTest" $
+          file [ps|tags-inline.html|] $
+            renderHTML (testRenderOptions {htmlLayout = InlineLayout})
+              tagsHTMLTest,
+
+        goldenTest "multiLineInlineHTMLTest" $
+          file [ps|multi-line-inline.html|] $
+            renderHTML (defaultHTMLRO {htmlLayout = InlineLayout})
+              multiLineHTMLTest,
+
         goldenTest "escapingHTMLTest" $
-          file [ps|escaping.html|] $ renderHTML testRenderOptions  escapingHTMLTest
+          file [ps|escaping.html|] $ renderHTML testRenderOptions  escapingHTMLTest,
+
+        goldenTest "fragmentVerticalHTMLTest" $
+          file [ps|fragment-vertical.html|] $
+            renderHTMLFragment defaultHTMLRO fragmentHTMLTest,
+
+        goldenTest "fragmentInlineHTMLTest" $
+          file [ps|fragment-inline.html|] $
+            renderHTMLFragment (defaultHTMLRO {htmlLayout = InlineLayout})
+              fragmentHTMLTest
       ]
     ]

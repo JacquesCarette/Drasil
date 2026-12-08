@@ -11,8 +11,8 @@ module Drasil.Shared.LanguageRenderer (
   mathFunc, addExt,
 
   -- * Default Functions available for use in renderers
-  package, file, module', class', multiStmt, block, body, print, printFile,
-  param, stateVar, constVar, stateVarList, switch, forEach, assign, addAssign,
+  package, module', class', multiStmt, block, body, print, printFile, param,
+  stateVar, constVar, stateVarList, switch, forEach, assign, addAssign,
   subAssign, increment, decrement, getTerm, return', comment, var, extVar, arg,
   classVarAccess, instanceVarAccess, unOpDocD, unOpDocD', binOpDocD, binOpDocD',
   func, cast, listAccessFunc, objAccess, castObj, break, continue, classLevel,
@@ -142,12 +142,6 @@ package :: Label -> Doc -> FileData -> FileData
 package n end f = fileD (n P.<> "/" P.<> filePath f) (updateMod
   (\d -> emptyIfEmpty d (vibcat [text "package" <+> text n <> end, d]))
   (fileMod f))
-
-file :: Doc -> Doc -> Doc -> Doc
-file t m b = vibcat [
-  t,
-  m,
-  b]
 
 -- Many function names in this module conflict with names of functions that are
 -- part of GOOL's interface. This module is thus intended to be imported

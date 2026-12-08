@@ -12,7 +12,7 @@ import Utils.Drasil (capitalize)
 import Language.Drasil.Code.Imperative.Build.AST (asFragment, DocConfig(..),
   BuildConfig(BuildConfig), BuildDependencies(..), Ext(..), includeExt,
   NameOpts, nameOpts, packSep, Runnable(Runnable), BuildName(..), RunType(..))
-import Language.Drasil.SoftwareDossier.SoftwareDossierSym (SoftwareDossierState,
+import Language.Drasil.Code.SourceManifest (SourceManifest,
   headers, sources, mainMod)
 
 import Drasil.GOOL (FileData(..), ProgData(..))
@@ -22,7 +22,7 @@ import Drasil.Metadata (watermark)
 
 -- | Creates a Makefile.
 buildMakefile :: Maybe DocConfig -> Maybe BuildConfig -> Maybe Runnable ->
-  SoftwareDossierState -> ProgData -> Doc
+  SourceManifest -> ProgData -> Doc
 buildMakefile d b r s m = printMakefile $ mkMakefile $ maybe [mkRule (openingComments m) buildTarget [] []]
   (\(BuildConfig comp onm anm bt) ->
   let outnm = maybe (asFragment "") (renderBuildName s m nameOpts) onm
@@ -52,7 +52,7 @@ progPurpAdd m
   | otherwise = ""
 
 -- | Helper that renders information into a MakeString. Dependent on the 'BuildName' criteria.
-renderBuildName :: SoftwareDossierState -> ProgData -> NameOpts -> BuildName -> MakeString
+renderBuildName :: SourceManifest -> ProgData -> NameOpts -> BuildName -> MakeString
 renderBuildName s _ _ BMain = makeS $ maybe (error "Main module missing")
   takeBaseName (s ^. mainMod)
 renderBuildName _ p _ BPackName = makeS (progName p)
@@ -69,12 +69,12 @@ renderExt CodeExt f = makeS $ takeExtension f
 renderExt (OtherExt e) _ = e
 
 -- | Helper that records the compiler input information.
-getCompilerInput :: BuildDependencies -> SoftwareDossierState -> ProgData -> [MakeString]
+getCompilerInput :: BuildDependencies -> SourceManifest -> ProgData -> [MakeString]
 getCompilerInput BcSource s _ = makeS <$> s ^. sources
 getCompilerInput (BcSingle n) s p = [renderBuildName s p nameOpts n]
 
 -- | Helper that retrieves commented files.
-getCommentedFiles :: SoftwareDossierState -> [MakeString]
+getCommentedFiles :: SourceManifest -> [MakeString]
 getCommentedFiles s = makeS <$> nubOrd (s ^. headers <>
   maybeToList (s ^. mainMod))
 

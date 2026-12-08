@@ -38,6 +38,7 @@ library:
   - Drasil.Metadata.Domains
   - Drasil.Metadata.Drasil
   - Drasil.Metadata.People
+  - Drasil.Metadata.Software.FileNames
   - Drasil.Metadata.Software.Products
   - Drasil.Metadata.SupportedSoftware
   - Drasil.Metadata.TheoryConcepts

@@ -137,10 +137,8 @@ instance RequiresChecking (ModelKinds Expr) Expr Space where
 -- OthModels & RelationConcepts (else we'd be breaking too much of `stable`)
 
 instance HasChunkRefs e => HasChunkRefs (ModelKind e) where
-  chunkRefs mkd = mconcat
-    [ chunkRefs (mkd ^. mk)
-    , chunkRefs (mkd ^. mkTerm)
-    ]
+  chunkRefs mkd = chunkRefs (mkd ^. mk)
+
   {-# INLINABLE chunkRefs #-}
 
 -- | Finds the 'UID' of the 'ModelKind'.

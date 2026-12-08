@@ -17,7 +17,7 @@ import Drasil.GProc (ProcProg, NativeVectorType, NativeVector, unJLC, unMLC)
 import qualified Drasil.GProc as Proc (GSProgram)
 import Drasil.TestingKit (testMain)
 import Drasil.TestingKit.Golden (goldenTestingGroup, goldenTest)
-import Language.Drasil.Code (ImplementationType(..), makeSds, toFileLayout)
+import Language.Drasil.Code (ImplementationType(..), mkSourceManifest, toFileLayout)
 import Language.Drasil.GOOL (SoftwareDossierSym(..), package,
   PackageData(..), unPP, unJP, unCSP, unCPPP, unSP, unJLP, unMLP)
 
@@ -193,6 +193,6 @@ genCode'
   => ProgData -> GOOLState -> (r' PackageData -> PackageData) -> [FileLayout]
 genCode' pd gs' unRepr' =
   let
-    fileInfoState = makeSds (gs' ^. headers) (gs' ^. sources) (gs' ^. mainMod)
+    fileInfoState = mkSourceManifest (gs' ^. headers) (gs' ^. sources) (gs' ^. mainMod)
     (PackageData prog aux) = unRepr' $ package pd [makefile [] Program [] fileInfoState pd]
   in toFileLayout (progMods prog) <> aux

@@ -139,14 +139,11 @@ instance OORenderSym CSharpCode FileData ModData Class StateVar MethodData Doc D
 instance FileSym CSharpCode FileData ModData where
   fileDoc m = do
     modify (setFileType Combined)
-    G.fileDoc csExt top bottom m
+    G.fileDoc csExt m
 
   docMod = CP.doxMod csExt
 
 instance RenderFile CSharpCode FileData ModData Statement where
-  top _ = toCode empty
-  bottom = toCode empty
-
   commentedMod fl' cmt' = do
     fl <- fl'
     pure . R.commentedMod (unCSC fl) <$> cmt'

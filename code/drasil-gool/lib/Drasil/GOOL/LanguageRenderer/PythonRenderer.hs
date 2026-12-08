@@ -130,14 +130,11 @@ instance OORenderSym PythonCode FileData ModData Class StateVar MethodData Attac
 instance FileSym PythonCode FileData ModData where
   fileDoc m = do
     modify (setFileType Combined)
-    G.fileDoc pyExt top bottom m
+    G.fileDoc pyExt m
 
   docMod = CP.doxMod pyExt
 
 instance RenderFile PythonCode FileData ModData Statement where
-  top _ = toCode empty
-  bottom = toCode empty
-
   commentedMod fl' cmt' = do
     fl <- fl'
     pure . R.commentedMod (unPC fl) <$> cmt'

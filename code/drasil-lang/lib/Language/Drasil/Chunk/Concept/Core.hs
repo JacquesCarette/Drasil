@@ -51,5 +51,5 @@ instance ConceptDomain ConceptChunk where cdom = cdom'
 -- | Finds the chunks referenced by a 'ConceptChunk': those in its term and
 -- definition, and its domains.
 instance HasChunkRefs  ConceptChunk where
-  chunkRefs (ConDict _ nounPhr _ defSent dom) =
-    S.unions [chunkRefs nounPhr, chunkRefs defSent, chunkRefs dom]
+  chunkRefs (ConDict _ _ _ defSent dom) =
+    S.unions [chunkRefs defSent, chunkRefs dom]

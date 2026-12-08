@@ -811,14 +811,11 @@ instance OORenderSym CppSrcCode FileData ModData Class StateVarData MethodData A
 instance FileSym CppSrcCode FileData ModData where
   fileDoc m = do
     modify (setFileType Source)
-    G.fileDoc cppSrcExt top bottom m
+    G.fileDoc cppSrcExt m
 
   docMod = CP.doxMod cppSrcExt
 
 instance RenderFile CppSrcCode FileData ModData Statement where
-  top _ = toCode empty
-  bottom = toCode empty
-
   commentedMod fl' cmt' = do
     fl <- fl'
     cmt <- cmt'
@@ -1561,16 +1558,19 @@ instance CommonRenderSym CppHdrCode MethodData (Doc, VisibilityTag) ParamData Bo
 instance OORenderSym CppHdrCode FileData ModData Class StateVarData MethodData AttachmentData (Doc, VisibilityTag) ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 
 instance FileSym CppHdrCode FileData ModData where
-  fileDoc m = do
+  fileDoc mdl = do
     modify (setFileType Header)
-    G.fileDoc cppHdrExt top bottom m
+    m <- mdl
+    nm <- getModuleName
+    let fp = addExt cppHdrExt nm
+        updm = updateModuleDoc
+                 (\d -> emptyIfEmpty d
+                   (vibcat [RC.block $ onCodeValue cpphtop m, d, endif])) m
+    fileFromData fp (toState updm)
 
   docMod = CP.doxMod cppHdrExt
 
 instance RenderFile CppHdrCode FileData ModData Statement where
-  top = onCodeValue cpphtop
-  bottom = toCode endif
-
   commentedMod fl' cmt' = do
     fl <- fl'
     cmt <- cmt'

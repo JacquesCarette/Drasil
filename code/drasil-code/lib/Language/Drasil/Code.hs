@@ -2,7 +2,7 @@
 module Language.Drasil.Code (
   module Drasil.Code.CodeExpr.Class,
   module Drasil.Code.CodeVar,
-  module Language.Drasil.SoftwareDossier.SoftwareDossierSym,
+  module Language.Drasil.Code.SourceManifest,
   module Language.Drasil.Code.Imperative.Generator,
   module Language.Drasil.Code.Imperative.ReadInput,
   module Language.Drasil.Code.DataDesc,
@@ -25,8 +25,7 @@ module Language.Drasil.Code (
 import Drasil.Code.CodeExpr.Class (field)
 import Drasil.Code.CodeVar (CodeChunk, CodeVarChunk, CodeFuncChunk, quantvar,
   quantfunc, listToArray, implVar, DefiningCodeExpr(..), ccObjVar)
-import Language.Drasil.SoftwareDossier.SoftwareDossierSym (
-  SoftwareDossierState, makeSds)
+import Language.Drasil.Code.SourceManifest (SourceManifest, mkSourceManifest)
 import Language.Drasil.Code.Imperative.Generator
   ( generator, generateCode
   , generateCodeProc, toFileLayout

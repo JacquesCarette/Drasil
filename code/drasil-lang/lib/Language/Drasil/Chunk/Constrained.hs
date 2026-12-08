@@ -4,14 +4,14 @@ module Language.Drasil.Chunk.Constrained (
   -- * Constrained Chunks
   -- ** From a Concept
   ConstrConcept(..),
-  cnstrw', constrained', constrainedNRV', constrainedWithRationale, cuc', cuc'') where
+  cnstrw', constrained', constrainedNRV', constrainedWithRationale, cuc'') where
 
 import Control.Lens ((^.), makeLenses, view)
 import qualified Data.Set as S (unions)
 
-import Drasil.Database (HasUID(..), HasChunkRefs(..), UID, mkUid)
+import Drasil.Database (HasUID(..), HasChunkRefs(..), UID)
 
-import Language.Drasil.Chunk.DefinedQuantity (DefinedQuantityDict, dqdWr, quant, quantAU)
+import Language.Drasil.Chunk.DefinedQuantity (DefinedQuantityDict, dqdWr, quantAU)
 import Language.Drasil.Symbol (HasSymbol(..), Symbol)
 import Language.Drasil.Classes (NamedIdea(term), Idea(getA), Express(express),
   Definition(defn), Concept, Quantity,
@@ -21,7 +21,7 @@ import Language.Drasil.Chunk.UnitDefn (MayHaveUnit(getUnit), UnitDefn)
 import Language.Drasil.Expr.Lang (Expr)
 import Language.Drasil.Expr.Class (sy)
 import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
-import Language.Drasil.Sentence (Sentence(S))
+import Language.Drasil.Sentence (Sentence)
 import Language.Drasil.Space (Space, HasSpace(..))
 import Language.Drasil.Stages (Stage)
 import Language.Drasil.ReasonableValue (ReasonableValue, reasonableValue)
@@ -80,18 +80,12 @@ constrainedWithRationale :: (Concept c, MayHaveUnit c, Quantity c) =>
   c -> [ConstraintE] -> Expr -> Sentence -> ConstrConcept
 constrainedWithRationale q cs rv r = ConstrConcept (q ^. uid) (dqdWr q) cs $ Just $ reasonableValue rv (Just r)
 
--- | Creates a constrained unitary chunk from a 'UID', term ('NP'), description ('String'), 'Symbol', unit, 'Space', 'Constraint's, and an 'Expr'.
-cuc' :: String -> NP -> String -> Symbol -> UnitDefn
-            -> Space -> [ConstraintE] -> Expr -> ConstrConcept
-cuc' nam trm desc sym un space cs rv =
-  ConstrConcept u (quant u trm (S desc) sym space un) cs $ Just $ reasonableValue rv Nothing
-  where u = mkUid nam
-
--- | Similar to 'cuc'', but takes a 'UID' and 'Symbol' is dependent on 'Stage'.
-cuc'' :: UID -> NP -> String -> (Stage -> Symbol) -> UnitDefn
+-- | Creates a constrained unitary chunk from a 'UID', term ('NP'), description ('Sentence'),
+-- 'Stage'-dependent 'Symbol', unit, 'Space', 'Constraint's, and a reasonable value ('Expr').
+cuc'' :: UID -> NP -> Sentence -> (Stage -> Symbol) -> UnitDefn
             -> Space -> [ConstraintE] -> Expr -> ConstrConcept
 cuc'' u trm desc sym un space cs rv =
-  ConstrConcept u (quantAU u trm (S desc) Nothing sym space (Just un)) cs $ Just $ reasonableValue rv Nothing
+  ConstrConcept u (quantAU u trm desc Nothing sym space (Just un)) cs $ Just $ reasonableValue rv Nothing
 
 -- | Similar to 'cnstrw', but types must also have a 'Concept'.
 cnstrw' :: (Quantity c, Concept c, Constrained c, HasReasVal c, MayHaveUnit c) => c -> ConstrConcept

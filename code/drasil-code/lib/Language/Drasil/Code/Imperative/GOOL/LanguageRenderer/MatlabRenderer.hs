@@ -8,8 +8,8 @@ import Prelude hiding (break,print,(<>),sin,cos,tan,floor)
 import Language.Drasil.SoftwareDossier.SoftwareDossierSym (SoftwareDossierSym(..))
 import qualified
   Language.Drasil.Code.Imperative.GOOL.LanguageRenderer.LanguagePolymorphic as
-  G (makefile, noRunIfLib, docIfEnabled)
-import Language.Drasil.Code.Imperative.Build.AST (Runnable, DocConfig(..), interpMM)
+  G (makefile, noRunIfLib)
+import Language.Drasil.Code.Imperative.Build.AST (Runnable, interpMM)
 
 -- | Holds a MATLAB project
 newtype MatlabProject a = MLP {unMLP :: a}
@@ -25,8 +25,7 @@ instance Monad MatlabProject where
   MLP x >>= f = f x
 
 instance SoftwareDossierSym MatlabProject where
-  makefile _ it cms = G.makefile Nothing (G.noRunIfLib it mlRunnable)
-                            (G.docIfEnabled cms (DocConfig [] []))
+  makefile _ it = G.makefile Nothing (G.noRunIfLib it mlRunnable)
 
 -- | Default runnable information for MATLAB files
 mlRunnable :: Maybe Runnable

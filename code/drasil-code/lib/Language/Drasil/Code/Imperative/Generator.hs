@@ -29,7 +29,7 @@ import Language.Drasil.Code.Imperative.Descriptions (unmodularDesc)
 import Language.Drasil.Code.Imperative.SpaceMatch (chooseSpace)
 import Language.Drasil.Code.Imperative.GenerateGOOL (ClassType(..),
   genModuleWithImports, genModuleWithImportsProc)
-import Language.Drasil.Code.Imperative.Doxygen.Import (genDoxConfig)
+import Language.Drasil.Code.Imperative.Doxygen.Import (genDoxygen)
 import Language.Drasil.Code.Imperative.GenODE (chooseODELib)
 import Language.Drasil.Code.Imperative.Helpers (liftS)
 import Language.Drasil.Code.Imperative.Import (genModDef, genModDefProc,
@@ -194,9 +194,9 @@ genPackage l unRepr = do
       (reprPD, s) = runState p info
       fileInfoState = mkSourceManifest (s ^. headers) (s ^. sources) (s ^. mainMod)
       pd = unRepr reprPD
-      m = makefile (libPaths g) (g ^. implType) (g ^. commented) fileInfoState pd
+  (d, docCfg) <- genDoxygen l fileInfoState
+  let m = makefile (libPaths g) (g ^. implType) docCfg fileInfoState pd
   i <- genSampleInput
-  d <- genDoxConfig l fileInfoState
   rm <- genReadMe l
   pure $ package pd (m:catMaybes [pure <$> i, pure <$> rm, pure <$> d])
 
@@ -307,9 +307,9 @@ genPackageProc l unRepr = do
   let (reprPD, s) = runState p initialState
       fileInfoState = mkSourceManifest (s ^. headers) (s ^. sources) (s ^. mainMod)
       pd = unRepr reprPD
-      m = makefile (libPaths g) (g ^. implType) (g ^. commented) fileInfoState pd
+  (d, docCfg) <- genDoxygen l fileInfoState
+  let m = makefile (libPaths g) (g ^. implType) docCfg fileInfoState pd
   i <- genSampleInput
-  d <- genDoxConfig l fileInfoState
   rm <- genReadMe l
   pure $ package pd (m:catMaybes [pure <$> i, pure <$> rm, pure <$> d])
 

@@ -11,9 +11,9 @@ import Language.Drasil.SoftwareDossier.SoftwareDossierSym (SoftwareDossierSym(..
 
 import qualified
   Language.Drasil.Code.Imperative.GOOL.LanguageRenderer.LanguagePolymorphic as
-  G (makefile, noRunIfLib, docIfEnabled)
+  G (makefile, noRunIfLib)
 import Language.Drasil.Code.Imperative.Build.AST (BuildConfig, Runnable,
-  DocConfig(..), asFragment, buildAll, nativeBinary, executable, sharedLibrary)
+  asFragment, buildAll, nativeBinary, executable, sharedLibrary)
 
 -- | Holds a Swift project.
 newtype SwiftProject a = SP {unSP :: a}
@@ -29,7 +29,7 @@ instance Monad SwiftProject where
   SP x >>= f = f x
 
 instance SoftwareDossierSym SwiftProject where
-  makefile fs it cms = G.makefile (swiftBuildConfig fs it) (G.noRunIfLib it swiftRunnable) (G.docIfEnabled cms (DocConfig [] []))
+  makefile fs it = G.makefile (swiftBuildConfig fs it) (G.noRunIfLib it swiftRunnable)
 
 -- | Create a build configuration for Swift files. Takes in 'FilePath's and the type of implementation.
 swiftBuildConfig :: [FilePath] -> ImplementationType -> Maybe BuildConfig

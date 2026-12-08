@@ -193,5 +193,5 @@ genCode' :: (SoftwareDossierSym r', Monad r') => ProgData -> GOOLState ->
 genCode' pd gs' unRepr' =
   let
     fileInfoState = mkSourceManifest (gs' ^. headers) (gs' ^. sources) (gs' ^. mainMod)
-    (PackageData prog aux) = unRepr' $ package pd [makefile [] Program [] fileInfoState pd]
+    (PackageData prog aux) = unRepr' $ package pd [makefile [] Program Nothing fileInfoState pd]
   in toFileLayout (progMods prog) <> aux

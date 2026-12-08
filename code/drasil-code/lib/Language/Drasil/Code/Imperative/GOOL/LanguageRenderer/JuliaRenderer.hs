@@ -8,8 +8,8 @@ import Prelude hiding (break,print,(<>),sin,cos,tan,floor)
 import Language.Drasil.SoftwareDossier.SoftwareDossierSym (SoftwareDossierSym(..))
 import qualified
   Language.Drasil.Code.Imperative.GOOL.LanguageRenderer.LanguagePolymorphic as
-  G (makefile, noRunIfLib, docIfEnabled)
-import Language.Drasil.Code.Imperative.Build.AST (Runnable, DocConfig(..), interpMM)
+  G (makefile, noRunIfLib)
+import Language.Drasil.Code.Imperative.Build.AST (Runnable, interpMM)
 
 -- | Holds a Julia project
 newtype JuliaProject a = JLP {unJLP :: a}
@@ -25,8 +25,7 @@ instance Monad JuliaProject where
   JLP x >>= f = f x
 
 instance SoftwareDossierSym JuliaProject where
-  makefile _ it cms = G.makefile Nothing (G.noRunIfLib it jlRunnable)
-                            (G.docIfEnabled cms (DocConfig [] []))
+  makefile _ it = G.makefile Nothing (G.noRunIfLib it jlRunnable)
 
 -- | Default runnable information for Julia files
 jlRunnable :: Maybe Runnable

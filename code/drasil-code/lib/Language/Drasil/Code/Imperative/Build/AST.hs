@@ -6,12 +6,11 @@ module Language.Drasil.Code.Imperative.Build.AST (
   -- * Constructors
   nameOpts, asFragment, osClassDefault, buildAll, buildAllAdditionalName,
   buildSingle, nativeBinary, executable, sharedLibrary, interp, interpMM,
-  mainModule, mainModuleFile, inCodePackage, withExt, cCompiler, cppCompiler,
-  doxygenDocConfig
+  mainModule, mainModuleFile, inCodePackage, withExt, cCompiler, cppCompiler
 ) where
 
 import Drasil.Makefile (makeS, MakeString, mkImplicitVar, mkWindowsVar, mkOSVar,
-  Command, mkCheckedCommand, Dependencies)
+  Command, Dependencies)
 
 -- | Used to build commands. Type synonym of a 'MakeString' for clarity.
 type CommandFragment = MakeString
@@ -140,8 +139,3 @@ cCompiler = mkImplicitVar "CC"
 -- | C++ compiler command fragment.
 cppCompiler :: CommandFragment
 cppCompiler = mkImplicitVar "CXX"
-
--- | Helper for configuring doxygen documentation.
-doxygenDocConfig :: FilePath -> DocConfig
-doxygenDocConfig fp = DocConfig [makeS fp]
-  [mkCheckedCommand $ makeS $ "doxygen " <> fp]

@@ -10,8 +10,7 @@ import Language.Drasil.Choices (ImplementationType(..))
 import Language.Drasil.SoftwareDossier.SoftwareDossierSym (SoftwareDossierSym(..))
 import qualified
   Language.Drasil.Code.Imperative.GOOL.LanguageRenderer.LanguagePolymorphic as
-  G (makefile, noRunIfLib, doxDocConfig,
-  docIfEnabled)
+  G (makefile, noRunIfLib)
 import Language.Drasil.Code.Imperative.Build.AST (BuildConfig, Runnable,
   asFragment, buildAll, interp, nameOpts, osClassDefault, executable, sharedLibrary)
 
@@ -29,8 +28,8 @@ instance Monad CSharpProject where
   CSP x >>= f = f x
 
 instance SoftwareDossierSym CSharpProject where
-  makefile fs it cms = G.makefile (csBuildConfig fs it)
-    (G.noRunIfLib it csRunnable) (G.docIfEnabled cms G.doxDocConfig)
+  makefile fs it = G.makefile (csBuildConfig fs it)
+    (G.noRunIfLib it csRunnable)
 
 -- | Create a build configuration for C# files. Takes in 'FilePath's and the type of implementation.
 csBuildConfig :: [FilePath] -> ImplementationType -> Maybe BuildConfig

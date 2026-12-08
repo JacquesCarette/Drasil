@@ -1,7 +1,7 @@
 {-# LANGUAGE QuasiQuotes #-}
 
 module Language.Drasil.Code.Imperative.Doxygen.Import (
-  genDoxConfig, makeDoxConfig, yes, no
+  genDoxygen, makeDoxConfig, yes, no
 ) where
 
 import Control.Lens ((^.))
@@ -12,10 +12,12 @@ import Text.PrettyPrint.HughesPJ (Doc, (<+>), text, hcat, vcat)
 
 import Drasil.FileHandling (FileLayout, file, ps)
 import Drasil.FileHandling.Legacy (blank)
+import Drasil.Makefile (makeS, mkCheckedCommand)
 import Drasil.Metadata.Software.FileNames (doxConfigName)
 import Drasil.System (HasProjectName(..))
 
 import Language.Drasil.Choices (Verbosity(..))
+import Language.Drasil.Code.Imperative.Build.AST (DocConfig(..))
 import Language.Drasil.Code.Imperative.DrasilState (GenState, HasChoices(..),
   getDoxOutput)
 import Language.Drasil.Code.Lang (Lang(..))
@@ -56,16 +58,25 @@ doxOptimizeFor CSharp = Just no
 doxOptimizeFor Cpp    = Just no
 doxOptimizeFor _      = Nothing
 
--- | Generates a Doxygen configuration file if comments are enabled and the
--- target language supports Doxygen.
-genDoxConfig :: Lang -> SourceManifest -> GenState (Maybe FileLayout)
-genDoxConfig l s = do
+-- | Build-system documentation target configuration for running Doxygen.
+doxygenDocConfig :: FilePath -> DocConfig
+doxygenDocConfig fp = DocConfig [makeS fp]
+  [mkCheckedCommand $ makeS $ "doxygen " <> fp]
+
+-- | Generates a Doxygen configuration file (when comments are enabled and the
+-- target language supports Doxygen) and the corresponding 'DocConfig' for the
+-- build system.
+genDoxygen :: Lang -> SourceManifest -> GenState (Maybe FileLayout, Maybe DocConfig)
+genDoxygen l s = do
   g <- get
   pure $ if null (g ^. commented)
-    then Nothing
-    else do
-      opt <- doxOptimizeFor l
-      Just $ file [ps|{doxConfigName}|] (makeDoxConfig (g ^. projAbrv) s opt (getDoxOutput g))
+    then (Nothing, Nothing)
+    else case doxOptimizeFor l of
+      Just opt ->
+        ( Just $ file [ps|{doxConfigName}|] (makeDoxConfig (g ^. projAbrv) s opt (getDoxOutput g))
+        , Just $ doxygenDocConfig doxConfigName
+        )
+      Nothing -> (Nothing, Just $ DocConfig [] [])
 
 -- | Renders a Doxygen configuration file.
 --

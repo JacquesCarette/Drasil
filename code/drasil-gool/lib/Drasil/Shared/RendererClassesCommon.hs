@@ -1,13 +1,14 @@
 {-# LANGUAGE FunctionalDependencies #-}
 module Drasil.Shared.RendererClassesCommon (
   CommonRenderSym, ImportSym(..), RenderBody(..), BodyElim(..), RenderBlock(..),
-  BlockElim(..), RenderType(..), RenderVariable(..), InternalVarElim(..),
-  InternalBinderElim(..), RenderValue(..), ValueElim(..), InternalListFunc(..),
-  RenderFunction(..), FunctionElim(..), InternalAssignStmt(..),
-  InternalIOStmt(..), InternalControlStmt(..), RenderStatement(..),
-  StatementElim(..), StatementTerm(..), RenderVisibility(..), VisibilityElim(..),
-  MethodTypeSym(..), RenderParam(..), ParamElim(..), RenderMethod(..),
-  MethodElim(..), BlockCommentSym(..), ScopeElim(..)
+  BlockElim(..), RenderType(..), InternalTypeElim(..), RenderVariable(..),
+  InternalVarElim(..), InternalBinderElim(..), RenderValue(..), ValueElim(..),
+  InternalListFunc(..), RenderFunction(..), FunctionElim(..),
+  InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
+  RenderStatement(..), StatementElim(..), StatementTerm(..),
+  RenderVisibility(..), VisibilityElim(..), MethodTypeSym(..), RenderParam(..),
+  ParamElim(..), RenderMethod(..), MethodElim(..), BlockCommentSym(..),
+  ScopeElim(..)
 ) where
 
 import Drasil.Shared.InterfaceCommon (Label, Library, MixedCall, TypeSym(..),
@@ -20,6 +21,7 @@ import Drasil.Shared.InterfaceCommon (Label, Library, MixedCall, TypeSym(..),
   ParameterSym(..), BinderElim(..), BodySym, BlockSym)
 import Drasil.Shared.AST (AttachmentTag, Terminator, VisibilityTag, FuncData)
 import Drasil.Shared.State (MS, VS)
+import Drasil.Shared.CodeType (CodeType)
 
 import Control.Monad.State (State)
 import Text.PrettyPrint.HughesPJ (Doc)
@@ -39,11 +41,12 @@ class (BodySym r bod block, BlockSym r block stmt,
   RenderVisibility r vis, VisibilityElim r vis,
   InternalAssignStmt r stmt var val, InternalIOStmt r stmt val,
   InternalControlStmt r stmt val, RenderStatement r stmt, StatementElim r stmt,
-  RenderType r typ, RenderValue r var val typ, ValueElim r val,
-  RenderVariable r var typ, InternalVarElim r var, InternalBinderElim r binder,
-  ImportSym r stmt, BlockCommentSym r stmt, ValueExpression r var val binder typ,
-  TypeSym r typ, MethodTypeSym r typ, RenderMethod r mthd stmt,
-  MethodElim r mthd, ParameterSym r param var, ScopeElim r scope
+  RenderType r typ, InternalTypeElim r typ, RenderValue r var val typ,
+  ValueElim r val, RenderVariable r var typ, InternalVarElim r var,
+  InternalBinderElim r binder, ImportSym r stmt, BlockCommentSym r stmt,
+  ValueExpression r var val binder typ, TypeSym r typ, MethodTypeSym r typ,
+  RenderMethod r mthd stmt, MethodElim r mthd, ParameterSym r param var,
+  ScopeElim r scope
   ) => CommonRenderSym r mthd vis param bod block stmt var scope val binder typ
 
 -- Common Typeclasses --
@@ -68,6 +71,10 @@ class BlockElim r block | r -> block where
 
 class RenderType r typ | r -> typ where
   multiType :: [VS (r typ)] -> VS (r typ)
+  typeFromData :: CodeType -> String -> Doc -> VS (r typ)
+
+class InternalTypeElim r typ | r -> typ where
+  type' :: r typ -> Doc
 
 class ScopeElim r scope | r -> scope where
   scopeData :: r scope -> scope

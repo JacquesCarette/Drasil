@@ -1,9 +1,9 @@
 -- | Generic constructors and smart constructors to be used in renderers
 module Drasil.Shared.LanguageRenderer.Constructors (
-  mkStateVal, mkVal, mkStateVar, mkVar, mkClassVar, typeFromData, VSOp, mkOp,
-  unOpPrec, compEqualPrec, compPrec, addPrec, multPrec, powerPrec, andPrec,
-  orPrec, inPrec, unExpr, unExpr', unExprNumDbl, typeUnExpr, binExpr, binExpr',
-  binExprNumDbl', typeBinExpr
+  mkStateVal, mkVal, mkStateVar, mkVar, mkClassVar, VSOp, mkOp, unOpPrec,
+  compEqualPrec, compPrec, addPrec, multPrec, powerPrec, andPrec, orPrec, inPrec,
+  unExpr, unExpr', unExprNumDbl, typeUnExpr, binExpr, binExpr', binExprNumDbl',
+  typeBinExpr
 ) where
 
 import Drasil.Shared.InterfaceCommon (TypeSym(..), ValueSym(..), getCodeType,
@@ -12,7 +12,7 @@ import Drasil.Shared.RendererClassesCommon (RenderVariable(..), RenderValue(..),
   ValueElim(valuePrec))
 import qualified Drasil.Shared.RendererClassesCommon as RC (value)
 import Drasil.Shared.LanguageRenderer (unOpDocD, unOpDocD', binOpDocD, binOpDocD')
-import Drasil.Shared.AST (AttachmentTag(..), OpData(..), od, TypeData, td)
+import Drasil.Shared.AST (AttachmentTag(..), OpData(..), od)
 import Drasil.Shared.CodeType (CodeType(..))
 import Drasil.Shared.Helpers (toState, on2StateValues)
 import Drasil.Shared.State (VS)
@@ -48,10 +48,6 @@ mkClassVar
   :: (RenderVariable r var typ)
   => String -> VS (r typ) -> Doc -> VS (r var)
 mkClassVar = varFromData ClassLevel
-
--- Types --
-typeFromData :: (Monad r) => CodeType -> String -> Doc -> VS (r TypeData)
-typeFromData t s d = pure $ pure $ td t s d
 
 -- Operators --
 

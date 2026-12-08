@@ -7,18 +7,17 @@ module Drasil.GOOL.LanguageRenderer.SwiftRenderer (
 import Drasil.FileHandling.Legacy (indent)
 
 import Drasil.Shared.CodeType (CodeType(..))
-import Drasil.Shared.InterfaceCommon (UnRepr(..), Label, Body, Block, Variable,
-  Value, BodySym(..), oneLiner, bodyStatements, BlockSym(..), TypeSym(..),
-  TypeElim(..), getTypeString, VariableSym(..), VisibilitySym(..),
-  VariableElim(..), ValueSym(..), Argument(..), Literal(..), MathConstant(..),
-  VariableValue(..), CommandLineArgs(..), NumericExpression(..),
-  BooleanExpression(..), Comparison(..), ValueExpression(..), funcApp,
-  funcAppNamedArgs, extFuncApp, IndexTranslator(..), Reference(..), Array(..),
-  List(..), ListStatement(..), Set(..), listSlice, InternalList(..),
-  EmptyStatement(..), MultiStatement(..), ValueStatement(..),
-  AssignStatement(..), (&=), DeclStatement(..), PrintConsole(..),
-  ReadConsole(..), FileHandling(..), PrintFile(..), ReadFile(..),
-  StringStatement(..), FuncAppStatement(..), CommentStatement(..),
+import Drasil.Shared.InterfaceCommon (Label, Body, Block, Variable, Value,
+  BodySym(..), oneLiner, bodyStatements, BlockSym(..), TypeSym(..), TypeElim(..),
+  TypeString(..), VariableSym(..), VisibilitySym(..), VariableElim(..),
+  ValueSym(..), Argument(..), Literal(..), MathConstant(..), VariableValue(..),
+  CommandLineArgs(..), NumericExpression(..), BooleanExpression(..),
+  Comparison(..), ValueExpression(..), funcApp, funcAppNamedArgs, extFuncApp,
+  IndexTranslator(..), Reference(..), Array(..), List(..), ListStatement(..),
+  Set(..), listSlice, InternalList(..), EmptyStatement(..), MultiStatement(..),
+  ValueStatement(..), AssignStatement(..), (&=), DeclStatement(..),
+  PrintConsole(..), ReadConsole(..), FileHandling(..), PrintFile(..),
+  ReadFile(..), StringStatement(..), FuncAppStatement(..), CommentStatement(..),
   ControlStatement(..), ScopeSym(..), ParameterSym(..), BinderSym(..),
   BinderElim(..), MethodSym(..), convScope)
 import Drasil.GOOL.InterfaceGOOL (OOProg, Class, StateVar, ProgramSym(..),
@@ -31,13 +30,13 @@ import Drasil.GOOL.InterfaceGOOL (OOProg, Class, StateVar, ProgramSym(..),
   OOMethodSym(..), Initializers, convTypeOO)
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  RenderVariable(..), InternalVarElim(variableBind), RenderValue(..),
-  ValueElim(valuePrec, valueInt), InternalListFunc(..), RenderFunction(..),
-  FunctionElim(functionType), InternalAssignStmt(..), InternalIOStmt(..),
-  InternalControlStmt(..), RenderStatement(..), StatementElim(..),
-  RenderVisibility(..), VisibilityElim, MethodTypeSym(..), RenderParam(..),
-  ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
-  BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
+  InternalTypeElim(..), RenderVariable(..), InternalVarElim(variableBind),
+  RenderValue(..), ValueElim(valuePrec, valueInt), InternalListFunc(..),
+  RenderFunction(..), FunctionElim(functionType), InternalAssignStmt(..),
+  InternalIOStmt(..), InternalControlStmt(..), RenderStatement(..),
+  StatementElim(..), RenderVisibility(..), VisibilityElim, MethodTypeSym(..),
+  RenderParam(..), ParamElim(parameterName, parameterType), RenderMethod(..),
+  MethodElim, BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
   variable, binderElim, value, function, preStatement, visibility, parameter,
   method)
@@ -47,7 +46,6 @@ import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
   ModuleElim)
 import qualified Drasil.GOOL.RendererClassesOO as RC (perm, stateVar,
   class', module')
-import Drasil.GOOL.Renderers (renderType)
 import Drasil.Shared.LanguageRenderer (blockCmtStart, blockCmtEnd, docCmtStart,
   bodyStart, bodyEnd, commentStart, elseIfLabel, forLabel, inLabel, tryLabel,
   catchLabel, throwLabel, throwsLabel, importLabel, listSep', printLabel,
@@ -57,9 +55,9 @@ import qualified Drasil.Shared.LanguageRenderer as R (sqrt, abs, log10, log, exp
   classVarAccess, func, castObj, classLevel, instanceLevel, break, continue,
   private, blockCmt, docCmt, addComments, commentedMod, commentedItem, switch,
   assign, subAssign, return', comment, addAssign)
-import Drasil.Shared.LanguageRenderer.Constructors (mkStateVal, mkVal,
-  typeFromData, VSOp, unOpPrec, powerPrec, unExpr, unExpr', typeUnExpr, binExpr,
-  binExpr', typeBinExpr, typeFromData)
+import Drasil.Shared.LanguageRenderer.Constructors (mkStateVal, mkVal, VSOp,
+  unOpPrec, powerPrec, unExpr, unExpr', typeUnExpr, binExpr, binExpr',
+  typeBinExpr)
 import qualified Drasil.Shared.LanguageRenderer.LanguagePolymorphic as G (
   multiBody, block, multiBlock, obj, csc, sec, cot, negateOp, equalOp,
   notEqualOp, greaterOp, greaterEqualOp, lessOp, lessEqualOp, plusOp, minusOp,
@@ -88,7 +86,7 @@ import qualified Drasil.GOOL.LanguageRenderer.CommonGOOL as CG (classMethodCall,
   listAppend, innerType)
 import Drasil.Shared.AST (VisibilityTag(..), qualName, FileType(..), fileD,
   FuncData(..), fd, ModData(..), md, updateMod, MethodData(..), mthd, updateMthd,
-  ParamData(..), pd, ProgData(..), progD, TypeData(..), ValData(..), vd,
+  ParamData(..), pd, ProgData(..), progD, TypeData(..), td, ValData(..), vd,
   AttachmentTag(..), VarData(..), vard, ScopeData, BinderD(..), bindFormD,
   FileData)
 import Drasil.Shared.Helpers (hicat, emptyIfNull, toCode, toState, onCodeValue,
@@ -143,9 +141,6 @@ instance ProgramSym SwiftCode ProgData FileData where
 
 instance CommonRenderSym SwiftCode MethodData Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 instance OORenderSym SwiftCode FileData ModData Class StateVar MethodData Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
-
-instance UnRepr SwiftCode contents where
-  unRepr = unSC
 
 instance FileSym SwiftCode FileData ModData where
   fileDoc m = do
@@ -213,9 +208,6 @@ instance TypeSym SwiftCode TypeData where
   funcType = swiftFuncType
   void = swiftVoidType
 
-instance TypeElim SwiftCode TypeData where
-  getCodeType = cType . unSC
-
 instance OOTypeSym SwiftCode TypeData where
   obj = G.obj
 
@@ -224,6 +216,16 @@ instance RenderType SwiftCode TypeData where
     typs <- sequence ts
     let mt = tuple $ getTypeString <$> typs
     typeFromData Void mt (text mt)
+  typeFromData t s d = toState $ toCode $ td t s d
+
+instance TypeElim SwiftCode TypeData where
+  getCodeType = cType . unSC
+
+instance TypeString SwiftCode TypeData where
+  getTypeString = typeString . unSC
+
+instance InternalTypeElim SwiftCode TypeData where
+  type' = typeDoc . unSC
 
 instance ScopeSym SwiftCode ScopeData where
   global = CP.global
@@ -820,17 +822,17 @@ swiftContentsVal, swiftLineVal :: VS (SwiftCode Value)
 swiftContentsVal = valueOf swiftContentsVar
 swiftLineVal = valueOf swiftLineVar
 
-swiftIntType :: (Monad r) => VS (r TypeData)
+swiftIntType :: (RenderType r typ) => VS (r typ)
 swiftIntType = typeFromData Integer swiftInt (text swiftInt)
 
-swiftCharType :: (Monad r) => VS (r TypeData)
+swiftCharType :: (RenderType r typ) => VS (r typ)
 swiftCharType = typeFromData Char swiftChar (text swiftChar)
 
-swiftFileType :: (Monad r) => VS (r TypeData)
+swiftFileType :: (RenderType r typ) => VS (r typ)
 swiftFileType = addFoundationImport $ typeFromData InFile swiftURL
   (text swiftURL)
 
-swiftFileHdlType :: (Monad r) => VS (r TypeData)
+swiftFileHdlType :: (RenderType r typ) => VS (r typ)
 swiftFileHdlType = addFoundationImport $ typeFromData OutFile swiftFileHdl
   (text swiftFileHdl)
 
@@ -838,19 +840,19 @@ swiftListType :: VS (SwiftCode TypeData) -> VS (SwiftCode TypeData)
 swiftListType t' = do
   t <- t'
   typeFromData (List $ getCodeType t) ("[" P.<> getTypeString t P.<> "]")
-    (brackets $ renderType t)
+    (brackets $ type' t)
 
 swiftFuncType :: [VS (SwiftCode TypeData)] -> VS (SwiftCode TypeData) -> VS (SwiftCode TypeData)
 swiftFuncType ps r = do
   pts <- sequence ps
   rt <- r
-  typeFromData (Func (getCodeType <$> pts) (getCodeType rt))
-    ("(" P.<> intercalate listSep (getTypeString <$> pts) P.<> ")" P.<> " " P.<>
+  typeFromData
+    (Func (getCodeType <$> pts) (getCodeType rt))
+    ( "(" P.<> intercalate listSep (getTypeString <$> pts) P.<> ")" P.<> " " P.<>
       swiftRetType P.<> " " P.<> getTypeString rt)
-    (parens (hicat listSep' $ renderType <$> pts) <+> swiftRetType' <+>
-      renderType rt)
+    ( parens (hicat listSep' $ type' <$> pts) <+> swiftRetType' <+> type' rt)
 
-swiftVoidType :: (Monad r) => VS (r TypeData)
+swiftVoidType :: (RenderType r typ) => VS (r typ)
 swiftVoidType = typeFromData Void swiftVoid (text swiftVoid)
 
 swiftPi, swiftFirst, swiftDesc, swiftUTF8, swiftVar, swiftConst,
@@ -967,8 +969,8 @@ swiftLambda :: [SwiftCode BinderD] -> SwiftCode Value -> Doc
 swiftLambda ps ex = braces $ parens (hicat listSep'
   (zipWith (\n t -> n <> swiftTypeSpec <+> t)
     (RC.binderElim <$> ps)
-    (renderType . binderType <$> ps)))
-  <+> swiftRetType' <+> renderType (valueType ex) <+> inLabel <+> RC.value ex
+    (type' . binderType <$> ps)))
+  <+> swiftRetType' <+> type' (valueType ex) <+> inLabel <+> RC.value ex
 
 swiftReadableTypes :: [CodeType]
 swiftReadableTypes = [Integer, Double, Float, Boolean, Char]
@@ -980,7 +982,7 @@ swiftCast t' v' = do
   v <- v'
   let unwrap = if getCodeType t `elem` swiftReadableTypes &&
         getCodeType (valueType v) == String then swiftUnwrapVal else id
-  unwrap $ mkStateVal (pure t) (R.castObj (renderType t) (RC.value v))
+  unwrap $ mkStateVal (pure t) (R.castObj (type' t) (RC.value v))
 
 swiftIndexFunc
   ::
@@ -1220,7 +1222,7 @@ swiftVarDec dec v' scp = do
       bind InstanceLevel = instanceLevel :: SwiftCode Doc
       p = bind $ variableBind v
   stmtFromData (RC.perm p <+> dec <+> RC.variable v <> swiftTypeSpec
-    <+> renderType (variableType v))
+    <+> type' (variableType v))
 
 swiftSetDec
   :: Doc
@@ -1264,7 +1266,7 @@ swiftAssert condition errorMessage = vcat [
 
 swiftParam :: Doc -> SwiftCode Variable -> Doc
 swiftParam io v = swiftNoLabel <+> RC.variable v <> swiftTypeSpec <+> io
-  <+> renderType (variableType v)
+  <+> type' (variableType v)
 
 swiftMethod
   :: Label
@@ -1281,12 +1283,13 @@ swiftMethod n s p t ps b = do
   mem <- zoom lensMStoVS getMethodExcMap
   mn <- zoom lensMStoFS getModuleName
   let excs = findWithDefault [] (qualName mn n) mem
-  mthdFromData Pub (vcat [
-    RC.visibility s <+> RC.perm p <+> swiftFunc <+> text n <>
+  mthdFromData Pub (vcat
+    [ RC.visibility s <+> RC.perm p <+> swiftFunc <+> text n <>
       parens (parameterList pms) <+> emptyIfNull excs throwsLabel <+>
-      swiftRetType' <+> renderType tp <+> bodyStart,
-    indent $ RC.body bod,
-    bodyEnd])
+      swiftRetType' <+> type' tp <+>
+      bodyStart
+    , indent $ RC.body bod
+    , bodyEnd])
 
 swiftConstructor
   :: [MS (SwiftCode ParamData)]
@@ -1316,7 +1319,7 @@ swiftStringError = do
   str <- zoom lensMStoVS (string :: VS (SwiftCode TypeData))
   if tu && not errdef then do
     modify setErrorDefined
-    pure (swiftExtension <+> renderType str <> swiftConforms <+> swiftRetroactive
+    pure (swiftExtension <+> type' str <> swiftConforms <+> swiftRetroactive
       <+> swiftError <+> bodyStart <> bodyEnd)
   else pure empty
 

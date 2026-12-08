@@ -32,7 +32,7 @@ import Drasil.Shared.InterfaceCommon (
   CommandLineArgs, CommentStatement, Comparison, ControlStatement, PrintConsole,
   ReadConsole, FileHandling, PrintFile, ReadFile, Literal, MathConstant,
   NumericExpression, ParameterSym, Reference, Set, StringStatement, convType,
-  UnRepr, ScopeSym, BinderSym, InternalList, TypeElim, VariableElim)
+  ScopeSym, BinderSym, InternalList, TypeElim, TypeString, VariableElim)
 
 import Drasil.Shared.CodeType (CodeType(..), ClassName)
 import Drasil.Shared.Helpers (onStateValue)
@@ -43,7 +43,7 @@ import Text.PrettyPrint.HughesPJ (Doc)
 
 -- | Wrapper typeclass that bundles everything essential
 -- for generating an object-oriented program.
-class (UnRepr r typ, Argument r val, BodySym r bod block, BlockSym r block stmt,
+class (Argument r val, BodySym r bod block, BlockSym r block stmt,
   CommandLineArgs r val, Literal r val typ, MathConstant r val,
   VariableValue r var val, VariableSym r var typ, TypeSym r typ, OOTypeSym r typ,
   OOVariableSym r var val typ, SelfSym r var, BooleanExpression r val,
@@ -56,15 +56,16 @@ class (UnRepr r typ, Argument r val, BodySym r bod block, BlockSym r block stmt,
   MethodSym r mthd vis param bod var typ,
   OOMethodSym r mthd attch vis param bod var val typ, AttachmentSym r attch,
   VisibilitySym r vis, StateVarSym r stvr attch vis var val,
-  ClassSym r cls stvr mthd, TypeElim r typ, VariableElim r var typ,
-  EmptyStatement r stmt, MultiStatement r stmt, ValueStatement r stmt val,
-  CommentStatement r stmt, DeclStatement r bod stmt var scope val,
-  OODeclStatement r stmt var scope val, AssignStatement r stmt var val,
-  FuncAppStatement r stmt var val, OOFuncAppStatement r stmt var val,
-  ControlStatement r bod stmt var val, StringStatement r stmt var val,
-  PrintConsole r stmt val, ReadConsole r stmt var, FileHandling r stmt var val,
-  PrintFile r stmt val, ReadFile r stmt var val, ModuleSym r mod cls mthd,
-  FileSym r file mod, ProgramSym r prg file
+  ClassSym r cls stvr mthd, TypeElim r typ, TypeString r typ,
+  VariableElim r var typ, EmptyStatement r stmt, MultiStatement r stmt,
+  ValueStatement r stmt val, CommentStatement r stmt,
+  DeclStatement r bod stmt var scope val, OODeclStatement r stmt var scope val,
+  AssignStatement r stmt var val, FuncAppStatement r stmt var val,
+  OOFuncAppStatement r stmt var val, ControlStatement r bod stmt var val,
+  StringStatement r stmt var val, PrintConsole r stmt val,
+  ReadConsole r stmt var, FileHandling r stmt var val, PrintFile r stmt val,
+  ReadFile r stmt var val, ModuleSym r mod cls mthd, FileSym r file mod,
+  ProgramSym r prg file
   ) => OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
 
 type GSProgram a prg = GS (a prg)

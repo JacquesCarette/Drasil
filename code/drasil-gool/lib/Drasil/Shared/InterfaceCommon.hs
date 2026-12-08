@@ -5,8 +5,8 @@ module Drasil.Shared.InterfaceCommon (
   Label, Library, Body, Block, Variable, Value, NamedArgs, MixedCall,
   MixedCtorCall, PosCall, PosCtorCall, InOutCall, InOutFunc, DocInOutFunc,
   -- Typeclasses
-  UnRepr(..), BodySym(..), bodyStatements, oneLiner, BlockSym(..), TypeSym(..),
-  TypeElim(..), getTypeString, VariableSym(..), ScopeSym(..), convScope,
+  BodySym(..), bodyStatements, oneLiner, BlockSym(..), TypeSym(..),
+  TypeString(..), TypeElim(..), VariableSym(..), ScopeSym(..), convScope,
   VariableElim(..), listOf, listVar, ValueSym(..), Argument(..), Literal(..),
   litZero, MathConstant(..), VariableValue(..), CommandLineArgs(..),
   NumericExpression(..), BooleanExpression(..), Comparison(..),
@@ -24,8 +24,7 @@ module Drasil.Shared.InterfaceCommon (
 import Data.Bifunctor (first)
 import Text.PrettyPrint.HughesPJ (Doc)
 
-import Drasil.Shared.AST (ScopeData(..), ScopeTag(..), TypeData(..), VarData,
-  ValData)
+import Drasil.Shared.AST (ScopeData(..), ScopeTag(..), VarData, ValData)
 import Drasil.Shared.CodeType (CodeType(..))
 import Drasil.Shared.State (MS, VS)
 
@@ -36,9 +35,6 @@ type Library = String
 
 -- Functions in GOOL's interface beginning with "ext" are to be used to access items from other modules in the same program/project
 -- Functions in GOOL's interface beginning with "lib" are to be used to access items from different libraries/projects
-
-class UnRepr repr contents where
-  unRepr :: repr contents -> contents
 
 type Body = Doc
 
@@ -88,10 +84,11 @@ class TypeSym r typ | r -> typ where
   funcType      :: [VS (r typ)] -> VS (r typ) -> VS (r typ)
   void          :: VS (r typ)
 
+class TypeString r typ | r -> typ where
+  getTypeString :: r typ -> String
+
 -- TODO [Brandon Bosman, 06/09/2026]: Think about separating GOOL and GProc implementations of this
 -- | A helper function for extracting the String representation from an `r typ`
-getTypeString :: (UnRepr r TypeData) => r TypeData -> String
-getTypeString = typeString . unRepr
 
 -- TODO [Brandon Bosman, 07/22/2026]: rework this so that GOOL handles scopes automatically
 -- | Class for representing the lexical scope of a variable.

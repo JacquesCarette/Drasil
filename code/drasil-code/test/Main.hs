@@ -188,8 +188,9 @@ genCodeProc unRepr unRepr' p =
     (p', gs') = runState p initialState
   in genCode' (unRepr p') gs' unRepr'
 
-genCode' :: (SoftwareDossierSym r', Monad r') => ProgData -> GOOLState ->
-  (r' PackageData -> PackageData) -> [FileLayout]
+genCode'
+  :: (SoftwareDossierSym r', Monad r')
+  => ProgData -> GOOLState -> (r' PackageData -> PackageData) -> [FileLayout]
 genCode' pd gs' unRepr' =
   let
     fileInfoState = makeSds (gs' ^. headers) (gs' ^. sources) (gs' ^. mainMod)

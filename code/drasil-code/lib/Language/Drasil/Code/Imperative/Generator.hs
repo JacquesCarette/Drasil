@@ -10,7 +10,7 @@ import Control.Monad.State (get, evalState, runState)
 import qualified Data.Set as Set (fromList)
 import Data.Map (fromList, member, keys, elems)
 import qualified Data.Map as M
-import Data.Maybe (maybeToList, catMaybes)
+import Data.Maybe (maybeToList)
 import Text.PrettyPrint.HughesPJ (empty, isEmpty, vcat)
 
 import Drasil.FileHandling (FileLayout, file, directory, exactFile, ps)
@@ -29,7 +29,7 @@ import Language.Drasil.Code.Imperative.Descriptions (unmodularDesc)
 import Language.Drasil.Code.Imperative.SpaceMatch (chooseSpace)
 import Language.Drasil.Code.Imperative.GenerateGOOL (ClassType(..),
   genModuleWithImports, genModuleWithImportsProc)
-import Language.Drasil.Code.Imperative.Doxygen.Import (genDoxygen)
+import Language.Drasil.Code.Imperative.Dossier (genDossier)
 import Language.Drasil.Code.Imperative.GenODE (chooseODELib)
 import Language.Drasil.Code.Imperative.Helpers (liftS)
 import Language.Drasil.Code.Imperative.Import (genModDef, genModDefProc,
@@ -40,13 +40,11 @@ import Language.Drasil.Code.Imperative.Modules (genInputMod, genInputModProc,
   genInputDerivedProc, genInputFormat, genInputFormatProc, genMain, genMainProc,
   genMainFunc, genMainFuncProc, genCalcMod, genCalcModProc, genCalcFunc,
   genCalcFuncProc, genOutputFormat, genOutputFormatProc, genOutputMod,
-  genOutputModProc, genSampleInput)
+  genOutputModProc)
 import Language.Drasil.Code.Imperative.DrasilState (GenState, DrasilState(..),
   ScopeType(..), designLog, modExportMap, clsDefMap, genICName,
   makeSoftwareDossierInfo, makeChoicesInfo, HasChoices(..))
 import Language.Drasil.Code.SourceManifest (mkSourceManifest)
-import Language.Drasil.Code.Imperative.Build.Import (genMakefile)
-import Language.Drasil.Code.Imperative.README.Core (genReadMe)
 import Language.Drasil.Code.ExtLibImport (auxMods, imports, modExports)
 import Language.Drasil.Code.Lang (Lang(..))
 import Language.Drasil.Choices (Choices(..), Modularity(..), Architecture(..),
@@ -178,18 +176,14 @@ genPackage
   -> (progRepr prg -> ProgData)
   -> GenState (ProgData, [FileLayout])
 genPackage l unRepr = do
-  g <- get
   ci <- genProgram
   p <- genProgram
   let info = OO.unCI $ evalState ci initialState
       (reprPD, s) = runState p info
       fileInfoState = mkSourceManifest (s ^. headers) (s ^. sources) (s ^. mainMod)
       pd = unRepr reprPD
-  (d, docCfg) <- genDoxygen l fileInfoState
-  let m = genMakefile l (libPaths g) (g ^. implType) docCfg fileInfoState pd
-  i <- genSampleInput
-  rm <- genReadMe l
-  pure (pd, m : catMaybes [i, rm, d])
+  dossier <- genDossier l fileInfoState pd
+  pure (pd, dossier)
 
 -- | Generates an SCS program based on the problem and the user's design choices.
 genProgram
@@ -287,16 +281,12 @@ genPackageProc
   -> (progRepr prg -> ProgData)
   -> GenState (ProgData, [FileLayout])
 genPackageProc l unRepr = do
-  g <- get
   p <- genProgramProc
   let (reprPD, s) = runState p initialState
       fileInfoState = mkSourceManifest (s ^. headers) (s ^. sources) (s ^. mainMod)
       pd = unRepr reprPD
-  (d, docCfg) <- genDoxygen l fileInfoState
-  let m = genMakefile l (libPaths g) (g ^. implType) docCfg fileInfoState pd
-  i <- genSampleInput
-  rm <- genReadMe l
-  pure (pd, m : catMaybes [i, rm, d])
+  dossier <- genDossier l fileInfoState pd
+  pure (pd, dossier)
 
 -- | Generates an SCS program based on the problem and the user's design choices.
 genProgramProc

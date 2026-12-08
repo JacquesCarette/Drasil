@@ -98,5 +98,7 @@ genReadMe0 l g = ReadMeInfo {
   }
   where
     pinfo = printfo g
-    -- FIXME: The below code does `Doc -> String` conversion.
+    -- FIXME: The below code does `Doc -> String` conversion. What it should be
+    -- doing is `Sentence -> Spec` conversion. The Markdown renderer later used
+    -- to convert the `ReadMeInfo` into a final `Doc` can deal with the rest.
     renderSent s = show $ oneLineSentenceDoc pinfo (foldlSent s)

@@ -1,4 +1,3 @@
-{-# LANGUAGE TypeFamilies #-}
 {-# LANGUAGE FunctionalDependencies #-}
 module Drasil.Shared.RendererClassesCommon (
   CommonRenderSym, ImportSym(..), RenderBody(..), BodyElim(..), RenderBlock(..),

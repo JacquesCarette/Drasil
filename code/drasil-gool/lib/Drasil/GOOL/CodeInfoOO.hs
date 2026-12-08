@@ -1,4 +1,3 @@
-{-# LANGUAGE TypeFamilies #-}
 -- Performs code analysis on the GOOL code
 module Drasil.GOOL.CodeInfoOO (CodeInfoOO(..)) where
 

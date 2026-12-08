@@ -10,10 +10,6 @@ module Drasil.NaturalLanguage.English.NounPhrase.Core (
   npS, npP, (.-.), (.+.)
 ) where
 
-import Data.Typeable (Typeable)
-
-import Drasil.Database (HasChunkRefs(..))
-
 -- | Essentially a subset of 'Sentence' that contains only the parts
 -- that make sense for a NounPhrase
 -- use smart constructor here instead 's', 'p', '.-.', '.+.'
@@ -66,9 +62,3 @@ data NPG a =
     ProperNoun String PluralRule -- ^ Stores a proper noun and its pluralization.
   | CommonNoun String PluralRule (CapitalizationRuleG a) -- ^ Stores a common noun and its pluralization.
   | Phrase     (NPStructG a) (PluralFormG a) (CapitalizationRuleG a) (CapitalizationRuleG a) -- ^ Stores noun phrase and its pluralization.
-
--- | Gather the chunk references mentioned within an 'NP'.
-instance Typeable a => HasChunkRefs (NPG a) where
-    -- NPStructG only contains Strings, so it cannot embed UID refs.
-    chunkRefs _ = mempty
-    {-# INLINABLE chunkRefs #-}

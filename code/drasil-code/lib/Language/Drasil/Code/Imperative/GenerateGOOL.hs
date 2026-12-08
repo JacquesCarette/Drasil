@@ -1,6 +1,6 @@
 module Language.Drasil.Code.Imperative.GenerateGOOL (ClassType(..),
   genModuleWithImports, genModuleWithImportsProc, genModule, genModuleProc,
-  genDoxConfig, primaryClass, auxClass, fApp, fAppProc, ctorCall,
+  primaryClass, auxClass, fApp, fAppProc, ctorCall,
   fAppInOut, fAppInOutProc
 ) where
 
@@ -10,18 +10,15 @@ import Data.Maybe (catMaybes)
 import Control.Monad.State (get, modify)
 import Control.Lens ((^.))
 
-import Drasil.FileHandling (FileLayout)
 import Drasil.GProc (ProcProg)
 import qualified Drasil.GProc as Proc (FileSym(..), ModuleSym(..))
 import Language.Drasil hiding (List)
 import Language.Drasil.Code.Imperative.DrasilState (GenState, DrasilState(..),
-  getDoxOutput, HasChoices(..))
-import Language.Drasil.SoftwareDossier.SoftwareDossierSym (SoftwareDossierSym(..))
-import Language.Drasil.Code.SourceManifest (SourceManifest)
+  HasChoices(..))
 import Language.Drasil.Choices (Comments(..))
 import Language.Drasil.Mod (Name, Description, Import)
 import Drasil.Metadata (watermark)
-import Drasil.System (HasSystemMeta(..), HasProjectName(..))
+import Drasil.System (HasSystemMeta(..))
 
 import Drasil.GOOL (CSStateVar, NamedArgs, OOProg, CS, FS, MS, VS, ValueSym(..),
   Argument(..), ValueExpression(..), InternalValueExp, OOValueExpression(..),
@@ -62,16 +59,6 @@ genModule
   -> [GenState (Maybe (CS (r cls)))]
   -> GenState (FS (r file))
 genModule n desc = genModuleWithImports n desc []
-
--- | Generates a Doxygen configuration file if the user has comments enabled.
-genDoxConfig :: (SoftwareDossierSym r) => SourceManifest ->
-  GenState (Maybe (r FileLayout))
-genDoxConfig s = do
-  g <- get
-  let n = g ^. projAbrv
-      cms = g ^. commented
-      v = getDoxOutput g
-  pure $ if not (null cms) then doxConfig n s v else Nothing
 
 data ClassType = Primary | Auxiliary
 

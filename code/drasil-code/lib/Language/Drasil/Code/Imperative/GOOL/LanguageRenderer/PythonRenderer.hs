@@ -9,10 +9,9 @@ import Language.Drasil.SoftwareDossier.SoftwareDossierSym (SoftwareDossierSym(..
 
 import qualified
   Language.Drasil.Code.Imperative.GOOL.LanguageRenderer.LanguagePolymorphic as
-  G (doxConfig, makefile, noRunIfLib, doxDocConfig,
+  G (makefile, noRunIfLib, doxDocConfig,
   docIfEnabled)
 import Language.Drasil.Code.Imperative.Build.AST (Runnable, interpMM)
-import Language.Drasil.Code.Imperative.Doxygen.Import (yes)
 
 -- | Holds a Python project.
 newtype PythonProject a = PP {unPP :: a}
@@ -28,14 +27,8 @@ instance Monad PythonProject where
   PP x >>= f = f x
 
 instance SoftwareDossierSym PythonProject where
-  doxConfig n s v = Just $ G.doxConfig optimizeDox n s v
-
-  optimizeDox = pure yes
-
   makefile _ it cms = G.makefile Nothing (G.noRunIfLib it pyRunnable)
     (G.docIfEnabled cms G.doxDocConfig)
-
-  unReprDoc = unPP
 
 -- | Default runnable information for Python files.
 pyRunnable :: Maybe Runnable

@@ -1,30 +1,20 @@
 module Language.Drasil.Code.Imperative.GOOL.LanguageRenderer.LanguagePolymorphic (
   -- * Common Syntax
-  doxConfig, makefile, noRunIfLib, doxDocConfig,
+  makefile, noRunIfLib, doxDocConfig,
   docIfEnabled
 ) where
-
-import Text.PrettyPrint.HughesPJ (Doc)
 
 import Drasil.FileHandling (FileLayout)
 import Drasil.GOOL (ProgData)
 
 import Drasil.Metadata.Software.FileNames (doxConfigName, makefileName)
 
-import Language.Drasil.Choices (Comments, ImplementationType(..), Verbosity)
-import Language.Drasil.Code.Imperative.Doxygen.Import (makeDoxConfig)
+import Language.Drasil.Choices (Comments, ImplementationType(..))
 import Language.Drasil.Code.Imperative.Build.AST (BuildConfig, Runnable,
   DocConfig, doxygenDocConfig)
 import Language.Drasil.Code.Imperative.Build.Import (buildMakefile)
-import Language.Drasil.SoftwareDossier.SoftwareDossierSym (
-    SoftwareDossierSym(unReprDoc), sdsFromData)
+import Language.Drasil.SoftwareDossier.SoftwareDossierSym (sdsFromData)
 import Language.Drasil.Code.SourceManifest (SourceManifest)
-
--- | Defines a Doxygen configuration file.
-doxConfig :: (SoftwareDossierSym r, Applicative r) => r Doc -> String ->
-  SourceManifest -> Verbosity -> r FileLayout
-doxConfig opt pName s v = sdsFromData doxConfigName (makeDoxConfig pName s
-  (unReprDoc opt) v)
 
 -- | Defines a Makefile.
 makefile :: (Applicative r) => Maybe BuildConfig -> Maybe Runnable ->

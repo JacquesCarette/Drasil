@@ -10,11 +10,10 @@ import Language.Drasil.Choices (ImplementationType(..))
 import Language.Drasil.SoftwareDossier.SoftwareDossierSym (SoftwareDossierSym(..))
 import qualified
   Language.Drasil.Code.Imperative.GOOL.LanguageRenderer.LanguagePolymorphic as
-  G (doxConfig, makefile, noRunIfLib, doxDocConfig,
+  G (makefile, noRunIfLib, doxDocConfig,
   docIfEnabled)
 import Language.Drasil.Code.Imperative.Build.AST (BuildConfig, Runnable,
   asFragment, buildAll, cppCompiler, nativeBinary, executable, sharedLibrary)
-import Language.Drasil.Code.Imperative.Doxygen.Import (no)
 
 -- | Holds a C++ project.
 newtype CppProject a = CPPP {unCPPP :: a}
@@ -30,13 +29,7 @@ instance Monad CppProject where
   CPPP x >>= f = f x
 
 instance SoftwareDossierSym CppProject where
-  doxConfig n s v = Just $ G.doxConfig optimizeDox n s v
-
-  optimizeDox = pure no
-
   makefile fs it cms = G.makefile (cppBuildConfig fs it) (G.noRunIfLib it cppRunnable) (G.docIfEnabled cms G.doxDocConfig)
-
-  unReprDoc = unCPPP
 
 -- helpers
 -- | Create a build configuration for C++ files. Takes in 'FilePath's and the type of implementation.

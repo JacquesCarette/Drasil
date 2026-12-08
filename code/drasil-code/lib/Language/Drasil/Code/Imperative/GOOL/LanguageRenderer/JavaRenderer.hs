@@ -11,12 +11,11 @@ import Language.Drasil.Choices (ImplementationType(..))
 import Language.Drasil.SoftwareDossier.SoftwareDossierSym (SoftwareDossierSym(..))
 import qualified
   Language.Drasil.Code.Imperative.GOOL.LanguageRenderer.LanguagePolymorphic as
-  G (doxConfig, makefile, noRunIfLib, doxDocConfig, docIfEnabled)
+  G (makefile, noRunIfLib, doxDocConfig, docIfEnabled)
 import Language.Drasil.Code.Imperative.Build.AST (BuildConfig, BuildName(..),
   Ext(..), Runnable, NameOpts(NameOpts), asFragment, buildSingle,
   buildAllAdditionalName, includeExt, inCodePackage, interp, mainModule,
   mainModuleFile, packSep, withExt)
-import Language.Drasil.Code.Imperative.Doxygen.Import (yes)
 
 -- | Name options for Java files.
 jNameOpts :: NameOpts
@@ -39,14 +38,8 @@ instance Monad JavaProject where
   JP x >>= f = f x
 
 instance SoftwareDossierSym JavaProject where
-  doxConfig n s v = Just $ G.doxConfig optimizeDox n s v
-
-  optimizeDox = pure yes
-
   makefile fs it cms = G.makefile (jBuildConfig fs it)
     (G.noRunIfLib it (jRunnable fs)) (G.docIfEnabled cms G.doxDocConfig)
-
-  unReprDoc = unJP
 
 -- | Create a build configuration for Java files. Takes in 'FilePath's and the type of implementation.
 jBuildConfig :: [FilePath] -> ImplementationType -> Maybe BuildConfig

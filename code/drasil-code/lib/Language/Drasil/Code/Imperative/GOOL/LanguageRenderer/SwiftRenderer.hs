@@ -9,8 +9,6 @@ import qualified Prelude as P ((<>))
 import Language.Drasil.Choices (ImplementationType(..))
 import Language.Drasil.SoftwareDossier.SoftwareDossierSym (SoftwareDossierSym(..))
 
-import Drasil.GOOL (swiftName)
-
 import qualified
   Language.Drasil.Code.Imperative.GOOL.LanguageRenderer.LanguagePolymorphic as
   G (makefile, noRunIfLib, docIfEnabled)
@@ -31,13 +29,7 @@ instance Monad SwiftProject where
   SP x >>= f = f x
 
 instance SoftwareDossierSym SwiftProject where
-  doxConfig _ _ _ = Nothing
-
-  optimizeDox = error doxError
-
   makefile fs it cms = G.makefile (swiftBuildConfig fs it) (G.noRunIfLib it swiftRunnable) (G.docIfEnabled cms (DocConfig [] []))
-
-  unReprDoc = unSP
 
 -- | Create a build configuration for Swift files. Takes in 'FilePath's and the type of implementation.
 swiftBuildConfig :: [FilePath] -> ImplementationType -> Maybe BuildConfig
@@ -52,7 +44,3 @@ swiftBuildConfig fs it = buildAll (\i o -> [asFragment "swiftc" : i P.<>
 -- | Default runnable information for Swift files.
 swiftRunnable :: Maybe Runnable
 swiftRunnable = nativeBinary
-
--- | Swift is not compatible with Doxygen, so raise an error if trying to compile Doxygen documentation.
-doxError :: String
-doxError = swiftName P.<> " is not compatible with Doxygen."

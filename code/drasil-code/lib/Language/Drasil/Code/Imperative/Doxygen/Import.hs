@@ -1,15 +1,24 @@
+{-# LANGUAGE QuasiQuotes #-}
+
 module Language.Drasil.Code.Imperative.Doxygen.Import (
-  makeDoxConfig, yes, no
+  genDoxConfig, makeDoxConfig, yes, no
 ) where
 
 import Control.Lens ((^.))
+import Control.Monad.State (get)
 import Data.List (intersperse, nub)
 import Data.Maybe (maybeToList)
 import Text.PrettyPrint.HughesPJ (Doc, (<+>), text, hcat, vcat)
 
+import Drasil.FileHandling (FileLayout, file, ps)
 import Drasil.FileHandling.Legacy (blank)
+import Drasil.Metadata.Software.FileNames (doxConfigName)
+import Drasil.System (HasProjectName(..))
 
 import Language.Drasil.Choices (Verbosity(..))
+import Language.Drasil.Code.Imperative.DrasilState (GenState, HasChoices(..),
+  getDoxOutput)
+import Language.Drasil.Code.Lang (Lang(..))
 import Language.Drasil.Code.SourceManifest (SourceManifest,
   headers, mainMod)
 
@@ -38,6 +47,25 @@ verbosityToDoc Quiet = yes
 defNo, defYes :: Doc
 defNo  = defaultValSentence <> no  <> text "."
 defYes = defaultValSentence <> yes <> text "."
+
+-- | Doxygen @OPTIMIZE_OUTPUT_*@ setting for languages supported by Doxygen.
+doxOptimizeFor :: Lang -> Maybe OptimizeChoice
+doxOptimizeFor Python = Just yes
+doxOptimizeFor Java   = Just yes
+doxOptimizeFor CSharp = Just no
+doxOptimizeFor Cpp    = Just no
+doxOptimizeFor _      = Nothing
+
+-- | Generates a Doxygen configuration file if comments are enabled and the
+-- target language supports Doxygen.
+genDoxConfig :: Lang -> SourceManifest -> GenState (Maybe FileLayout)
+genDoxConfig l s = do
+  g <- get
+  pure $ if null (g ^. commented)
+    then Nothing
+    else do
+      opt <- doxOptimizeFor l
+      Just $ file [ps|{doxConfigName}|] (makeDoxConfig (g ^. projAbrv) s opt (getDoxOutput g))
 
 -- | Renders a Doxygen configuration file.
 --

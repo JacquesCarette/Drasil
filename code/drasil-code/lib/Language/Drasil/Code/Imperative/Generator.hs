@@ -28,7 +28,8 @@ import Language.Drasil.Code.Imperative.ConceptMatch (chooseConcept)
 import Language.Drasil.Code.Imperative.Descriptions (unmodularDesc)
 import Language.Drasil.Code.Imperative.SpaceMatch (chooseSpace)
 import Language.Drasil.Code.Imperative.GenerateGOOL (ClassType(..),
-  genDoxConfig, genModuleWithImports, genModuleWithImportsProc)
+  genModuleWithImports, genModuleWithImportsProc)
+import Language.Drasil.Code.Imperative.Doxygen.Import (genDoxConfig)
 import Language.Drasil.Code.Imperative.GenODE (chooseODELib)
 import Language.Drasil.Code.Imperative.Helpers (liftS)
 import Language.Drasil.Code.Imperative.Import (genModDef, genModDefProc,
@@ -195,9 +196,9 @@ genPackage l unRepr = do
       pd = unRepr reprPD
       m = makefile (libPaths g) (g ^. implType) (g ^. commented) fileInfoState pd
   i <- genSampleInput
-  d <- genDoxConfig fileInfoState
+  d <- genDoxConfig l fileInfoState
   rm <- genReadMe l
-  pure $ package pd (m:catMaybes [pure <$> i, pure <$> rm, d])
+  pure $ package pd (m:catMaybes [pure <$> i, pure <$> rm, pure <$> d])
 
 -- | Generates an SCS program based on the problem and the user's design choices.
 genProgram
@@ -308,9 +309,9 @@ genPackageProc l unRepr = do
       pd = unRepr reprPD
       m = makefile (libPaths g) (g ^. implType) (g ^. commented) fileInfoState pd
   i <- genSampleInput
-  d <- genDoxConfig fileInfoState
+  d <- genDoxConfig l fileInfoState
   rm <- genReadMe l
-  pure $ package pd (m:catMaybes [pure <$> i, pure <$> rm, d])
+  pure $ package pd (m:catMaybes [pure <$> i, pure <$> rm, pure <$> d])
 
 -- | Generates an SCS program based on the problem and the user's design choices.
 genProgramProc

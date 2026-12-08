@@ -1,3 +1,4 @@
+{-# LANGUAGE QuasiQuotes #-}
 module Language.Drasil.Code.Imperative.Modules (
   genMain, genMainProc, genMainFunc, genMainFuncProc, genInputClass,
   genInputDerived, genInputDerivedProc, genInputMod, genInputModProc,
@@ -18,7 +19,7 @@ import Control.Monad.State (get, gets, modify)
 import Control.Lens ((^.))
 import Text.PrettyPrint.HughesPJ (render, parens)
 
-import Drasil.FileHandling (FileLayout)
+import Drasil.FileHandling (FileLayout, file, ps)
 import Drasil.Database (HasUID(..))
 import Language.Drasil (Constraint(..), RealInterval(..), HasSpace(typ),
   Space(..))
@@ -66,7 +67,8 @@ import Language.Drasil.Code.Imperative.Parameters (getConstraintParams,
 import Language.Drasil.Code.Imperative.DrasilState (GenState, DrasilState(..),
   ScopeType(..), genICName, getSoftwareDossierFiles, getSampleData,
   HasChoices(..))
-import Language.Drasil.SoftwareDossier.SoftwareDossierSym (sampleInput)
+import Drasil.Metadata.Software.FileNames (sampleInputName)
+import Language.Drasil.Code.Imperative.WriteInput (makeInputFile)
 import Language.Drasil.Chunk.CodeDefinition (CodeDefinition, DefinitionType(..),
   defType)
 import Language.Drasil.Chunk.ConstraintMap (physLookup, sfwrLookup)
@@ -809,12 +811,13 @@ genDataDesc = do
 
 -- | Generates a sample input file compatible with the generated program,
 -- if the user chose to.
-genSampleInput :: (Applicative r) => GenState (Maybe (r FileLayout))
+genSampleInput :: GenState (Maybe FileLayout)
 genSampleInput = do
   g <- get
   dd <- genDataDesc
-  if hasSampleInput (getSoftwareDossierFiles g) then pure . Just $ sampleInput
-    (printfo g) dd (getSampleData g) else pure Nothing
+  if hasSampleInput (getSoftwareDossierFiles g)
+    then pure . Just $ file [ps|{sampleInputName}|] (makeInputFile (printfo g) dd (getSampleData g))
+    else pure Nothing
 
 ----- CONSTANTS -----
 

@@ -219,7 +219,7 @@ genPackage unRepr = do
         exampleScope = scp,
         folderNum = getVal g,
         inputOutput = (sampleInputName, "output.txt")} -- This needs a more permanent solution
-  pure $ package pd (m:catMaybes [i,rm,d])
+  pure $ package pd (m:catMaybes [pure <$> i,rm,d])
 
 -- | Generates an SCS program based on the problem and the user's design choices.
 genProgram
@@ -353,7 +353,7 @@ genPackageProc unRepr = do
         exampleScope = scp,
         folderNum = getVal g,
         inputOutput = (sampleInputName, "output.txt")} -- This needs a more permanent solution
-  pure $ package pd (m:catMaybes [i,rm,d])
+  pure $ package pd (m:catMaybes [pure <$> i,rm,d])
 
 -- | Generates an SCS program based on the problem and the user's design choices.
 genProgramProc

@@ -1,4 +1,3 @@
-{-# LANGUAGE TemplateHaskell #-}
 -- | Drasil uses symbols in expressions and sentences.
 module Language.Drasil.Symbol (
   -- * Types

@@ -1,5 +1,5 @@
 module Language.Drasil.Code.Imperative.Doxygen.Import (
-  makeDoxConfig, yes, no
+  OptimizeChoice, makeDoxConfig, doxygenDocConfig, yes, no
 ) where
 
 import Control.Lens ((^.))
@@ -8,8 +8,10 @@ import Data.Maybe (maybeToList)
 import Text.PrettyPrint.HughesPJ (Doc, (<+>), text, hcat, vcat)
 
 import Drasil.FileHandling.Legacy (blank)
+import Drasil.Makefile (makeS, mkCheckedCommand)
 
 import Language.Drasil.Choices (Verbosity(..))
+import Language.Drasil.Code.Imperative.Build.AST (DocConfig(..))
 import Language.Drasil.Code.SourceManifest (SourceManifest,
   headers, mainMod)
 
@@ -38,6 +40,11 @@ verbosityToDoc Quiet = yes
 defNo, defYes :: Doc
 defNo  = defaultValSentence <> no  <> text "."
 defYes = defaultValSentence <> yes <> text "."
+
+-- | Build-system documentation target configuration for running Doxygen.
+doxygenDocConfig :: FilePath -> DocConfig
+doxygenDocConfig fp = DocConfig [makeS fp]
+  [mkCheckedCommand $ makeS $ "doxygen " <> fp]
 
 -- | Renders a Doxygen configuration file.
 --

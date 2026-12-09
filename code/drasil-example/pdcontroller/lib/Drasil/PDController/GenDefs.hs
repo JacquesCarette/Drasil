@@ -8,6 +8,7 @@ import qualified Language.Drasil.Development as D
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Sentence.Combinators as S
 
+import Drasil.Database (mkUid)
 import Data.Drasil.Citations ( pidWiki )
 import Data.Drasil.Quantities.PhysicalProperties (mass)
 import Data.Drasil.Concepts.Math (equation)
@@ -34,7 +35,7 @@ gdPowerPlant
 
 gdPowerPlantRC :: RelationConcept
 gdPowerPlantRC
-  = makeRC "gdPowerPlantRC"
+  = makeRC (mkUid "gdPowerPlantRC")
       (ccTransferFxn `the_ofThe` powerPlant)
       EmptyS
       gdPowerPlantEqn

@@ -38,7 +38,7 @@ import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderParam(..), ParamElim(parameterName, parameterType), RenderMethod(..),
   MethodElim, BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
-  variable, value, function, visibility, parameter, method)
+  variable, value, visibility, parameter, method)
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
   PermElim(binding), InternalGetSet(..), OOMethodTypeSym(..),
   OORenderMethod(..), StateVarElim, RenderClass(..), ClassElim, RenderMod(..),
@@ -391,7 +391,9 @@ instance InternalValueExp JavaCode Variable Value TypeData where
 
 instance OOFunctionSym JavaCode Value TypeData where
   func = G.func
-  objAccess = G.objAccess
+  objAccess vl f' = do
+    f <- f'
+    G.objAccess vl (pure $ unJC f)
 
 instance GetSet JavaCode Variable Value where
   get = G.get
@@ -414,7 +416,7 @@ instance Array JavaCode Variable Value where
 
 instance List JavaCode Value where
   listSize = C.listSize "size"
-  listAccess = G.listAccess
+  listAccess = G.listAccess unJC
   listAccessFromEnd v n = listAccess v (listSize v #- G.smartAdd (litInt 1) n)
   indexOf = CP.indexOf jIndex
 
@@ -454,7 +456,6 @@ instance RenderFunction JavaCode TypeData where
 
 instance FunctionElim JavaCode TypeData where
   functionType = onCodeValue fType
-  function = funcDoc . unJC
 
 instance InternalAssignStmt JavaCode Statement Variable Value where
   multiAssign _ _ = error $ C.multiAssignError jName

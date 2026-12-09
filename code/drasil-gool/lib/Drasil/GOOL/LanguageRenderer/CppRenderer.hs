@@ -38,8 +38,8 @@ import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   MethodTypeSym(..), RenderParam(..), ParamElim(parameterName, parameterType),
   RenderMethod(..), MethodElim, BlockCommentSym(..), ScopeElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
-  variable, value, function, visibility, parameter, method,
-  InternalBinderElim(binderElim), RenderValue(call))
+  variable, value, visibility, parameter, method, InternalBinderElim(binderElim),
+  RenderValue(call))
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
   PermElim(binding), InternalGetSet(..), OOMethodTypeSym(..),
   OORenderMethod(..), StateVarElim, ParentSpec, RenderClass(..), ClassElim,
@@ -1085,7 +1085,9 @@ instance InternalValueExp CppSrcCode Variable Value TypeData where
 
 instance OOFunctionSym CppSrcCode Value TypeData where
   func = G.func
-  objAccess = G.objAccess
+  objAccess vl f' = do
+    f <- f'
+    G.objAccess vl (pure $ unCPPSC f)
 
 instance GetSet CppSrcCode Variable Value where
   get = G.get
@@ -1117,7 +1119,7 @@ instance Array CppSrcCode Variable Value where
 instance List CppSrcCode Value where
   -- TODO [Brandon Bosman, 06/10/2026]: Check if the cast is really necessary
   listSize v = cast int (C.listSize "size" v)
-  listAccess = G.listAccess
+  listAccess = G.listAccess unCPPSC
   listAccessFromEnd v n = listAccess v (listSize v #- G.smartAdd (litInt 1) n)
   indexOf l v = addAlgorithmImportVS $ cppIndexFunc l v #- iterBegin l
 
@@ -1162,7 +1164,6 @@ instance RenderFunction CppSrcCode TypeData where
 
 instance FunctionElim CppSrcCode TypeData where
   functionType = onCodeValue fType
-  function = funcDoc . unCPPSC
 
 instance InternalAssignStmt CppSrcCode Statement Variable Value where
   multiAssign _ _ = error $ C.multiAssignError cppName
@@ -1855,7 +1856,6 @@ instance RenderFunction CppHdrCode TypeData where
 
 instance FunctionElim CppHdrCode TypeData where
   functionType = onCodeValue fType
-  function = funcDoc . unCPPHC
 
 instance InternalAssignStmt CppHdrCode Statement Variable Value where
   multiAssign _ _ = emptyStmt

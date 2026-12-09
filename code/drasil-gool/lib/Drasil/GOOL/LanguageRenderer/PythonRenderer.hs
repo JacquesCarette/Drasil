@@ -37,7 +37,7 @@ import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
   BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
-  variable, value, function, visibility, parameter, method)
+  variable, value, visibility, parameter, method)
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
   PermElim(binding), InternalGetSet(..), OOMethodTypeSym(..),
   OORenderMethod(..), StateVarElim, RenderClass(..), ClassElim, RenderMod(..),
@@ -65,7 +65,8 @@ import qualified Drasil.Shared.LanguageRenderer.LanguagePolymorphic as G (
   objMethodCall, call, funcAppMixedArgs, newObjMixedArgs, lambda, func, get, set,
   listAccess, getFunc, setFunc, objDecNew, print, closeFile, ifCond, construct,
   param, method, getMethod, setMethod, function, buildClass, implementingClass,
-  commentedClass, modFromData, fileDoc, fileFromData, local, smartAdd, varDecInit)
+  commentedClass, modFromData, fileDoc, fileFromData, local, smartAdd,
+  varDecInit)
 import qualified Drasil.Shared.LanguageRenderer.CommonPseudoOO as CP
 import qualified Drasil.Shared.LanguageRenderer.Macros as M (ifExists,
   decrement1, increment1, runStrategy, stringListVals, stringListLists,
@@ -370,7 +371,9 @@ instance InternalValueExp PythonCode Variable Value TypeData where
 
 instance OOFunctionSym PythonCode Value TypeData where
   func = G.func
-  objAccess = G.objAccess
+  objAccess vl f' = do
+    f <- f'
+    G.objAccess vl (pure $ unPC f)
 
 instance GetSet PythonCode Variable Value where
   get = G.get
@@ -393,7 +396,7 @@ instance Array PythonCode Variable Value where
 
 instance List PythonCode Value where
   listSize = CS.listSize pyListSize
-  listAccess = G.listAccess
+  listAccess = G.listAccess unPC
   listAccessFromEnd v n = listAccess v (G.smartAdd n (litInt 1) #~)
   indexOf = CP.indexOf pyIndex
 
@@ -434,7 +437,6 @@ instance RenderFunction PythonCode TypeData where
 
 instance FunctionElim PythonCode TypeData where
   functionType = onCodeValue fType
-  function = funcDoc . unPC
 
 instance InternalAssignStmt PythonCode Statement Variable Value where
   multiAssign = CP.multiAssign id

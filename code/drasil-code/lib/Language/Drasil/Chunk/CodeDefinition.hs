@@ -47,7 +47,7 @@ instance Definition       CodeDefinition where defn = cchunk . defn
 -- | Finds the 'Space' of the 'CodeChunk' used to make the 'CodeDefinition'.
 instance HasSpace         CodeDefinition where typ = cchunk . typ
 -- | Finds the 'Stage' dependent 'Symbol' of the 'CodeChunk' used to make the 'CodeDefinition'.
-instance HasSymbol        CodeDefinition where symbol c = symbol (c ^. cchunk)
+instance HasSymbol        CodeDefinition Stage where symbol c = symbol (c ^. cchunk)
 -- | Finds the code name of a 'CodeDefinition'.
 -- 'Function' 'CodeDefinition's are named with the function prefix to distinguish
 -- them from the corresponding variable version.

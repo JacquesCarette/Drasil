@@ -19,7 +19,7 @@ import Drasil.Code.CodeVar (CodeIdea(codeName), CodeVarChunk, obv, quantvar,
 import qualified Drasil.Code.CodeExpr.Lang as S (CodeExpr(Set))
 import Drasil.Code.CodeExpr.Lang (CodeExpr(..))
 import Drasil.Database (UID, HasUID(..), IsChunk)
-import Language.Drasil (HasSymbol, HasSpace(..),
+import Language.Drasil (HasSymbol, HasSpace(..), Stage,
   Space (Rational, Real), RealInterval(..), Constraint(..), Inclusive (..),
   sy, ($<), ($>), ($<=), ($>=), ($&&), in')
 import Language.Drasil.Expr.Development (ArithBinOp(..), AssocArithOper(..),
@@ -619,13 +619,13 @@ convCall c x ns f libf = do
     (Map.lookup funcNm mem)
 
 -- | Converts a 'Constraint' to a 'CodeExpr'.
-renderC :: (IsChunk c, HasSymbol c) => c -> Constraint CodeExpr -> CodeExpr
+renderC :: (IsChunk c, HasSymbol c Stage) => c -> Constraint CodeExpr -> CodeExpr
 renderC s (Range _ rr)         = renderRealInt s rr
 renderC s (Elem _ rr)          = renderSet s rr
 renderC _ (Eqn _ e)           = e
 
 -- | Converts an interval ('RealInterval') to a 'CodeExpr'.
-renderRealInt :: (IsChunk c, HasSymbol c) => c -> RealInterval CodeExpr CodeExpr -> CodeExpr
+renderRealInt :: (IsChunk c, HasSymbol c Stage) => c -> RealInterval CodeExpr CodeExpr -> CodeExpr
 renderRealInt s (Bounded (Inc, a) (Inc, b)) = (a $<= sy s) $&& (sy s $<= b)
 renderRealInt s (Bounded (Inc, a) (Exc, b)) = (a $<= sy s) $&& (sy s $<  b)
 renderRealInt s (Bounded (Exc, a) (Inc, b)) = (a $<  sy s) $&& (sy s $<= b)
@@ -635,7 +635,7 @@ renderRealInt s (UpTo    (Exc, a))          = sy s $<  a
 renderRealInt s (UpFrom  (Inc, a))          = sy s $>= a
 renderRealInt s (UpFrom  (Exc, a))          = sy s $>  a
 
-renderSet :: (IsChunk c, HasSymbol c) => c -> CodeExpr -> CodeExpr
+renderSet :: (IsChunk c, HasSymbol c Stage) => c -> CodeExpr -> CodeExpr
 renderSet e s = in' (Variable ("set_" <> oneLineCodeSymbolDoc e) s) (sy e)
 
 -- | Maps a 'UFunc' to the corresponding GOOL unary function.

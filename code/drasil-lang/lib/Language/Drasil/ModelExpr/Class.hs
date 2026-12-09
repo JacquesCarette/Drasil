@@ -10,6 +10,7 @@ import Language.Drasil.Expr.Lang (AssocArithOper(..))
 import Language.Drasil.ModelExpr.Lang (ModelExpr(..), DerivType(..),
   SpaceBinOp(..), StatBinOp(..), AssocBoolOper(..))
 import Language.Drasil.Space (DomainDesc(..), RTopology(..), Space)
+import Language.Drasil.Stages (Stage)
 import Language.Drasil.Symbol (Symbol, HasSymbol)
 
 -- | Helper for creating new smart constructors for Associative Binary
@@ -30,10 +31,10 @@ assocSanitize b (de:des) = de : assocSanitize b des
 class ModelExprC r where
   -- This also wants a symbol constraint.
   -- | Gets the derivative of an 'ModelExpr' with respect to a 'Symbol'.
-  deriv, pderiv :: (IsChunk c, HasSymbol c) => r -> c -> r
+  deriv, pderiv :: (IsChunk c, HasSymbol c Stage) => r -> c -> r
 
   -- | Gets the nthderivative of an 'ModelExpr' with respect to a 'Symbol'.
-  nthderiv, nthpderiv :: (IsChunk c, HasSymbol c) => Integer -> r -> c -> r
+  nthderiv, nthpderiv :: (IsChunk c, HasSymbol c Stage) => Integer -> r -> c -> r
 
   -- | One expression is "defined" by another.
   defines :: r -> r -> r

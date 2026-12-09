@@ -34,7 +34,7 @@ import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
   BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
-  variable, value, valueInt, function, visibility, parameter, method)
+  variable, value, valueInt, visibility, parameter, method)
 import Drasil.GProc.RendererClassesProc (ProcRenderSym, RenderFile(..),
   RenderMod(..), ModuleElim, ProcRenderMethod(..))
 import qualified Drasil.GProc.RendererClassesProc as RC (module')
@@ -345,7 +345,7 @@ instance Array JuliaCode Variable Value where
 
 instance List JuliaCode Value where
   listSize = CS.listSize jlListSize
-  listAccess = G.listAccess
+  listAccess = G.listAccess unJLC
   listAccessFromEnd v n = do
     v' <- v
     n' <- n
@@ -374,7 +374,7 @@ instance NativeVector JuliaCode Value TypeData where
   litVec = litList
   vecScale = binExpr G.multOp
   vecAdd   = binExpr G.plusOp
-  vecIndex = G.listAccess
+  vecIndex = G.listAccess unJLC
   vecDot a b = libFuncApp "LinearAlgebra" "dot" double [a, b]
   vecMag a   = libFuncApp "LinearAlgebra" "norm" double [a]
   vecUnit a  = a #/ vecMag a
@@ -400,7 +400,6 @@ instance RenderFunction JuliaCode TypeData where
 
 instance FunctionElim JuliaCode TypeData where
   functionType = onCodeValue fType
-  function = funcDoc . unJLC
 
 instance InternalAssignStmt JuliaCode Statement Variable Value where
   multiAssign = CP.multiAssign id

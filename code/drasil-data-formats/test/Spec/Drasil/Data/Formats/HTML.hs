@@ -34,6 +34,9 @@ testRenderOptions = defaultHTMLRO
     (inputTag, Void)
   ]}
 
+emptyHTML :: HTML
+emptyHTML = HTML [] []
+
 tagsHTMLTest :: HTML
 tagsHTMLTest =
   HTML
@@ -138,7 +141,10 @@ renderHTMLTests =
       [osp|test/build/html|]
       [osp|test/golden/html|]
       "Golden Tests"
-      [ goldenTest "tagsHTMLTest" $
+      [ goldenTest "empty HTML" $
+          file [ps|empty.html|] $ renderHTML defaultHTMLRO emptyHTML,
+
+        goldenTest "tagsHTMLTest" $
           file [ps|tags.html|] $ renderHTML testRenderOptions tagsHTMLTest,
 
         goldenTest "tagsInlineHTMLTest" $
@@ -169,6 +175,99 @@ renderHTMLTests =
         goldenTest "fragmentInlineHTMLTest" $
           file [ps|fragment-inline.html|] $
             renderHTMLFragment (defaultHTMLRO {htmlLayout = InlineLayout})
-              fragmentHTMLTest
+              fragmentHTMLTest,
+
+        goldenTest "Issue #1172 Regression Test" $
+          file [ps|issue1172.html|] $
+            renderHTML issue1172RO issue1172HTML
       ]
+    ]
+
+codeTag :: CustomTag
+codeTag = customTag "code"
+
+issue1172RO :: HTMLRenderOptions
+issue1172RO = defaultHTMLRO
+  { customElementTagTypes = M.fromList [(codeTag, Standard)],
+    htmlLayout = VerticalLayout 2 SameLineIfFits
+  }
+
+issue1172HTML :: HTML
+issue1172HTML =
+  HTML
+    [ Script [Attr "src" "app.js", Attr "defer" ""] ""
+    ]
+    [ Comment "0. Empty external <script> in <head> above wastes 3 vertical lines",
+
+      Comment "1. Specific Issue #1172 example at GlassBR SRS nesting depth",
+      Section [] [Section [] [Section [] [Div [Attr "class" "list"]
+        [ Paragraph []
+            [ HTML.span [Attr "title" "physical system description"] "PS",
+              RawText "1: The glass slab."
+            ]
+        ]]]],
+
+      Comment "2. Basic Section",
+      Section []
+        [ Paragraph []
+            [RawText "This section records information for easy reference."]
+        ],
+
+      Comment "3. Depth sensitive: fits at depth 0, breaks when appropriate",
+      Paragraph []
+        [ RawText "A moderately long sentence that fits at 0 depth, is okay here." ],
+      Div [] [Div [] [Div []
+        [ Paragraph []
+            [ RawText "A moderately long sentence that fits at 0 depth but breaks here." ]
+        ]]],
+
+      Comment "4. Stress testing inlining text and sequenced nodes",
+      DescriptionList []
+        [ DTerm [] [RawText "Short term"],
+          DDetails []
+            [ Paragraph [] [RawText "A"],
+              Paragraph [] [RawText "B"]
+            ],
+          DDetails []
+            [ Paragraph [] [RawText "Short first paragraph."],
+              Paragraph [] [RawText "Second paragraph that is long enough to force breaking past eighty characters."]
+            ]
+        ],
+
+      Comment "5. GlassBR Glass Types",
+      List Ordered []
+        [ LItem []
+            [ RawText "Glass Type:",
+              List Unordered [] [LItem [] [RawText "Annealed"]]
+            ]
+        ],
+
+      Comment "6. Ordered nested in Unordered",
+      List Unordered []
+        [ LItem [] [RawText "This unordered list item is far longer than eighty characters yet never wraps onto its own line."],
+          LItem [] [List Ordered [] [LItem [] [RawText "Sub"]]]
+        ],
+
+      Comment "7. GlassBR `isSafeProb` definition",
+      Table []
+        [ Row []
+            [ THeader [] [RawText "Notes"],
+              TData []
+                [ Paragraph [Attr "class" "paragraph"]
+                    [ RawText "If ", emphasis [] "isSafeProb", RawText ", the structure is considered safe." ]
+                ]
+            ],
+          Row []
+            [ THeader [] [RawText "Multi"],
+              TData []
+                [ Paragraph [] [RawText "First."],
+                  Paragraph [] [RawText "Second."]
+                ]
+            ]
+        ],
+
+      Comment "8. Stress testing Divs, Text, and Links",
+      Div [] [],
+      Div [] [RawText "Hi"],
+      Div [] [RawText "See ", Anchor "https://example.com" [] [RawText "docs"], RawText "."]
     ]

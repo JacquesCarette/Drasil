@@ -121,7 +121,6 @@ class RenderFunction r typ | r -> typ where
 
 class FunctionElim r typ | r -> typ where
   functionType :: r FuncData -> r typ
-  function :: r FuncData -> Doc
 
 class InternalAssignStmt r stmt var val | r -> stmt var val where
   multiAssign :: [VS (r var)] -> [VS (r val)] -> MS (r stmt)

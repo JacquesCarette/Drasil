@@ -39,7 +39,7 @@ import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(commentedMod),
   OORenderMethod(intMethod), RenderClass, ParentSpec)
 import qualified Drasil.GOOL.RendererClassesOO as RO
 import Drasil.Shared.AST (AttachmentTag(..), isSource, ScopeTag(Local),
-  ScopeData, sd, TypeData(..), FuncData)
+  ScopeData, sd, TypeData(..), FuncData(..))
 import Drasil.Shared.Helpers (doubleQuotedText, vibcat, emptyIfEmpty, toCode,
   toState, onStateValue, on2StateValues, onStateList, getNestDegree,
   on2StateWrapped)
@@ -336,10 +336,10 @@ lambda f ps' ex' = do
   valFromData (Just 0) Nothing ft (f ps ex)
 
 objAccess
-  :: (FunctionElim r typ, RenderValue r var val typ, ValueElim r val)
-  => VS (r val) -> VS (r FuncData) -> VS (r val)
-objAccess = on2StateWrapped (\v f-> mkVal (functionType f)
-  (R.objAccess (RC.value v) (RC.function f)))
+  :: (Monad r, FunctionElim r typ, RenderValue r var val typ, ValueElim r val)
+  => VS (r val) -> VS FuncData -> VS (r val)
+objAccess = on2StateWrapped (\v f-> mkVal (functionType (pure f))
+  (R.objAccess (RC.value v) (funcDoc f)))
 
 objMethodCall
   :: (RenderValue r var val typ, ValueElim r val)
@@ -389,8 +389,8 @@ listAccess
      , TypeElim r typ
      , ValueElim r val
      )
-  => VS (r val) -> VS (r val) -> VS (r val)
-listAccess v i = do
+  => (r FuncData -> FuncData) -> VS (r val) -> VS (r val) -> VS (r val)
+listAccess unR v i = do
   v' <- v
   let i' = IC.intToIndex i
       t  = IC.innerType $ pure $ valueType v'
@@ -400,7 +400,7 @@ listAccess v i = do
                               (\ix -> funcFromData (brackets (RC.value ix)) t)
       checkType _ = error "listAccess called on non-list-type value"
   f <- checkType (getCodeType (valueType v'))
-  mkVal (RC.functionType f) (RC.value v' <> RC.function f)
+  mkVal (RC.functionType f) (RC.value v' <> funcDoc (unR f))
 
 getFunc
   :: (IG.OOFunctionSym r val typ, VariableElim r var typ)

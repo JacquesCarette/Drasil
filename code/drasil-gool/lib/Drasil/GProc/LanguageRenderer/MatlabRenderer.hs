@@ -31,7 +31,7 @@ import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderParam(..), ParamElim(parameterName, parameterType), RenderMethod(..),
   MethodElim, BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
-  variable, value, valueInt, function, visibility, parameter, method)
+  variable, value, valueInt, visibility, parameter, method)
 import Drasil.GProc.RendererClassesProc (ProcRenderSym, RenderFile(..),
   RenderMod(..), ModuleElim, ProcRenderMethod(..))
 import qualified Drasil.GProc.LanguageRenderer.AbstractProc as A (fileDoc,
@@ -59,8 +59,8 @@ import Drasil.Shared.AST (Terminator(..), FileType(Combined), fileD, md,
   updateMod, MethodData, mthd, mthdName, updateMthd, ParamData, paramVar,
   paramDoc, pd, ProgData, TypeData(..), td, cType, vd, val, valPrec, valInt,
   valType, varName, varType, varBind, varDoc, vard, progD, mthdDoc, modDoc,
-  FuncData(fType, funcDoc), fd, ScopeData, sd, ScopeTag(..), BinderD(..),
-  bindFormD, Statement, FileData, ModData)
+  FuncData(fType), fd, ScopeData, sd, ScopeTag(..), BinderD(..), bindFormD,
+  Statement, FileData, ModData)
 import Drasil.Shared.CodeType (CodeType(..))
 import Drasil.Shared.LanguageRenderer.Constructors (unOpPrec,
   powerPrec, multPrec, unExpr, unExpr', binExpr, binExpr', mkStateVal, mkVal,
@@ -308,7 +308,7 @@ instance Array MatlabCode Variable Value where
 
 instance List MatlabCode Value where
   listSize = CS.listSize "length"   -- length(v)
-  listAccess = G.listAccess
+  listAccess = G.listAccess unMLC
   listAccessFromEnd v n = do
     v' <- v
     n' <- n
@@ -374,7 +374,6 @@ instance RenderFunction MatlabCode TypeData where
 
 instance FunctionElim MatlabCode TypeData where
   functionType = onCodeValue fType
-  function = funcDoc . unMLC
 
 instance InternalAssignStmt MatlabCode Statement Variable Value where
   multiAssign = CP.multiAssign brackets

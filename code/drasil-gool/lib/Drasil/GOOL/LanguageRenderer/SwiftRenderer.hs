@@ -38,8 +38,7 @@ import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderParam(..), ParamElim(parameterName, parameterType), RenderMethod(..),
   MethodElim, BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
-  variable, binderElim, value, function, preStatement, visibility, parameter,
-  method)
+  variable, binderElim, value, preStatement, visibility, parameter, method)
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
   PermElim(binding), InternalGetSet(..), OOMethodTypeSym(..),
   OORenderMethod(..), StateVarElim, RenderClass(..), ClassElim, RenderMod(..),
@@ -386,7 +385,9 @@ instance InternalValueExp SwiftCode Variable Value TypeData where
 
 instance OOFunctionSym SwiftCode Value TypeData where
   func = G.func
-  objAccess = G.objAccess
+  objAccess vl f' = do
+    f <- f'
+    G.objAccess vl (pure $ unSC f)
 
 instance GetSet SwiftCode Variable Value where
   get = G.get
@@ -407,7 +408,7 @@ instance Array SwiftCode Variable Value where
 
 instance List SwiftCode Value where
   listSize = C.listSize' swiftListSize
-  listAccess = G.listAccess
+  listAccess = G.listAccess unSC
   listAccessFromEnd v n = listAccess v (listSize v #- G.smartAdd (litInt 1) n)
   indexOf = swiftIndexOf
 
@@ -448,7 +449,6 @@ instance RenderFunction SwiftCode TypeData where
 
 instance FunctionElim SwiftCode TypeData where
   functionType = onCodeValue fType
-  function = funcDoc . unSC
 
 instance InternalAssignStmt SwiftCode Statement Variable Value where
   multiAssign = CP.multiAssign parens

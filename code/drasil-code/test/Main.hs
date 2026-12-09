@@ -17,9 +17,8 @@ import Drasil.GProc (ProcProg, NativeVectorType, NativeVector, unJLC, unMLC)
 import qualified Drasil.GProc as Proc (GSProgram)
 import Drasil.TestingKit (testMain)
 import Drasil.TestingKit.Golden (goldenTestingGroup, goldenTest)
-import Language.Drasil.Code (ImplementationType(..), mkSourceManifest, toFileLayout)
-import Language.Drasil.GOOL (SoftwareDossierSym(..), package,
-  PackageData(..), unPP, unJP, unCSP, unCPPP, unSP, unJLP, unMLP)
+import Language.Drasil.Code (ImplementationType(..), Lang(..), genMakefile,
+  mkSourceManifest, toFileLayout)
 
 import HelloWorld (helloWorldOO, helloWorldProc)
 import GOOL.PatternTest (patternTest)
@@ -70,11 +69,11 @@ goolTestGroup n p =
     ([osp|test/build|] </> [ps|{n}|])
     ([osp|test/golden|] </> [ps|{n}|])
     n
-    [ goldenTest "java" $ directory [ps|java|] $ genCodeGOOL unJC unJP p,
-      goldenTest "python" $ directory [ps|python|] $ genCodeGOOL unPC unPP p,
-      goldenTest "csharp" $ directory [ps|csharp|] $ genCodeGOOL unCSC unCSP p,
-      goldenTest "cpp" $ directory [ps|cpp|] $ genCodeGOOL unCPPC unCPPP p,
-      goldenTest "swift" $ directory [ps|swift|] $ genCodeGOOL unSC unSP p
+    [ goldenTest "java" $ directory [ps|java|] $ genCodeGOOL Java unJC p,
+      goldenTest "python" $ directory [ps|python|] $ genCodeGOOL Python unPC p,
+      goldenTest "csharp" $ directory [ps|csharp|] $ genCodeGOOL CSharp unCSC p,
+      goldenTest "cpp" $ directory [ps|cpp|] $ genCodeGOOL Cpp unCPPC p,
+      goldenTest "swift" $ directory [ps|swift|] $ genCodeGOOL Swift unSC p
     ]
 
 gProcTestGroup
@@ -94,8 +93,8 @@ gProcTestGroup n p =
     ([osp|test/build|] </> [ps|{n}|])
     ([osp|test/golden|] </> [ps|{n}|])
     n
-    [ goldenTest "julia" $ directory [ps|julia|] $ genCodeProc unJLC unJLP p,
-      goldenTest "matlab" $ directory [ps|matlab|] $ genCodeProc unMLC unMLP p
+    [ goldenTest "julia" $ directory [ps|julia|] $ genCodeProc Julia unJLC p,
+      goldenTest "matlab" $ directory [ps|matlab|] $ genCodeProc Matlab unMLC p
     ]
 
 gProcVectorTestGroup
@@ -116,8 +115,8 @@ gProcVectorTestGroup n p =
     ([osp|test/build|] </> [ps|{n}|])
     ([osp|test/golden|] </> [ps|{n}|])
     n
-    [ goldenTest "julia" $ directory [ps|julia|] $ genCodeProcNoMake unJLC unJLP p,
-      goldenTest "matlab" $ directory [ps|matlab|] $ genCodeProcNoMake unMLC unMLP p
+    [ goldenTest "julia" $ directory [ps|julia|] $ genCodeProcNoMake unJLC p,
+      goldenTest "matlab" $ directory [ps|matlab|] $ genCodeProcNoMake unMLC p
     ]
 
 genCodeProcNoMake
@@ -125,10 +124,8 @@ genCodeProcNoMake
     ( NativeVectorType r typ
     , NativeVector r val typ
     , ProcProg r ProgData file mod mthd vis param bod block stmt var scope val binder typ
-    , Monad r'
     )
   => (r ProgData -> ProgData)
-  -> (r' PackageData -> PackageData)
   ->
     ( forall s prg' file' mod' mthd' vis' param' bod' block' stmt' var' scope' val' binder' typ'.
       ( Comparison s val'
@@ -139,11 +136,11 @@ genCodeProcNoMake
       ) => Proc.GSProgram s prg'
     )
   -> [FileLayout]
-genCodeProcNoMake unRepr unRepr' p =
+genCodeProcNoMake unRepr p =
   let
     (p', gs') = runState p initialState
-    (PackageData prog aux) = unRepr' $ package (unRepr p') []
-  in seq gs' $ toFileLayout (progMods prog) <> aux
+    prog = unRepr p'
+  in seq gs' $ toFileLayout (progMods prog)
 
 genCodeGOOL
   ::
@@ -151,11 +148,9 @@ genCodeGOOL
     , GetSet r var val
     , StrategyPattern r bod block var val
     , ObserverPattern r stmt typ
-    , SoftwareDossierSym r'
-    , Monad r'
     )
-  => (r ProgData -> ProgData)
-  -> (r' PackageData -> PackageData)
+  => Lang
+  -> (r ProgData -> ProgData)
   -> ( forall s prg' file' mod' cls' stvr' mthd' attch' vis' param' bod' block' stmt' var' scope' val' binder' typ'.
        ( OOProg s prg' file' mod' cls' stvr' mthd' attch' vis' param' bod' block' stmt' var' scope' val' binder' typ'
        , GetSet s var' val'
@@ -164,35 +159,33 @@ genCodeGOOL
        ) => OO.GSProgram s prg'
      )
   -> [FileLayout]
-genCodeGOOL unRepr unRepr' p =
+genCodeGOOL l unRepr p =
   let
     gs = OO.unCI (evalState p initialState)
     (p', gs') = runState p gs
-  in genCode' (unRepr p') gs' unRepr'
+  in genCode' l (unRepr p') gs'
 
 genCodeProc
-  ::
-    ( ProcProg r ProgData file mod mthd vis param bod block stmt var scope val binder typ
-    , SoftwareDossierSym r'
-    , Monad r'
-    )
-  => (r ProgData -> ProgData)
-  -> (r' PackageData -> PackageData)
+  :: (ProcProg r ProgData file mod mthd vis param bod block stmt var scope val binder typ)
+  => Lang
+  -> (r ProgData -> ProgData)
   -> ( forall s prg' file' mod' mthd' vis' param' bod' block' stmt' scope' typ' val' var' binder'.
        ( ProcProg s prg' file' mod' mthd' vis' param' bod' block' stmt' scope' typ' val' var' binder'
        ) => Proc.GSProgram s prg'
      )
   -> [FileLayout]
-genCodeProc unRepr unRepr' p =
+genCodeProc l unRepr p =
   let
     (p', gs') = runState p initialState
-  in genCode' (unRepr p') gs' unRepr'
+  in genCode' l (unRepr p') gs'
 
 genCode'
-  :: (SoftwareDossierSym r', Monad r')
-  => ProgData -> GOOLState -> (r' PackageData -> PackageData) -> [FileLayout]
-genCode' pd gs' unRepr' =
+  :: Lang
+  -> ProgData
+  -> GOOLState
+  -> (r' PackageData -> PackageData)
+  -> [FileLayout]
+genCode' l pd gs' =
   let
     fileInfoState = mkSourceManifest (gs' ^. headers) (gs' ^. sources) (gs' ^. mainMod)
-    (PackageData prog aux) = unRepr' $ package pd [makefile [] Program [] fileInfoState pd]
-  in toFileLayout (progMods prog) <> aux
+  in toFileLayout (progMods pd) <> [genMakefile l [] Program Nothing fileInfoState pd]

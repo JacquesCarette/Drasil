@@ -38,7 +38,7 @@ import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderMethod(..), MethodElim, BlockCommentSym(..), ScopeElim(..),
   InternalBinderElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
-  variable, value, function, visibility, parameter, method)
+  variable, value, visibility, parameter, method)
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
   PermElim(binding), InternalGetSet(..), OOMethodTypeSym(..), OORenderMethod(..),
   StateVarElim, RenderClass(..), ClassElim, RenderMod(..), ModuleElim)
@@ -369,7 +369,9 @@ instance InternalValueExp CSharpCode Variable Value TypeData where
 
 instance OOFunctionSym CSharpCode Value TypeData where
   func = G.func
-  objAccess = G.objAccess
+  objAccess vl f' = do
+    f <- f'
+    G.objAccess vl (pure $ unCSC f)
 
 instance GetSet CSharpCode Variable Value where
   get = G.get
@@ -392,7 +394,7 @@ instance Array CSharpCode Variable Value where
 
 instance List CSharpCode Value where
   listSize = C.listSize' csListSize
-  listAccess = G.listAccess
+  listAccess = G.listAccess unCSC
   listAccessFromEnd v n = listAccess v (listSize v #- G.smartAdd (litInt 1) n)
   indexOf = CP.indexOf csIndex
 
@@ -432,7 +434,6 @@ instance RenderFunction CSharpCode TypeData where
 
 instance FunctionElim CSharpCode TypeData where
   functionType = onCodeValue fType
-  function = funcDoc . unCSC
 
 instance InternalAssignStmt CSharpCode Statement Variable Value where
   multiAssign _ _ = error $ C.multiAssignError csName

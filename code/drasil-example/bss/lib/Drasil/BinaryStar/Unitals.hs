@@ -228,10 +228,10 @@ numbBodies = quantNoUnit (mkUid "n") (nounPhraseSP "number of bodies")
 
 -- | State vector: [x₁, y₁, x₂, y₂, vx₁, vy₁, vx₂, vy₂]
 bssStateVar :: ConstrConcept
-bssStateVar = cuc' "bssStateVar"
+bssStateVar = cuc'' (mkUid "bssStateVar")
   (nounPhraseSP "dependent variables")
-  "column vector of positions and velocities of the two stars"
-  lQ metre (Vect Real)
+  (S "column vector of positions and velocities of the two stars")
+  (const lQ) metre (Vect Real)
   [] (exactDbl 0)
 
 ---------------------------------------------------------

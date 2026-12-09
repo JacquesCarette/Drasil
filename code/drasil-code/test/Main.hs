@@ -179,12 +179,7 @@ genCodeProc l unRepr p =
     (p', gs') = runState p initialState
   in genCode' l (unRepr p') gs'
 
-genCode'
-  :: Lang
-  -> ProgData
-  -> GOOLState
-  -> (r' PackageData -> PackageData)
-  -> [FileLayout]
+genCode' :: Lang -> ProgData -> GOOLState -> [FileLayout]
 genCode' l pd gs' =
   let
     fileInfoState = mkSourceManifest (gs' ^. headers) (gs' ^. sources) (gs' ^. mainMod)

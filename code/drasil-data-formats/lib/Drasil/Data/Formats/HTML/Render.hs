@@ -5,6 +5,7 @@ module Drasil.Data.Formats.HTML.Render
     renderHTMLFragment,
     HTMLRenderOptions (..),
     HTMLLayout (..),
+    InlineContents (..),
     defaultHTMLRO,
   )
 where
@@ -50,15 +51,24 @@ import Prettyprinter
 data HTMLLayout
   = VerticalLayout
     -- ^ Put block contents on indented lines.
-    -- Elements with inline contents go on one line when the whole element
-    -- fits within the available page width.
     -- Inline elements add no layout line breaks.
     Int
     -- ^ The number of spaces to use for each level of indentation.
+    InlineContents
+    -- ^ Where to put the inline contents of a @p@, a @dd@ or an ordered @li@.
   | InlineLayout
     -- ^ Add no layout whitespace within elements or between fragment nodes.
     -- Preserve whitespace already present in the content.
     -- A @script@ body still goes on its own lines.
+
+-- | Where vertical layout puts the inline contents of a @p@, a @dd@ or
+-- an ordered @li@.
+data InlineContents
+  = OwnLines
+    -- ^ Always on indented lines between the tags.
+  | SameLineIfFits
+    -- ^ On the same line as the tags when the whole element fits within
+    -- the available page width; otherwise as 'OwnLines'.
 
 data HTMLRenderOptions = HTMLRO
   { -- | What 'TagType' is each 'CustomTag'?
@@ -69,7 +79,7 @@ data HTMLRenderOptions = HTMLRO
 
 -- | Default 'HTMLRenderOptions' with standard indentation and no custom tags.
 defaultHTMLRO :: HTMLRenderOptions
-defaultHTMLRO = HTMLRO M.empty (VerticalLayout 2)
+defaultHTMLRO = HTMLRO M.empty (VerticalLayout 2 OwnLines)
 
 -- | Internal: A 'Doc' built by reading the 'HTMLRenderOptions'.
 type HTMLDoc ann = Reader HTMLRenderOptions (Doc ann)
@@ -98,7 +108,7 @@ renderFragment bodies = do
   docs <- traverse renderBody bodies
   layout <- asks htmlLayout
   pure $ case layout of
-    VerticalLayout _ -> vcat docs
+    VerticalLayout _ _ -> vcat docs
     InlineLayout -> hcat docs
 
 -- | Internal: Render the 'head' section
@@ -122,7 +132,7 @@ renderHead (Meta attrs) = pure $ angles ("meta" <> renderAttrs attrs)
 renderHead (Script attrs txt) = do
   layout <- asks htmlLayout
   case layout of
-    VerticalLayout _ -> wrapBlock "script" attrs body
+    VerticalLayout _ _ -> wrapBlock "script" attrs body
     InlineLayout -> pure $ vcat $
       [angles ("script" <> renderAttrs attrs)] <> body <> ["</script>"]
   where
@@ -216,7 +226,7 @@ wrapBlock tag attrs docs = do
   layout <- asks htmlLayout
   case layout of
     InlineLayout -> pure $ wrapLine tag attrs docs
-    VerticalLayout indentation ->
+    VerticalLayout indentation _ ->
       pure $ hardVcat
         [ angles (pretty tag <> renderAttrs attrs),
           indent indentation (vcat docs),
@@ -228,20 +238,22 @@ wrapLine :: Text -> [Attr] -> [Doc ann] -> Doc ann
 wrapLine tag attrs docs =
   angles (pretty tag <> renderAttrs attrs) <> hcat docs <> angles ("/" <> pretty tag)
 
--- | Internal: In vertical layout, keep inline contents on one line
--- when the whole element fits within the available page width;
--- otherwise indent them between the tags.
+-- | Internal: In vertical layout, 'OwnLines' treats the contents as one
+-- block child. 'SameLineIfFits' puts them on one line when the whole element
+-- fits within the available page width, otherwise on indented lines.
 -- 'nest' indents broken lines without adding spaces to the one-line form.
 wrapBlockInline :: Text -> [Attr] -> [Doc ann] -> HTMLDoc ann
 wrapBlockInline tag attrs docs = do
   layout <- asks htmlLayout
-  pure $ case layout of
-    InlineLayout -> wrapLine tag attrs docs
-    VerticalLayout indentation -> group $
-      angles (pretty tag <> renderAttrs attrs)
-        <> nest indentation (line' <> hcat docs)
-        <> line'
-        <> angles ("/" <> pretty tag)
+  case layout of
+    InlineLayout -> pure $ wrapLine tag attrs docs
+    VerticalLayout _ OwnLines -> wrapBlock tag attrs [hcat docs]
+    VerticalLayout indentation SameLineIfFits ->
+      pure $ group $
+        angles (pretty tag <> renderAttrs attrs)
+          <> nest indentation (line' <> hcat docs)
+          <> line'
+          <> angles ("/" <> pretty tag)
 
 -- | Internal: Render attribute in the format 'key="value"'
 renderAttrs :: [Attr] -> Doc ann

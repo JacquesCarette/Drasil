@@ -6,7 +6,8 @@ import Drasil.Data.Formats.HTML (
     HTML(..), HTMLBody(..), HTMLHead(..), TagType(..), HeadingLevel(..), CustomTag(..),
     Row(..), Cell(..), LItem(..), DItem(..), ListType(..), Attr(..), renderHTML,
     bold, emphasis, subscript, superscript, figureImage, customTag,
-    HTMLRenderOptions(..), defaultHTMLRO, HTMLLayout(..), renderHTMLFragment
+    HTMLRenderOptions(..), defaultHTMLRO, HTMLLayout(..), renderHTMLFragment,
+    InlineContents(..)
   )
 
 import qualified Drasil.Data.Formats.HTML as HTML (span)
@@ -148,7 +149,15 @@ renderHTMLTests =
 
         goldenTest "fragmentVerticalHTMLTest" $
           file [ps|fragment-vertical.html|] $
-            renderHTMLFragment defaultHTMLRO fragmentVerticalHTMLTest,
+            renderHTMLFragment
+              (defaultHTMLRO {htmlLayout = VerticalLayout 2 SameLineIfFits})
+              fragmentVerticalHTMLTest,
+
+        goldenTest "fragmentVerticalOwnLinesHTMLTest" $
+          file [ps|fragment-vertical-own-lines.html|] $
+            renderHTMLFragment
+              (defaultHTMLRO {htmlLayout = VerticalLayout 2 OwnLines})
+              fragmentVerticalHTMLTest,
 
         goldenTest "fragmentInlineHTMLTest" $
           file [ps|fragment-inline.html|] $

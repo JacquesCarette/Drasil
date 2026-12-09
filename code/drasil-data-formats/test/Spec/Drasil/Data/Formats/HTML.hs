@@ -120,7 +120,14 @@ fragmentVerticalHTMLTest :: [HTMLBody]
 fragmentVerticalHTMLTest = fragmentHTMLTest <>
   [ List Ordered []
       [LItem [] [List Unordered [] [LItem [] [RawText "nested"]]]],
-    Paragraph [] [RawText "alpha\nbeta"]
+    Paragraph [] [RawText "alpha\nbeta"],
+    List Ordered []
+      [ LItem [] [RawText "Short item"],
+        LItem []
+          [ RawText "This item is too long to fit on one line with its tags, ",
+            RawText "so it moves to its own line."
+          ]
+      ]
   ]
 
 renderHTMLTests :: TestTree

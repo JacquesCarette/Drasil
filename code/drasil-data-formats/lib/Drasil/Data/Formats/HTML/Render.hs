@@ -31,11 +31,16 @@ import Drasil.Data.Formats.HTML.Core
 import Prettyprinter
   ( Doc,
     angles,
+    concatWith,
     dquotes,
     equals,
+    group,
+    hardline,
     hcat,
     hsep,
     indent,
+    line',
+    nest,
     pretty,
     space,
     vcat,
@@ -45,6 +50,8 @@ import Prettyprinter
 data HTMLLayout
   = VerticalLayout
     -- ^ Put block contents on indented lines.
+    -- Elements with inline contents go on one line when the whole element
+    -- fits within the available page width.
     -- Inline elements add no layout line breaks.
     Int
     -- ^ The number of spaces to use for each level of indentation.
@@ -158,13 +165,13 @@ renderBody (Heading lvl attrs ch) = renderLine (headTag lvl) attrs ch
 renderBody (Anchor url attrs ch) = renderLine "a" (Attr "href" url : attrs) ch
 renderBody (Img source altTxt attrs) =
   pure $ angles ("img" <> renderAttrs (Attr "src" source : Attr "alt" altTxt : attrs))
-renderBody (RawText txt) = pure $ pretty (escapeHTMLText txt)
+renderBody (RawText txt) = pure $ prettyContent (escapeHTMLText txt)
 renderBody (Custom (CT tagName) attrs ch) = do
   tagTypes <- asks customElementTagTypes
   case M.lookup (CT tagName) tagTypes of
     Just Void -> pure $ angles (pretty tagName <> renderAttrs attrs <> " /")
     _ -> renderBlock tagName attrs ch
-renderBody (Comment cmmnt) = pure $ "<!-- " <> pretty cmmnt <> " -->"
+renderBody (Comment cmmnt) = pure $ "<!-- " <> prettyContent cmmnt <> " -->"
 
 -- | Internal: gets tag from text format
 fmtTag :: Format -> Text
@@ -193,7 +200,7 @@ renderBlock tag attrs ch = do
   childDocs <- traverse renderBody ch
   wrapBlock tag attrs childDocs
 
--- | Internal: In vertical layout, indent concatenated children between the tags.
+-- | Internal: Render children and wrap them with 'wrapBlockInline'.
 -- Empty elements keep their opening and closing tags together.
 renderBlockInline :: Text -> [Attr] -> [HTMLBody] -> HTMLDoc ann
 renderBlockInline tag attrs [] = pure $ wrapLine tag attrs []
@@ -201,33 +208,40 @@ renderBlockInline tag attrs ch = do
   childDocs <- traverse renderBody ch
   wrapBlockInline tag attrs childDocs
 
--- | Internal: In vertical layout, separate the tags and each child by lines.
+-- | Internal: In vertical layout, indent children on separate lines
+-- between the opening and closing tags.
+-- Hard breaks prevent enclosing groups from flattening nested blocks.
 wrapBlock :: Text -> [Attr] -> [Doc ann] -> HTMLDoc ann
-wrapBlock = wrapBlockWith vcat
+wrapBlock tag attrs docs = do
+  layout <- asks htmlLayout
+  case layout of
+    InlineLayout -> pure $ wrapLine tag attrs docs
+    VerticalLayout indentation ->
+      pure $ hardVcat
+        [ angles (pretty tag <> renderAttrs attrs),
+          indent indentation (vcat docs),
+          angles ("/" <> pretty tag)
+        ]
 
 -- | Internal: Wrap an element with tag and its children in the same line
 wrapLine :: Text -> [Attr] -> [Doc ann] -> Doc ann
 wrapLine tag attrs docs =
   angles (pretty tag <> renderAttrs attrs) <> hcat docs <> angles ("/" <> pretty tag)
 
--- | Internal: In vertical layout, put concatenated children between tag lines.
+-- | Internal: In vertical layout, keep inline contents on one line
+-- when the whole element fits within the available page width;
+-- otherwise indent them between the tags.
+-- 'nest' indents broken lines without adding spaces to the one-line form.
 wrapBlockInline :: Text -> [Attr] -> [Doc ann] -> HTMLDoc ann
-wrapBlockInline = wrapBlockWith hcat
-
--- | Internal: Wrap an element using the selected layout.
--- The combining function controls child layout only in 'VerticalLayout'.
-wrapBlockWith :: ([Doc ann] -> Doc ann) -> Text -> [Attr] -> [Doc ann]
-  -> HTMLDoc ann
-wrapBlockWith combineChildren tag attrs docs = do
+wrapBlockInline tag attrs docs = do
   layout <- asks htmlLayout
-  case layout of
-    InlineLayout -> pure $ wrapLine tag attrs docs
-    VerticalLayout indentation ->
-      pure $ vcat
-        [ angles (pretty tag <> renderAttrs attrs),
-          indent indentation (combineChildren docs),
-          angles ("/" <> pretty tag)
-        ]
+  pure $ case layout of
+    InlineLayout -> wrapLine tag attrs docs
+    VerticalLayout indentation -> group $
+      angles (pretty tag <> renderAttrs attrs)
+        <> nest indentation (line' <> hcat docs)
+        <> line'
+        <> angles ("/" <> pretty tag)
 
 -- | Internal: Render attribute in the format 'key="value"'
 renderAttrs :: [Attr] -> Doc ann
@@ -239,6 +253,15 @@ renderAttrs attrs = space <> hsep (rAttr <$> attrs)
       case value of
         "" -> mempty
         _ -> equals <> dquotes (pretty value)
+
+-- | Internal: Join with line breaks that 'group' never removes.
+hardVcat :: [Doc ann] -> Doc ann
+hardVcat = concatWith (\x y -> x <> hardline <> y)
+
+-- | Internal: Split text so its newlines use hard breaks; 'pretty' alone
+-- produces soft breaks that 'group' can replace with spaces.
+prettyContent :: Text -> Doc ann
+prettyContent = hardVcat . fmap pretty . T.splitOn "\n"
 
 -- | Internal: Escapes a character for encoding in HTML
 escapeHTMLText :: Text -> Text

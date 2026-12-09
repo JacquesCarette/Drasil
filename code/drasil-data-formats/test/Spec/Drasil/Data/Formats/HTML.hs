@@ -115,6 +115,13 @@ fragmentHTMLTest =
     Paragraph [] [RawText "Second"]
   ]
 
+fragmentVerticalHTMLTest :: [HTMLBody]
+fragmentVerticalHTMLTest = fragmentHTMLTest <>
+  [ List Ordered []
+      [LItem [] [List Unordered [] [LItem [] [RawText "nested"]]]],
+    Paragraph [] [RawText "alpha\nbeta"]
+  ]
+
 renderHTMLTests :: TestTree
 renderHTMLTests =
   testGroup
@@ -141,7 +148,7 @@ renderHTMLTests =
 
         goldenTest "fragmentVerticalHTMLTest" $
           file [ps|fragment-vertical.html|] $
-            renderHTMLFragment defaultHTMLRO fragmentHTMLTest,
+            renderHTMLFragment defaultHTMLRO fragmentVerticalHTMLTest,
 
         goldenTest "fragmentInlineHTMLTest" $
           file [ps|fragment-inline.html|] $

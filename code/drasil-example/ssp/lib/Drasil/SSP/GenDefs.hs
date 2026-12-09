@@ -90,7 +90,7 @@ srfWtrFGD    = gd (othModel' srfWtrF)    (getUnit surfHydroForce) (Just srfWtrFD
   [dRef fredlund1977]                  "srfWtrF"     [srfWtrFNotes]
 --
 normForcEq :: RelationConcept
-normForcEq = makeRC "normForcEq" (nounPhraseSP "normal force equilibrium")
+normForcEq = makeRC (mkUid "normForcEq") (nounPhraseSP "normal force equilibrium")
   nmFEqDesc nmFEqRel
 
 nmFEqRel :: Relation
@@ -110,7 +110,7 @@ nmFEqDeriv = mkDerivNoHeader [foldlSent [atStart normForcEq `S.is`
 
 --
 bsShrFEq :: RelationConcept
-bsShrFEq = makeRC "bsShrFEq" (nounPhraseSP "base shear force equilibrium")
+bsShrFEq = makeRC (mkUid "bsShrFEq") (nounPhraseSP "base shear force equilibrium")
   bShFEqDesc bShFEqRel
 
 bShFEqRel :: Relation
@@ -133,7 +133,7 @@ shrResEqn = inxi nrmFSubWat $* tan (inxi fricAngle) $+ (inxi effCohesion $*
   inxi baseLngth)
 
 resShr :: RelationConcept
-resShr = makeRC "resShr" (nounPhraseSP "resistive shear force")
+resShr = makeRC (mkUid "resShr") (nounPhraseSP "resistive shear force")
   resShrDesc resShrRel -- genDef3Label
 
 resShrRel :: Relation
@@ -159,7 +159,7 @@ resShrDeriv = mkDerivNoHeader [foldlSent [S "Derived by substituting",
 
 --
 mobShr :: RelationConcept
-mobShr = makeRC "mobShr" (nounPhraseSP "mobilized shear force")
+mobShr = makeRC (mkUid "mobShr") (nounPhraseSP "mobilized shear force")
            mobShrDesc mobShrRel
 
 mobShrRel :: Relation
@@ -178,7 +178,7 @@ mobShrDeriv = mkDerivNoHeader [foldlSent_ [atStart' mobShrI `S.is` S "derived by
 
 --
 effNormF :: RelationConcept
-effNormF = makeRC "effNormF"
+effNormF = makeRC (mkUid "effNormF")
   (nounPhraseSP "effective normal force") effNormFDesc effNormFRel
 
 effNormFRel :: Relation
@@ -212,7 +212,7 @@ nmShrRDesc = foldlSent [S "Mathematical representation of the primary",
 
 --
 resShearWO :: RelationConcept
-resShearWO = makeRC "resShearWO"
+resShearWO = makeRC (mkUid "resShearWO")
   (nounPhraseSP "resistive shear force, without interslice normal and shear forces") resShearWODesc resShearWORel
 
 resShearWORel :: Relation
@@ -235,7 +235,7 @@ resShearWODesc = (foldlList Comma List [slcWght `definedIn'''` sliceWghtGD,
 --
 --
 mobShearWO :: RelationConcept
-mobShearWO = makeRC "mobShearWO"
+mobShearWO = makeRC (mkUid "mobShearWO")
   (nounPhraseSP "mobilized shear force, without interslice normal and shear forces") mobShearWODesc mobShearWORel
 
 mobShearWORel :: Relation
@@ -456,7 +456,7 @@ momEqlDerivFinalEqn = exactDbl 0 $= momExpr (\ x y -> x $+
 --
 
 sliceWght :: RelationConcept
-sliceWght = makeRC "sliceWght" (nounPhraseSP "slice weight") sliceWghtNotes
+sliceWght = makeRC (mkUid "sliceWght") (nounPhraseSP "slice weight") sliceWghtNotes
   sliceWghtEqn
 
 sliceWghtEqn :: Expr
@@ -589,7 +589,7 @@ sliceWghtDerivMixCaseSliceEqn = inxi slcWght $= (inxi baseWthX $* oneHalf $*
 --
 
 baseWtrF :: RelationConcept
-baseWtrF = makeRC "baseWtrF" (nounPhraseSP "base hydrostatic force")
+baseWtrF = makeRC (mkUid "baseWtrF") (nounPhraseSP "base hydrostatic force")
   bsWtrFNotes bsWtrFEqn
 
 bsWtrFEqn :: Expr
@@ -672,7 +672,7 @@ bsWtrFDerivSliceEqn = inxi baseHydroForce $= inxi baseLngth $* sy waterWeight $*
 --
 
 srfWtrF :: RelationConcept
-srfWtrF = makeRC "srfWtrF" (nounPhraseSP "surface hydrostatic force")
+srfWtrF = makeRC (mkUid "srfWtrF") (nounPhraseSP "surface hydrostatic force")
   srfWtrFNotes srfWtrFEqn
 
 srfWtrFEqn :: Relation

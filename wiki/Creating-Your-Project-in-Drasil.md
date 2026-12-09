@@ -377,7 +377,7 @@ angularDisplacementIM = imNoRefs (OthModel angularDisplacementRC)
 6. Define your `RelationalConcept` by defining the equation and a label for your IM. E.g 
 ```Haskell
 angularDisplacementRC :: RelationConcept
-angularDisplacementRC = makeRC "angularDisplacementRC" (nounPhraseSP "calculation of angular displacement") -- Label goes here.
+angularDisplacementRC = makeRC (mkUid "angularDisplacementRC") (nounPhraseSP "calculation of angular displacement") -- Label goes here.
   EmptyS $ apply1 pendDisplacementAngle time $= sy initialPendAngle `mulRe` cos ( sy angularFrequency `mulRe` sy time) -- Equation goes here.
 ```
 7. Define functions for your derivation, declared in the third argument of your instance model. You will need the weave function to combine derivation sentences and equations. See example projects for more details. Here is an excerpt from Pendulum for the top-level `angularDisplacementDeriv` function (which is used in `angularDisplacementTM` as shown above):

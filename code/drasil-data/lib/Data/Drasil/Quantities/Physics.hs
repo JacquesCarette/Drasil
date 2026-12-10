@@ -3,7 +3,6 @@ module Data.Drasil.Quantities.Physics where
 
 import Language.Drasil
 import Control.Lens ((^.))
-import Language.Drasil.Display (Symbol(Concat, Atop), Decoration(Delta))
 import Language.Drasil.ShortHands
 import qualified Language.Drasil.Sentence.Combinators as S
 import Language.Drasil.Chunk.Concept.NamedCombinators (combineNINI, inThe, of_)
@@ -55,7 +54,7 @@ acceleration, angularAccel, angularDisplacement, angularVelocity, chgInVelocity,
 
 acceleration           = quant (mkUid "acceleration") (cn' "acceleration")
                            (S "the rate of change of a body's" +:+ phrase velocity)
-                           (Concat [vec lA, label "(", lT, label ")"]) (Vect Real) accelU
+                           (smash [vec lA, label "(", lT, label ")"]) (Vect Real) accelU
 angularAccel           = quant (mkUid "angularAcceleration") (combineNINI CP.angular acceleration)
                           (S "the rate of change of angular velocity")
                           lAlpha Real angAccelU
@@ -70,7 +69,7 @@ angularVelocity        = quant (mkUid "angularVelocity") (combineNINI CP.angular
                           lOmega Real angVelU
 chgInVelocity          = quant (mkUid "chgInVelocity") (cn desc)
                            (S "the " +:+ S desc +:+ phrase CP.rigidBody)
-                           (Atop Delta $ vec lV) Real velU
+                           (deltaOf $ vec lV) Real velU
   where desc = "change in velocity"
 constAccel             = quant (mkUid "constantAcceleration") (cn "constant acceleration")
                            (S "a one-dimensional acceleration that is constant")
@@ -113,13 +112,13 @@ kEnergy                = quant (mkUid "kEnergy") (cn "kinetic energy")
                            (cK <> cE) Real joule
 linearAccel            = quant (mkUid "linearAcceleration") (combineNINI CP.linear acceleration)
                            (S "the rate of change of velocity without a change in direction")
-                           (Concat [lA, label "(", lT, label ")"]) Real accelU
+                           (smash [lA, label "(", lT, label ")"]) Real accelU
 linearDisplacement     = quant (mkUid "linearDisplacement") (combineNINI CP.linear displacement)
                            (S "movement in one direction along a single axis")
-                           (Concat [lU, label "(", lT, label ")"]) Real metre
+                           (smash [lU, label "(", lT, label ")"]) Real metre
 linearVelocity         = quant (mkUid "linearVelocity") (combineNINI CP.linear velocity)
                            (S "the speed of a moving object, dependent on the perspective taken")
-                           (Concat [lV, label "(", lT, label ")"]) Real velU
+                           (smash [lV, label "(", lT, label ")"]) Real velU
 momentOfInertia        = quant (mkUid "momentOfInertia") (cn "moment of inertia")
                            (S "a quantity expressing a body's tendency to resist angular acceleration")
                            (vec cI) Real momtInertU
@@ -143,7 +142,7 @@ period                 = quant (mkUid "period") (cn' "period")
                            cT Real second
 position               = quant (mkUid "position") (cn' "position")
                            (S "an object's location relative to a reference point")
-                           (Concat [vec lP, label "(", lT, label ")"]) Real metre
+                           (smash [vec lP, label "(", lT, label ")"]) Real metre
 positionVec            = quant (mkUid "positionVec") (cn' "position vector")
                            (S "a vector from the origin" `S.ofThe` phrase cartesian +:+ S "defined"
                               `S.toThe` phrase point +:+ S "where the" +:+ phrase force +:+ S "is applied")
@@ -174,7 +173,7 @@ torque                 = quant (mkUid "torque") (cn' "torque")
                            (vec lTau) (Vect Real) torqueU
 velocity               = quant (mkUid "velocity") (cnIES "velocity")
                            (S "the rate of change of a body's" +:+ phrase position)
-                           (Concat [vec lV, label "(", lT, label ")"]) (Vect Real) velU
+                           (smash [vec lV, label "(", lT, label ")"]) (Vect Real) velU
 weight                 = quant (mkUid "weight") (cn' "weight")
                            (S "the gravitational force acting on an object")
                            cW Real newton

@@ -5,7 +5,6 @@ import Data.List.NonEmpty (NonEmpty((:|)))
 import qualified Data.List.NonEmpty as NE
 
 import Language.Drasil
-import Language.Drasil.Display (Symbol(Concat))
 import Language.Drasil.ShortHands
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Development as D
@@ -287,7 +286,7 @@ zcoord = quant (mkUid "z") (zCoord ^. term)
 critCoords = quant (mkUid "(xcs,ycs)") (cn "critical slip surface coordinates")
   (S "the set" `S.of_` D.toSent (pluralNP (xCoord `and_PP` yCoord)) +:+
    S "that describe the vertices" `S.ofThe` S "critical slip surface")
-  (Concat [sub (vec lX) lCSlip, label ",", sub (vec lY) lCSlip]) Real metre
+  (smash [sub (vec lX) lCSlip, label ",", sub (vec lY) lCSlip]) Real metre
 
 mobilizedShear = quant (mkUid "mobilizedShear") (cn' "mobilized shear force")
   (S "the shear force" `S.inThe` S "direction" `S.of_` S "potential motion") cS Real newton

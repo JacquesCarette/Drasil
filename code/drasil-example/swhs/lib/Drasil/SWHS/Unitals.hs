@@ -2,7 +2,6 @@ module Drasil.SWHS.Unitals (module Drasil.SWHS.Unitals) where -- all of this fil
 
 import Language.Drasil
 import qualified Language.Drasil.Sentence.Combinators as S
-import Language.Drasil.Display (Symbol(Atop), Decoration(Delta))
 import Language.Drasil.ShortHands
 import Language.Drasil.Chunk.Concept.NamedCombinators
 
@@ -161,7 +160,7 @@ wVol = quant (mkUid "wVol") (vol `of_` water)
 
 deltaT = quant (mkUid "deltaT") (nounPhraseSP "change in temperature")
   (S "change in the average kinetic energy of a given material")
-  (Atop Delta $ eqSymb temp) Real centigrade
+  (deltaOf $ eqSymb temp) Real centigrade
 
 tau = quant' (mkUid "tau") (nounPhraseSP "dummy variable for integration over time")
   (S "binary value representing the presence or absence of integration over time")

@@ -6,8 +6,7 @@ module Drasil.GlassBR.ModuleDefs (readTableMod, allMods, implVars, interpY, inte
 
 import Drasil.Database (mkUid)
 import Language.Drasil (Space(..), nounPhraseSP, LiteralC(int), Quantity,
-  label, sub, Symbol, ExprC(..), DefinedQuantityDict)
-import Language.Drasil.Display (Symbol(Integ))
+  label, sub, Symbol, ExprC(..), DefinedQuantityDict, numeral)
 import Language.Drasil.ShortHands (lX, lY, lZ, lV, lI, lJ, lK)
 import Language.Drasil.Code (($:=), Func, FuncStmt(..), Mod,
   asVC, funcDef, fDecDef, ffor, funcData, quantvar, implVar,
@@ -40,8 +39,8 @@ readTable = funcData "read_table"
 -----
 
 one, two :: Symbol
-one = Integ 1
-two = Integ 2
+one = numeral 1
+two = numeral 2
 
 var :: String -> String -> String -> Symbol -> Space -> DefinedQuantityDict
 var nam np desc sym sp = implVar (mkUid nam) (nounPhraseSP np) desc sp sym

@@ -15,7 +15,6 @@ import qualified Data.List.NonEmpty as NE
 import Drasil.Database (mkUid)
 import Language.Drasil
 import qualified Language.Drasil.Development as D (toSent)
-import Language.Drasil.Display (Symbol(Integ))
 import Language.Drasil.ShortHands (cF, cL, cT, lA, lAlpha, lM, lP, lTheta, lV, lW)
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Sentence.Combinators as S
@@ -176,8 +175,8 @@ lRod, label1, label2, labelx, labely, lTheta':: Symbol
 lRod = label "rod"
 labelx = label "x"
 labely = label "y"
-label1  = Integ 1
-label2  = Integ 2
+label1  = numeral 1
+label2  = numeral 2
 lTheta'  = label "theta"
 
 ----------------

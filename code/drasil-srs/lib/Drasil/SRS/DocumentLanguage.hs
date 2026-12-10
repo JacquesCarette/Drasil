@@ -9,7 +9,6 @@ module Drasil.SRS.DocumentLanguage (mkDoc) where
 -- General Haskell
 import Control.Lens ((^.), set)
 import Data.Either (rights)
-import Data.Function (on)
 import Data.List (nub, sortBy)
 import Data.Maybe (maybeToList, fromMaybe)
 
@@ -17,7 +16,6 @@ import Data.Maybe (maybeToList, fromMaybe)
 import Drasil.Database (insertAll, HasUID(..))
 import Language.Drasil
 import Language.Drasil.Document
-import Language.Drasil.Display (compsy)
 import Drasil.System (HasSystemMeta(..), HasProjectName(..), projTitleS, ProjectName)
 
 -- Vocabulary
@@ -206,7 +204,7 @@ mkTSymb :: (Quantity e, Concept e, Eq e, MayHaveUnit e) =>
   [e] -> LFunc -> [TSIntro] -> Section
 mkTSymb v f c = SRS.tOfSymb (tsContents c tbl) []
   where tbl = table Equational
-          (sortBy (compsy `on` eqSymb) $ filter (`hasStageSymbol` Equational) (nub v))
+          (sortBySymbol  $ filter (`hasStageSymbol` Equational) (nub v))
           (lf f)
         lf Term = atStart
         lf Defn = capSent . (^. defn)

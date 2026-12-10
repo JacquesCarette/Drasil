@@ -5,9 +5,10 @@ import Control.Lens ((^.))
 import Data.List (intersperse)
 
 import Drasil.Database (UID)
-import Language.Drasil (DomainDesc(..), RealInterval(..), Inclusive(..),
-  RTopology(..), LiteralC(int))
-import qualified Language.Drasil.Display as S (Symbol(..))
+import Language.Drasil.Space (DomainDesc(..), RealInterval(..), Inclusive(..),
+  RTopology(..))
+import Language.Drasil.Literal.Class (LiteralC(int))
+import qualified Language.Drasil.Symbol as S (Symbol(..))
 import Language.Drasil.Literal.Development (Literal(..))
 import Language.Drasil.ModelExpr.Development (
     ModelExpr(..), UFunc(..), UFuncB(..), UFuncVV(..), UFuncVN(..)

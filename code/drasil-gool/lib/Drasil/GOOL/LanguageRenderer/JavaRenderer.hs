@@ -135,8 +135,9 @@ newtype JavaStateVar = JSV {javaStateVar :: Doc}
 newtype JavaMethod = JMthd {javaMethod :: MethodData}
 newtype JavaAttachment = JAttch {javaAttachment :: Doc}
 newtype JavaVisibility = JVis {javaVis :: Doc}
+newtype JavaParam = JParam {javaParam :: ParamData}
 
-instance OOProg JavaCode JavaProg JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
+instance OOProg JavaCode JavaProg JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam Body Block Statement Variable ScopeData Value BinderD TypeData
 
 instance ProgramSym JavaCode JavaProg JavaFile where
   prog n st fs = modifyReturnList
@@ -144,8 +145,8 @@ instance ProgramSym JavaCode JavaProg JavaFile where
     (revFiles . addProgNameToPaths n)
     (onCodeList (JP . progD n st . fmap ((R.package n endStatement) . javaFile)))
 
-instance CommonRenderSym JavaCode JavaMethod JavaVisibility ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
-instance OORenderSym JavaCode JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
+instance CommonRenderSym JavaCode JavaMethod JavaVisibility JavaParam Body Block Statement Variable ScopeData Value BinderD TypeData
+instance OORenderSym JavaCode JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam Body Block Statement Variable ScopeData Value BinderD TypeData
 
 instance FileSym JavaCode JavaFile JavaMod where
   fileDoc m = do
@@ -715,21 +716,21 @@ instance MethodTypeSym JavaCode TypeData where
 instance OOMethodTypeSym JavaCode TypeData where
   construct = G.construct
 
-instance ParameterSym JavaCode ParamData Variable where
+instance ParameterSym JavaCode JavaParam Variable where
   param = G.param R.param
   pointerParam = param
 
-instance RenderParam JavaCode ParamData Variable where
+instance RenderParam JavaCode JavaParam Variable where
   paramFromData v' d = do
     v <- zoom lensMStoVS v'
-    toState $ on2CodeValues pd v (toCode d)
+    toState $ on2CodeValues (JParam .: pd) v (toCode d)
 
-instance ParamElim JavaCode ParamData TypeData where
-  parameterName = variableName . onCodeValue paramVar
-  parameterType = variableType . onCodeValue paramVar
-  parameter = paramDoc . unJC
+instance ParamElim JavaCode JavaParam TypeData where
+  parameterName = variableName . onCodeValue (paramVar . javaParam)
+  parameterType = variableType . onCodeValue (paramVar . javaParam)
+  parameter = paramDoc . javaParam . unJC
 
-instance MethodSym JavaCode JavaMethod JavaVisibility ParamData Body Variable TypeData where
+instance MethodSym JavaCode JavaMethod JavaVisibility JavaParam Body Variable TypeData where
   docMain = CP.docMain
   function = G.function
   mainFunction = CP.mainFunction string mainFunc
@@ -738,7 +739,7 @@ instance MethodSym JavaCode JavaMethod JavaVisibility ParamData Body Variable Ty
   inOutFunc n s = jInOut (function n s)
   docInOutFunc n s = jDocInOut (inOutFunc n s)
 
-instance OOMethodSym JavaCode JavaMethod JavaAttachment JavaVisibility ParamData Body Variable Value TypeData where
+instance OOMethodSym JavaCode JavaMethod JavaAttachment JavaVisibility JavaParam Body Variable Value TypeData where
   method = G.method
   getMethod = G.getMethod
   setMethod = G.setMethod
@@ -755,7 +756,7 @@ instance RenderMethod JavaCode JavaMethod Statement where
 
   mthdFromData _ d = pure $ pure $ JMthd $ mthd "" d
 
-instance OORenderMethod JavaCode JavaMethod JavaAttachment JavaVisibility ParamData Body TypeData where
+instance OORenderMethod JavaCode JavaMethod JavaAttachment JavaVisibility JavaParam Body TypeData where
   intMethod m n s p t ps b = do
     tp <- t
     pms <- sequence ps
@@ -1130,7 +1131,7 @@ jMethod
   -> JavaCode JavaVisibility
   -> JavaCode JavaAttachment
   -> JavaCode TypeData
-  -> [JavaCode ParamData]
+  -> [JavaCode JavaParam]
   -> JavaCode Body
   -> Doc
 jMethod n es s p t ps b = vcat
@@ -1173,7 +1174,7 @@ jInOutCall f n ins outs both = fCall rets
           (f n jArrayType (fmap valueOf both P.<> ins)) : jAssignFromArray 0 xs))
 
 jInOut
-  :: (VS (JavaCode TypeData) -> [MS (JavaCode ParamData)] -> MS (JavaCode Body) -> MS (JavaCode mthd))
+  :: (VS (JavaCode TypeData) -> [MS (JavaCode JavaParam)] -> MS (JavaCode Body) -> MS (JavaCode mthd))
   -> [VS (JavaCode Variable)]
   -> [VS (JavaCode Variable)]
   -> [VS (JavaCode Variable)]

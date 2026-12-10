@@ -150,7 +150,7 @@ instance ProgramSym JavaCode JavaProg JavaFile where
   prog n st fs = modifyReturnList
     (zoom lensGStoFS <$> fs)
     (revFiles . addProgNameToPaths n)
-    (onCodeList (JP . progD n st . fmap ((R.package n endStatement) . javaFile)))
+    (onCodeList (JP . progD n st . fmap (R.package n endStatement . javaFile)))
 
 instance CommonRenderSym JavaCode JavaMethod JavaVisibility JavaParam JavaBody JavaBlock JavaStatement JavaVar JavaScope JavaVal JavaBinder JavaType
 instance OORenderSym JavaCode JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody JavaBlock JavaStatement JavaVar JavaScope JavaVal JavaBinder JavaType
@@ -182,12 +182,12 @@ instance PermElim JavaCode JavaAttachment where
   binding = error $ CP.bindingError jName
 
 instance BodySym JavaCode JavaBody JavaBlock where
-  body = onStateList (onCodeList (JBody . R.body . (fmap javaBlock)))
+  body = onStateList (onCodeList (JBody . R.body . fmap javaBlock))
 
   addComments s = onStateValue (onCodeValue (JBody . R.addComments s commentStart . javaBody))
 
 instance RenderBody JavaCode JavaBody where
-  multiBody = (fmap $ fmap JBody) . G.multiBody
+  multiBody = fmap (fmap JBody) . G.multiBody
 
 instance BodyElim JavaCode JavaBody where
   body = javaBody . unJC
@@ -196,7 +196,7 @@ instance BlockSym JavaCode JavaBlock JavaStatement where
   block = (fmap $ fmap $ fmap JBlock) G.block
 
 instance RenderBlock JavaCode JavaBlock where
-  multiBlock = (fmap $ fmap JBlock) . G.multiBlock
+  multiBlock = fmap (fmap JBlock) . G.multiBlock
 
 instance BlockElim JavaCode JavaBlock where
   block = javaBlock . unJC
@@ -463,7 +463,7 @@ instance InternalListFunc JavaCode JavaVal JavaType where
   listAccessFunc = CP.listAccessFunc' jListAccess
 
 instance BinderSym JavaCode JavaBinder JavaType where
-  binder nm tp = onCodeValue (JBind . bindFormD nm) <$> ((fmap $ fmap javaType) tp)
+  binder nm tp = onCodeValue (JBind . bindFormD nm) <$> (fmap $ fmap javaType) tp
 
 instance BinderElim JavaCode JavaBinder JavaType where
   binderName = bindName . javaBind . unJC
@@ -506,7 +506,7 @@ instance EmptyStatement JavaCode JavaStatement where
   emptyStmt = stmtFromData empty Empty
 
 instance MultiStatement JavaCode JavaStatement where
-  multi = onStateList (onCodeList (JStmt . R.multiStmt . (fmap javaStmt)))
+  multi = onStateList (onCodeList (JStmt . R.multiStmt . fmap javaStmt))
 
 instance ValueStatement JavaCode JavaStatement JavaVal where
   valStmt v' = do
@@ -538,7 +538,7 @@ instance DeclStatement JavaCode JavaBody JavaStatement JavaVar JavaScope JavaVal
     v <- zoom lensMStoVS v'
     G.varDecInit (javaScp . unJC) v scp
     stmtFromData
-      ( unJC ((fmap javaAttachment) $ attachmentTag (variableBind v)) <+>
+      ( unJC (javaAttachment <$> attachmentTag (variableBind v)) <+>
         type' (variableType v) <+>
         RC.variable v
       )
@@ -705,7 +705,7 @@ instance ObserverPattern JavaCode JavaStatement JavaType where
   notifyObservers = M.notifyObservers
 
 instance StrategyPattern JavaCode JavaBody JavaBlock JavaVar JavaVal where
-  runStrategy = (fmap $ fmap JBlock) .:: M.runStrategy
+  runStrategy = fmap (fmap JBlock) .:: M.runStrategy
 
 instance VisibilitySym JavaCode JavaVisibility where
   private = pure $ JVis R.private
@@ -782,9 +782,9 @@ instance MethodElim JavaCode JavaMethod where
   method = mthdDoc . javaMethod . unJC
 
 instance StateVarSym JavaCode JavaStateVar JavaAttachment JavaVisibility JavaVar JavaVal where
-  stateVar = (fmap $ fmap JSV) .:. CP.stateVar
-  stateVarDef = (fmap $ fmap JSV) .:: CP.stateVarDef
-  constVar = (fmap $ fmap JSV) .:. CP.constVar (RC.perm (classLevel :: JavaCode JavaAttachment))
+  stateVar = fmap (fmap JSV) .:. CP.stateVar
+  stateVarDef = fmap (fmap JSV) .:: CP.stateVarDef
+  constVar = fmap (fmap JSV) .:. CP.constVar (RC.perm (classLevel :: JavaCode JavaAttachment))
 
 instance StateVarElim JavaCode JavaStateVar where
   stateVar = javaStateVar . unJC
@@ -797,8 +797,8 @@ instance ClassSym JavaCode JavaClass JavaStateVar JavaMethod where
   docClass = CP.doxClass
 
 instance RenderClass JavaCode JavaClass JavaStateVar JavaMethod JavaVisibility JavaStatement where
-  intClass = (fmap $ fmap JCl) .::: (CP.intClass R.class')
-  commentedClass = (fmap $ fmap JCl) .: G.commentedClass
+  intClass = fmap (fmap JCl) .::: CP.intClass R.class'
+  commentedClass = fmap (fmap JCl) .: G.commentedClass
 
 instance ClassElim JavaCode JavaClass where
   class' = javaClass . unJC
@@ -1191,9 +1191,9 @@ jInOut f ins [] [] b = f void (param <$> ins) b
 jInOut f ins [v] [] b = f (onStateValue variableType v) (param <$> ins)
   (on3StateValues
     (on3CodeValues (JBody .:. surroundBody))
-    ((fmap $ fmap javaStmt) $ varDec v local)
-    ((fmap $ fmap javaBody) b)
-    ((fmap $ fmap javaStmt) $ returnStmt $ valueOf v)
+    (fmap javaStmt <$> varDec v local)
+    (fmap (fmap javaBody) b)
+    (fmap (fmap javaStmt) $ returnStmt $ valueOf v)
   )
 jInOut f ins [] [v] b = f
   (onStateValue variableType v)
@@ -1201,7 +1201,7 @@ jInOut f ins [] [v] b = f
   (on2StateValues
     (on2CodeValues (JBody .: appendToBody))
     ((fmap $ fmap javaBody) b)
-    ((fmap $ fmap javaStmt) $ returnStmt $ valueOf v)
+    (fmap (fmap javaStmt) $ returnStmt $ valueOf v)
   )
 jInOut f ins outs both b = f
   (returnTp rets)
@@ -1210,7 +1210,7 @@ jInOut f ins outs both b = f
     (on3CodeValues (JBody .:. surroundBody))
     decls
     ((fmap $ fmap javaBody) b)
-    ((fmap $ fmap javaStmt) $ returnSt rets)
+    (fmap javaStmt <$> returnSt rets)
   )
   where returnTp [x] = onStateValue variableType x
         returnTp _ = jArrayType
@@ -1226,7 +1226,7 @@ jInOut f ins outs both b = f
         assignArray c (v:vs) =
           (arrayElem (valueOf outputs) (litInt c) &= v)
           : assignArray (c+1) vs
-        decls = (fmap $ fmap javaStmt) $ multi $ (`varDec` local) <$> outs
+        decls = fmap (fmap javaStmt) $ multi $ (`varDec` local) <$> outs
         rets = both P.<> outs
 
 jDocInOut

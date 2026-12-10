@@ -493,7 +493,7 @@ instance AssignStatement CSharpCode Statement Variable Value where
 instance DeclStatement CSharpCode Body Statement Variable ScopeData Value where
   varDec v' scp = do
     v <- zoom lensMStoVS v'
-    G.varDecInit v scp
+    G.varDecInit unCSC v scp
     csVarDec (variableBind v) $
       stmtFromData
         ( unCSC (attachmentTag (variableBind v)) <+>
@@ -517,7 +517,7 @@ instance DeclStatement CSharpCode Body Statement Variable ScopeData Value where
   arrayDec n _ vr' scp = do
     sz <- zoom lensMStoVS (litInt n :: VS (CSharpCode Value))
     vr <- zoom lensMStoVS vr'
-    G.varDecInit vr scp
+    G.varDecInit unCSC vr scp
     let tp = variableType vr
     innerTp <- zoom lensMStoVS (innerType $ pure tp)
     stmtFromData
@@ -533,7 +533,7 @@ instance DeclStatement CSharpCode Body Statement Variable ScopeData Value where
   constDecDef vr' scp vl' = do
     vr <- zoom lensMStoVS vr'
     vl <- zoom lensMStoVS vl'
-    G.varDecInit vr scp
+    G.varDecInit unCSC vr scp
     stmtFromData (renderConstDecDef vr vl) Semi
   funcDecDef = csFuncDecDef
 

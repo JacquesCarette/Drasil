@@ -23,7 +23,7 @@ import qualified Drasil.Shared.RendererClassesCommon as RC (BodyElim(..),
 import Drasil.Shared.Helpers (toCode, onStateValue, on2StateValues)
 import Drasil.Shared.State (MS, VS, MS, lensMStoVS, genVarName, genLoopIndex,
   genVarNameIf, getVarScope)
-import Drasil.Shared.AST (ScopeData, FuncData)
+import Drasil.Shared.AST (FuncData)
 
 import Data.Maybe (fromMaybe, isNothing)
 import Data.Functor ((<&>))
@@ -79,8 +79,8 @@ listSlice
     ( BodySym r bod block
     , IC.BlockSym r block stmt
     , EmptyStatement r stmt
-    , IC.ScopeSym r ScopeData
-    , IC.DeclStatement r bod stmt var ScopeData val
+    , IC.ScopeSym r scp
+    , IC.DeclStatement r bod stmt var scp val
     , AssignStatement r stmt var val
     , IC.ControlStatement r bod stmt var val
     , IC.TypeSym r typ

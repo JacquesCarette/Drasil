@@ -140,8 +140,9 @@ newtype JavaBody = JBody {javaBody :: Doc}
 newtype JavaBlock = JBlock {javaBlock :: Doc}
 newtype JavaStatement = JStmt {javaStmt :: (Doc, Terminator)}
 newtype JavaVar = JVar {javaVar :: VarData}
+newtype JavaScope = JScp {javaScp :: ScopeData}
 
-instance OOProg JavaCode JavaProg JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody JavaBlock JavaStatement JavaVar ScopeData Value BinderD TypeData
+instance OOProg JavaCode JavaProg JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody JavaBlock JavaStatement JavaVar JavaScope Value BinderD TypeData
 
 instance ProgramSym JavaCode JavaProg JavaFile where
   prog n st fs = modifyReturnList
@@ -149,8 +150,8 @@ instance ProgramSym JavaCode JavaProg JavaFile where
     (revFiles . addProgNameToPaths n)
     (onCodeList (JP . progD n st . fmap ((R.package n endStatement) . javaFile)))
 
-instance CommonRenderSym JavaCode JavaMethod JavaVisibility JavaParam JavaBody JavaBlock JavaStatement JavaVar ScopeData Value BinderD TypeData
-instance OORenderSym JavaCode JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody JavaBlock JavaStatement JavaVar ScopeData Value BinderD TypeData
+instance CommonRenderSym JavaCode JavaMethod JavaVisibility JavaParam JavaBody JavaBlock JavaStatement JavaVar JavaScope Value BinderD TypeData
+instance OORenderSym JavaCode JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody JavaBlock JavaStatement JavaVar JavaScope Value BinderD TypeData
 
 instance FileSym JavaCode JavaFile JavaMod where
   fileDoc m = do
@@ -231,12 +232,12 @@ instance TypeString JavaCode TypeData where
 instance InternalTypeElim JavaCode TypeData where
   type' = typeDoc . unJC
 
-instance ScopeSym JavaCode ScopeData where
-  global = CP.global
+instance ScopeSym JavaCode JavaScope where
+  global = fmap JScp CP.global
   mainFn = local
-  local = G.local
+  local = fmap JScp G.local
 
-instance ScopeElim JavaCode ScopeData where
+instance ScopeElim JavaCode JavaScope where
   scopeData = unJC
 
 instance VariableSym JavaCode JavaVar TypeData where
@@ -530,10 +531,10 @@ instance AssignStatement JavaCode JavaStatement JavaVar Value where
     vr <- zoom lensMStoVS vr'
     stmtFromData (R.decrement vr) Semi
 
-instance DeclStatement JavaCode JavaBody JavaStatement JavaVar ScopeData Value where
+instance DeclStatement JavaCode JavaBody JavaStatement JavaVar JavaScope Value where
   varDec v' scp = do
     v <- zoom lensMStoVS v'
-    G.varDecInit v scp
+    G.varDecInit (javaScp . unJC) v scp
     stmtFromData
       ( unJC ((fmap javaAttachment) $ attachmentTag (variableBind v)) <+>
         type' (variableType v) <+>
@@ -556,7 +557,7 @@ instance DeclStatement JavaCode JavaBody JavaStatement JavaVar ScopeData Value w
   arrayDec n _ vr' scp = do
     sz <- zoom lensMStoVS (litInt n :: VS (JavaCode Value))
     vr <- zoom lensMStoVS vr'
-    G.varDecInit vr scp
+    G.varDecInit (javaScp . unJC) vr scp
     let tp = variableType vr
     innerTp <- zoom lensMStoVS (innerType $ pure tp)
     stmtFromData
@@ -571,7 +572,7 @@ instance DeclStatement JavaCode JavaBody JavaStatement JavaVar ScopeData Value w
   constDecDef = jConstDecDef
   funcDecDef = jFuncDecDef
 
-instance OODeclStatement JavaCode JavaStatement JavaVar ScopeData Value where
+instance OODeclStatement JavaCode JavaStatement JavaVar JavaScope Value where
   objDecDef = varDecDef
   objDecNew = G.objDecNew
   extObjDecNew = C.extObjDecNew
@@ -1015,14 +1016,14 @@ jCast = join .: on2StateValues
 
 jConstDecDef
   :: VS (JavaCode JavaVar)
-  -> JavaCode ScopeData
+  -> JavaCode JavaScope
   -> VS (JavaCode Value)
   -> MS (JavaCode JavaStatement)
 jConstDecDef v' scp def' = do
   v <- zoom lensMStoVS v'
   def <- zoom lensMStoVS def'
   modify $ useVarName $ variableName v
-  modify $ setVarScope (variableName v) (scopeData scp)
+  modify $ setVarScope (variableName v) (javaScp $ scopeData scp)
   stmtFromData
     ( jFinal <+> type' (variableType v) <+> RC.variable v <+> equals <+>
       RC.value def
@@ -1031,14 +1032,14 @@ jConstDecDef v' scp def' = do
 
 jFuncDecDef
   :: VS (JavaCode JavaVar)
-  -> JavaCode ScopeData
+  -> JavaCode JavaScope
   -> [VS (JavaCode JavaVar)]
   -> MS (JavaCode JavaBody)
   -> MS (JavaCode JavaStatement)
 jFuncDecDef v scp ps bod = do
   vr <- zoom lensMStoVS v
   modify $ useVarName $ variableName vr
-  modify $ setVarScope (variableName vr) (scopeData scp)
+  modify $ setVarScope (variableName vr) (javaScp $ scopeData scp)
   pms <- mapM (zoom lensMStoVS) ps
   b <- bod
   stmtFromData

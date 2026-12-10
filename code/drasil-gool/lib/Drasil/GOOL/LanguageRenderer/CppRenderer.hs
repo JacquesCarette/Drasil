@@ -1227,7 +1227,7 @@ instance DeclStatement CppSrcCode Body Statement Variable ScopeData Value where
     case tp of
       (Array _) -> error "Can't use `varDec` for C++ arrays; use `arrayDec`"
       _         -> do
-        G.varDecInit v scp
+        G.varDecInit unCPPSC v scp
         stmtFromData
           ( attachmentDoc (unCPPSC (attachmentTag (variableBind v))) <+>
             type' (variableType v) <+>
@@ -1257,7 +1257,7 @@ instance DeclStatement CppSrcCode Body Statement Variable ScopeData Value where
   constDecDef vr' scp vl' = do
     vr <- zoom lensMStoVS vr'
     vl <- zoom lensMStoVS vl'
-    G.varDecInit vr scp
+    G.varDecInit unCPPSC vr scp
     stmtFromData (renderConstDecDef vr vl) Semi
   funcDecDef = cppFuncDecDef
 
@@ -1910,7 +1910,7 @@ instance DeclStatement CppHdrCode Body Statement Variable ScopeData Value where
     case tp of
       (Array _) -> error "Can't use `varDec` for C++ arrays; use `arrayDec`"
       _         -> do
-        G.varDecInit v scp
+        G.varDecInit unCPPHC v scp
         stmtFromData
           ( attachmentDoc (unCPPHC (attachmentTag (variableBind v))) <+>
             type' (variableType v) <+>
@@ -1930,7 +1930,7 @@ instance DeclStatement CppHdrCode Body Statement Variable ScopeData Value where
   constDecDef vr' scp vl' = do
     vr <- zoom lensMStoVS vr'
     vl <- zoom lensMStoVS vl'
-    G.varDecInit vr scp
+    G.varDecInit unCPPHC vr scp
     stmtFromData (renderConstDecDef vr vl) Semi
   funcDecDef _ _ _ _ = emptyStmt
 

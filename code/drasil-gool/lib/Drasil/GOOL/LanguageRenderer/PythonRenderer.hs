@@ -503,7 +503,7 @@ instance DeclStatement PythonCode Body Statement Variable ScopeData Value where
       else error "Cannot safely capitalize constant."
   funcDecDef vr' scp ps b = do
     vr <- zoom lensMStoVS vr'
-    G.varDecInit vr scp
+    G.varDecInit unPC vr scp
     s <- M.get
     f <- function (variableName vr) private (pure $ variableType vr) (param <$> ps) b
     modify (L.set currParameters (s ^. currParameters))

@@ -516,7 +516,7 @@ instance DeclStatement SwiftCode Body Statement Variable ScopeData Value where
     stmtFromData (RC.preStatement vdec <+> equals <+> RC.value vl)
   funcDecDef vr' scp ps b = do
     vr <- zoom lensMStoVS vr'
-    G.varDecInit vr scp
+    G.varDecInit unSC vr scp
     s <- M.get
     f <- function (variableName vr) private (pure $ variableType vr) (param <$> ps) b
     modify (L.set currParameters (s ^. currParameters))

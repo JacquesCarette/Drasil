@@ -132,8 +132,9 @@ newtype JavaFile = JF {javaFile :: FileData}
 newtype JavaMod = JMod {javaMod  :: ModData}
 newtype JavaClass = JCl {javaClass :: Doc}
 newtype JavaStateVar = JSV {javaStateVar :: Doc}
+newtype JavaMethod = JMthd {javaMethod :: MethodData}
 
-instance OOProg JavaCode JavaProg JavaFile JavaMod JavaClass JavaStateVar MethodData Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
+instance OOProg JavaCode JavaProg JavaFile JavaMod JavaClass JavaStateVar JavaMethod Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 
 instance ProgramSym JavaCode JavaProg JavaFile where
   prog n st fs = modifyReturnList
@@ -141,8 +142,8 @@ instance ProgramSym JavaCode JavaProg JavaFile where
     (revFiles . addProgNameToPaths n)
     (onCodeList (JP . progD n st . fmap ((R.package n endStatement) . javaFile)))
 
-instance CommonRenderSym JavaCode MethodData Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
-instance OORenderSym JavaCode JavaFile JavaMod JavaClass JavaStateVar MethodData Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
+instance CommonRenderSym JavaCode JavaMethod Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
+instance OORenderSym JavaCode JavaFile JavaMod JavaClass JavaStateVar JavaMethod Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 
 instance FileSym JavaCode JavaFile JavaMod where
   fileDoc m = do
@@ -726,7 +727,7 @@ instance ParamElim JavaCode ParamData TypeData where
   parameterType = variableType . onCodeValue paramVar
   parameter = paramDoc . unJC
 
-instance MethodSym JavaCode MethodData Doc ParamData Body Variable TypeData where
+instance MethodSym JavaCode JavaMethod Doc ParamData Body Variable TypeData where
   docMain = CP.docMain
   function = G.function
   mainFunction = CP.mainFunction string mainFunc
@@ -735,7 +736,7 @@ instance MethodSym JavaCode MethodData Doc ParamData Body Variable TypeData wher
   inOutFunc n s = jInOut (function n s)
   docInOutFunc n s = jDocInOut (inOutFunc n s)
 
-instance OOMethodSym JavaCode MethodData Doc Doc ParamData Body Variable Value TypeData where
+instance OOMethodSym JavaCode JavaMethod Doc Doc ParamData Body Variable Value TypeData where
   method = G.method
   getMethod = G.getMethod
   setMethod = G.setMethod
@@ -744,15 +745,15 @@ instance OOMethodSym JavaCode MethodData Doc Doc ParamData Body Variable Value T
   inOutMethod n s p = jInOut (method n s p)
   docInOutMethod n s p = jDocInOut (inOutMethod n s p)
 
-instance RenderMethod JavaCode MethodData Statement where
+instance RenderMethod JavaCode JavaMethod Statement where
   commentedFunc cmt' m' = do
     m <- m'
     cmt <- cmt'
-    pure $ pure $ updateMthd (unJC m) (R.commentedItem (statement cmt))
+    pure $ pure $ JMthd $ updateMthd (javaMethod $ unJC m) (R.commentedItem (statement cmt))
 
-  mthdFromData _ d = toState $ toCode $ mthd "" d
+  mthdFromData _ d = pure $ pure $ JMthd $ mthd "" d
 
-instance OORenderMethod JavaCode MethodData Doc Doc ParamData Body TypeData where
+instance OORenderMethod JavaCode JavaMethod Doc Doc ParamData Body TypeData where
   intMethod m n s p t ps b = do
     tp <- t
     pms <- sequence ps
@@ -763,12 +764,12 @@ instance OORenderMethod JavaCode MethodData Doc Doc ParamData Body TypeData wher
     let excs = unJC . toConcreteExc <$> maybe es (nub . (++ es))
           (Map.lookup (qualName mn n) mem)
     modify ((if m then setCurrMain else id) . addExceptionImports excs)
-    pure $ toCode $ mthd n $ jMethod n (exc <$> excs) s p tp pms bd
+    pure $ pure $ JMthd $ mthd n $ jMethod n (exc <$> excs) s p tp pms bd
   intFunc = intMethod
   destructor _ = error $ CP.destructorError jName
 
-instance MethodElim JavaCode MethodData where
-  method = mthdDoc . unJC
+instance MethodElim JavaCode JavaMethod where
+  method = mthdDoc . javaMethod . unJC
 
 instance StateVarSym JavaCode JavaStateVar Doc Doc Variable Value where
   stateVar = (fmap $ fmap JSV) .:. CP.stateVar
@@ -778,21 +779,21 @@ instance StateVarSym JavaCode JavaStateVar Doc Doc Variable Value where
 instance StateVarElim JavaCode JavaStateVar where
   stateVar = javaStateVar . unJC
 
-instance ClassSym JavaCode JavaClass JavaStateVar MethodData where
+instance ClassSym JavaCode JavaClass JavaStateVar JavaMethod where
   buildClass = G.buildClass jInheritFunc
   extraClass = jExtraClass
   implementingClass = G.implementingClass jImplementsFunc
 
   docClass = CP.doxClass
 
-instance RenderClass JavaCode JavaClass JavaStateVar MethodData Doc Statement where
+instance RenderClass JavaCode JavaClass JavaStateVar JavaMethod Doc Statement where
   intClass = (fmap $ fmap JCl) .::: (CP.intClass R.class')
   commentedClass = (fmap $ fmap JCl) .: G.commentedClass
 
 instance ClassElim JavaCode JavaClass where
   class' = javaClass . unJC
 
-instance ModuleSym JavaCode JavaMod JavaClass MethodData where
+instance ModuleSym JavaCode JavaMod JavaClass JavaMethod where
   buildModule n = CP.buildModule' n langImport
 
 instance RenderMod JavaCode JavaMod where

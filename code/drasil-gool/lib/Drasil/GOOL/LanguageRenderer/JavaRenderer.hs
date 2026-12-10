@@ -1,7 +1,7 @@
 -- | The logic to render Java code is contained in this module
 module Drasil.GOOL.LanguageRenderer.JavaRenderer (
   -- * Java Code Configuration -- defines syntax of all Java code
-  JavaCode(..), jName, jVersion
+  JavaCode(..), javaProg, jName, jVersion
 ) where
 
 import Drasil.FileHandling.Legacy (indent)
@@ -128,11 +128,13 @@ instance Applicative JavaCode where
 instance Monad JavaCode where
   JC x >>= f = f x
 
-instance OOProg JavaCode ProgData FileData ModData Class StateVar MethodData Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
+newtype JavaProg = JP {javaProg :: ProgData}
 
-instance ProgramSym JavaCode ProgData FileData where
+instance OOProg JavaCode JavaProg FileData ModData Class StateVar MethodData Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
+
+instance ProgramSym JavaCode JavaProg FileData where
   prog n st fs = modifyReturnList (zoom lensGStoFS <$> fs) (revFiles .
-    addProgNameToPaths n) (onCodeList (progD n st . fmap (R.package n
+    addProgNameToPaths n) (onCodeList (JP . progD n st . fmap (R.package n
     endStatement)))
 
 instance CommonRenderSym JavaCode MethodData Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData

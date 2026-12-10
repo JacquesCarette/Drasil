@@ -4,7 +4,7 @@ module Drasil.Code.Classes (
   Callable
 ) where
 
-import Language.Drasil.Symbol (HasSymbol)
+import Language.Drasil (HasSymbol)
 
 -- | Some chunks can be called like functions.
 class HasSymbol c => Callable c

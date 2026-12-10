@@ -1,4 +1,3 @@
-{-# LANGUAGE TypeFamilies #-}
 -- | The logic to render Java code is contained in this module
 module Drasil.GOOL.LanguageRenderer.JavaRenderer (
   -- * Java Code Configuration -- defines syntax of all Java code
@@ -8,10 +7,10 @@ module Drasil.GOOL.LanguageRenderer.JavaRenderer (
 import Drasil.FileHandling.Legacy (indent)
 
 import Drasil.Shared.CodeType (CodeType(..))
-import Drasil.Shared.InterfaceCommon (UnRepr(..), Label, Body, Block, Variable,
-  Value, BodySym(..), oneLiner, BlockSym(..), TypeSym(..), TypeElim(..),
-  getTypeString, VariableSym(..), VisibilitySym(..), VariableElim(..),
-  ValueSym(..), Argument(..), Literal(..), MathConstant(..), VariableValue(..),
+import Drasil.Shared.InterfaceCommon (Label, Body, Block, Variable, Value,
+  BodySym(..), oneLiner, BlockSym(..), TypeSym(..), TypeElim(..), TypeString(..),
+  VariableSym(..), VisibilitySym(..), VariableElim(..), ValueSym(..),
+  Argument(..), Literal(..), MathConstant(..), VariableValue(..),
   CommandLineArgs(..), NumericExpression(..), BooleanExpression(..),
   Comparison(..), ValueExpression(..), funcApp, extFuncApp, IndexTranslator(..),
   Reference(..), Array(..), List(..), ListStatement(..), Set(..),
@@ -30,16 +29,16 @@ import Drasil.GOOL.InterfaceGOOL (Class, StateVar, CSStateVar, OOProg,
   OOMethodSym(..), attachmentTag)
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  UnaryOpSym(..), BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
-  InternalVarElim(variableBind), RenderValue(..), ValueElim(valuePrec, valueInt),
-  InternalListFunc(..), RenderFunction(..), FunctionElim(functionType),
-  InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
-  RenderStatement(..), StatementElim(..), StatementTerm(..),
-  RenderVisibility(..), VisibilityElim, MethodTypeSym(..), RenderParam(..),
-  ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
-  BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
-import qualified Drasil.Shared.RendererClassesCommon as RC (body, block, uOp,
-  bOp, variable, value, function, visibility, parameter, method)
+  InternalTypeElim(..), RenderVariable(..), InternalVarElim(variableBind),
+  RenderValue(..), ValueElim(valuePrec, valueInt), InternalListFunc(..),
+  RenderFunction(..), FunctionElim(functionType), InternalAssignStmt(..),
+  InternalIOStmt(..), InternalControlStmt(..), RenderStatement(..),
+  StatementElim(..), StatementTerm(..), RenderVisibility(..), VisibilityElim,
+  MethodTypeSym(..), RenderParam(..), ParamElim(parameterName, parameterType),
+  RenderMethod(..), MethodElim, BlockCommentSym(..), ScopeElim(..),
+  InternalBinderElim(..))
+import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
+  variable, value, visibility, parameter, method)
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
   PermElim(binding), InternalGetSet(..), OOMethodTypeSym(..),
   OORenderMethod(..), StateVarElim, RenderClass(..), ClassElim, RenderMod(..),
@@ -52,16 +51,16 @@ import Drasil.Shared.LanguageRenderer (new, elseIfLabel, forLabel, tryLabel,
   new', args, printLabel, exceptionObj, mainFunc, new, nullLabel, listSep,
   access, containing, mathFunc, functionDox, variableList,
   parameterList, appendToBody, surroundBody, valueList)
-import qualified Drasil.Shared.LanguageRenderer as R (sqrt, abs, log10,
-  log, exp, sin, cos, tan, asin, acos, atan, floor, ceil, pow, package, class',
-  multiStmt, body, printFile, classVarAccess, cast, castObj,
-  classLevel, instanceLevel, break, continue, private, public, blockCmt, docCmt,
-  addComments, commentedMod, commentedItem, print, forEach, addAssign, increment,
-  decrement, switch, assign, subAssign, return', comment)
-import Drasil.GOOL.Renderers (renderType, renderParam, renderListDec)
-import Drasil.Shared.LanguageRenderer.Constructors (mkStateVal, mkVal,
-  typeFromData, VSOp, unOpPrec, powerPrec, unExpr, unExpr', unExprNumDbl,
-  typeUnExpr, binExpr, binExprNumDbl', typeBinExpr, typeFromData)
+import qualified Drasil.Shared.LanguageRenderer as R (sqrt, abs, log10, log, exp,
+  sin, cos, tan, asin, acos, atan, floor, ceil, pow, package, class', multiStmt,
+  body, printFile, param, classVarAccess, cast, castObj, classLevel,
+  instanceLevel, break, continue, private, public, blockCmt, docCmt, addComments,
+  commentedMod, commentedItem, print, forEach, addAssign, increment, decrement,
+  switch, assign, subAssign, return', comment)
+import Drasil.GOOL.Renderers (renderListDec)
+import Drasil.Shared.LanguageRenderer.Constructors (mkStateVal, mkVal, VSOp,
+  unOpPrec, powerPrec, unExpr, unExpr', unExprNumDbl, typeUnExpr, binExpr,
+  binExprNumDbl', typeBinExpr)
 import qualified Drasil.Shared.LanguageRenderer.LanguagePolymorphic as G (
   multiBody, block, multiBlock, obj, csc, sec, cot, negateOp, equalOp,
   notEqualOp, greaterOp, greaterEqualOp, lessOp, lessEqualOp, plusOp, minusOp,
@@ -86,9 +85,9 @@ import qualified Drasil.GOOL.LanguageRenderer.CommonGOOL as CG (classMethodCall,
   listAppend, listAdd, innerType)
 import Drasil.Shared.AST (Terminator(..), VisibilityTag(..), qualName,
   FileType(..), fileD, FuncData(..), fd, ModData(..), md, updateMod,
-  MethodData(..), mthd, updateMthd, OpData(..), ParamData(..), pd, ProgData(..),
-  progD, TypeData(..), ValData(..), vd, VarData(..), vard, ScopeData,
-  BinderD(..), bindFormD, FileData, Statement)
+  MethodData(..), mthd, updateMthd, ParamData(..), pd, ProgData(..), progD,
+  TypeData(..), td, ValData(..), vd, VarData(..), vard, ScopeData, BinderD(..),
+  bindFormD, FileData, Statement)
 import Drasil.Shared.CodeAnalysis (Exception(..), ExceptionType(..), exception,
   stdExc, HasException(..))
 import Drasil.Shared.Helpers (emptyIfNull, toCode, toState, onCodeValue,
@@ -139,20 +138,14 @@ instance ProgramSym JavaCode ProgData FileData where
 instance CommonRenderSym JavaCode MethodData Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 instance OORenderSym JavaCode FileData ModData Class StateVar MethodData Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 
-instance UnRepr JavaCode contents where
-  unRepr = unJC
-
 instance FileSym JavaCode FileData ModData where
   fileDoc m = do
     modify (setFileType Combined)
-    G.fileDoc jExt top bottom m
+    G.fileDoc jExt m
 
   docMod = CP.doxMod jExt
 
 instance RenderFile JavaCode FileData ModData Statement where
-  top _ = toCode empty
-  bottom = toCode empty
-
   commentedMod fl' cmt' = do
     fl <- fl'
     pure . R.commentedMod (unJC fl) <$> cmt'
@@ -208,53 +201,21 @@ instance TypeSym JavaCode TypeData where
   funcType = CS.funcType -- TODO [Brandon Bosman, 05/11/2026]: fix this to work with lambda types
   void = C.void
 
-instance TypeElim JavaCode TypeData where
-  getCodeType = cType . unJC
-
 instance OOTypeSym JavaCode TypeData where
   obj = G.obj
 
 instance RenderType JavaCode TypeData where
   multiType _ = error $ C.multiTypeError jName
+  typeFromData t s d = toState $ toCode $ td t s d
 
-instance UnaryOpSym JavaCode where
-  notOp = C.notOp
-  negateOp = G.negateOp
-  sqrtOp = jUnaryMath R.sqrt
-  absOp = jUnaryMath R.abs
-  logOp = jUnaryMath R.log10
-  lnOp = jUnaryMath R.log
-  expOp = jUnaryMath R.exp
-  sinOp = jUnaryMath R.sin
-  cosOp = jUnaryMath R.cos
-  tanOp = jUnaryMath R.tan
-  asinOp = jUnaryMath R.asin
-  acosOp = jUnaryMath R.acos
-  atanOp = jUnaryMath R.atan
-  floorOp = jUnaryMath R.floor
-  ceilOp = jUnaryMath R.ceil
+instance TypeElim JavaCode TypeData where
+  getCodeType = cType . unJC
 
-instance BinaryOpSym JavaCode where
-  equalOp = G.equalOp
-  notEqualOp = G.notEqualOp
-  greaterOp = G.greaterOp
-  greaterEqualOp = G.greaterEqualOp
-  lessOp = G.lessOp
-  lessEqualOp = G.lessEqualOp
-  plusOp = G.plusOp
-  minusOp = G.minusOp
-  multOp = G.multOp
-  divideOp = G.divideOp
-  powerOp = powerPrec $ mathFunc R.pow
-  moduloOp = G.moduloOp
-  andOp = C.andOp
-  orOp = C.orOp
+instance TypeString JavaCode TypeData where
+  getTypeString = typeString . unJC
 
-instance OpElim JavaCode where
-  uOp = opDoc . unJC
-  bOp = opDoc . unJC
-  uOpPrec = opPrec . unJC
-  bOpPrec = opPrec . unJC
+instance InternalTypeElim JavaCode TypeData where
+  type' = typeDoc . unJC
 
 instance ScopeSym JavaCode ScopeData where
   global = CP.global
@@ -326,43 +287,43 @@ instance CommandLineArgs JavaCode Value where
   argExists i = listSize argsList ?> litInt (fromIntegral i)
 
 instance NumericExpression JavaCode Value where
-  (#~) = unExpr' negateOp
-  (#/^) = unExprNumDbl sqrtOp
-  (#|) = unExpr absOp
-  (#+) = binExpr plusOp
-  (#-) = binExpr minusOp
-  (#*) = binExpr multOp
-  (#/) = binExpr divideOp
-  (#%) = binExpr moduloOp
-  (#^) = binExprNumDbl' powerOp
+  (#~) = unExpr' G.negateOp
+  (#/^) = unExprNumDbl $ jUnaryMath R.sqrt
+  (#|) = unExpr $ jUnaryMath R.abs
+  (#+) = binExpr G.plusOp
+  (#-) = binExpr G.minusOp
+  (#*) = binExpr G.multOp
+  (#/) = binExpr G.divideOp
+  (#%) = binExpr G.moduloOp
+  (#^) = binExprNumDbl' $ powerPrec $ mathFunc R.pow
 
-  log = unExprNumDbl logOp
-  ln = unExprNumDbl lnOp
-  exp = unExprNumDbl expOp
-  sin = unExprNumDbl sinOp
-  cos = unExprNumDbl cosOp
-  tan = unExprNumDbl tanOp
+  log = unExprNumDbl $ jUnaryMath R.log10
+  ln = unExprNumDbl $ jUnaryMath R.log
+  exp = unExprNumDbl $ jUnaryMath R.exp
+  sin = unExprNumDbl $ jUnaryMath R.sin
+  cos = unExprNumDbl $ jUnaryMath R.cos
+  tan = unExprNumDbl $ jUnaryMath R.tan
   csc = G.csc
   sec = G.sec
   cot = G.cot
-  arcsin = unExprNumDbl asinOp
-  arccos = unExprNumDbl acosOp
-  arctan = unExprNumDbl atanOp
-  floor = unExpr floorOp
-  ceil = unExpr ceilOp
+  arcsin = unExprNumDbl $ jUnaryMath R.asin
+  arccos = unExprNumDbl $ jUnaryMath R.acos
+  arctan = unExprNumDbl $ jUnaryMath R.atan
+  floor = unExpr $ jUnaryMath R.floor
+  ceil = unExpr $ jUnaryMath R.ceil
 
 instance BooleanExpression JavaCode Value where
-  (?!) = typeUnExpr notOp bool
-  (?&&) = typeBinExpr andOp bool
-  (?||) = typeBinExpr orOp bool
+  (?!) = typeUnExpr C.notOp bool
+  (?&&) = typeBinExpr C.andOp bool
+  (?||) = typeBinExpr C.orOp bool
 
 instance Comparison JavaCode Value where
-  (?<) = typeBinExpr lessOp bool
-  (?<=) = typeBinExpr lessEqualOp bool
-  (?>) = typeBinExpr greaterOp bool
-  (?>=) = typeBinExpr greaterEqualOp bool
+  (?<) = typeBinExpr G.lessOp bool
+  (?<=) = typeBinExpr G.lessEqualOp bool
+  (?>) = typeBinExpr G.greaterOp bool
+  (?>=) = typeBinExpr G.greaterEqualOp bool
   (?==) = jEquality
-  (?!=) = typeBinExpr notEqualOp bool
+  (?!=) = typeBinExpr G.notEqualOp bool
 
 instance ValueExpression JavaCode Variable Value BinderD TypeData where
   inlineIf = C.inlineIf
@@ -434,7 +395,9 @@ instance InternalValueExp JavaCode Variable Value TypeData where
 
 instance OOFunctionSym JavaCode Value TypeData where
   func = G.func
-  objAccess = G.objAccess
+  objAccess vl f' = do
+    f <- f'
+    G.objAccess vl (pure $ unJC f)
 
 instance GetSet JavaCode Variable Value where
   get = G.get
@@ -457,7 +420,7 @@ instance Array JavaCode Variable Value where
 
 instance List JavaCode Value where
   listSize = C.listSize "size"
-  listAccess = G.listAccess
+  listAccess = G.listAccess unJC
   listAccessFromEnd v n = listAccess v (listSize v #- G.smartAdd (litInt 1) n)
   indexOf = CP.indexOf jIndex
 
@@ -497,7 +460,6 @@ instance RenderFunction JavaCode TypeData where
 
 instance FunctionElim JavaCode TypeData where
   functionType = onCodeValue fType
-  function = funcDoc . unJC
 
 instance InternalAssignStmt JavaCode Statement Variable Value where
   multiAssign _ _ = error $ C.multiAssignError jName
@@ -559,7 +521,10 @@ instance DeclStatement JavaCode Body Statement Variable ScopeData Value where
     v <- zoom lensMStoVS v'
     G.varDecInit v scp
     stmtFromData
-      (unJC (attachmentTag (variableBind v)) <+> renderType (variableType v) <+> RC.variable v)
+      ( unJC (attachmentTag (variableBind v)) <+>
+        type' (variableType v) <+>
+        RC.variable v
+      )
       Semi
   varDecDef vr scp vl' = do
     vDec <- varDec vr scp
@@ -580,8 +545,11 @@ instance DeclStatement JavaCode Body Statement Variable ScopeData Value where
     G.varDecInit vr scp
     let tp = variableType vr
     innerTp <- zoom lensMStoVS (innerType $ pure tp)
-    stmtFromData (renderType tp <+> RC.variable vr <+> equals <+> new' <+>
-                  renderType innerTp <> brackets (RC.value sz)) Semi
+    stmtFromData
+      ( type' tp <+> RC.variable vr <+> equals <+>
+        new' <+> type' innerTp <> brackets (RC.value sz)
+      )
+      Semi
   arrayDecDef vr' scp vals' = do
     vals <- mapM (zoom lensMStoVS) vals'
     vDec <- varDec vr' scp
@@ -694,7 +662,7 @@ instance ControlStatement JavaCode Body Statement Variable Value where
     stmtFromData
       (R.forEach
         forLabel colon
-        (renderType (variableType vr))
+        (type' (variableType vr))
         (RC.variable vr)
         (RC.value iterator)
         (RC.body bod)
@@ -739,7 +707,7 @@ instance OOMethodTypeSym JavaCode TypeData where
   construct = G.construct
 
 instance ParameterSym JavaCode ParamData Variable where
-  param = G.param renderParam
+  param = G.param R.param
   pointerParam = param
 
 instance RenderParam JavaCode ParamData Variable where
@@ -848,15 +816,15 @@ stmtFromData d t = toState $ toCode (d, t)
 jImport :: Label -> Statement
 jImport n = (importLabel <+> text n, Semi)
 
-jBoolType :: (Monad r) => VS (r TypeData)
+jBoolType :: (RenderType r typ) => VS (r typ)
 jBoolType = typeFromData Boolean jBool (text jBool)
 
-jInfileType :: (Monad r) => VS (r TypeData)
+jInfileType :: (RenderType r typ) => VS (r typ)
 jInfileType = do
   tpf <- typeFromData InFile jScanner jScanner'
   modifyReturn (addLangImportVS $ utilImport jScanner) tpf
 
-jOutfileType :: (Monad r) => VS (r TypeData)
+jOutfileType :: (RenderType r typ) => VS (r typ)
 jOutfileType = do
   tpf <- typeFromData OutFile jPrintWriter (text jPrintWriter)
   modifyReturn (addLangImportVS $ ioImport jPrintWriter) tpf
@@ -920,12 +888,17 @@ utilImport = javaImport . access util
 jSystem :: String -> Doc
 jSystem = text . access "System"
 
-jUnaryMath :: (Monad r) => String -> VSOp r
+jUnaryMath :: String -> VSOp
 jUnaryMath = unOpPrec . mathFunc
 
 jListType
-  :: (TypeElim r TypeData, UnRepr r TypeData, Monad r)
-  => VS (r TypeData) -> VS (r TypeData)
+  ::
+    ( TypeElim r typ
+    , TypeString r typ
+    , RenderType r  typ
+    , InternalTypeElim r typ
+    )
+  => VS (r typ) -> VS (r typ)
 jListType t = do
   modify (addLangImportVS $ utilImport arrayList)
   t >>= (jListType' . getCodeType)
@@ -939,8 +912,8 @@ jListType t = do
         lstBool = arrayList `containing` jBool'
 
 jSetType
-  :: (TypeElim r TypeData, UnRepr r TypeData, Monad r)
-  => VS (r TypeData) -> VS (r TypeData)
+  :: (TypeElim r typ, TypeString r typ, RenderType r typ, InternalTypeElim r typ)
+  => VS (r typ) -> VS (r typ)
 jSetType t = do
   modify (addLangImportVS $ utilImport "Set")
   t >>= (jSetType' . getCodeType)
@@ -961,7 +934,7 @@ jLitArray
 jLitArray t' es' = do
   es <- sequence es'
   lt <- arrayType t'
-  mkVal lt (new' <+> renderType lt
+  mkVal lt (new' <+> type' lt
     <+> braces (valueList es))
 
 jFileType :: (OOTypeSym r typ) => VS (r typ)
@@ -1013,7 +986,7 @@ jSplitFunc d = func jSplit (listType string) [litString [d]]
 jEquality :: VS (JavaCode Value) -> VS (JavaCode Value) -> VS (JavaCode Value)
 jEquality v1 v2 = v2 >>= jEquality' . getCodeType . valueType
   where jEquality' String = objAccess v1 (jEqualsFunc v2)
-        jEquality' _ = typeBinExpr equalOp bool v1 v2
+        jEquality' _ = typeBinExpr G.equalOp bool v1 v2
 
 jLambda :: [r BinderD] -> r Value -> Doc
 jLambda = error "Lambdas not supported in Java (yet). See #4956 for updates." -- \ps ex -> parens (binderList ps) <+> jLambdaSep <+> RC.value ex
@@ -1023,7 +996,7 @@ jCast = join .: on2StateValues
   (\t v -> jCast' (getCodeType t) (getCodeType $ valueType v) t v)
   where jCast' Double String _ v = jParseDblFunc (toState v)
         jCast' Float String _ v = jParseFloatFunc (toState v)
-        jCast' _ _ t v = mkStateVal (toState t) (R.castObj (R.cast (renderType t))
+        jCast' _ _ t v = mkStateVal (toState t) (R.castObj (R.cast (type' t))
           (RC.value v))
 
 jConstDecDef
@@ -1036,8 +1009,11 @@ jConstDecDef v' scp def' = do
   def <- zoom lensMStoVS def'
   modify $ useVarName $ variableName v
   modify $ setVarScope (variableName v) (scopeData scp)
-  stmtFromData (jFinal <+> renderType (variableType v) <+>
-    RC.variable v <+> equals <+> RC.value def) Semi
+  stmtFromData
+    ( jFinal <+> type' (variableType v) <+> RC.variable v <+> equals <+>
+      RC.value def
+    )
+    Semi
 
 jFuncDecDef
   :: VS (JavaCode Variable)
@@ -1051,9 +1027,13 @@ jFuncDecDef v scp ps bod = do
   modify $ setVarScope (variableName vr) (scopeData scp)
   pms <- mapM (zoom lensMStoVS) ps
   b <- bod
-  stmtFromData (renderType (variableType vr) <+> RC.variable vr <+> equals <+>
-    parens (variableList pms) <+> jLambdaSep <+> bodyStart $$ indent (RC.body b)
-    $$ bodyEnd) Semi
+  stmtFromData
+    ( type' (variableType vr) <+> RC.variable vr <+> equals <+>
+      parens (variableList pms) <+> jLambdaSep <+>
+      bodyStart $$
+      indent (RC.body b) $$
+      bodyEnd
+    ) Semi
 
 jThrowDoc :: JavaCode Value -> Doc
 jThrowDoc errMsg = throwLabel <+> new' <+> exceptionObj' <>
@@ -1133,17 +1113,20 @@ jOpenFileWorA n t wa = newObj t
 
 jStringSplit :: VS (JavaCode Variable) -> VS (JavaCode Value) -> VS Doc
 jStringSplit = on2StateValues (\vnew s -> RC.variable vnew <+> equals <+>
-  new' <+> renderType (variableType vnew) <> parens (RC.value s))
+  new' <+> type' (variableType vnew) <> parens (RC.value s))
 
 jMethod :: Label -> [String] -> JavaCode Doc ->
   JavaCode Doc -> JavaCode TypeData ->
   [JavaCode ParamData] -> JavaCode Body -> Doc
-jMethod n es s p t ps b = vcat [
-  RC.visibility s <+> RC.perm p <+> renderType t <+> text n <>
-    parens (parameterList ps) <+> emptyIfNull es (throwsLabel <+>
-    text (intercalate listSep (sort es))) <+> lbrace,
-  indent $ RC.body b,
-  rbrace]
+jMethod n es s p t ps b = vcat
+  [ RC.visibility s <+> RC.perm p <+> type' t <+> text n <>
+    parens (parameterList ps) <+>
+    emptyIfNull es
+      (throwsLabel <+> text (intercalate listSep (sort es))) <+>
+    lbrace
+  , indent $ RC.body b
+  , rbrace
+  ]
 
 outputs :: VS (JavaCode Variable)
 outputs = var "outputs" jArrayType
@@ -1251,8 +1234,8 @@ addCallExcsCurrMod n = do
   modify (maybe id addExceptions (Map.lookup (qualName cm n) mem))
 
 addConstructorCallExcsCurrMod
-  :: (UnRepr r TypeData)
-  => VS (r TypeData) -> (VS (r TypeData) -> VS (r Value)) -> VS (r Value)
+  :: (TypeString r typ)
+  => VS (r typ) -> (VS (r typ) -> VS (r Value)) -> VS (r Value)
 addConstructorCallExcsCurrMod ot f = do
   t <- ot
   cm <- zoom lensVStoFS getModuleName

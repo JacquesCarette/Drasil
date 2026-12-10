@@ -19,7 +19,7 @@ module Drasil.GProc (Label, GSProgram, Body, FS, MS, VS, Value, NamedArgs,
   onStateValue, onCodeList, unJLC, jlName, jlVersion, unMLC, mlName, mlVersion,
   LoggingFor(..),
   -- TODO [Brandon Bosman, 06/09/2026]: Remove these from external interface
-  TypeElim(..), getTypeString
+  TypeElim(..), TypeString(..)
   ) where
 
 import Drasil.Shared.InterfaceCommon (Label, Body, Value, NamedArgs, BodySym(..),
@@ -37,7 +37,7 @@ import Drasil.Shared.InterfaceCommon (Label, Body, Value, NamedArgs, BodySym(..)
   listLast, listIndexExists, at, Set(..), NativeVectorType(..), NativeVector(..),
   ScopeSym(..), ParameterSym(..), MethodSym(..), VisibilitySym(..), convType,
   -- TODO [Brandon Bosman, 06/09/2026]: Remove these imports
-  TypeElim(..), getTypeString)
+  TypeElim(..), TypeString(..))
 import Drasil.GProc.InterfaceProc (GSProgram, ProcProg, ProgramSym(..),
   FileSym(..), ModuleSym(..))
 

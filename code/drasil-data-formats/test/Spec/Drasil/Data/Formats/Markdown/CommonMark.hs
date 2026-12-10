@@ -77,7 +77,7 @@ commonMarkTests = testGroup "Drasil.Data.Formats.Markdown.CommonMark"
         @?= "```\nfirst\n\nlast\n\n```",
     testCase "public HTML options reach document fragments" $
       renderWith (defaultCommonMarkRO
-        {htmlRenderOptions = HTML.defaultHTMLRO {HTML.indentationSize = 4}})
+        {htmlRenderOptions = HTML.defaultHTMLRO {HTML.htmlLayout = HTML.VerticalLayout 4}})
         (document [HTMLBlock [HTML.Div [] [HTML.Paragraph [] [HTML.RawText "x"]]]])
         @?= "<div>\n    <p>\n        x\n    </p>\n</div>",
     testGroup "Whitespace and block structure"

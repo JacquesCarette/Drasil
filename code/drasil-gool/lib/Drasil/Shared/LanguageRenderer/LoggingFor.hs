@@ -1,4 +1,3 @@
-{-# LANGUAGE TypeFamilies #-}
 {-# LANGUAGE FunctionalDependencies #-}
 {-# LANGUAGE UndecidableInstances #-}
 {-# LANGUAGE DerivingVia #-}
@@ -266,6 +265,9 @@ instance (TypeSym r typ) => TypeSym (LoggingFor r) typ where
 instance (TypeElim r typ) => TypeElim (LoggingFor r) typ where
   getCodeType = liftLogging getCodeType
 
+instance (TypeString r typ) => TypeString (LoggingFor r) typ where
+  getTypeString = liftLogging getTypeString
+
 instance (ValueSym r val typ) => ValueSym (LoggingFor r) val typ where
   valueType = liftLogging valueType
 
@@ -409,9 +411,6 @@ instance (Set r val) => Set (LoggingFor r) val where
   setAdd = liftLogging setAdd
   setRemove = liftLogging setRemove
   setUnion = liftLogging setUnion
-
-instance (UnRepr r contents) => UnRepr (LoggingFor r) contents where
-  unRepr = unRepr . unLC
 
 instance (ValueExpression r var val binder typ) => ValueExpression (LoggingFor r) var val binder typ where
   inlineIf = liftLogging inlineIf

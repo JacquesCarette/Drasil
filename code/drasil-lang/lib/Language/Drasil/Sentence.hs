@@ -249,7 +249,7 @@ instance HasChunkRefs Sentence where
   chunkRefs (Ch _ _ u)    = Set.singleton (raw u)
   chunkRefs (SyCh u)      = Set.singleton (raw u)
   chunkRefs (Sy s)        = chunkRefs s
-  chunkRefs (NP np)       = chunkRefs np
+  chunkRefs NP {}         = mempty
   chunkRefs S {}          = mempty
   chunkRefs (P s)         = chunkRefs s
   chunkRefs (E e)         = chunkRefs e

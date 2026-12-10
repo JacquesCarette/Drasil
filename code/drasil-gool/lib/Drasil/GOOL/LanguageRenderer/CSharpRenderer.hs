@@ -1,4 +1,3 @@
-{-# LANGUAGE TypeFamilies #-}
 -- | The logic to render C# code is contained in this module
 module Drasil.GOOL.LanguageRenderer.CSharpRenderer (
   -- * C# Code Configuration -- defines syntax of all C# code
@@ -8,10 +7,10 @@ module Drasil.GOOL.LanguageRenderer.CSharpRenderer (
 import Drasil.FileHandling.Legacy (indent)
 
 import Drasil.Shared.CodeType (CodeType(..))
-import Drasil.Shared.InterfaceCommon (UnRepr(..), Label, Body, Block, Variable,
-  Value, BodySym(..), oneLiner, BlockSym(..), TypeSym(..), TypeElim(..),
-  getTypeString, VariableSym(..), VisibilitySym(..), VariableElim(..),
-  ValueSym(..), Argument(..), Literal(..), MathConstant(..), VariableValue(..),
+import Drasil.Shared.InterfaceCommon (Label, Body, Block, Variable, Value,
+  BodySym(..), oneLiner, BlockSym(..), TypeSym(..), TypeElim(..), TypeString(..),
+  VariableSym(..), VisibilitySym(..), VariableElim(..), ValueSym(..),
+  Argument(..), Literal(..), MathConstant(..), VariableValue(..),
   CommandLineArgs(..), NumericExpression(..), BooleanExpression(..),
   Comparison(..), ValueExpression(..), funcApp, extFuncApp, IndexTranslator(..),
   Reference(..), Array(..), List(..), ListStatement(..), Set(..),
@@ -30,36 +29,35 @@ import Drasil.GOOL.InterfaceGOOL (OOProg, Class, StateVar, ProgramSym(..),
   StrategyPattern(..), OOMethodSym(..), attachmentTag)
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  UnaryOpSym(..), BinaryOpSym(..), OpElim(uOpPrec, bOpPrec), RenderVariable(..),
-  InternalVarElim(variableBind), RenderValue(..), ValueElim(valuePrec, valueInt),
-  InternalListFunc(..), RenderFunction(..), FunctionElim(functionType),
-  InternalAssignStmt(..), InternalIOStmt(..), InternalControlStmt(..),
-  RenderStatement(..), StatementElim(..), StatementTerm(..),
-  RenderVisibility(..), VisibilityElim, MethodTypeSym(..), RenderParam(..),
-  ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
-  BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
-import qualified Drasil.Shared.RendererClassesCommon as RC (body, block, uOp,
-  bOp, variable, value, function, visibility, parameter, method)
+  InternalTypeElim(..), RenderVariable(..), InternalVarElim(variableBind),
+  RenderValue(..), ValueElim(valuePrec, valueInt), InternalListFunc(..),
+  RenderFunction(..), FunctionElim(functionType), InternalAssignStmt(..),
+  InternalIOStmt(..), InternalControlStmt(..), RenderStatement(..),
+  StatementElim(..), StatementTerm(..), RenderVisibility(..), VisibilityElim,
+  MethodTypeSym(..), RenderParam(..), ParamElim(parameterName, parameterType),
+  RenderMethod(..), MethodElim, BlockCommentSym(..), ScopeElim(..),
+  InternalBinderElim(..))
+import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
+  variable, value, visibility, parameter, method)
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
   PermElim(binding), InternalGetSet(..), OOMethodTypeSym(..), OORenderMethod(..),
   StateVarElim, RenderClass(..), ClassElim, RenderMod(..), ModuleElim)
 import qualified Drasil.GOOL.RendererClassesOO as RC (perm, stateVar, class',
   module')
-import Drasil.GOOL.Renderers (renderType, renderParam, renderMethod,
-  renderListDec, renderConstDecDef)
+import Drasil.GOOL.Renderers (renderMethod, renderListDec, renderConstDecDef)
 import Drasil.Shared.LanguageRenderer (new, dot, blockCmtStart, blockCmtEnd,
   docCmtStart, bodyStart, bodyEnd, commentStart, elseIfLabel, inLabel, tryLabel,
   catchLabel, throwLabel, exceptionObj', new', listSep', args, nullLabel,
   listSep, access, containing, mathFunc, valueList, variableList, binderList,
   appendToBody, surroundBody)
 import qualified Drasil.Shared.LanguageRenderer as R (class', multiStmt, body,
-  printFile, classVarAccess, cast, castObj, classLevel,
+  printFile, param, classVarAccess, cast, castObj, classLevel,
   instanceLevel, break, continue, private, public, blockCmt, docCmt, addComments,
   commentedMod, commentedItem, print, forEach, addAssign, increment, decrement,
   switch, assign, subAssign, return', comment)
-import Drasil.Shared.LanguageRenderer.Constructors (mkStateVal, mkVal,
-  typeFromData, VSOp, unOpPrec, powerPrec, unExpr, unExpr', unExprNumDbl,
-  typeUnExpr, binExpr, binExprNumDbl', typeBinExpr)
+import Drasil.Shared.LanguageRenderer.Constructors (mkStateVal, mkVal, VSOp,
+  unOpPrec, powerPrec, unExpr, unExpr', unExprNumDbl, typeUnExpr, binExpr,
+  binExprNumDbl', typeBinExpr)
 import qualified Drasil.Shared.LanguageRenderer.LanguagePolymorphic as G (
   multiBody, block, multiBlock, obj, csc, sec, cot, negateOp, equalOp,
   notEqualOp, greaterOp, greaterEqualOp, lessOp, lessEqualOp, plusOp, minusOp,
@@ -89,9 +87,9 @@ import qualified Drasil.Shared.LanguageRenderer.Macros as M (ifExists,
   runStrategy, listSlice, stringListVals, stringListLists, forRange,
   notifyObservers)
 import Drasil.Shared.AST (Terminator(..), FileType(..), fileD, FuncData(..), fd,
-  ModData(..), md, updateMod, MethodData(..), mthd, updateMthd, OpData(..),
-  ParamData(..), pd, updateParam, ProgData(..), progD, TypeData(..), ValData(..),
-  vd, updateValDoc, AttachmentTag(..), VarData(..), vard, ScopeData, BinderD(..),
+  ModData(..), md, updateMod, MethodData(..), mthd, updateMthd, ParamData(..),
+  pd, updateParam, ProgData(..), progD, TypeData(..), td, ValData(..), vd,
+  updateValDoc, AttachmentTag(..), VarData(..), vard, ScopeData, BinderD(..),
   bindFormD, FileData, Statement)
 import Drasil.Shared.Helpers (angles, hicat, toCode, toState, onCodeValue,
   onStateValue, on2CodeValues, on2StateValues, on3CodeValues, on3StateValues,
@@ -138,20 +136,14 @@ instance ProgramSym CSharpCode ProgData FileData where
 instance CommonRenderSym CSharpCode MethodData Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 instance OORenderSym CSharpCode FileData ModData Class StateVar MethodData Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 
-instance UnRepr CSharpCode contents where
-  unRepr = unCSC
-
 instance FileSym CSharpCode FileData ModData where
   fileDoc m = do
     modify (setFileType Combined)
-    G.fileDoc csExt top bottom m
+    G.fileDoc csExt m
 
   docMod = CP.doxMod csExt
 
 instance RenderFile CSharpCode FileData ModData Statement where
-  top _ = toCode empty
-  bottom = toCode empty
-
   commentedMod fl' cmt' = do
     fl <- fl'
     pure . R.commentedMod (unCSC fl) <$> cmt'
@@ -211,53 +203,21 @@ instance TypeSym CSharpCode TypeData where
   funcType = csFuncType
   void = C.void
 
-instance TypeElim CSharpCode TypeData where
-  getCodeType = cType . unCSC
-
 instance OOTypeSym CSharpCode TypeData where
   obj = G.obj
 
 instance RenderType CSharpCode TypeData where
   multiType _ = error $ C.multiTypeError csName
+  typeFromData t s d = toState $ toCode $ td t s d
 
-instance UnaryOpSym CSharpCode where
-  notOp = C.notOp
-  negateOp = G.negateOp
-  sqrtOp = csUnaryMath "Sqrt"
-  absOp = csUnaryMath "Abs"
-  logOp = csUnaryMath "Log10"
-  lnOp = csUnaryMath "Log"
-  expOp = csUnaryMath "Exp"
-  sinOp = csUnaryMath "Sin"
-  cosOp = csUnaryMath "Cos"
-  tanOp = csUnaryMath "Tan"
-  asinOp = csUnaryMath "Asin"
-  acosOp = csUnaryMath "Acos"
-  atanOp = csUnaryMath "Atan"
-  floorOp = csUnaryMath "Floor"
-  ceilOp = csUnaryMath "Ceiling"
+instance TypeElim CSharpCode TypeData where
+  getCodeType = cType . unCSC
 
-instance BinaryOpSym CSharpCode where
-  equalOp = G.equalOp
-  notEqualOp = G.notEqualOp
-  greaterOp = G.greaterOp
-  greaterEqualOp = G.greaterEqualOp
-  lessOp = G.lessOp
-  lessEqualOp = G.lessEqualOp
-  plusOp = G.plusOp
-  minusOp = G.minusOp
-  multOp = G.multOp
-  divideOp = G.divideOp
-  powerOp = addSystemImport $ powerPrec $ mathFunc "Pow"
-  moduloOp = G.moduloOp
-  andOp = C.andOp
-  orOp = C.orOp
+instance TypeString CSharpCode TypeData where
+  getTypeString = typeString . unCSC
 
-instance OpElim CSharpCode where
-  uOp = opDoc . unCSC
-  bOp = opDoc . unCSC
-  uOpPrec = opPrec . unCSC
-  bOpPrec = opPrec . unCSC
+instance InternalTypeElim CSharpCode TypeData where
+  type' = typeDoc . unCSC
 
 instance ScopeSym CSharpCode ScopeData where
   global = CP.global
@@ -325,43 +285,43 @@ instance CommandLineArgs CSharpCode Value where
   argExists i = listSize argsList ?> litInt (fromIntegral i)
 
 instance NumericExpression CSharpCode Value where
-  (#~) = unExpr' negateOp
-  (#/^) = unExprNumDbl sqrtOp
-  (#|) = unExpr absOp
-  (#+) = binExpr plusOp
-  (#-) = binExpr minusOp
-  (#*) = binExpr multOp
-  (#/) = binExpr divideOp
-  (#%) = binExpr moduloOp
-  (#^) = binExprNumDbl' powerOp
+  (#~) = unExpr' G.negateOp
+  (#/^) = unExprNumDbl $ csUnaryMath "Sqrt"
+  (#|) = unExpr $ csUnaryMath "Abs"
+  (#+) = binExpr G.plusOp
+  (#-) = binExpr G.minusOp
+  (#*) = binExpr G.multOp
+  (#/) = binExpr G.divideOp
+  (#%) = binExpr G.moduloOp
+  (#^) = binExprNumDbl' $ addSystemImport $ powerPrec $ mathFunc "Pow"
 
-  log = unExprNumDbl logOp
-  ln = unExprNumDbl lnOp
-  exp = unExprNumDbl expOp
-  sin = unExprNumDbl sinOp
-  cos = unExprNumDbl cosOp
-  tan = unExprNumDbl tanOp
+  log = unExprNumDbl $ csUnaryMath "Log10"
+  ln = unExprNumDbl $ csUnaryMath "Log"
+  exp = unExprNumDbl $ csUnaryMath "Exp"
+  sin = unExprNumDbl $ csUnaryMath "Sin"
+  cos = unExprNumDbl $ csUnaryMath "Cos"
+  tan = unExprNumDbl $ csUnaryMath "Tan"
   csc = G.csc
   sec = G.sec
   cot = G.cot
-  arcsin = unExprNumDbl asinOp
-  arccos = unExprNumDbl acosOp
-  arctan = unExprNumDbl atanOp
-  floor = unExpr floorOp
-  ceil = unExpr ceilOp
+  arcsin = unExprNumDbl $ csUnaryMath "Asin"
+  arccos = unExprNumDbl $ csUnaryMath "Acos"
+  arctan = unExprNumDbl $ csUnaryMath "Atan"
+  floor = unExpr $ csUnaryMath "Floor"
+  ceil = unExpr $ csUnaryMath "Ceiling"
 
 instance BooleanExpression CSharpCode Value where
-  (?!) = typeUnExpr notOp bool
-  (?&&) = typeBinExpr andOp bool
-  (?||) = typeBinExpr orOp bool
+  (?!) = typeUnExpr C.notOp bool
+  (?&&) = typeBinExpr C.andOp bool
+  (?||) = typeBinExpr C.orOp bool
 
 instance Comparison CSharpCode Value where
-  (?<) = typeBinExpr lessOp bool
-  (?<=) = typeBinExpr lessEqualOp bool
-  (?>) = typeBinExpr greaterOp bool
-  (?>=) = typeBinExpr greaterEqualOp bool
-  (?==) = typeBinExpr equalOp bool
-  (?!=) = typeBinExpr notEqualOp bool
+  (?<) = typeBinExpr G.lessOp bool
+  (?<=) = typeBinExpr G.lessEqualOp bool
+  (?>) = typeBinExpr G.greaterOp bool
+  (?>=) = typeBinExpr G.greaterEqualOp bool
+  (?==) = typeBinExpr G.equalOp bool
+  (?!=) = typeBinExpr G.notEqualOp bool
 
 instance ValueExpression CSharpCode Variable Value BinderD TypeData where
   inlineIf = C.inlineIf
@@ -409,7 +369,9 @@ instance InternalValueExp CSharpCode Variable Value TypeData where
 
 instance OOFunctionSym CSharpCode Value TypeData where
   func = G.func
-  objAccess = G.objAccess
+  objAccess vl f' = do
+    f <- f'
+    G.objAccess vl (pure $ unCSC f)
 
 instance GetSet CSharpCode Variable Value where
   get = G.get
@@ -432,7 +394,7 @@ instance Array CSharpCode Variable Value where
 
 instance List CSharpCode Value where
   listSize = C.listSize' csListSize
-  listAccess = G.listAccess
+  listAccess = G.listAccess unCSC
   listAccessFromEnd v n = listAccess v (listSize v #- G.smartAdd (litInt 1) n)
   indexOf = CP.indexOf csIndex
 
@@ -472,7 +434,6 @@ instance RenderFunction CSharpCode TypeData where
 
 instance FunctionElim CSharpCode TypeData where
   functionType = onCodeValue fType
-  function = funcDoc . unCSC
 
 instance InternalAssignStmt CSharpCode Statement Variable Value where
   multiAssign _ _ = error $ C.multiAssignError csName
@@ -535,7 +496,10 @@ instance DeclStatement CSharpCode Body Statement Variable ScopeData Value where
     G.varDecInit v scp
     csVarDec (variableBind v) $
       stmtFromData
-        (unCSC (attachmentTag (variableBind v)) <+> renderType (variableType v) <+> RC.variable v)
+        ( unCSC (attachmentTag (variableBind v)) <+>
+          type' (variableType v) <+>
+          RC.variable v
+        )
         Semi
   varDecDef vr scp vl' = do
     vDec <- varDec vr scp
@@ -556,12 +520,16 @@ instance DeclStatement CSharpCode Body Statement Variable ScopeData Value where
     G.varDecInit vr scp
     let tp = variableType vr
     innerTp <- zoom lensMStoVS (innerType $ pure tp)
-    stmtFromData (renderType tp <+> RC.variable vr <+> equals <+> new' <+>
-                  renderType innerTp <> brackets (RC.value sz)) Semi
+    stmtFromData
+      ( type' tp <+> RC.variable vr <+> equals <+>
+        new' <+> type' innerTp <> brackets (RC.value sz)
+      )
+      Semi
   arrayDecDef vr' scp vals' = do
     vals <- mapM (zoom lensMStoVS) vals'
     vDec <- varDec vr' scp
-    stmtFromData (preStatement vDec <+> equals <+> braces (valueList vals)) Semi
+    stmtFromData
+      (preStatement vDec <+> equals <+> braces (valueList vals)) Semi
   constDecDef vr' scp vl' = do
     vr <- zoom lensMStoVS vr'
     vl <- zoom lensMStoVS vl'
@@ -672,7 +640,7 @@ instance ControlStatement CSharpCode Body Statement Variable Value where
     stmtFromData
       (R.forEach
         csForEach inLabel
-        (renderType (variableType vr))
+        (type' (variableType vr))
         (RC.variable vr)
         (RC.value iterator)
         (RC.body bod)
@@ -718,7 +686,7 @@ instance OOMethodTypeSym CSharpCode TypeData where
   construct = G.construct
 
 instance ParameterSym CSharpCode ParamData Variable where
-  param = G.param renderParam
+  param = G.param R.param
   pointerParam = param
 
 instance RenderParam CSharpCode ParamData Variable where
@@ -819,7 +787,7 @@ stmtFromData d t = toState $ toCode (d, t)
 csImport :: Label -> Statement
 csImport n = (text ("using " P.<> n), Semi)
 
-csBoolType :: (Monad r) => VS (r TypeData)
+csBoolType :: (RenderType r typ) => VS (r typ)
 csBoolType = typeFromData Boolean csBool (text csBool)
 
 csFuncType :: [VS (CSharpCode TypeData)] -> VS (CSharpCode TypeData) -> VS (CSharpCode TypeData)
@@ -828,7 +796,7 @@ csFuncType ps r = do
   rt <- r
   typeFromData (Func (getCodeType <$> pts) (getCodeType rt))
     (csFunc `containing` intercalate listSep (getTypeString <$> pts P.<> [rt]))
-    (text csFunc <> angles (hicat listSep' $ renderType <$> pts P.<> [rt]))
+    (text csFunc <> angles (hicat listSep' $ type' <$> pts P.<> [rt]))
 
 csForEach, csNamedArgSep, csLambdaSep :: Doc
 csForEach = text "foreach"
@@ -872,14 +840,14 @@ csUnionWith = "UnionWith"
 csSysAccess :: String -> String
 csSysAccess = access csSystem
 
-csUnaryMath :: (Monad r) => String -> VSOp r
+csUnaryMath :: String -> VSOp
 csUnaryMath = addSystemImport . unOpPrec . mathFunc
 
-csInfileType :: (Monad r) => VS (r TypeData)
+csInfileType :: (RenderType r typ) => VS (r typ)
 csInfileType = join $ modifyReturn (addLangImportVS csIO) $
   typeFromData InFile csReader (text csReader)
 
-csOutfileType :: (Monad r) => VS (r TypeData)
+csOutfileType :: (RenderType r typ) => VS (r typ)
 csOutfileType = join $ modifyReturn (addLangImportVS csIO) $
   typeFromData OutFile csWriter (text csWriter)
 
@@ -891,7 +859,7 @@ csLitList
 csLitList f t' es' = do
   es <- sequence es'
   lt <- f t'
-  mkVal lt (new' <+> renderType lt
+  mkVal lt (new' <+> type' lt
     <+> braces (valueList es))
 
 csLambda :: [CSharpCode BinderD] -> CSharpCode Value -> Doc
@@ -925,7 +893,7 @@ csCast = join .: on2StateValues (\t v -> csCast' (getCodeType t) (getCodeType $
   where csCast' Double String _ v = csDblParse (toState v)
         csCast' Float String _ v = csFloatParse (toState v)
         csCast' _ _ t v = mkStateVal (toState t) (R.castObj (R.cast
-          (renderType t)) (RC.value v))
+          (type' t)) (RC.value v))
 
 -- This implementation generates a statement lambda to define the function.
 -- C# 7 supports local functions, which would be a cleaner way to implement
@@ -948,7 +916,7 @@ csFuncDecDef v scp ps bod = do
     (pure $ variableType vr)
   b <- bod
   modify (addLangImport csSystem)
-  stmtFromData (renderType t <+> text (variableName vr) <+> equals <+>
+  stmtFromData (type' t <+> text (variableName vr) <+> equals <+>
     parens (variableList pms) <+> csLambdaSep <+> bodyStart $$
     indent (RC.body b) $$ bodyEnd) Semi
 

@@ -23,7 +23,7 @@ import Data.Maybe (mapMaybe)
 import Drasil.FileHandling.Legacy (RelativeFile)
 import Language.Drasil hiding (None)
 import Drasil.Database (ChunkDB, UID, HasUID(..), mkUid)
-import Drasil.Code.CodeExpr.Development (eNamesRI, eDep)
+import Drasil.Code.CodeExpr.Extract (eDep, eNamesRI)
 import Drasil.System (HasSystemMeta(..), HasProjectName(..), SystemMeta)
 
 import Drasil.Code.CodeVar (CodeVarChunk, quantvar)

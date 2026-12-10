@@ -11,7 +11,7 @@ module Drasil.Shared.LanguageRenderer (
   mathFunc, addExt,
 
   -- * Default Functions available for use in renderers
-  package, file, module', class', multiStmt, block, body, print, printFile,
+  package, module', class', multiStmt, block, body, print, printFile, param,
   stateVar, constVar, stateVarList, switch, forEach, assign, addAssign,
   subAssign, increment, decrement, getTerm, return', comment, var, extVar, arg,
   classVarAccess, instanceVarAccess, unOpDocD, unOpDocD', binOpDocD, binOpDocD',
@@ -27,9 +27,10 @@ import Drasil.FileHandling.Legacy (blank, indent, indentList)
 import Utils.Drasil (capitalize, stringList)
 
 import Drasil.Shared.CodeType (CodeType(..))
-import Drasil.Shared.InterfaceCommon (Label, Library, ValueSym(..), TypeElim(..))
+import Drasil.Shared.InterfaceCommon (Label, Library, ValueSym(..), TypeElim(..),
+  VariableElim(..))
 import Drasil.Shared.RendererClassesCommon (ValueElim, StatementElim, BodyElim,
-  InternalVarElim, InternalBinderElim, ParamElim)
+  InternalVarElim, InternalTypeElim(..), InternalBinderElim, ParamElim)
 import qualified Drasil.Shared.RendererClassesCommon as RC (BodyElim(..),
   InternalVarElim(..), ValueElim(..), StatementElim(..),
   ParamElim(..), InternalBinderElim(..))
@@ -142,12 +143,6 @@ package n end f = fileD (n P.<> "/" P.<> filePath f) (updateMod
   (\d -> emptyIfEmpty d (vibcat [text "package" <+> text n <> end, d]))
   (fileMod f))
 
-file :: Doc -> Doc -> Doc -> Doc
-file t m b = vibcat [
-  t,
-  m,
-  b]
-
 -- Many function names in this module conflict with names of functions that are
 -- part of GOOL's interface. This module is thus intended to be imported
 -- qualified.
@@ -193,6 +188,13 @@ print printFn v = RC.value printFn <> parens (RC.value v)
 
 printFile :: Label -> Doc -> Doc
 printFile fn f = f <> dot <> text fn
+
+-- Parameters --
+
+param
+  :: (InternalTypeElim r typ, VariableElim r var typ, InternalVarElim r var)
+  => r var -> Doc
+param v = type' (variableType v) <+> RC.variable v
 
 -- StateVar --
 

@@ -7,9 +7,9 @@ import Control.Lens ((^.))
 import Data.List ((\\), intercalate, partition)
 import Data.List.Extras (subsetOf)
 
-import Drasil.Code.CodeVar (DefiningCodeExpr(..), CodeVarChunk, quantvar)
 import Drasil.Database (ChunkDB, showUID, HasUID)
-import Language.Drasil.Code (CodeDefinition, auxExprs, codevars')
+import Language.Drasil.Code (DefiningCodeExpr(..), CodeDefinition, CodeVarChunk,
+  auxExprs, codevars', quantvar)
 
 -- | Mathematical definition.
 type Def = CodeDefinition

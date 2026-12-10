@@ -10,16 +10,15 @@ import qualified Data.Map as Map
 import Data.Maybe (mapMaybe)
 
 import Data.List.Extras (subsetOf)
-import Drasil.Code.CodeExpr.Development (expr)
 import Drasil.Database (ChunkDB, HasUID(..), insertAll)
 import qualified Drasil.SRS as S
 import Drasil.SRS (HasSmithEtAlSRS(..))
 import Drasil.System (HasSystemMeta(..), systemdb)
-import Language.Drasil (SimpleQDef, DefiningExpr(defnExpr))
 import Language.Drasil.Code (Choices(extLibs, maps, handWiredDefs,
   defaultConfigFiles, extraMods), Maps(conceptMatch), CodeSpec, Input, Const,
   mkCodeSpec, getODE, mapODE, quantvar, qtov, qtoc, constraintMap, codevars,
-  odeInfoReqs, odeLibReqs, mkAbstractICOProgram)
+  odeInfoReqs, odeLibReqs, mkAbstractICOProgram, CodeDefinition,
+  DefiningCodeExpr(codeExpr))
 import Theory.Drasil (DataDefinition, qdEFromDD, getEqModQdsFromIm)
 
 import Drasil.Generator.Code.ICOSolutionSearch (solveExecOrder)
@@ -43,7 +42,7 @@ srs2CodeSpec si@S.ICO{ S._inputs = ins
       inputs' = quantvar <$> NE.toList ins
       const' = qtov <$> filter ((`Map.notMember` conceptMatch (maps chs)) . (^. uid))
         cnsts
-      derived = qtov <$> getDerivedInputs ddefs inputs' const' db
+      derived = getDerivedInputs ddefs inputs' const' db
       rels = (fmap qtoc (getEqModQdsFromIm (si ^. instModels) <> mapMaybe qdEFromDD ddefs) \\ derived)
         <> mapODE (getODE $ extLibs chs)
         <> fmap qtoc (handWiredDefs chs)
@@ -59,7 +58,8 @@ srs2CodeSpec si@S.ICO{ S._inputs = ins
 -- immediately from the knowns (inputs and constants). Only data definitions
 -- defined by an 'Expr' are considered (see 'qdEFromDD').
 getDerivedInputs :: [DataDefinition] -> [Input] -> [Const] ->
-  ChunkDB -> [SimpleQDef]
+  ChunkDB -> [CodeDefinition]
 getDerivedInputs ddefs ins cnsts db =
-  filter ((`subsetOf` refSet) . flip codevars db . expr . (^. defnExpr)) (mapMaybe qdEFromDD ddefs)
+  filter ((`subsetOf` refSet) . flip codevars db . (^. codeExpr))
+    (qtov <$> mapMaybe qdEFromDD ddefs)
   where refSet = ins <> fmap quantvar cnsts

@@ -1,8 +1,9 @@
 -- | Re-export code-related smart constructors for external code writing and generation.
 module Language.Drasil.Code (
-  module Drasil.Code.CodeExpr,
+  module Drasil.Code.CodeExpr.Class,
   module Drasil.Code.CodeVar,
-  module Language.Drasil.SoftwareDossier.SoftwareDossierSym,
+  module Language.Drasil.Code.SourceManifest,
+  module Language.Drasil.Code.Imperative.Build.Import,
   module Language.Drasil.Code.Imperative.Generator,
   module Language.Drasil.Code.Imperative.ReadInput,
   module Language.Drasil.Code.DataDesc,
@@ -12,7 +13,6 @@ module Language.Drasil.Code (
   module Language.Drasil.Choices,
   module Language.Drasil.CodeSpec,
   module Language.Drasil.Mod,
-  module Language.Drasil.Chunk.Code,
   module Language.Drasil.Chunk.CodeBase,
   module Language.Drasil.Chunk.CodeDefinition,
   module Language.Drasil.Chunk.ConstraintMap,
@@ -23,13 +23,11 @@ module Language.Drasil.Code (
   module Drasil.Code.Printers.Plain
 ) where
 
-import Prelude hiding (break, print, return, log, exp)
-
-import Drasil.Code.CodeExpr (field)
+import Drasil.Code.CodeExpr.Class (field)
 import Drasil.Code.CodeVar (CodeChunk, CodeVarChunk, CodeFuncChunk, quantvar,
-  quantfunc, listToArray)
-import Language.Drasil.SoftwareDossier.SoftwareDossierSym (
-  SoftwareDossierState, makeSds)
+  quantfunc, listToArray, implVar, DefiningCodeExpr(..), ccObjVar)
+import Language.Drasil.Code.SourceManifest (SourceManifest, mkSourceManifest)
+import Language.Drasil.Code.Imperative.Build.Import (genMakefile)
 import Language.Drasil.Code.Imperative.Generator
   ( generator, generateCode
   , generateCodeProc, toFileLayout
@@ -75,7 +73,6 @@ import Language.Drasil.CodeSpec (CodeSpec, HasCodeSpec(..), Input, Const,
   HasAbstractICOProgram(..))
 import Language.Drasil.Mod (($:=), Mod(Mod), StateVariable, Func, FuncStmt(..),
   pubStateVar, privStateVar, fDecDef, ffor, fforRange, funcData, funcDef, packmod)
-import Language.Drasil.Chunk.Code (ccObjVar)
 import Language.Drasil.Chunk.CodeBase (codevars, codevars')
 import Language.Drasil.Chunk.CodeDefinition (CodeDefinition, qtov, qtoc, auxExprs)
 import Language.Drasil.Chunk.ConstraintMap (constraintMap)

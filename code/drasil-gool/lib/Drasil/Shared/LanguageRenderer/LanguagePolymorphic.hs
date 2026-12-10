@@ -16,12 +16,12 @@ module Drasil.Shared.LanguageRenderer.LanguagePolymorphic (fileFromData,
 import Drasil.FileHandling.Legacy (indent)
 
 import Drasil.Shared.CodeType (CodeType(..), ClassName)
-import Drasil.Shared.InterfaceCommon (UnRepr(..), Label, Library, NamedArgs,
-  MixedCall, MixedCtorCall, bodyStatements, oneLiner, VisibilitySym(..),
+import Drasil.Shared.InterfaceCommon (Label, Library, NamedArgs, MixedCall,
+  MixedCtorCall, bodyStatements, oneLiner, VisibilitySym(..),
   VariableElim(variableName, variableType), ValueSym(valueType),
   NumericExpression((#+), (#-), (#/), sin, cos, tan), Comparison(..), funcApp,
   MultiStatement(multi), AssignStatement((&++)), (&=), TypeElim(..),
-  PrintConsole(printStr, printStrLn),
+  TypeString(..), PrintConsole(printStr, printStrLn),
   PrintFile(printFile, printFileStr, printFileStrLn), ifNoElse, convType,
   BinderElim(..), getCodeType, getTypeString, ValueExpression, VariableValue,
   BlockSym, BodySym)
@@ -33,13 +33,13 @@ import Drasil.Shared.RendererClassesCommon (InternalVarElim(variableBind),
   RenderValue(valFromData), RenderFunction(funcFromData),
   FunctionElim(functionType), StatementElim, MethodTypeSym(mType),
   RenderParam(paramFromData), RenderMethod(commentedFunc), BlockCommentSym(..),
-  ValueElim (value), RenderVariable, ScopeElim(..))
+  ValueElim (value), RenderVariable, ScopeElim(..), RenderType(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(commentedMod),
-  OORenderMethod(intMethod), RenderClass, RenderMod(updateModuleDoc), ParentSpec)
+  OORenderMethod(intMethod), RenderClass, ParentSpec)
 import qualified Drasil.GOOL.RendererClassesOO as RO
 import Drasil.Shared.AST (AttachmentTag(..), isSource, ScopeTag(Local),
-  ScopeData, sd, TypeData(..), FuncData)
+  ScopeData, sd, TypeData(..), FuncData(..))
 import Drasil.Shared.Helpers (doubleQuotedText, vibcat, emptyIfEmpty, toCode,
   toState, onStateValue, on2StateValues, onStateList, getNestDegree,
   on2StateWrapped)
@@ -49,7 +49,7 @@ import Drasil.Shared.LanguageRenderer (dot, ifLabel, elseLabel, access, addExt,
 import qualified Drasil.Shared.LanguageRenderer as R
 import Drasil.Shared.LanguageRenderer.Constructors (mkStateVal, mkVal,
   mkStateVar, mkVar, mkClassVar, VSOp, unOpPrec, compEqualPrec, compPrec,
-  addPrec, multPrec, typeFromData)
+  addPrec, multPrec)
 import Drasil.Shared.State (VS, FS, CS, MS, lensFStoGS, lensMStoVS, lensCStoFS,
   currMain, currFileType, addFile, setMainMod, setModuleName, getModuleName,
   addParameter, getParameters, useVarName, setVarScope)
@@ -82,12 +82,12 @@ multiBlock bs = onStateList (toCode . vibcat) $ onStateValue RC.block <$> bs
 
 -- Types --
 
-obj :: (Monad r) => ClassName -> VS (r TypeData)
+obj :: (RenderType r typ) => ClassName -> VS (r typ)
 obj n = typeFromData (Object n) n (text n)
 
 -- Unary Operators --
 
-negateOp :: (Monad r) => VSOp r
+negateOp :: VSOp
 negateOp = unOpPrec "-"
 
 csc
@@ -160,37 +160,37 @@ smartSub v1 v2 = do
     (_, Just 0)        -> v1
     _                  -> v1 #- v2
 
-equalOp :: (Monad r) => VSOp r
+equalOp :: VSOp
 equalOp = compEqualPrec "=="
 
-notEqualOp :: (Monad r) => VSOp r
+notEqualOp :: VSOp
 notEqualOp = compEqualPrec "!="
 
-greaterOp :: (Monad r) => VSOp r
+greaterOp :: VSOp
 greaterOp = compPrec ">"
 
-greaterEqualOp :: (Monad r) => VSOp r
+greaterEqualOp :: VSOp
 greaterEqualOp = compPrec ">="
 
-lessOp :: (Monad r) => VSOp r
+lessOp :: VSOp
 lessOp = compPrec "<"
 
-lessEqualOp :: (Monad r) => VSOp r
+lessEqualOp :: VSOp
 lessEqualOp = compPrec "<="
 
-plusOp :: (Monad r) => VSOp r
+plusOp :: VSOp
 plusOp = addPrec "+"
 
-minusOp :: (Monad r) => VSOp r
+minusOp :: VSOp
 minusOp = addPrec "-"
 
-multOp :: (Monad r) => VSOp r
+multOp :: VSOp
 multOp = multPrec "*"
 
-divideOp :: (Monad r) => VSOp r
+divideOp :: VSOp
 divideOp = multPrec "/"
 
-moduloOp :: (Monad r) => VSOp r
+moduloOp :: VSOp
 moduloOp = multPrec "%"
 
 -- Variables --
@@ -312,7 +312,7 @@ funcAppMixedArgs :: (RenderValue r var val typ) => MixedCall r var val typ
 funcAppMixedArgs = RC.call Nothing Nothing
 
 newObjMixedArgs
-  :: (RenderValue r var val TypeData, UnRepr r TypeData)
+  :: (RenderValue r var val TypeData, TypeString r TypeData)
   => String -> MixedCtorCall r var val TypeData
 newObjMixedArgs s tp vs ns = do
   t <- tp
@@ -336,10 +336,10 @@ lambda f ps' ex' = do
   valFromData (Just 0) Nothing ft (f ps ex)
 
 objAccess
-  :: (FunctionElim r typ, RenderValue r var val typ, ValueElim r val)
-  => VS (r val) -> VS (r FuncData) -> VS (r val)
-objAccess = on2StateWrapped (\v f-> mkVal (functionType f)
-  (R.objAccess (RC.value v) (RC.function f)))
+  :: (Monad r, FunctionElim r typ, RenderValue r var val typ, ValueElim r val)
+  => VS (r val) -> VS FuncData -> VS (r val)
+objAccess = on2StateWrapped (\v f-> mkVal (functionType (pure f))
+  (R.objAccess (RC.value v) (funcDoc f)))
 
 objMethodCall
   :: (RenderValue r var val typ, ValueElim r val)
@@ -389,8 +389,8 @@ listAccess
      , TypeElim r typ
      , ValueElim r val
      )
-  => VS (r val) -> VS (r val) -> VS (r val)
-listAccess v i = do
+  => (r FuncData -> FuncData) -> VS (r val) -> VS (r val) -> VS (r val)
+listAccess unR v i = do
   v' <- v
   let i' = IC.intToIndex i
       t  = IC.innerType $ pure $ valueType v'
@@ -400,7 +400,7 @@ listAccess v i = do
                               (\ix -> funcFromData (brackets (RC.value ix)) t)
       checkType _ = error "listAccess called on non-list-type value"
   f <- checkType (getCodeType (valueType v'))
-  mkVal (RC.functionType f) (RC.value v' <> RC.function f)
+  mkVal (RC.functionType f) (RC.value v' <> funcDoc (unR f))
 
 getFunc
   :: (IG.OOFunctionSym r val typ, VariableElim r var typ)
@@ -570,7 +570,7 @@ ifCond f ifStart os elif bEnd ifEnd (c:cs) eBody =
 
 -- Methods --
 
-construct :: (Monad r) => Label -> MS (r TypeData)
+construct :: (RenderType r typ) => Label -> MS (r typ)
 construct n = zoom lensMStoVS $ typeFromData (Object n) n empty
 
 param
@@ -694,15 +694,13 @@ modFromData n f d = modify (setModuleName n) >> onStateValue f d
 -- Files --
 
 fileDoc
-  :: (RC.BlockElim r block, RenderMod r mod, RenderFile r file mod stmt)
-  => String -> (r mod -> r block) -> r block -> FS (r mod) -> FS (r file)
-fileDoc ext topb botb mdl = do
+  :: (RenderFile r file mod stmt)
+  => String -> FS (r mod) -> FS (r file)
+fileDoc ext mdl = do
   m <- mdl
   nm <- getModuleName
   let fp = addExt ext nm
-      updm = updateModuleDoc (\d -> emptyIfEmpty d
-        (R.file (RC.block $ topb m) d (RC.block botb))) m
-  RO.fileFromData fp (toState updm)
+  RO.fileFromData fp (toState m)
 
 -- | Generates a file for a documented module.
 --   mdr is a function that takes description, author, and module name and

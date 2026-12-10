@@ -197,8 +197,8 @@ outConstraints :: [UncertQ]
 outConstraints = [pendDisAngle `uq` defaultUncrt]
 
 pendDisAngle :: ConstrConcept
-pendDisAngle = cuc' "pendDisAngle"
+pendDisAngle = cuc'' (mkUid "pendDisAngle")
   (nounPhraseSP "dependent variables")
-  "column vector of displacement of rods with its derivatives"
-  lTheta' radian (Vect Real)
+  (S "column vector of displacement of rods with its derivatives")
+  (const lTheta') radian (Vect Real)
   [physRange $ UpFrom (Inc, exactDbl 0)] (exactDbl 0)

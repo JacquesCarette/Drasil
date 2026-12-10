@@ -28,58 +28,48 @@ import Language.Drasil.Code (getSampleData, generateCode, generateCodeProc,
   OptionalFeatures(logConfig), SpaceMatch, Structure(..),
   Lang(Julia, Java, Python, CSharp, Cpp, Swift, Matlab),
   HasAbstractICOProgram(extInputs), CodeSpec, SomeProgGenerator(..))
-import Language.Drasil.GOOL (unPP, unJP, unCSP, unCPPP, unSP, unJLP, unMLP,
-  PackageData, SoftwareDossierSym)
 import Drasil.SRS (SmithEtAlSRS)
 import Drasil.System (HasProjectName(..))
 
 import Drasil.Generator.Code.CodeSpec (srs2CodeSpec)
 
 genLangCode :: Lang -> Choices -> CodeSpec -> IO FileLayout
-genLangCode Java = genCall Java unJC unJP
-genLangCode Python = genCall Python unPC unPP
-genLangCode CSharp = genCall CSharp unCSC unCSP
-genLangCode Cpp = genCall Cpp unCPPC unCPPP
-genLangCode Swift = genCall Swift unSC unSP
-genLangCode Julia = genCallProc Julia unJLC unJLP
-genLangCode Matlab = genCallProc Matlab unMLC unMLP
+genLangCode Java = genCall Java unJC
+genLangCode Python = genCall Python unPC
+genLangCode CSharp = genCall CSharp unCSC
+genLangCode Cpp = genCall Cpp unCPPC
+genLangCode Swift = genCall Swift unSC
+genLangCode Julia = genCallProc Julia unJLC
+genLangCode Matlab = genCallProc Matlab unMLC
 
 genCall
-  ::
-    ( OOProg progRepr prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-    , SoftwareDossierSym packRepr
-    , Monad packRepr
-    )
+  :: (OOProg progRepr prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => Lang
   -> (progRepr prg -> ProgData)
-  -> (packRepr PackageData -> PackageData)
   -> Choices
   -> CodeSpec
   -> IO FileLayout
-genCall lng unProgRepr unPackRepr chs spec = do
+genCall lng unProgRepr chs spec = do
   time <- showGregorian . utctDay <$> getCurrentTime
   samples <- readSampleData chs spec
   let loggingOpts = logging $ logConfig $ optFeats chs
   let realUnProgRepr = if LogVar `elem` loggingOpts then SomeProgGenerator (unProgRepr . unLC) else SomeProgGenerator unProgRepr
-  pure $ generateCode lng realUnProgRepr unPackRepr $ generator lng time samples chs spec
+  pure $ generateCode lng realUnProgRepr $ generator lng time samples chs spec
 
 genCallProc
   ::
     ( ProcProg progRepr prg file mod mthd vis param bod block stmt var scope val binder typ
     , NativeVector progRepr val typ
-    , SoftwareDossierSym packRepr
-    , Monad packRepr
     )
   => Lang
   -> (progRepr prg -> ProgData)
-  -> (packRepr PackageData -> PackageData)
   -> Choices
   -> CodeSpec
   -> IO FileLayout
-genCallProc lng unProgRepr unPackRepr chs spec = do
+genCallProc lng unProgRepr chs spec = do
   time <- showGregorian . utctDay <$> getCurrentTime
   samples <- readSampleData chs spec
-  pure $ generateCodeProc lng unProgRepr unPackRepr $ generator lng time samples chs spec
+  pure $ generateCodeProc lng unProgRepr $ generator lng time samples chs spec
 
 readSampleData :: Choices -> CodeSpec -> IO [Expr]
 readSampleData chs spec =

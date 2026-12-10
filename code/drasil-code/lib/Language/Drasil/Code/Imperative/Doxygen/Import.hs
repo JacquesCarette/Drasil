@@ -1,5 +1,5 @@
 module Language.Drasil.Code.Imperative.Doxygen.Import (
-  makeDoxConfig, yes, no
+  OptimizeChoice, makeDoxConfig, doxygenDocConfig, yes, no
 ) where
 
 import Control.Lens ((^.))
@@ -8,9 +8,11 @@ import Data.Maybe (maybeToList)
 import Text.PrettyPrint.HughesPJ (Doc, (<+>), text, hcat, vcat)
 
 import Drasil.FileHandling.Legacy (blank)
+import Drasil.Makefile (makeS, mkCheckedCommand)
 
 import Language.Drasil.Choices (Verbosity(..))
-import Language.Drasil.SoftwareDossier.SoftwareDossierSym (SoftwareDossierState,
+import Language.Drasil.Code.Imperative.Build.AST (DocConfig(..))
+import Language.Drasil.Code.SourceManifest (SourceManifest,
   headers, mainMod)
 
 -- | A 'Doc' that holds optimized choices for configuring doxygen files.
@@ -39,13 +41,18 @@ defNo, defYes :: Doc
 defNo  = defaultValSentence <> no  <> text "."
 defYes = defaultValSentence <> yes <> text "."
 
+-- | Build-system documentation target configuration for running Doxygen.
+doxygenDocConfig :: FilePath -> DocConfig
+doxygenDocConfig fp = DocConfig [makeS fp]
+  [mkCheckedCommand $ makeS $ "doxygen " <> fp]
+
 -- | Renders a Doxygen configuration file.
 --
 --     * Sets the PROJECT_NAME field according to the given name.
---     * Sets the INPUT field to the header files contained in the given SoftwareDossierState.
+--     * Sets the INPUT field to the header files contained in the given SourceManifest.
 --     * Sets the OPTIMIZE_OUTPUT_JAVA field according to the OptimizeChoice parameter.
 --     * Sets the QUIET field according to the given Verbosity.
-makeDoxConfig :: ProjName -> SoftwareDossierState -> OptimizeChoice -> Verbosity -> Doc
+makeDoxConfig :: ProjName -> SourceManifest -> OptimizeChoice -> Verbosity -> Doc
 makeDoxConfig prog s opt v =
   let fs = nub (s ^. headers <> maybeToList (s ^. mainMod))
   in vcat [

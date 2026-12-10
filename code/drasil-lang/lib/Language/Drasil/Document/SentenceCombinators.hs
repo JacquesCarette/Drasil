@@ -11,7 +11,7 @@ module Language.Drasil.Document.SentenceCombinators (
   -- | See Reference-related Functions as well.
   addPercent, maybeChanged, maybeExpanded,
   maybeWOVerb, showingCxnBw, substitute, typUncr, underConsidertn,
-  chWithUnit, unitInParen, unitSym, fterms, eqN, eqnWSource,
+  chWithUnit, introduceVar, exprWUnit, unitSym, fterms, eqN, eqnWSource,
   -- * List-related Functions
   bulletFlat, bulletNested, makeTMatrix, mkEnumAbbrevList,
   mkTableFromColumns, noRefs, refineChain,
@@ -26,7 +26,7 @@ import Data.List (transpose)
 import Language.Drasil.Chunk.Concept.Core (ConceptChunk)
 import Language.Drasil.Chunk.DefinedQuantity (DefinesQuantity(defLhs))
 import Language.Drasil.Chunk.NamedIdea (NamedIdea(..))
-import Language.Drasil.Chunk.UnitDefn (MayHaveUnit(..))
+import Language.Drasil.Chunk.UnitDefn (MayHaveUnit(..), UnitDefn)
 import Language.Drasil.Classes (HasUnitSymbol(..), Quantity, Concept, Definition(..))
 import Language.Drasil.Development.Sentence (short, atStart, titleize, phrase, plural)
 import Language.Drasil.Document.Labels (Referable)
@@ -147,13 +147,20 @@ bulletNested t l = Bullet (zipWith (\h c -> (Nested h c, Nothing)) t l)
 unitSym :: MayHaveUnit a => a -> Sentence
 unitSym = maybe EmptyS (Sy . usymb) . getUnit
 
--- | Formats a unit in parentheses. Outputs "(unit)".
-unitInParen :: MayHaveUnit a => a -> Sentence
-unitInParen = sParen . unitSym
-
--- | Outputs "ch x (unit of x)". For introducing a quantity with its symbol and unit.
+-- | Outputs "ch x (unit of x)", or just "ch x" if no unit exists.
+-- For introducing a quantity with its symbol and unit.
 chWithUnit :: (Quantity a, MayHaveUnit a) => a -> Sentence
-chWithUnit x = ch x +:+ unitInParen x
+chWithUnit x = maybe (ch x) (\u -> ch x +:+ sParen (Sy (usymb u))) (getUnit x)
+
+-- | Outputs "phrase x, ch x (unit of x)", or "phrase x, ch x" if no unit exists.
+-- For introducing a variable by its name, symbol, and unit together.
+introduceVar :: (Quantity a, MayHaveUnit a) => a -> Sentence
+introduceVar x = phrase x `sC` chWithUnit x
+
+-- | Outputs "e (unit)". For pairing an expression with a unit that is
+-- known at the call site.
+exprWUnit :: ModelExpr -> UnitDefn -> Sentence
+exprWUnit e u = eS e +:+ sParen (Sy (usymb u))
 
 -- | Converts lists of simple 'ItemType's into a list which may be used
 -- in 'Contents' but is not directly referable.

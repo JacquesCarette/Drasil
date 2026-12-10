@@ -4,27 +4,22 @@ module Spec.Drasil.Data.Formats.HTML (htmlTests) where
 
 import Drasil.Data.Formats.HTML (
     HTML(..), HTMLBody(..), HTMLHead(..), TagType(..), HeadingLevel(..), CustomTag(..),
-    Row(..), Cell(..), LItem(..), DItem(..), ListType(..), Attr(..), renderHTML, renderHTMLFragment, defaultHTMLRO,
+    Row(..), Cell(..), LItem(..), DItem(..), ListType(..), Attr(..), renderHTML,
     bold, emphasis, subscript, superscript, figureImage, customTag,
-    HTMLRenderOptions(..)
+    HTMLRenderOptions(..), defaultHTMLRO, HTMLLayout(..), renderHTMLFragment
   )
 
 import qualified Drasil.Data.Formats.HTML as HTML (span)
 import Drasil.TestingKit.Golden (file, goldenTest, goldenTestingGroup, ps)
 import System.OsPath (osp)
 import Test.Tasty (TestTree, testGroup)
-import Test.Tasty.HUnit (testCase, (@?=))
-import Data.Text (Text)
-import Prettyprinter (defaultLayoutOptions, layoutPretty)
-import Prettyprinter.Render.Text (renderStrict)
 import qualified Data.Map as M
 
 htmlTests :: TestTree
 htmlTests =
   testGroup
     "Drasil.Data.Formats.HTML"
-    [ renderHTMLTests,
-      renderHTMLFragmentTests
+    [ renderHTMLTests
     ]
 
 blockquoteTag, inputTag :: CustomTag
@@ -99,12 +94,26 @@ tagsHTMLTest =
       ]
     ]
 
+multiLineHTMLTest :: HTML
+multiLineHTMLTest =
+  HTML
+    [Script [] "let a = 1;\nlet b = 2;"]
+    [ Comment "first line\nsecond line",
+      Custom (customTag "code") [] [RawText "x = 1\n  y = 2"]
+    ]
+
 escapingHTMLTest :: HTML
 escapingHTMLTest =
   HTML
     [ Title "Escaping Characters" ]
     [ Paragraph []
         [ RawText "These characters should be escaped: <, >, &, \", and '." ]]
+
+fragmentHTMLTest :: [HTMLBody]
+fragmentHTMLTest =
+  [ Div [Attr "id" "main"] [Paragraph [] [RawText "First"]],
+    Paragraph [] [RawText "Second"]
+  ]
 
 renderHTMLTests :: TestTree
 renderHTMLTests =
@@ -117,42 +126,26 @@ renderHTMLTests =
       [ goldenTest "tagsHTMLTest" $
           file [ps|tags.html|] $ renderHTML testRenderOptions tagsHTMLTest,
 
-        goldenTest "escapingHTMLTest" $
-          file [ps|escaping.html|] $ renderHTML testRenderOptions  escapingHTMLTest
-      ],
-      testCase "empty document retains its wrappers and indentation" $
-        renderStrict (layoutPretty defaultLayoutOptions (renderHTML defaultHTMLRO (HTML [] [])))
-          @?= "<!DOCTYPE html>\n<html>\n  <head>\n    \n  </head>\n  <body>\n    \n  </body>\n</html>",
-      testCase "full document merges adjacent body text" $
-        renderStrict (layoutPretty defaultLayoutOptions
-          (renderHTML defaultHTMLRO (HTML [] [RawText "Hello", RawText " world"])))
-          @?= "<!DOCTYPE html>\n<html>\n  <head>\n    \n  </head>\n  <body>\n    Hello world\n  </body>\n</html>"
-    ]
+        goldenTest "tagsInlineHTMLTest" $
+          file [ps|tags-inline.html|] $
+            renderHTML (testRenderOptions {htmlLayout = InlineLayout})
+              tagsHTMLTest,
 
--- | Body-only output must retain the existing HTML rendering rules.
-renderHTMLFragmentTests :: TestTree
-renderHTMLFragmentTests =
-  testGroup "renderHTMLFragment"
-    [ testCase "empty fragment" $
-        fragment [] @?= "",
-      testCase "paragraph without document wrappers" $
-        fragment [Paragraph [] [RawText "A & B < C"]]
-          @?= "<p>\n  A &amp; B &lt; C\n</p>",
-      testCase "escape raw text exactly once" $
-        fragment [RawText "< > & \" '"] @?= "&lt; &gt; &amp; &quot; &#39;",
-      testCase "merge adjacent text without an extra newline" $
-        fragment [RawText "Hello", RawText " world"] @?= "Hello world",
-      testCase "preserve block order and line boundaries" $
-        fragment [Paragraph [] [RawText "First"], Paragraph [] [RawText "Second"]]
-          @?= "<p>\n  First\n</p>\n<p>\n  Second\n</p>",
-      testCase "honour indentation in nested fragments" $
-        fragmentWith (defaultHTMLRO {indentationSize = 4})
-          [Div [] [Paragraph [] [RawText "Hello"]]]
-          @?= "<div>\n    <p>\n        Hello\n    </p>\n</div>",
-      testCase "inline HTML remains inline" $
-        fragment [emphasis [] "Hello"] @?= "<em>Hello</em>"
+        goldenTest "multiLineInlineHTMLTest" $
+          file [ps|multi-line-inline.html|] $
+            renderHTML (defaultHTMLRO {htmlLayout = InlineLayout})
+              multiLineHTMLTest,
+
+        goldenTest "escapingHTMLTest" $
+          file [ps|escaping.html|] $ renderHTML testRenderOptions  escapingHTMLTest,
+
+        goldenTest "fragmentVerticalHTMLTest" $
+          file [ps|fragment-vertical.html|] $
+            renderHTMLFragment defaultHTMLRO fragmentHTMLTest,
+
+        goldenTest "fragmentInlineHTMLTest" $
+          file [ps|fragment-inline.html|] $
+            renderHTMLFragment (defaultHTMLRO {htmlLayout = InlineLayout})
+              fragmentHTMLTest
+      ]
     ]
-  where
-    fragment = fragmentWith defaultHTMLRO
-    fragmentWith :: HTMLRenderOptions -> [HTMLBody] -> Text
-    fragmentWith opt = renderStrict . layoutPretty defaultLayoutOptions . renderHTMLFragment opt

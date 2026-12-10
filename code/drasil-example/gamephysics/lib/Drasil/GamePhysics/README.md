@@ -18,9 +18,6 @@ Concepts.hs
 DataDefs.hs
   - Data definitions for Game Physics Example
 
-GDef.hs
-  - General definitions (not currently implemented) for the Game Physics example
-
 IMods.hs
   - Instance models for the Game Physics example
   

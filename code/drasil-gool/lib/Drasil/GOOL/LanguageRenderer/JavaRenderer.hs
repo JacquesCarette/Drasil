@@ -134,8 +134,9 @@ newtype JavaClass = JCl {javaClass :: Doc}
 newtype JavaStateVar = JSV {javaStateVar :: Doc}
 newtype JavaMethod = JMthd {javaMethod :: MethodData}
 newtype JavaAttachment = JAttch {javaAttachment :: Doc}
+newtype JavaVisibility = JVis {javaVis :: Doc}
 
-instance OOProg JavaCode JavaProg JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
+instance OOProg JavaCode JavaProg JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 
 instance ProgramSym JavaCode JavaProg JavaFile where
   prog n st fs = modifyReturnList
@@ -143,8 +144,8 @@ instance ProgramSym JavaCode JavaProg JavaFile where
     (revFiles . addProgNameToPaths n)
     (onCodeList (JP . progD n st . fmap ((R.package n endStatement) . javaFile)))
 
-instance CommonRenderSym JavaCode JavaMethod Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
-instance OORenderSym JavaCode JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
+instance CommonRenderSym JavaCode JavaMethod JavaVisibility ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
+instance OORenderSym JavaCode JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 
 instance FileSym JavaCode JavaFile JavaMod where
   fileDoc m = do
@@ -698,15 +699,15 @@ instance ObserverPattern JavaCode Statement TypeData where
 instance StrategyPattern JavaCode Body Block Variable Value where
   runStrategy = M.runStrategy
 
-instance VisibilitySym JavaCode Doc where
-  private = toCode R.private
-  public = toCode R.public
+instance VisibilitySym JavaCode JavaVisibility where
+  private = pure $ JVis R.private
+  public = pure $ JVis R.public
 
-instance RenderVisibility JavaCode Doc where
-  visibilityFromData _ = toCode
+instance RenderVisibility JavaCode JavaVisibility where
+  visibilityFromData _ = pure . JVis
 
-instance VisibilityElim JavaCode Doc where
-  visibility = unJC
+instance VisibilityElim JavaCode JavaVisibility where
+  visibility = javaVis . unJC
 
 instance MethodTypeSym JavaCode TypeData where
   mType = zoom lensMStoVS
@@ -728,7 +729,7 @@ instance ParamElim JavaCode ParamData TypeData where
   parameterType = variableType . onCodeValue paramVar
   parameter = paramDoc . unJC
 
-instance MethodSym JavaCode JavaMethod Doc ParamData Body Variable TypeData where
+instance MethodSym JavaCode JavaMethod JavaVisibility ParamData Body Variable TypeData where
   docMain = CP.docMain
   function = G.function
   mainFunction = CP.mainFunction string mainFunc
@@ -737,7 +738,7 @@ instance MethodSym JavaCode JavaMethod Doc ParamData Body Variable TypeData wher
   inOutFunc n s = jInOut (function n s)
   docInOutFunc n s = jDocInOut (inOutFunc n s)
 
-instance OOMethodSym JavaCode JavaMethod JavaAttachment Doc ParamData Body Variable Value TypeData where
+instance OOMethodSym JavaCode JavaMethod JavaAttachment JavaVisibility ParamData Body Variable Value TypeData where
   method = G.method
   getMethod = G.getMethod
   setMethod = G.setMethod
@@ -754,7 +755,7 @@ instance RenderMethod JavaCode JavaMethod Statement where
 
   mthdFromData _ d = pure $ pure $ JMthd $ mthd "" d
 
-instance OORenderMethod JavaCode JavaMethod JavaAttachment Doc ParamData Body TypeData where
+instance OORenderMethod JavaCode JavaMethod JavaAttachment JavaVisibility ParamData Body TypeData where
   intMethod m n s p t ps b = do
     tp <- t
     pms <- sequence ps
@@ -772,7 +773,7 @@ instance OORenderMethod JavaCode JavaMethod JavaAttachment Doc ParamData Body Ty
 instance MethodElim JavaCode JavaMethod where
   method = mthdDoc . javaMethod . unJC
 
-instance StateVarSym JavaCode JavaStateVar JavaAttachment Doc Variable Value where
+instance StateVarSym JavaCode JavaStateVar JavaAttachment JavaVisibility Variable Value where
   stateVar = (fmap $ fmap JSV) .:. CP.stateVar
   stateVarDef = (fmap $ fmap JSV) .:: CP.stateVarDef
   constVar = (fmap $ fmap JSV) .:. CP.constVar (RC.perm (classLevel :: JavaCode JavaAttachment))
@@ -787,7 +788,7 @@ instance ClassSym JavaCode JavaClass JavaStateVar JavaMethod where
 
   docClass = CP.doxClass
 
-instance RenderClass JavaCode JavaClass JavaStateVar JavaMethod Doc Statement where
+instance RenderClass JavaCode JavaClass JavaStateVar JavaMethod JavaVisibility Statement where
   intClass = (fmap $ fmap JCl) .::: (CP.intClass R.class')
   commentedClass = (fmap $ fmap JCl) .: G.commentedClass
 
@@ -1126,7 +1127,7 @@ jStringSplit = on2StateValues (\vnew s -> RC.variable vnew <+> equals <+>
 jMethod
   :: Label
   -> [String]
-  -> JavaCode Doc
+  -> JavaCode JavaVisibility
   -> JavaCode JavaAttachment
   -> JavaCode TypeData
   -> [JavaCode ParamData]

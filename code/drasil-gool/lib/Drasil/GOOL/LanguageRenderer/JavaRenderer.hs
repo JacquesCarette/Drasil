@@ -130,8 +130,9 @@ instance Monad JavaCode where
 
 newtype JavaProg = JP {javaProg :: ProgData}
 newtype JavaFile = JF {javaFile :: FileData}
+newtype JavaMod = JMod {javaMod  :: ModData}
 
-instance OOProg JavaCode JavaProg JavaFile ModData Class StateVar MethodData Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
+instance OOProg JavaCode JavaProg JavaFile JavaMod Class StateVar MethodData Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 
 instance ProgramSym JavaCode JavaProg JavaFile where
   prog n st fs = modifyReturnList
@@ -140,21 +141,21 @@ instance ProgramSym JavaCode JavaProg JavaFile where
     (onCodeList (JP . progD n st . fmap ((R.package n endStatement) . javaFile)))
 
 instance CommonRenderSym JavaCode MethodData Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
-instance OORenderSym JavaCode JavaFile ModData Class StateVar MethodData Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
+instance OORenderSym JavaCode JavaFile JavaMod Class StateVar MethodData Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 
-instance FileSym JavaCode JavaFile ModData where
+instance FileSym JavaCode JavaFile JavaMod where
   fileDoc m = do
     modify (setFileType Combined)
     G.fileDoc jExt m
 
   docMod = CP.doxMod jExt
 
-instance RenderFile JavaCode JavaFile ModData Statement where
+instance RenderFile JavaCode JavaFile JavaMod Statement where
   commentedMod fl' cmt' = do
     fl <- fl'
     pure . JF . R.commentedMod (javaFile $ unJC fl) <$> cmt'
 
-  fileFromData = G.fileFromData (fmap . (JF .: fileD))
+  fileFromData = G.fileFromData (fmap . (\f -> JF . fileD f . javaMod))
 
 instance ImportSym JavaCode Statement where
   langImport = toCode . jImport
@@ -790,15 +791,15 @@ instance RenderClass JavaCode Class StateVar MethodData Doc Statement where
 instance ClassElim JavaCode Class where
   class' = unJC
 
-instance ModuleSym JavaCode ModData Class MethodData where
+instance ModuleSym JavaCode JavaMod Class MethodData where
   buildModule n = CP.buildModule' n langImport
 
-instance RenderMod JavaCode ModData where
-  modFromData n = G.modFromData n (toCode . md n)
-  updateModuleDoc f = onCodeValue (updateMod f)
+instance RenderMod JavaCode JavaMod where
+  modFromData n = G.modFromData n (toCode . JMod . md n)
+  updateModuleDoc f = onCodeValue (JMod . updateMod f . javaMod)
 
-instance ModuleElim JavaCode ModData where
-  module' = modDoc . unJC
+instance ModuleElim JavaCode JavaMod where
+  module' = modDoc . javaMod . unJC
 
 instance BlockCommentSym JavaCode Statement where
   blockComment lns = toCode (R.blockCmt lns blockCmtStart blockCmtEnd, Empty)

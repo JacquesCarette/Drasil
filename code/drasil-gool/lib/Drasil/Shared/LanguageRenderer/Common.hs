@@ -14,21 +14,21 @@ import Drasil.Shared.InterfaceCommon (MixedCall, ValueSym, TypeSym(int),
   VariableElim(variableName), Label, Library, funcApp, getCodeType,
   EmptyStatement, AssignStatement, ValueExpression)
 import Drasil.Shared.RendererClassesCommon (scopeData, call,
-  RenderFunction(funcFromData), RenderVariable, RenderValue, ValueElim,
-  ScopeElim)
+  RenderFunction(funcFromData), RenderType(..), RenderVariable, RenderValue,
+  ValueElim, ScopeElim)
 import Drasil.Shared.LanguageRenderer (access, intValue)
 import qualified Drasil.Shared.LanguageRenderer as R (extVar, listAccessFunc)
-import Drasil.Shared.LanguageRenderer.Constructors(mkStateVar, typeFromData)
+import Drasil.Shared.LanguageRenderer.Constructors(mkStateVar)
 import Drasil.Shared.State (MS, VS, lensMStoVS, useVarName, setVarScope)
 import qualified Drasil.Shared.InterfaceCommon as IC
-import Drasil.Shared.AST (ScopeData, TypeData, FuncData)
+import Drasil.Shared.AST (ScopeData, FuncData)
 
 -- Swift and Julia --
 
 boolRender :: String
 boolRender = "Bool"
 
-bool :: (Monad r) => VS (r TypeData)
+bool :: (RenderType r typ) => VS (r typ)
 bool = typeFromData Boolean boolRender (text boolRender)
 
 -- Python, Java, C#, and Julia --
@@ -41,8 +41,8 @@ extVar l n t = mkStateVar (l `access` n) t (R.extVar l n)
 -- Python, Java, and Julia --
 
 funcType
-  :: (Monad r, IC.TypeElim r TypeData)
-  => [VS (r TypeData)] -> VS (r TypeData) -> VS (r TypeData)
+  :: (IC.TypeElim r typ, RenderType r typ)
+  => [VS (r typ)] -> VS (r typ) -> VS (r typ)
 funcType ps' r' =  do
   ps <- sequence ps'
   r <- r'

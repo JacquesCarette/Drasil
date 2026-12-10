@@ -1,7 +1,7 @@
 -- | This module defines structures and functions for handling README files,
 -- which are used as auxiliary documentation files for the system.
 module Language.Drasil.Code.Imperative.README.Core (
-  ReadMeInfo(..), makeReadMe
+  ReadMeInfo(..), renderReadMe
 ) where
 
 import Prelude hiding ((<>))
@@ -56,8 +56,8 @@ data ReadMeInfo = ReadMeInfo {
 }
 
 -- | Generates a README file.
-makeReadMe :: ReadMeInfo -> Doc
-makeReadMe ReadMeInfo {
+renderReadMe :: ReadMeInfo -> Doc
+renderReadMe ReadMeInfo {
         langName = progLang,
         langVersion = progLangVers,
         invalidOS = unsupportedOSs,

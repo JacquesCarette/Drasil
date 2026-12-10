@@ -9,22 +9,20 @@ module Drasil.Shared.LanguageRenderer.CLike (charRender, float, double, char,
 import Drasil.FileHandling.Legacy (indent)
 
 import Drasil.Shared.CodeType (CodeType(..))
-import Drasil.Shared.InterfaceCommon (UnRepr(..), Library, TypeElim(..),
+import Drasil.Shared.InterfaceCommon (Library, TypeElim(..), TypeString(..),
   MixedCall, MixedCtorCall, VariableSym(..), VariableValue(..), VariableElim(..),
   ValueSym(valueType), getCodeType, getTypeString)
 import qualified Drasil.Shared.InterfaceCommon as IC
 import Drasil.GOOL.InterfaceGOOL (extNewObj, objMethodCallNoParams, ($->))
 import qualified Drasil.GOOL.InterfaceGOOL as IG
 import Drasil.Shared.RendererClassesCommon (RenderValue(valFromData),
-  ValueElim(valuePrec))
+  ValueElim(valuePrec), RenderType(..), InternalTypeElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC
-import Drasil.GOOL.Renderers (renderType)
-import Drasil.Shared.AST (TypeData)
 import Drasil.Shared.Helpers (angles, toState, onStateValue)
 import Drasil.Shared.LanguageRenderer (forLabel, whileLabel, containing, getTerm)
 import qualified Drasil.Shared.LanguageRenderer as R
-import Drasil.Shared.LanguageRenderer.Constructors (typeFromData, mkStateVal,
-  mkStateVar, VSOp, unOpPrec, andPrec, orPrec)
+import Drasil.Shared.LanguageRenderer.Constructors (mkStateVal, mkStateVar, VSOp,
+  unOpPrec, andPrec, orPrec)
 import Drasil.Shared.State (MS, VS, lensVStoMS, addLibImportVS,
   getClassName)
 
@@ -44,32 +42,32 @@ doubleRender = "double"
 charRender = "char"
 voidRender = "void"
 
-float :: (Monad r) => VS (r TypeData)
+float :: (RenderType r typ) => VS (r typ)
 float = typeFromData Float floatRender (text floatRender)
 
-double :: (Monad r) => VS (r TypeData)
+double :: (RenderType r typ) => VS (r typ)
 double = typeFromData Double doubleRender (text doubleRender)
 
-char :: (Monad r) => VS (r TypeData)
+char :: (RenderType r typ) => VS (r typ)
 char = typeFromData Char charRender (text charRender)
 
 listType
-  :: (Monad r, TypeElim r TypeData, UnRepr r TypeData)
-  => String -> VS (r TypeData) -> VS (r TypeData)
+  :: (TypeString r typ, RenderType r typ, TypeElim r typ, InternalTypeElim r typ)
+  => String -> VS (r typ) -> VS (r typ)
 listType lst t' = do
   t <- t'
   typeFromData (List (getCodeType t)) (lst
-    `containing` getTypeString t) $ text lst <> angles (renderType t)
+    `containing` getTypeString t) $ text lst <> angles (type' t)
 
 setType
-  :: (Monad r, TypeElim r TypeData, UnRepr r TypeData)
-  => String -> VS (r TypeData) -> VS (r TypeData)
+  :: (TypeElim r typ, TypeString r typ, RenderType r typ, InternalTypeElim r typ)
+  => String -> VS (r typ) -> VS (r typ)
 setType lst t' = do
   t <- t'
   typeFromData (Set (getCodeType t)) (lst
-    `containing` getTypeString t) $ text lst <> angles (renderType t)
+    `containing` getTypeString t) $ text lst <> angles (type' t)
 
-void :: (Monad r) => VS (r TypeData)
+void :: (RenderType r typ) => VS (r typ)
 void = typeFromData Void voidRender (text voidRender)
 
 -- Unary Operators --

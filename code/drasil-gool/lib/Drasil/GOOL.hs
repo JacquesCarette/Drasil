@@ -29,7 +29,7 @@ module Drasil.GOOL (Label, GSProgram, Body, CS, FS, MS, VS, Value, CSStateVar,
   unCSC, unCPPC, unSC, pyName, pyVersion, jName, jVersion, csName, csVersion, cppName, cppVersion,
   swiftName, swiftVersion, LoggingFor(..),
   -- TODO [Brandon Bosman, 06/09/2026]: Remove these from external interface
-  TypeElim(..), getTypeString
+  TypeElim(..), TypeString(..)
   ) where
 
 import Drasil.Shared.InterfaceCommon (Label, Body, Value, NamedArgs, BodySym(..),
@@ -47,7 +47,7 @@ import Drasil.Shared.InterfaceCommon (Label, Body, Value, NamedArgs, BodySym(..)
   listLast, listIndexExists, at, Set(..), ScopeSym(..), ParameterSym(..),
   MethodSym(..), VisibilitySym(..), convType,
   -- TODO [Brandon Bosman, 06/09/2026]: Remove these imports
-  TypeElim(..), getTypeString)
+  TypeElim(..), TypeString(..))
 import Drasil.GOOL.InterfaceGOOL (GSProgram, CSStateVar, Initializers, OOProg,
   ProgramSym(..), FileSym(..), ModuleSym(..), ClassSym(..), OOMethodSym(..),
   OOTypeSym(..), OOVariableSym(..), SelfSym(..), instanceVarSelf, ($->),

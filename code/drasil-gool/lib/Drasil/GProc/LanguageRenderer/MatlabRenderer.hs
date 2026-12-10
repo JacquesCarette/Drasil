@@ -1,4 +1,3 @@
-{-# LANGUAGE TypeFamilies #-}
 -- | The logic to render MATLAB code is contained in this module.
 module Drasil.GProc.LanguageRenderer.MatlabRenderer (
   -- * MATLAB Code Configuration -- defines syntax of all MATLAB code
@@ -6,7 +5,7 @@ module Drasil.GProc.LanguageRenderer.MatlabRenderer (
 ) where
 
 import Drasil.Shared.InterfaceCommon (Label, Value, Variable, getCodeType,
-  UnRepr(..), Body, Block, BodySym(..), BlockSym(..), TypeSym(..), getTypeString,
+  Body, Block, BodySym(..), BlockSym(..), TypeSym(..), TypeString(..),
   TypeElim(..), VariableSym(..), VariableElim(..), ValueSym(..), Argument(..),
   Literal(..), MathConstant(..), VariableValue(..), CommandLineArgs(..),
   NumericExpression(..), BooleanExpression(..), Comparison(..),
@@ -24,15 +23,15 @@ import Drasil.GProc.InterfaceProc (ProcProg, ProgramSym(..),
 
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  RenderVariable(..), InternalVarElim(variableBind), RenderValue(..),
-  ValueElim(..), InternalListFunc(..), RenderFunction(..),
+  InternalTypeElim(..), RenderVariable(..), InternalVarElim(variableBind),
+  RenderValue(..), ValueElim(..), InternalListFunc(..), RenderFunction(..),
   FunctionElim(functionType), InternalAssignStmt(..), InternalIOStmt(..),
   InternalControlStmt(..), RenderStatement(..), StatementElim(..),
   StatementTerm(..), RenderVisibility(..), VisibilityElim, MethodTypeSym(..),
   RenderParam(..), ParamElim(parameterName, parameterType), RenderMethod(..),
   MethodElim, BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
-  variable, value, valueInt, function, visibility, parameter, method)
+  variable, value, valueInt, visibility, parameter, method)
 import Drasil.GProc.RendererClassesProc (ProcRenderSym, RenderFile(..),
   RenderMod(..), ModuleElim, ProcRenderMethod(..))
 import qualified Drasil.GProc.LanguageRenderer.AbstractProc as A (fileDoc,
@@ -58,12 +57,12 @@ import qualified Drasil.Shared.LanguageRenderer.Macros as M (ifExists,
   increment1, decrement1, listSlice, stringListVals, stringListLists)
 import Drasil.Shared.AST (Terminator(..), FileType(Combined), fileD, md,
   updateMod, MethodData, mthd, mthdName, updateMthd, ParamData, paramVar,
-  paramDoc, pd, ProgData, TypeData, cType, vd, val, valPrec, valInt, valType,
-  varName, varType, varBind, varDoc, vard, progD, mthdDoc, modDoc,
-  FuncData(fType, funcDoc), fd, ScopeData, sd, ScopeTag(..), BinderD(..),
-  bindFormD, Statement, FileData, ModData)
+  paramDoc, pd, ProgData, TypeData(..), td, cType, vd, val, valPrec, valInt,
+  valType, varName, varType, varBind, varDoc, vard, progD, mthdDoc, modDoc,
+  FuncData(fType), fd, ScopeData, sd, ScopeTag(..), BinderD(..), bindFormD,
+  Statement, FileData, ModData)
 import Drasil.Shared.CodeType (CodeType(..))
-import Drasil.Shared.LanguageRenderer.Constructors (typeFromData, unOpPrec,
+import Drasil.Shared.LanguageRenderer.Constructors (unOpPrec,
   powerPrec, multPrec, unExpr, unExpr', binExpr, binExpr', mkStateVal, mkVal,
   mkStateVar, compEqualPrec, typeUnExpr, typeBinExpr)
 import Drasil.Shared.LanguageRenderer (listSep', valueList, intValue, binderList)
@@ -106,9 +105,6 @@ instance ProgramSym MatlabCode ProgData FileData where
 
 instance CommonRenderSym MatlabCode MethodData Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 instance ProcRenderSym MatlabCode FileData ModData MethodData Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
-
-instance UnRepr MatlabCode inner where
-  unRepr = unMLC
 
 instance FileSym MatlabCode FileData ModData where
   fileDoc m = do
@@ -165,11 +161,18 @@ instance TypeSym MatlabCode TypeData where
 instance TypeElim MatlabCode TypeData where
   getCodeType = cType . unMLC
 
+instance TypeString MatlabCode TypeData where
+  getTypeString = typeString . unMLC
+
+instance InternalTypeElim MatlabCode TypeData where
+  type' = typeDoc . unMLC
+
 instance RenderType MatlabCode TypeData where
   multiType ts = do
     typs <- sequence ts
     let mt = intercalate ", " $ fmap getTypeString typs
     typeFromData Void mt (text mt)
+  typeFromData t s d = toState $ toCode $ td t s d
 
 instance ScopeSym MatlabCode ScopeData where
   global = toCode $ sd Global
@@ -305,7 +308,7 @@ instance Array MatlabCode Variable Value where
 
 instance List MatlabCode Value where
   listSize = CS.listSize "length"   -- length(v)
-  listAccess = G.listAccess
+  listAccess = G.listAccess unMLC
   listAccessFromEnd v n = do
     v' <- v
     n' <- n
@@ -371,7 +374,6 @@ instance RenderFunction MatlabCode TypeData where
 
 instance FunctionElim MatlabCode TypeData where
   functionType = onCodeValue fType
-  function = funcDoc . unMLC
 
 instance InternalAssignStmt MatlabCode Statement Variable Value where
   multiAssign = CP.multiAssign brackets

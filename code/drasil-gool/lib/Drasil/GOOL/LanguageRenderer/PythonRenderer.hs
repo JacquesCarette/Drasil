@@ -1,4 +1,3 @@
-{-# LANGUAGE TypeFamilies #-}
 -- | The logic to render Python code is contained in this module
 module Drasil.GOOL.LanguageRenderer.PythonRenderer (
   -- * Python Code Configuration -- defines syntax of all Python code
@@ -8,19 +7,19 @@ module Drasil.GOOL.LanguageRenderer.PythonRenderer (
 import Drasil.FileHandling.Legacy (blank, indent)
 
 import Drasil.Shared.CodeType (CodeType(..))
-import Drasil.Shared.InterfaceCommon (UnRepr(..), Label, Library, Body, Block,
-  Variable, Value, MixedCtorCall, BodySym(..), BlockSym(..), TypeSym(..),
-  TypeElim(..), getTypeString, VariableSym(..), VisibilitySym(..),
-  VariableElim(..), ValueSym(..), Argument(..), Literal(..), MathConstant(..),
-  VariableValue(..), CommandLineArgs(..), NumericExpression(..),
-  BooleanExpression(..), Comparison(..), ValueExpression(..), funcApp,
-  extFuncApp, IndexTranslator(..), Reference(..), Array(..), List(..),
-  ListStatement(..), Set(..), InternalList(..), EmptyStatement(..),
-  MultiStatement(..), ValueStatement(..), AssignStatement(..), (&=),
-  DeclStatement(..), PrintConsole(..), ReadConsole(..), FileHandling(..),
-  PrintFile(..), ReadFile(..), StringStatement(..), FuncAppStatement(..),
-  CommentStatement(..), ControlStatement(..), switchAsIf, ScopeSym(..),
-  ParameterSym(..), BinderSym(..), BinderElim(..), MethodSym(..))
+import Drasil.Shared.InterfaceCommon (Label, Library, Body, Block, Variable,
+  Value, MixedCtorCall, BodySym(..), BlockSym(..), TypeSym(..), TypeElim(..),
+  TypeString(..), VariableSym(..), VisibilitySym(..), VariableElim(..),
+  ValueSym(..), Argument(..), Literal(..), MathConstant(..), VariableValue(..),
+  CommandLineArgs(..), NumericExpression(..), BooleanExpression(..),
+  Comparison(..), ValueExpression(..), funcApp, extFuncApp, IndexTranslator(..),
+  Reference(..), Array(..), List(..), ListStatement(..), Set(..),
+  InternalList(..), EmptyStatement(..), MultiStatement(..), ValueStatement(..),
+  AssignStatement(..), (&=), DeclStatement(..), PrintConsole(..),
+  ReadConsole(..), FileHandling(..), PrintFile(..), ReadFile(..),
+  StringStatement(..), FuncAppStatement(..), CommentStatement(..),
+  ControlStatement(..), switchAsIf, ScopeSym(..), ParameterSym(..),
+  BinderSym(..), BinderElim(..), MethodSym(..))
 import Drasil.GOOL.InterfaceGOOL (OOProg, Class, StateVar, ProgramSym(..),
   FileSym(..), ModuleSym(..), ClassSym(..), OOTypeSym(..), OOVariableSym(..),
   SelfSym(..), StateVarSym(..), AttachmentSym(..), InternalValueExp(..),
@@ -29,15 +28,15 @@ import Drasil.GOOL.InterfaceGOOL (OOProg, Class, StateVar, ProgramSym(..),
   ObserverPattern(..), StrategyPattern(..), OOMethodSym(..))
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  RenderVariable(..), InternalVarElim(variableBind), RenderValue(..),
-  ValueElim(valuePrec, valueInt), InternalListFunc(..), RenderFunction(..),
-  FunctionElim(functionType), InternalAssignStmt(..), InternalIOStmt(..),
-  InternalControlStmt(..), RenderStatement(..), StatementElim(..),
-  RenderVisibility(..), VisibilityElim, MethodTypeSym(..), RenderParam(..),
-  ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
-  BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
+  InternalTypeElim(..), RenderVariable(..), InternalVarElim(variableBind),
+  RenderValue(..), ValueElim(valuePrec, valueInt), InternalListFunc(..),
+  RenderFunction(..), FunctionElim(functionType), InternalAssignStmt(..),
+  InternalIOStmt(..), InternalControlStmt(..), RenderStatement(..),
+  StatementElim(..), RenderVisibility(..), VisibilityElim, MethodTypeSym(..),
+  RenderParam(..), ParamElim(parameterName, parameterType), RenderMethod(..),
+  MethodElim, BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
-  variable, value, function, visibility, parameter, method)
+  variable, value, visibility, parameter, method)
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
   PermElim(binding), InternalGetSet(..), OOMethodTypeSym(..),
   OORenderMethod(..), StateVarElim, RenderClass(..), ClassElim, RenderMod(..),
@@ -52,11 +51,9 @@ import qualified Drasil.Shared.LanguageRenderer as R (sqrt, fabs, log10,
   log, exp, sin, cos, tan, asin, acos, atan, floor, ceil, body, classVarAccess,
   castObj, instanceLevel, break, continue, addComments, commentedMod,
   commentedItem, var, assign, subAssign, return', comment, addAssign)
-import Drasil.GOOL.Renderers (renderType)
 import Drasil.Shared.LanguageRenderer.Constructors (mkStateVal, mkVal,
-  mkStateVar, typeFromData, VSOp, unOpPrec, powerPrec, multPrec, andPrec, orPrec,
-  inPrec, unExpr, unExpr', typeUnExpr, binExpr, typeBinExpr, mkClassVar,
-  typeFromData)
+  mkStateVar, VSOp, unOpPrec, powerPrec, multPrec, andPrec, orPrec, inPrec,
+  unExpr, unExpr', typeUnExpr, binExpr, typeBinExpr, mkClassVar)
 import qualified Drasil.Shared.LanguageRenderer.LanguagePolymorphic as G (
   multiBody, block, multiBlock, obj, negateOp, csc, sec, cot, equalOp,
   notEqualOp, greaterOp, greaterEqualOp, lessOp, lessEqualOp, plusOp, minusOp,
@@ -65,7 +62,8 @@ import qualified Drasil.Shared.LanguageRenderer.LanguagePolymorphic as G (
   objMethodCall, call, funcAppMixedArgs, newObjMixedArgs, lambda, func, get, set,
   listAccess, getFunc, setFunc, objDecNew, print, closeFile, ifCond, construct,
   param, method, getMethod, setMethod, function, buildClass, implementingClass,
-  commentedClass, modFromData, fileDoc, fileFromData, local, smartAdd, varDecInit)
+  commentedClass, modFromData, fileDoc, fileFromData, local, smartAdd,
+  varDecInit)
 import qualified Drasil.Shared.LanguageRenderer.CommonPseudoOO as CP
 import qualified Drasil.Shared.LanguageRenderer.Macros as M (ifExists,
   decrement1, increment1, runStrategy, stringListVals, stringListLists,
@@ -74,7 +72,7 @@ import qualified Drasil.GOOL.LanguageRenderer.CommonGOOL as CG (classMethodCall,
   listAppend, listAdd, innerType)
 import Drasil.Shared.AST (FileType(..), fileD, FuncData(..), fd, ModData(..), md,
   updateMod, MethodData(..), mthd, updateMthd, ParamData(..), pd, ProgData(..),
-  progD, TypeData(..), ValData(..), vd, VarData(..), vard, BinderD(..),
+  progD, TypeData(..), td, ValData(..), vd, VarData(..), vard, BinderD(..),
   bindFormD, AttachmentTag(..), AttachmentData(..), ad, FileData, ScopeData)
 import Drasil.Shared.Helpers (vibcat, emptyIfEmpty, toCode, toState, onCodeValue,
   onStateValue, on2CodeValues, on2StateValues, onCodeList, onStateList,
@@ -129,9 +127,6 @@ instance ProgramSym PythonCode ProgData FileData where
 
 instance CommonRenderSym PythonCode MethodData Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 instance OORenderSym PythonCode FileData ModData Class StateVar MethodData AttachmentData Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
-
-instance UnRepr PythonCode contents where
-  unRepr = unPC
 
 instance FileSym PythonCode FileData ModData where
   fileDoc m = do
@@ -196,14 +191,21 @@ instance TypeSym PythonCode TypeData where
   funcType = CS.funcType
   void = typeFromData Void pyVoid (text pyVoid)
 
-instance TypeElim PythonCode TypeData where
-  getCodeType = cType . unPC
-
 instance OOTypeSym PythonCode TypeData where
   obj = G.obj
 
+instance TypeElim PythonCode TypeData where
+  getCodeType = cType . unPC
+
 instance RenderType PythonCode TypeData where
   multiType _ = typeFromData Void "" empty
+  typeFromData t s d = toState $ toCode $ td t s d
+
+instance TypeString PythonCode TypeData where
+  getTypeString = typeString . unPC
+
+instance InternalTypeElim PythonCode TypeData where
+  type' = typeDoc . unPC
 
 instance ScopeSym PythonCode ScopeData where
   global = CP.global
@@ -350,7 +352,7 @@ instance RenderValue PythonCode Variable Value TypeData where
   printFileFunc _ = mkStateVal void empty
   printFileLnFunc _ = mkStateVal void empty
 
-  cast = on2StateWrapped (\t v-> mkVal t . R.castObj (renderType t)
+  cast = on2StateWrapped (\t v-> mkVal t . R.castObj (type' t)
     $ RC.value v)
 
   call = G.call pyNamedArgSep
@@ -370,7 +372,9 @@ instance InternalValueExp PythonCode Variable Value TypeData where
 
 instance OOFunctionSym PythonCode Value TypeData where
   func = G.func
-  objAccess = G.objAccess
+  objAccess vl f' = do
+    f <- f'
+    G.objAccess vl (pure $ unPC f)
 
 instance GetSet PythonCode Variable Value where
   get = G.get
@@ -393,7 +397,7 @@ instance Array PythonCode Variable Value where
 
 instance List PythonCode Value where
   listSize = CS.listSize pyListSize
-  listAccess = G.listAccess
+  listAccess = G.listAccess unPC
   listAccessFromEnd v n = listAccess v (G.smartAdd n (litInt 1) #~)
   indexOf = CP.indexOf pyIndex
 
@@ -434,7 +438,6 @@ instance RenderFunction PythonCode TypeData where
 
 instance FunctionElim PythonCode TypeData where
   functionType = onCodeValue fType
-  function = funcDoc . unPC
 
 instance InternalAssignStmt PythonCode Statement Variable Value where
   multiAssign = CP.multiAssign id
@@ -912,12 +915,12 @@ pyLambda
   => [r binder] -> r val -> Doc
 pyLambda ps ex = pyLambdaDec <+> binderList ps <> colon <+> RC.value ex
 
-pyStringType :: (Monad r) => VS (r TypeData)
+pyStringType :: (RenderType r typ) => VS (r typ)
 pyStringType = typeFromData String pyString (text pyString)
 
 pyExtNewObjMixedArgs
-  :: (RenderValue r var val TypeData, UnRepr r TypeData)
-  => Library -> MixedCtorCall r var val TypeData
+  :: (RenderValue r var val typ, TypeString r typ)
+  => Library -> MixedCtorCall r var val typ
 pyExtNewObjMixedArgs l tp vs ns = tp >>= (\t -> call (Just l) Nothing
   (getTypeString t) (pure t) vs ns)
 

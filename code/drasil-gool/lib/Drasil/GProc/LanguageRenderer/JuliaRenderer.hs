@@ -1,4 +1,3 @@
-{-# LANGUAGE TypeFamilies #-}
 -- | The logic to render Julia code is contained in this module
 module Drasil.GProc.LanguageRenderer.JuliaRenderer (
   -- * Julia Code Configuration -- defines syntax of all Julia code
@@ -8,8 +7,8 @@ module Drasil.GProc.LanguageRenderer.JuliaRenderer (
 import Drasil.FileHandling.Legacy (indent)
 
 import Drasil.Shared.CodeType (CodeType(..))
-import Drasil.Shared.InterfaceCommon (UnRepr(..), Label, Body, Value, Variable,
-  Block, BodySym(..), BlockSym(..), TypeSym(..), TypeElim(..), getTypeString,
+import Drasil.Shared.InterfaceCommon (Label, Body, Value, Variable, Block,
+  BodySym(..), BlockSym(..), TypeSym(..), TypeElim(..), TypeString(..),
   VariableSym(..), VariableElim(..), ValueSym(..), Argument(..), Literal(..),
   MathConstant(..), VariableValue(..), CommandLineArgs(..),
   NumericExpression(..), BooleanExpression(..), Comparison(..),
@@ -26,15 +25,15 @@ import Drasil.GProc.InterfaceProc (ProcProg, ProgramSym(..), FileSym(..),
 
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
-  RenderVariable(..), InternalVarElim(variableBind), RenderValue(..),
-  ValueElim(..), InternalListFunc(..), RenderFunction(..),
+  InternalTypeElim(..), RenderVariable(..), InternalVarElim(variableBind),
+  RenderValue(..), ValueElim(..), InternalListFunc(..), RenderFunction(..),
   FunctionElim(functionType), InternalAssignStmt(..), InternalIOStmt(..),
   InternalControlStmt(..), RenderStatement(..), StatementElim(..),
   RenderVisibility(..), VisibilityElim, MethodTypeSym(..), RenderParam(..),
   ParamElim(parameterName, parameterType), RenderMethod(..), MethodElim,
   BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
-  variable, value, valueInt, function, visibility, parameter, method)
+  variable, value, valueInt, visibility, parameter, method)
 import Drasil.GProc.RendererClassesProc (ProcRenderSym, RenderFile(..),
   RenderMod(..), ModuleElim, ProcRenderMethod(..))
 import qualified Drasil.GProc.RendererClassesProc as RC (module')
@@ -47,7 +46,7 @@ import qualified Drasil.Shared.LanguageRenderer as R (sqrt, abs, log10, log,
   subAssign, addAssign, return', comment)
 import Drasil.Shared.LanguageRenderer.Constructors (mkVal, mkStateVal, VSOp,
   unOpPrec, powerPrec, unExpr, unExpr', binExpr, multPrec, typeUnExpr,
-  typeBinExpr, typeFromData)
+  typeBinExpr)
 import Drasil.Shared.LanguageRenderer.LanguagePolymorphic (OptionalSpace(..))
 import qualified Drasil.Shared.LanguageRenderer.LanguagePolymorphic as G (
   block, multiBlock, litChar, litDouble, litInt, litString, valueOf, negateOp,
@@ -55,7 +54,6 @@ import qualified Drasil.Shared.LanguageRenderer.LanguagePolymorphic as G (
   minusOp, multOp, divideOp, moduloOp, call, funcAppMixedArgs, lambda,
   listAccess, csc, multiBody, sec, cot, print, param, docFunc, arg, argsList,
   ifCond, smartAdd, local, var, smartSub, varDecInit)
-import Drasil.GProc.Renderers (renderType)
 
 import qualified Drasil.Shared.LanguageRenderer.Common as CS
 
@@ -73,7 +71,7 @@ import qualified Drasil.GProc.LanguageRenderer.AbstractProc as A (fileDoc,
 import qualified Drasil.Shared.LanguageRenderer.Macros as M (increment1,
   decrement1, ifExists, stringListVals, stringListLists, arrayDecAsList)
 import Drasil.Shared.AST (FileType(..), fileD, FuncData(..), ModData(..), md,
-  updateMod, MethodData(..), mthd, ParamData(..), ProgData(..), TypeData(..),
+  updateMod, MethodData(..), mthd, ParamData(..), ProgData(..), TypeData(..), td,
   ValData(..), vd, VarData(..), vard, progD, fd, pd, updateMthd, ScopeTag(..),
   ScopeData(..), sd, BinderD(..), bindFormD, FileData)
 import Drasil.Shared.Helpers (vibcat, toCode, toState, onCodeValue, onStateValue,
@@ -121,9 +119,6 @@ instance ProgramSym JuliaCode ProgData FileData where
 
 instance CommonRenderSym JuliaCode MethodData Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 instance ProcRenderSym JuliaCode FileData ModData MethodData Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
-
-instance UnRepr JuliaCode inner where
-  unRepr = unJLC
 
 instance FileSym JuliaCode FileData ModData where
   fileDoc m = do
@@ -186,11 +181,18 @@ instance TypeSym JuliaCode TypeData where
 instance TypeElim JuliaCode TypeData where
   getCodeType = cType . unJLC
 
+instance TypeString JuliaCode TypeData where
+  getTypeString = typeString . unJLC
+
+instance InternalTypeElim JuliaCode TypeData where
+  type' = typeDoc . unJLC
+
 instance RenderType JuliaCode TypeData where
   multiType ts = do
     typs <- sequence ts
     let mt = jlTuple $ getTypeString <$> typs
     typeFromData Void mt (text mt)
+  typeFromData t s d = toState $ toCode $ td t s d
 
 instance ScopeSym JuliaCode ScopeData where
   global = toCode $ sd Global
@@ -345,7 +347,7 @@ instance Array JuliaCode Variable Value where
 
 instance List JuliaCode Value where
   listSize = CS.listSize jlListSize
-  listAccess = G.listAccess
+  listAccess = G.listAccess unJLC
   listAccessFromEnd v n = do
     v' <- v
     n' <- n
@@ -374,7 +376,7 @@ instance NativeVector JuliaCode Value TypeData where
   litVec = litList
   vecScale = binExpr G.multOp
   vecAdd   = binExpr G.plusOp
-  vecIndex = G.listAccess
+  vecIndex = G.listAccess unJLC
   vecDot a b = libFuncApp "LinearAlgebra" "dot" double [a, b]
   vecMag a   = libFuncApp "LinearAlgebra" "norm" double [a]
   vecUnit a  = a #/ vecMag a
@@ -400,7 +402,6 @@ instance RenderFunction JuliaCode TypeData where
 
 instance FunctionElim JuliaCode TypeData where
   functionType = onCodeValue fType
-  function = funcDoc . unJLC
 
 instance InternalAssignStmt JuliaCode Statement Variable Value where
   multiAssign = CP.multiAssign id
@@ -633,7 +634,7 @@ jlLitList t' es = do
   t <- t'
   let lt' = listType t'
   elems <- sequence es
-  let typeDec = if null es then renderType t else empty
+  let typeDec = if null es then type' t else empty
   mkStateVal lt' (typeDec <> brackets (valueList elems))
 
 jlCast :: VS (JuliaCode TypeData) -> VS (JuliaCode Value) -> VS (JuliaCode Value)
@@ -643,7 +644,7 @@ jlCast t' v' = do
   let vTp = getCodeType $ valueType v
       tTp = getCodeType t
       vDoc = RC.value v
-      tDoc = renderType t
+      tDoc = type' t
       jlCast' :: CodeType -> CodeType -> Doc -> Doc -> Doc
       -- Converting string to char
       jlCast' String Char vDoc' _ = text "only" <> parens vDoc'
@@ -940,46 +941,47 @@ jlEnd        = text "end"
 jlThrowLabel = text "error" -- TODO: this hints at an underdeveloped exception system
 
 jlParam :: JuliaCode Variable -> Doc
-jlParam v = RC.variable v <> jlType <> renderType (variableType v)
+jlParam v = RC.variable v <> jlType <> type' (variableType v)
 
 -- Type names specific to Julia (there's a lot of them)
-jlIntType :: (Monad r) => VS (r TypeData)
+jlIntType :: (RenderType r typ) => VS (r typ)
 jlIntType = typeFromData Integer jlIntConc (text jlIntConc)
 
-jlFloatType :: (Monad r) => VS (r TypeData)
+jlFloatType :: (RenderType r typ) => VS (r typ)
 jlFloatType = typeFromData Float jlFloatConc (text jlFloatConc)
 
-jlDoubleType :: (Monad r) => VS (r TypeData)
+jlDoubleType :: (RenderType r typ) => VS (r typ)
 jlDoubleType = typeFromData Double jlDoubleConc (text jlDoubleConc)
 
-jlCharType :: (Monad r) => VS (r TypeData)
+jlCharType :: (RenderType r typ) => VS (r typ)
 jlCharType = typeFromData Char jlCharConc (text jlCharConc)
 
-jlStringType :: (Monad r) => VS (r TypeData)
+jlStringType :: (RenderType r typ) => VS (r typ)
 jlStringType = typeFromData String jlStringConc (text jlStringConc)
 
-jlInfileType :: (Monad r) => VS (r TypeData)
+jlInfileType :: (RenderType r typ) => VS (r typ)
 jlInfileType = typeFromData InFile jlFile (text jlFile)
 
-jlOutfileType :: (Monad r) => VS (r TypeData)
+jlOutfileType :: (RenderType r typ) => VS (r typ)
 jlOutfileType = typeFromData OutFile jlFile (text jlFile)
 
-jlListType :: (Monad r, TypeElim r TypeData, UnRepr r TypeData) =>
-  VS (r TypeData) -> VS (r TypeData)
+jlListType
+  :: (TypeElim r typ, TypeString r typ, RenderType r typ)
+  => VS (r typ) -> VS (r typ)
 jlListType t' = do
   t <- t'
   let typeName = jlListConc P.<> "{" P.<> getTypeString t P.<> "}"
   typeFromData (List $ getCodeType t) typeName (text typeName)
 
 jlSetType
-  :: (Monad r, TypeElim r TypeData, UnRepr r TypeData)
-  => VS (r TypeData) -> VS (r TypeData)
+  :: (TypeElim r typ, TypeString r typ, RenderType r typ)
+  => VS (r typ) -> VS (r typ)
 jlSetType t' = do
   t <- t'
   let typeName = jlSetConc P.<> "{" P.<> getTypeString t P.<> "}"
   typeFromData (Set $ getCodeType t) typeName (text typeName)
 
-jlVoidType :: (Monad r) => VS (r TypeData)
+jlVoidType :: (RenderType r typ) => VS (r typ)
 jlVoidType = typeFromData Void jlVoid (text jlVoid)
 
 jlNull :: Label

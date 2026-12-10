@@ -312,8 +312,8 @@ funcAppMixedArgs :: (RenderValue r var val typ) => MixedCall r var val typ
 funcAppMixedArgs = RC.call Nothing Nothing
 
 newObjMixedArgs
-  :: (RenderValue r var val TypeData, TypeString r TypeData)
-  => String -> MixedCtorCall r var val TypeData
+  :: (RenderValue r var val typ, TypeString r typ)
+  => String -> MixedCtorCall r var val typ
 newObjMixedArgs s tp vs ns = do
   t <- tp
   RC.call Nothing Nothing (s P.<> getTypeString t) (pure t) vs ns

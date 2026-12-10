@@ -21,11 +21,9 @@ extra-source-files:
 
 dependencies:
 - base >= 4.7 && < 5
-- prettyprinter
 - scientific
 - text
 - containers
-- transformers
 
 ghc-options:
 - -Wall
@@ -51,6 +49,7 @@ tests:
     source-dirs: test
     main: Main.hs
     dependencies:
+    - prettyprinter
     - drasil-file-handling
     - drasil-data-formats
     - drasil-testing-kit

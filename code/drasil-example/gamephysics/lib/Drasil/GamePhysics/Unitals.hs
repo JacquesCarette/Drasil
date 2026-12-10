@@ -14,7 +14,6 @@ import qualified Data.List.NonEmpty as NE
 import Language.Drasil
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Development as D
-import Language.Drasil.Display (Symbol(..), Decoration(Magnitude))
 import Language.Drasil.ShortHands
 import Drasil.Database(mkUid)
 
@@ -115,7 +114,7 @@ perpParam n w = quant
  (mkUid $ "|| r_A" <> n <> " x n ||")
   (compoundPhrase' (QPP.len `ofThe` QM.perpVect)
   (cn $ "to the contact displacement vector of rigid body " <> n))
-  (phrase QM.perpVect) (Atop Magnitude $ Concat [w, label "*", --should be x for cross
+  (phrase QM.perpVect) (magOf $ smash [w, label "*", --should be x for cross
   eqSymb QM.perpVect]) Real metre
 
 rigidParam n w = quant
@@ -168,7 +167,7 @@ sqrDist = quant (mkUid "euclideanNorm") (cn' "squared distance")
 rOB    = quant (mkUid "rOB")
   (nounPhraseSP "displacement vector between the origin and point B")
   (S "FIXME: Define this or remove the need for definitions")
-  (sub (eqSymb displacement) (Concat [lOrigin, lBodyB])) Real metre
+  (sub (eqSymb displacement) (smash [lOrigin, lBodyB])) Real metre
 
 posCM = quant (mkUid "p_CM") (nounPhraseSP "Center of Mass")
  --"mass-weighted average position of a rigid " ++
@@ -217,12 +216,12 @@ timeC = quant (mkUid "timeC") (cn "denotes the time at collision")
 initRelVel = quant (mkUid "v_i^AB") (compoundPhrase'
                  (compoundPhrase' (cn "initial relative") (velocity ^. term))
                  (cn "between rigid bodies of A and B")) (phrase velocity)
-                 (sup (sub (eqSymb velocity) initial) (Concat [lBodyA, lBodyB])) (Vect Real) velU
+                 (sup (sub (eqSymb velocity) initial) (smash [lBodyA, lBodyB])) (Vect Real) velU
 
 finRelVel = quant (mkUid "v_f^AB") (compoundPhrase'
                  (compoundPhrase' (cn "final relative") (velocity ^. term))
                  (cn "between rigid bodies of A and B")) (phrase velocity)
-                 (sup (sub (eqSymb velocity) final) (Concat [lBodyA, lBodyB])) (Vect Real) velU
+                 (sup (sub (eqSymb velocity) final) (smash [lBodyA, lBodyB])) (Vect Real) velU
 
 massIRigidBody = quant (mkUid "massj") (compoundPhrase' (QPP.mass ^. term)
                 (cn "of the j-th rigid body")) (phrase QPP.mass)
@@ -230,7 +229,7 @@ massIRigidBody = quant (mkUid "massj") (compoundPhrase' (QPP.mass ^. term)
 normalLen = quant (mkUid "length of the normal vector") (
                   QPP.len `ofThe` QM.normalVect)
                   (phrase QM.normalVect)
-                  (Atop Magnitude $ eqSymb QM.normalVect) Real metre
+                  (magOf $ eqSymb QM.normalVect) Real metre
 
 rRot = quant (mkUid "r_j") (compoundPhrase' (distance ^. term)
                 (cn "between the j-th particle and the axis of rotation")) (phrase distance)
@@ -255,11 +254,11 @@ forcej = quant (mkUid "forcej") (compoundPhrase'
 
 velAP = quant (mkUid "v^AP") (compoundPhrase' (velocity ^. term)
               (cn "of the point of collision P in body A"))
-              (phrase velocity) (sup (eqSymb velocity)(Concat [lBodyA, lPoint]))
+              (phrase velocity) (sup (eqSymb velocity)(smash [lBodyA, lPoint]))
               (Vect Real) velU
 velBP = quant (mkUid "v^BP") (compoundPhrase' (velocity ^. term)
               (cn "of the point of collision P in body B"))
-              (phrase velocity) (sup (eqSymb velocity)(Concat [lBodyB, lPoint]))
+              (phrase velocity) (sup (eqSymb velocity)(smash [lBodyB, lPoint]))
               (Vect Real) velU
 
 force_1    = forceParam "1" "first"  label1
@@ -287,9 +286,9 @@ time_1     = timeParam "1" "first"  label1
 time_2     = timeParam "2" "second" label2
 
 label0, label1, label2, lBodyA, lBodyB, lCMass, lColl, lOrigin, lPoint :: Symbol
-label0  = Integ 0
-label1  = Integ 1
-label2  = Integ 2
+label0  = numeral 0
+label1  = numeral 1
+label2  = numeral 2
 lBodyA  = label "A"
 lBodyB  = label "B"
 lCMass  = label "CM"

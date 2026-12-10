@@ -5,14 +5,18 @@ import Control.Lens ((^.))
 import Data.List (intersperse)
 
 import Drasil.Database (UID)
-import Language.Drasil (Expr, Symbol, RealInterval(..), LiteralC(int),
+import Language.Drasil.Space (RealInterval(..),
   DomainDesc(..), DiscreteDomainDesc, Inclusive(..), RTopology(..))
-import qualified Language.Drasil.Display as S (Symbol(..))
-import Language.Drasil.Expr.Development (ArithBinOp(..), AssocArithOper(..),
+import Language.Drasil.Literal.Class (LiteralC(int))
+import qualified Language.Drasil.Symbol as S (Symbol(..))
+import Language.Drasil.Symbol (Symbol)
+import Language.Drasil.Expr.Lang (Expr, ArithBinOp(..), AssocArithOper(..),
   AssocBoolOper(..), Completeness(..), EqBinOp(..),
-  ExprAlg(..), ExprF(..), LABinOp(..), OrdBinOp(..), Sub, UFunc(..),
+  ExprF(..), LABinOp(..), OrdBinOp(..), UFunc(..),
   UFuncB(..), UFuncVN(..), UFuncVV(..), VVNBinOp(..), VVVBinOp(..),
-  NVVBinOp(..), ESSBinOp(..), ESBBinOp(..), eprec, paraExprF, precA, precB, precC)
+  NVVBinOp(..), ESSBinOp(..), ESBBinOp(..))
+import Language.Drasil.Expr.Precedence (eprec, precA, precB, precC)
+import Language.Drasil.Expr.Fold (ExprAlg(..), paraExprF, Sub)
 import Language.Drasil.Literal.Development (Literal(..))
 
 import qualified Drasil.Document.Layout.Internal as P

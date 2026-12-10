@@ -1,7 +1,8 @@
 -- | Routines to help with Symbols and Stages.
-module Language.Drasil.Symbol.Helpers(eqSymb, codeSymb, hasStageSymbol,
+module Language.Drasil.Symbol.Helpers(eqSymb, codeSymb, codeOnly, hasStageSymbol,
   autoStage, hat, prime, staged, sub, subStr, sup, unicodeConv, upperLeft,
-  vec, label, circle, variable, sortBySymbol, sortBySymbolTuple, compareBySymbol) where
+  vec, label, magOf, deltaOf, circle, variable, sortBySymbol, sortBySymbolTuple,
+  smash, numeral, compareBySymbol) where
 
 import Data.Char (isLatin1, toLower)
 import Data.Char.Properties.Names (getCharacterName)
@@ -32,6 +33,13 @@ eqSymb c = symbol c Equational
 -- | Helper function for getting a symbol in the Implementation Stage.
 codeSymb :: HasSymbol q => q -> Symbol
 codeSymb c = symbol c Implementation
+
+-- | Build a symbol that only exists at Implementation Stage
+codeOnly :: Symbol -> Stage -> Symbol
+codeOnly sym = f
+  where
+    f Implementation = sym
+    f Equational     = Empty
 
 -- | Finds if a 'Stage' symbol is real or Empty. True if real.
 hasStageSymbol :: HasSymbol q => q -> Stage -> Bool
@@ -69,9 +77,25 @@ vec = Atop Vector
 prime :: Symbol -> Symbol
 prime = Atop Prime
 
+-- | Helper for creating something surrounded by || ||
+magOf :: Symbol -> Symbol
+magOf = Atop Magnitude
+
+-- | prepend a delta
+deltaOf :: Symbol -> Symbol
+deltaOf = Atop Delta
+
 -- | Hack to not export the Symbol Circle directly
 circle :: Symbol
 circle = Circle
+
+-- | We want to form a symbol by 'smashing' a bunch of them together
+smash :: [ Symbol ] -> Symbol
+smash = Concat
+
+-- | Insert a number into a symbol
+numeral :: Int -> Symbol
+numeral = Integ
 
 -- | Helper for creating a symbol that depends on the stage.
 staged :: Symbol -> Symbol -> Stage -> Symbol

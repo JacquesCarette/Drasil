@@ -11,7 +11,6 @@ import qualified Data.List.NonEmpty as NE
 import Drasil.Database (ChunkDB, mkUid)
 import Language.Drasil
 import Language.Drasil.Document
-import Language.Drasil.Display (Symbol(Atop, Integ), Decoration(..))
 import Language.Drasil.ShortHands (lT)
 import Drasil.SRS
 import Drasil.Generator (withCommonKnowledge)
@@ -81,13 +80,13 @@ outputs :: NE.NonEmpty DefinedQuantityDict
 outputs = NE.singleton t1
 
 t0 :: DefinedQuantityDict
-t0 = quant (mkUid "t0") (cn' "start time") (S "the start time") (sub lT (Integ 0)) Real second
+t0 = quant (mkUid "t0") (cn' "start time") (S "the start time") (sub lT (numeral 0)) Real second
 
 t1 :: DefinedQuantityDict
-t1 = quant (mkUid "t1") (cn' "end time") (S "the end time") (sub lT (Integ 1)) Real second
+t1 = quant (mkUid "t1") (cn' "end time") (S "the end time") (sub lT (numeral 1)) Real second
 
 dt :: DefinedQuantityDict
-dt = quant (mkUid "dt") (cn' "time delta") (S "the time delta") (Atop Delta lT) Real second
+dt = quant (mkUid "dt") (cn' "time delta") (S "the time delta") (deltaOf lT) Real second
 
 inputValues :: ConceptInstance
 inputValuesTable :: LabelledContent

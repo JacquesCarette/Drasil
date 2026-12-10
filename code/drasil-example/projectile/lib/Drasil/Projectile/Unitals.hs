@@ -11,7 +11,6 @@ import qualified Data.List.NonEmpty as NE
 
 import Language.Drasil
 import Drasil.Database (mkUid)
-import Language.Drasil.Display (Symbol(Concat))
 import Language.Drasil.ShortHands (lD, lTheta, lV, lP, lT)
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Development as D
@@ -39,13 +38,13 @@ projSpeed :: DefinedQuantityDict
 projSpeed = quant (mkUid "projSpeed")
   (compoundPhrase (nounPhraseSP (abrv oneD)) (speed ^. term))
   (short oneD +:+ phrase speed +:+ S "under" +:+ phrase constant +:+ phrase acceleration)
-  (Concat [lV, label "(", lT, label ")"]) Real velU
+  (smash [lV, label "(", lT, label ")"]) Real velU
 
 projPos :: DefinedQuantityDict
 projPos = quant (mkUid "projPos")
   (compoundPhrase (nounPhraseSP (abrv oneD)) (position ^. term))
   (short oneD +:+ phrase position +:+ S "under" +:+ phrase constant +:+ phrase speed)
-  (Concat [lP, label "(", lT, label ")"]) Real metre
+  (smash [lP, label "(", lT, label ")"]) Real metre
 
 ---
 landPosUnc, launAngleUnc, launSpeedUnc, offsetUnc, targPosUnc,

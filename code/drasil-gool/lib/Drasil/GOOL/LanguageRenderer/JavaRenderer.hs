@@ -7,7 +7,7 @@ module Drasil.GOOL.LanguageRenderer.JavaRenderer (
 import Drasil.FileHandling.Legacy (indent)
 
 import Drasil.Shared.CodeType (CodeType(..))
-import Drasil.Shared.InterfaceCommon (Label, Block, Variable, Value, BodySym(..),
+import Drasil.Shared.InterfaceCommon (Label, Variable, Value, BodySym(..),
   oneLiner, BlockSym(..), TypeSym(..), TypeElim(..), TypeString(..),
   VariableSym(..), VisibilitySym(..), VariableElim(..), ValueSym(..),
   Argument(..), Literal(..), MathConstant(..), VariableValue(..),
@@ -137,8 +137,9 @@ newtype JavaAttachment = JAttch {javaAttachment :: Doc}
 newtype JavaVisibility = JVis {javaVis :: Doc}
 newtype JavaParam = JParam {javaParam :: ParamData}
 newtype JavaBody = JBody {javaBody :: Doc}
+newtype JavaBlock = JBlock {javaBlock :: Doc}
 
-instance OOProg JavaCode JavaProg JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody Block Statement Variable ScopeData Value BinderD TypeData
+instance OOProg JavaCode JavaProg JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody JavaBlock Statement Variable ScopeData Value BinderD TypeData
 
 instance ProgramSym JavaCode JavaProg JavaFile where
   prog n st fs = modifyReturnList
@@ -146,8 +147,8 @@ instance ProgramSym JavaCode JavaProg JavaFile where
     (revFiles . addProgNameToPaths n)
     (onCodeList (JP . progD n st . fmap ((R.package n endStatement) . javaFile)))
 
-instance CommonRenderSym JavaCode JavaMethod JavaVisibility JavaParam JavaBody Block Statement Variable ScopeData Value BinderD TypeData
-instance OORenderSym JavaCode JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody Block Statement Variable ScopeData Value BinderD TypeData
+instance CommonRenderSym JavaCode JavaMethod JavaVisibility JavaParam JavaBody JavaBlock Statement Variable ScopeData Value BinderD TypeData
+instance OORenderSym JavaCode JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody JavaBlock Statement Variable ScopeData Value BinderD TypeData
 
 instance FileSym JavaCode JavaFile JavaMod where
   fileDoc m = do
@@ -175,8 +176,8 @@ instance PermElim JavaCode JavaAttachment where
   perm = javaAttachment . unJC
   binding = error $ CP.bindingError jName
 
-instance BodySym JavaCode JavaBody Block where
-  body = onStateList (onCodeList (JBody . R.body))
+instance BodySym JavaCode JavaBody JavaBlock where
+  body = onStateList (onCodeList (JBody . R.body . (fmap javaBlock)))
 
   addComments s = onStateValue (onCodeValue (JBody . R.addComments s commentStart . javaBody))
 
@@ -186,14 +187,14 @@ instance RenderBody JavaCode JavaBody where
 instance BodyElim JavaCode JavaBody where
   body = javaBody . unJC
 
-instance BlockSym JavaCode Block Statement where
-  block = G.block
+instance BlockSym JavaCode JavaBlock Statement where
+  block = (fmap $ fmap $ fmap JBlock) G.block
 
-instance RenderBlock JavaCode Block where
-  multiBlock = G.multiBlock
+instance RenderBlock JavaCode JavaBlock where
+  multiBlock = (fmap $ fmap JBlock) . G.multiBlock
 
-instance BlockElim JavaCode Block where
-  block = unJC
+instance BlockElim JavaCode JavaBlock where
+  block = javaBlock . unJC
 
 instance TypeSym JavaCode TypeData where
   bool = jBoolType
@@ -446,7 +447,7 @@ instance Set JavaCode Value where
   setRemove = CP.setMethodCall jListRemove
   setUnion = CP.setMethodCall jListUnion
 
-instance InternalList JavaCode Block Variable Value where
+instance InternalList JavaCode JavaBlock Variable Value where
   listSlice' = M.listSlice
 
 instance InternalGetSet JavaCode Variable Value TypeData where
@@ -698,8 +699,8 @@ instance ControlStatement JavaCode JavaBody Statement Variable Value where
 instance ObserverPattern JavaCode Statement TypeData where
   notifyObservers = M.notifyObservers
 
-instance StrategyPattern JavaCode JavaBody Block Variable Value where
-  runStrategy = M.runStrategy
+instance StrategyPattern JavaCode JavaBody JavaBlock Variable Value where
+  runStrategy = (fmap $ fmap JBlock) .:: M.runStrategy
 
 instance VisibilitySym JavaCode JavaVisibility where
   private = pure $ JVis R.private

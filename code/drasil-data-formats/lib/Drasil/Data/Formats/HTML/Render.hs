@@ -14,6 +14,7 @@ import Control.Monad.Trans.Reader (Reader, asks, runReader)
 import Data.Map qualified as M
 import Data.Text (Text)
 import Data.Text qualified as T
+import Drasil.Data.Formats.Commons (hardVcat, prettyContent)
 import Drasil.Data.Formats.HTML.Core
   ( Attr (..),
     Cell (..),
@@ -32,11 +33,9 @@ import Drasil.Data.Formats.HTML.Core
 import Prettyprinter
   ( Doc,
     angles,
-    concatWith,
     dquotes,
     equals,
     group,
-    hardline,
     hcat,
     hsep,
     indent,
@@ -265,15 +264,6 @@ renderAttrs attrs = space <> hsep (rAttr <$> attrs)
       case value of
         "" -> mempty
         _ -> equals <> dquotes (pretty value)
-
--- | Internal: Join with line breaks that 'group' never removes.
-hardVcat :: [Doc ann] -> Doc ann
-hardVcat = concatWith (\x y -> x <> hardline <> y)
-
--- | Internal: Split text so its newlines use hard breaks; 'pretty' alone
--- produces soft breaks that 'group' can replace with spaces.
-prettyContent :: Text -> Doc ann
-prettyContent = hardVcat . fmap pretty . T.splitOn "\n"
 
 -- | Internal: Escapes a character for encoding in HTML
 escapeHTMLText :: Text -> Text

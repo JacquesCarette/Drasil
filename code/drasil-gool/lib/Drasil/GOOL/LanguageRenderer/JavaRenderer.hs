@@ -7,8 +7,8 @@ module Drasil.GOOL.LanguageRenderer.JavaRenderer (
 import Drasil.FileHandling.Legacy (indent)
 
 import Drasil.Shared.CodeType (CodeType(..))
-import Drasil.Shared.InterfaceCommon (Label, Body, Block, Variable, Value,
-  BodySym(..), oneLiner, BlockSym(..), TypeSym(..), TypeElim(..), TypeString(..),
+import Drasil.Shared.InterfaceCommon (Label, Block, Variable, Value, BodySym(..),
+  oneLiner, BlockSym(..), TypeSym(..), TypeElim(..), TypeString(..),
   VariableSym(..), VisibilitySym(..), VariableElim(..), ValueSym(..),
   Argument(..), Literal(..), MathConstant(..), VariableValue(..),
   CommandLineArgs(..), NumericExpression(..), BooleanExpression(..),
@@ -136,8 +136,9 @@ newtype JavaMethod = JMthd {javaMethod :: MethodData}
 newtype JavaAttachment = JAttch {javaAttachment :: Doc}
 newtype JavaVisibility = JVis {javaVis :: Doc}
 newtype JavaParam = JParam {javaParam :: ParamData}
+newtype JavaBody = JBody {javaBody :: Doc}
 
-instance OOProg JavaCode JavaProg JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam Body Block Statement Variable ScopeData Value BinderD TypeData
+instance OOProg JavaCode JavaProg JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody Block Statement Variable ScopeData Value BinderD TypeData
 
 instance ProgramSym JavaCode JavaProg JavaFile where
   prog n st fs = modifyReturnList
@@ -145,8 +146,8 @@ instance ProgramSym JavaCode JavaProg JavaFile where
     (revFiles . addProgNameToPaths n)
     (onCodeList (JP . progD n st . fmap ((R.package n endStatement) . javaFile)))
 
-instance CommonRenderSym JavaCode JavaMethod JavaVisibility JavaParam Body Block Statement Variable ScopeData Value BinderD TypeData
-instance OORenderSym JavaCode JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam Body Block Statement Variable ScopeData Value BinderD TypeData
+instance CommonRenderSym JavaCode JavaMethod JavaVisibility JavaParam JavaBody Block Statement Variable ScopeData Value BinderD TypeData
+instance OORenderSym JavaCode JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody Block Statement Variable ScopeData Value BinderD TypeData
 
 instance FileSym JavaCode JavaFile JavaMod where
   fileDoc m = do
@@ -174,16 +175,16 @@ instance PermElim JavaCode JavaAttachment where
   perm = javaAttachment . unJC
   binding = error $ CP.bindingError jName
 
-instance BodySym JavaCode Body Block where
-  body = onStateList (onCodeList R.body)
+instance BodySym JavaCode JavaBody Block where
+  body = onStateList (onCodeList (JBody . R.body))
 
-  addComments s = onStateValue (onCodeValue (R.addComments s commentStart))
+  addComments s = onStateValue (onCodeValue (JBody . R.addComments s commentStart . javaBody))
 
-instance RenderBody JavaCode Body where
-  multiBody = G.multiBody
+instance RenderBody JavaCode JavaBody where
+  multiBody = (fmap $ fmap JBody) . G.multiBody
 
-instance BodyElim JavaCode Body where
-  body = unJC
+instance BodyElim JavaCode JavaBody where
+  body = javaBody . unJC
 
 instance BlockSym JavaCode Block Statement where
   block = G.block
@@ -526,7 +527,7 @@ instance AssignStatement JavaCode Statement Variable Value where
     vr <- zoom lensMStoVS vr'
     stmtFromData (R.decrement vr) Semi
 
-instance DeclStatement JavaCode Body Statement Variable ScopeData Value where
+instance DeclStatement JavaCode JavaBody Statement Variable ScopeData Value where
   varDec v' scp = do
     v <- zoom lensMStoVS v'
     G.varDecInit v scp
@@ -622,7 +623,7 @@ instance OOFuncAppStatement JavaCode Statement Variable Value where
 instance CommentStatement JavaCode Statement where
   comment c = stmtFromData (R.comment c commentStart) Empty
 
-instance ControlStatement JavaCode Body Statement Variable Value where
+instance ControlStatement JavaCode JavaBody Statement Variable Value where
   break = stmtFromData R.break Semi
   continue = stmtFromData R.continue Semi
 
@@ -697,7 +698,7 @@ instance ControlStatement JavaCode Body Statement Variable Value where
 instance ObserverPattern JavaCode Statement TypeData where
   notifyObservers = M.notifyObservers
 
-instance StrategyPattern JavaCode Body Block Variable Value where
+instance StrategyPattern JavaCode JavaBody Block Variable Value where
   runStrategy = M.runStrategy
 
 instance VisibilitySym JavaCode JavaVisibility where
@@ -730,7 +731,7 @@ instance ParamElim JavaCode JavaParam TypeData where
   parameterType = variableType . onCodeValue (paramVar . javaParam)
   parameter = paramDoc . javaParam . unJC
 
-instance MethodSym JavaCode JavaMethod JavaVisibility JavaParam Body Variable TypeData where
+instance MethodSym JavaCode JavaMethod JavaVisibility JavaParam JavaBody Variable TypeData where
   docMain = CP.docMain
   function = G.function
   mainFunction = CP.mainFunction string mainFunc
@@ -739,7 +740,7 @@ instance MethodSym JavaCode JavaMethod JavaVisibility JavaParam Body Variable Ty
   inOutFunc n s = jInOut (function n s)
   docInOutFunc n s = jDocInOut (inOutFunc n s)
 
-instance OOMethodSym JavaCode JavaMethod JavaAttachment JavaVisibility JavaParam Body Variable Value TypeData where
+instance OOMethodSym JavaCode JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody Variable Value TypeData where
   method = G.method
   getMethod = G.getMethod
   setMethod = G.setMethod
@@ -756,7 +757,7 @@ instance RenderMethod JavaCode JavaMethod Statement where
 
   mthdFromData _ d = pure $ pure $ JMthd $ mthd "" d
 
-instance OORenderMethod JavaCode JavaMethod JavaAttachment JavaVisibility JavaParam Body TypeData where
+instance OORenderMethod JavaCode JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody TypeData where
   intMethod m n s p t ps b = do
     tp <- t
     pms <- sequence ps
@@ -1029,7 +1030,7 @@ jFuncDecDef
   :: VS (JavaCode Variable)
   -> JavaCode ScopeData
   -> [VS (JavaCode Variable)]
-  -> MS (JavaCode Body)
+  -> MS (JavaCode JavaBody)
   -> MS (JavaCode Statement)
 jFuncDecDef v scp ps bod = do
   vr <- zoom lensMStoVS v
@@ -1132,7 +1133,7 @@ jMethod
   -> JavaCode JavaAttachment
   -> JavaCode TypeData
   -> [JavaCode JavaParam]
-  -> JavaCode Body
+  -> JavaCode JavaBody
   -> Doc
 jMethod n es s p t ps b = vcat
   [ RC.visibility s <+> RC.perm p <+> type' t <+> text n <>
@@ -1174,22 +1175,37 @@ jInOutCall f n ins outs both = fCall rets
           (f n jArrayType (fmap valueOf both P.<> ins)) : jAssignFromArray 0 xs))
 
 jInOut
-  :: (VS (JavaCode TypeData) -> [MS (JavaCode JavaParam)] -> MS (JavaCode Body) -> MS (JavaCode mthd))
+  :: (VS (JavaCode TypeData) -> [MS (JavaCode JavaParam)] -> MS (JavaCode JavaBody) -> MS (JavaCode mthd))
   -> [VS (JavaCode Variable)]
   -> [VS (JavaCode Variable)]
   -> [VS (JavaCode Variable)]
-  -> MS (JavaCode Body)
+  -> MS (JavaCode JavaBody)
   -> MS (JavaCode mthd)
 jInOut f ins [] [] b = f void (param <$> ins) b
 jInOut f ins [v] [] b = f (onStateValue variableType v) (param <$> ins)
-  (on3StateValues (on3CodeValues surroundBody) (varDec v local) b (returnStmt $
-  valueOf v))
-jInOut f ins [] [v] b = f (onStateValue variableType v)
-  (param <$> v : ins) (on2StateValues (on2CodeValues appendToBody) b
-  (returnStmt $ valueOf v))
-jInOut f ins outs both b = f (returnTp rets)
-  (param <$> both P.<> ins) (on3StateValues (on3CodeValues surroundBody) decls
-  b (returnSt rets))
+  (on3StateValues
+    (on3CodeValues (JBody .:. surroundBody))
+    (varDec v local)
+    ((fmap $ fmap javaBody) b)
+    (returnStmt $ valueOf v)
+  )
+jInOut f ins [] [v] b = f
+  (onStateValue variableType v)
+  (param <$> v : ins)
+  (on2StateValues
+    (on2CodeValues (JBody .: appendToBody))
+    ((fmap $ fmap javaBody) b)
+    (returnStmt $ valueOf v)
+  )
+jInOut f ins outs both b = f
+  (returnTp rets)
+  (param <$> both P.<> ins)
+  (on3StateValues
+    (on3CodeValues (JBody .:. surroundBody))
+    decls
+    ((fmap $ fmap javaBody) b)
+    (returnSt rets)
+  )
   where returnTp [x] = onStateValue variableType x
         returnTp _ = jArrayType
         returnSt [x] = returnStmt $ valueOf x
@@ -1209,12 +1225,12 @@ jInOut f ins outs both b = f (returnTp rets)
 
 jDocInOut
   :: (BlockCommentSym r stmt, RenderMethod r mthd stmt)
-  => ([VS (r Variable)] -> [VS (r Variable)] -> [VS (r Variable)] -> MS (r Body) -> MS (r mthd))
+  => ([VS (r Variable)] -> [VS (r Variable)] -> [VS (r Variable)] -> MS (r JavaBody) -> MS (r mthd))
   -> String
   -> [(String, VS (r Variable))]
   -> [(String, VS (r Variable))]
   -> [(String, VS (r Variable))]
-  -> MS (r Body)
+  -> MS (r JavaBody)
   -> MS (r mthd)
 jDocInOut f desc is [] [] b = docFuncRepr functionDox desc (fst <$> is) []
   (f (snd <$> is) [] [] b)

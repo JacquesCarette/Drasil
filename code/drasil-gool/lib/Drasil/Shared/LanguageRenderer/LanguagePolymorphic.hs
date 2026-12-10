@@ -16,12 +16,12 @@ module Drasil.Shared.LanguageRenderer.LanguagePolymorphic (fileFromData,
 import Drasil.FileHandling.Legacy (indent)
 
 import Drasil.Shared.CodeType (CodeType(..), ClassName)
-import Drasil.Shared.InterfaceCommon (UnRepr(..), Label, Library, NamedArgs,
-  MixedCall, MixedCtorCall, bodyStatements, oneLiner, VisibilitySym(..),
+import Drasil.Shared.InterfaceCommon (Label, Library, NamedArgs, MixedCall,
+  MixedCtorCall, bodyStatements, oneLiner, VisibilitySym(..),
   VariableElim(variableName, variableType), ValueSym(valueType),
   NumericExpression((#+), (#-), (#/), sin, cos, tan), Comparison(..), funcApp,
   MultiStatement(multi), AssignStatement((&++)), (&=), TypeElim(..),
-  PrintConsole(printStr, printStrLn),
+  TypeString(..), PrintConsole(printStr, printStrLn),
   PrintFile(printFile, printFileStr, printFileStrLn), ifNoElse, convType,
   BinderElim(..), getCodeType, getTypeString, ValueExpression, VariableValue,
   BlockSym, BodySym)
@@ -33,7 +33,7 @@ import Drasil.Shared.RendererClassesCommon (InternalVarElim(variableBind),
   RenderValue(valFromData), RenderFunction(funcFromData),
   FunctionElim(functionType), StatementElim, MethodTypeSym(mType),
   RenderParam(paramFromData), RenderMethod(commentedFunc), BlockCommentSym(..),
-  ValueElim (value), RenderVariable, ScopeElim(..))
+  ValueElim (value), RenderVariable, ScopeElim(..), RenderType(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(commentedMod),
   OORenderMethod(intMethod), RenderClass, ParentSpec)
@@ -49,7 +49,7 @@ import Drasil.Shared.LanguageRenderer (dot, ifLabel, elseLabel, access, addExt,
 import qualified Drasil.Shared.LanguageRenderer as R
 import Drasil.Shared.LanguageRenderer.Constructors (mkStateVal, mkVal,
   mkStateVar, mkVar, mkClassVar, VSOp, unOpPrec, compEqualPrec, compPrec,
-  addPrec, multPrec, typeFromData)
+  addPrec, multPrec)
 import Drasil.Shared.State (VS, FS, CS, MS, lensFStoGS, lensMStoVS, lensCStoFS,
   currMain, currFileType, addFile, setMainMod, setModuleName, getModuleName,
   addParameter, getParameters, useVarName, setVarScope)
@@ -82,7 +82,7 @@ multiBlock bs = onStateList (toCode . vibcat) $ onStateValue RC.block <$> bs
 
 -- Types --
 
-obj :: (Monad r) => ClassName -> VS (r TypeData)
+obj :: (RenderType r typ) => ClassName -> VS (r typ)
 obj n = typeFromData (Object n) n (text n)
 
 -- Unary Operators --
@@ -312,7 +312,7 @@ funcAppMixedArgs :: (RenderValue r var val typ) => MixedCall r var val typ
 funcAppMixedArgs = RC.call Nothing Nothing
 
 newObjMixedArgs
-  :: (RenderValue r var val TypeData, UnRepr r TypeData)
+  :: (RenderValue r var val TypeData, TypeString r TypeData)
   => String -> MixedCtorCall r var val TypeData
 newObjMixedArgs s tp vs ns = do
   t <- tp
@@ -570,7 +570,7 @@ ifCond f ifStart os elif bEnd ifEnd (c:cs) eBody =
 
 -- Methods --
 
-construct :: (Monad r) => Label -> MS (r TypeData)
+construct :: (RenderType r typ) => Label -> MS (r typ)
 construct n = zoom lensMStoVS $ typeFromData (Object n) n empty
 
 param

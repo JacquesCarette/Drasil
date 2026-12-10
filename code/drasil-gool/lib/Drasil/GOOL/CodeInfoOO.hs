@@ -1,10 +1,9 @@
-{-# LANGUAGE TypeFamilies #-}
 -- Performs code analysis on the GOOL code
 module Drasil.GOOL.CodeInfoOO (CodeInfoOO(..)) where
 
-import Drasil.Shared.InterfaceCommon (UnRepr(..), var, BodySym(..), BlockSym(..),
-  TypeSym(..), TypeElim(..), VariableSym(..), VariableElim(..), ValueSym(..),
-  Argument(..), Literal(..), MathConstant(..), VariableValue(..),
+import Drasil.Shared.InterfaceCommon (var, BodySym(..), BlockSym(..),
+  TypeSym(..), TypeElim(..), TypeString(..), VariableSym(..), VariableElim(..),
+  ValueSym(..), Argument(..), Literal(..), MathConstant(..), VariableValue(..),
   CommandLineArgs(..), NumericExpression(..), BooleanExpression(..),
   Comparison(..), ValueExpression(..), IndexTranslator(..), Reference(..),
   Array(..), List(..), ListStatement(..), Set(..), InternalList(..),
@@ -49,9 +48,6 @@ instance Monad CodeInfoOO where
   CI x >>= f = f x
 
 instance OOProg CodeInfoOO GOOLState () () () () () () () () () () () () () () () ()
-
-instance UnRepr CodeInfoOO contents where
-  unRepr = unCI
 
 instance ProgramSym CodeInfoOO GOOLState () where
   prog _ _ fs = do
@@ -107,6 +103,9 @@ instance OOTypeSym CodeInfoOO () where
 
 instance TypeElim CodeInfoOO () where
   getCodeType _ = Void
+
+instance TypeString CodeInfoOO () where
+  getTypeString _ = error "[getTypeString] The return value of this isn't used, and the thunk shouldn't fire."
 
 instance ScopeSym CodeInfoOO () where
   global = pure ()

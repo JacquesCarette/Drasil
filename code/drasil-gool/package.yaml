@@ -9,7 +9,7 @@ homepage:     https://jacquescarette.github.io/Drasil/
 description:  Please see the README on GitHub at <https://github.com/JacquesCarette/Drasil#readme>
 
 language: GHC2024
-default-extensions: []
+default-extensions: [NoPolyKinds]
 
 extra-source-files: []
 

@@ -1,4 +1,3 @@
-{-# LANGUAGE TypeFamilies #-}
 {-# LANGUAGE FunctionalDependencies #-}
 {-# LANGUAGE FlexibleContexts #-}
 
@@ -15,27 +14,26 @@ import Drasil.Shared.InterfaceCommon (Label, VisibilitySym, MethodSym(..),
   CommentStatement, Comparison, ControlStatement, FuncAppStatement, PrintConsole,
   ReadConsole, FileHandling, PrintFile, ReadFile, List, ListStatement, Literal,
   MathConstant, NumericExpression, ParameterSym, Reference, Set, StringStatement,
-  ValueExpression, ValueSym, VariableSym, VariableValue, UnRepr, ScopeSym,
-  BinderSym, InternalList, TypeSym, TypeElim, VariableElim, BodySym, BlockSym)
+  ValueExpression, ValueSym, VariableSym, VariableValue, ScopeSym, BinderSym,
+  InternalList, TypeSym, TypeElim, TypeString, VariableElim, BodySym, BlockSym)
 import Drasil.Shared.State (GS, FS, MS)
-import Drasil.Shared.AST (TypeData)
 
 -- | Wrapper typeclass that bundles everything essential
 -- for generating a procedural program.
-class (UnRepr r TypeData, BodySym r bod block, BlockSym r block stmt,
-  ValueSym r val typ, VariableSym r var typ, VariableValue r var val,
-  ScopeSym r scope, BinderSym r binder typ, InternalList r block var val,
-  VisibilitySym r vis, MethodSym r mthd vis param bod var typ, TypeSym r typ,
-  TypeElim r typ, VariableElim r var typ, IndexTranslator r val, Array r var val,
-  EmptyStatement r stmt, MultiStatement r stmt, ValueStatement r stmt val,
-  AssignStatement r stmt var val, Argument r val, BooleanExpression r val,
-  CommandLineArgs r val, CommentStatement r stmt, Comparison r val,
-  ControlStatement r bod stmt var val, DeclStatement r bod stmt var scope val,
-  FuncAppStatement r stmt var val, PrintConsole r stmt val,
-  ReadConsole r stmt var, FileHandling r stmt var val, PrintFile r stmt val,
-  ReadFile r stmt var val, List r val, ListStatement r stmt val,
-  Literal r val typ, MathConstant r val, NumericExpression r val,
-  ParameterSym r param var, Reference r val, Set r val,
+class (BodySym r bod block, BlockSym r block stmt, ValueSym r val typ,
+  VariableSym r var typ, VariableValue r var val, ScopeSym r scope,
+  BinderSym r binder typ, InternalList r block var val, VisibilitySym r vis,
+  MethodSym r mthd vis param bod var typ, TypeSym r typ, TypeElim r typ,
+  TypeString r typ, VariableElim r var typ, IndexTranslator r val,
+  Array r var val, EmptyStatement r stmt, MultiStatement r stmt,
+  ValueStatement r stmt val, AssignStatement r stmt var val, Argument r val,
+  BooleanExpression r val, CommandLineArgs r val, CommentStatement r stmt,
+  Comparison r val, ControlStatement r bod stmt var val,
+  DeclStatement r bod stmt var scope val, FuncAppStatement r stmt var val,
+  PrintConsole r stmt val, ReadConsole r stmt var, FileHandling r stmt var val,
+  PrintFile r stmt val, ReadFile r stmt var val, List r val,
+  ListStatement r stmt val, Literal r val typ, MathConstant r val,
+  NumericExpression r val, ParameterSym r param var, Reference r val, Set r val,
   StringStatement r stmt var val, ValueExpression r var val binder typ,
   VariableValue r var val, ModuleSym r mod mthd, FileSym r file mod,
   ProgramSym r prg file)

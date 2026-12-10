@@ -17,20 +17,20 @@ import Utils.Drasil (stringList)
 
 import Drasil.Shared.CodeType (CodeType(..))
 
-import Drasil.Shared.InterfaceCommon (UnRepr(..), varDecDef, bool,
-  extFuncAppMixedArgs,funcType, extVar, Label, Library, MixedCall,
-  bodyStatements, oneLiner, TypeSym(infile, outfile, innerType), TypeElim(..),
-  getCodeType, getTypeString, VariableElim(variableName, variableType),
-  ValueSym(valueType), Comparison(..), (&=), ValueStatement(valStmt),
-  ControlStatement(returnStmt), VisibilitySym(..), funcApp, listSize, BlockSym)
+import Drasil.Shared.InterfaceCommon (varDecDef, bool, extFuncAppMixedArgs,
+  funcType, extVar, Label, Library, MixedCall, bodyStatements, oneLiner,
+  TypeSym(infile, outfile, innerType), TypeElim(..), TypeString(..), getCodeType,
+  getTypeString, VariableElim(variableName, variableType), ValueSym(valueType),
+  Comparison(..), (&=), ValueStatement(valStmt), ControlStatement(returnStmt),
+  VisibilitySym(..), funcApp, listSize, BlockSym)
 import qualified Drasil.Shared.InterfaceCommon as IC
 import Drasil.GOOL.InterfaceGOOL (CSStateVar, OOTypeSym(obj), AttachmentSym(..),
   Initializers, objMethodCallNoParams, objMethodCall)
 import qualified Drasil.GOOL.InterfaceGOOL as IG
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, RenderBody(..),
-  RenderType(..), RenderVariable(varFromData), InternalVarElim(variableBind),
-  MethodTypeSym(mType), RenderMethod(commentedFunc, mthdFromData),
-  BlockCommentSym(..))
+  RenderType(..), InternalTypeElim(..), RenderVariable(varFromData),
+  InternalVarElim(variableBind), MethodTypeSym(mType),
+  RenderMethod(commentedFunc, mthdFromData), BlockCommentSym(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC
 import Drasil.Shared.Helpers (vibcat, toCode, toState, onCodeValue, onStateValue,
   onStateList)
@@ -40,15 +40,14 @@ import qualified Drasil.GOOL.RendererClassesOO as RG
 import Drasil.Shared.LanguageRenderer (listAccessFunc, array', args, array,
   listSep, access, mathFunc, ModuleDocRenderer, FuncDocRenderer, functionDox,
   classDox, moduleDox, variableList, valueList, intValue)
-import Drasil.GOOL.Renderers (renderType)
 import qualified Drasil.Shared.LanguageRenderer as R
 import Drasil.Shared.LanguageRenderer.Constructors (mkStateVal, mkStateVar,
-  typeFromData, mkVar)
+  mkVar)
 import Drasil.Shared.LanguageRenderer.LanguagePolymorphic (
   classVarAccessCheck, call, initStmts, docFunc, docFuncRepr, docClass,
   docMod, smartAdd, smartSub)
 import Drasil.Shared.AST (VisibilityTag(..), ScopeTag(Global), ScopeData, sd,
-  TypeData, FuncData)
+  FuncData)
 import Drasil.Shared.State (MS, VS, FS, CS, lensFStoCS, lensFStoMS, lensCStoMS,
   lensMStoVS, lensVStoMS, getClassName, getLangImports, getLibImports,
   getModuleImports, setClassName, setCurrMain, setMainDoc)
@@ -81,7 +80,7 @@ global = toCode $ sd Global
 intRender :: String
 intRender = "int"
 
-int :: (Monad r) => VS (r TypeData)
+int :: (RenderType r typ) => VS (r typ)
 int = typeFromData Integer intRender (text intRender)
 
 constructor
@@ -120,17 +119,18 @@ doxMod = docMod moduleDox
 classVarAccess
   ::
     ( InternalVarElim r var
-    , RenderVariable r var TypeData
-    , UnRepr r TypeData
-    , VariableElim r var TypeData
+    , TypeString r typ
+    , InternalTypeElim r typ
+    , RenderVariable r var typ
+    , VariableElim r var typ
     )
-  => (Doc -> Doc -> Doc) -> VS (r TypeData) -> VS (r var) -> VS (r var)
+  => (Doc -> Doc -> Doc) -> VS (r typ) -> VS (r var) -> VS (r var)
 classVarAccess f c' v'= do
   c <- c'
   v <- v'
   vr <- varFromData
     (variableBind v) (getTypeString c `access` variableName v)
-    (toState $ variableType v) (f (renderType c) (RC.variable v))
+    (toState $ variableType v) (f (type' c) (RC.variable v))
   toState $ classVarAccessCheck vr
 
 indexOf
@@ -202,12 +202,12 @@ buildModule n imps topDoc bot fs cs = RG.modFromData n (do
 -- Java and C# --
 
 arrayType
-  :: (TypeElim r TypeData, Monad r, UnRepr r TypeData)
-  => VS (r TypeData) -> VS (r TypeData)
+  :: (TypeElim r typ, TypeString r typ, RenderType r typ, InternalTypeElim r typ)
+  => VS (r typ) -> VS (r typ)
 arrayType t' = do
   t <- t'
   typeFromData (Array (getCodeType t))
-    (getTypeString t P.<> array) (renderType t <> brackets empty)
+    (getTypeString t P.<> array) (type' t <> brackets empty)
 
 pi :: (RC.RenderValue r var val typ, TypeSym r typ) => VS (r val)
 pi = mkStateVal IC.double (text $ mathFunc "PI")
@@ -236,19 +236,19 @@ docMain b = commentedFunc (docComment $ toState $ functionDox
 
 mainFunction
   :: ( AttachmentSym r attch
-     , TypeSym r TypeData
-     , IC.VariableSym r var TypeData
-     , MethodTypeSym r TypeData
-     , OORenderMethod r mthd attch vis param bod TypeData
+     , TypeSym r typ
+     , RenderType r typ
+     , InternalTypeElim r typ
+     , IC.VariableSym r var typ
+     , MethodTypeSym r typ
+     , OORenderMethod r mthd attch vis param bod typ
      , IC.ParameterSym r param var
-     , UnRepr r TypeData
-     , Monad r
      , VisibilitySym r vis
      )
-  => VS (r TypeData) -> Label -> MS (r bod) -> MS (r mthd)
+  => VS (r typ) -> Label -> MS (r bod) -> MS (r mthd)
 mainFunction s n = RG.intFunc True n public classLevel (mType IC.void)
   [IC.param (IC.var args (s >>= (\argT -> typeFromData (List String)
-  (render (renderType argT) P.<> array) (renderType argT <> array'))))]
+  (render (type' argT) P.<> array) (type' argT <> array'))))]
 
 -- | Used by the language renderers to build the module.
 --   n is the module name
@@ -296,7 +296,7 @@ listAccessFunc' f t i = IG.func f t [intValue i]
 stringRender :: String
 stringRender = "string"
 
-string :: (Monad r) => VS (r TypeData)
+string :: (RenderType r typ) => VS (r typ)
 string = typeFromData String stringRender (text stringRender)
 
 docInOutFunc
@@ -402,7 +402,7 @@ extraClass inherit' n = RG.intClass n public . inherit'
 doubleRender :: String
 doubleRender = "Double"
 
-double :: (Monad r) => VS (r TypeData)
+double :: (RenderType r typ) => VS (r typ)
 double = typeFromData Double doubleRender (text doubleRender)
 
 openFileR
@@ -557,13 +557,13 @@ docInOutFunc' dfr f desc is os bs b = docFuncRepr dfr desc (fst <$> bs P.<> is)
 floatRender :: String
 floatRender = "Float"
 
-float :: (Monad r) => VS (r TypeData)
+float :: (RenderType r typ) => VS (r typ)
 float = typeFromData Float floatRender (text floatRender)
 
 stringRender' :: String
 stringRender' = "String"
 
-string' :: (Monad r) => VS (r TypeData)
+string' :: (RenderType r typ) => VS (r typ)
 string' = typeFromData String stringRender' (text stringRender')
 
 -- C# and Swift --

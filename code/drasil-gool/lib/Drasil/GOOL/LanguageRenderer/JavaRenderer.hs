@@ -7,14 +7,14 @@ module Drasil.GOOL.LanguageRenderer.JavaRenderer (
 import Drasil.FileHandling.Legacy (indent)
 
 import Drasil.Shared.CodeType (CodeType(..))
-import Drasil.Shared.InterfaceCommon (Label, Variable, Value, BodySym(..),
-  oneLiner, BlockSym(..), TypeSym(..), TypeElim(..), TypeString(..),
-  VariableSym(..), VisibilitySym(..), VariableElim(..), ValueSym(..),
-  Argument(..), Literal(..), MathConstant(..), VariableValue(..),
-  CommandLineArgs(..), NumericExpression(..), BooleanExpression(..),
-  Comparison(..), ValueExpression(..), funcApp, extFuncApp, IndexTranslator(..),
-  Reference(..), Array(..), List(..), ListStatement(..), Set(..),
-  InternalList(..), EmptyStatement(..), MultiStatement(..), ValueStatement(..),
+import Drasil.Shared.InterfaceCommon (Label, Value, BodySym(..), oneLiner,
+  BlockSym(..), TypeSym(..), TypeElim(..), TypeString(..), VariableSym(..),
+  VisibilitySym(..), VariableElim(..), ValueSym(..), Argument(..), Literal(..),
+  MathConstant(..), VariableValue(..), CommandLineArgs(..),
+  NumericExpression(..), BooleanExpression(..), Comparison(..),
+  ValueExpression(..), funcApp, extFuncApp, IndexTranslator(..), Reference(..),
+  Array(..), List(..), ListStatement(..), Set(..), InternalList(..),
+  EmptyStatement(..), MultiStatement(..), ValueStatement(..),
   AssignStatement(..), (&=), DeclStatement(..), PrintConsole(..),
   ReadConsole(..), FileHandling(..), PrintFile(..), ReadFile(..),
   StringStatement(..), FuncAppStatement(..), CommentStatement(..), BinderSym(..),
@@ -82,7 +82,7 @@ import qualified Drasil.Shared.LanguageRenderer.Macros as M (ifExists,
   notifyObservers)
 import qualified Drasil.GOOL.LanguageRenderer.CommonGOOL as CG (classMethodCall,
   listAppend, listAdd, innerType)
-import Drasil.Shared.AST (Terminator(..), VisibilityTag(..), qualName,
+import Drasil.Shared.AST (VarData, Terminator(..), VisibilityTag(..), qualName,
   FileType(..), fileD, FuncData(..), fd, ModData(..), md, updateMod,
   MethodData(..), mthd, updateMthd, ParamData(..), pd, ProgData(..), progD,
   TypeData(..), td, ValData(..), vd, VarData(..), vard, ScopeData, BinderD(..),
@@ -139,8 +139,9 @@ newtype JavaParam = JParam {javaParam :: ParamData}
 newtype JavaBody = JBody {javaBody :: Doc}
 newtype JavaBlock = JBlock {javaBlock :: Doc}
 newtype JavaStatement = JStmt {javaStmt :: (Doc, Terminator)}
+newtype JavaVar = JVar {javaVar :: VarData}
 
-instance OOProg JavaCode JavaProg JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody JavaBlock JavaStatement Variable ScopeData Value BinderD TypeData
+instance OOProg JavaCode JavaProg JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody JavaBlock JavaStatement JavaVar ScopeData Value BinderD TypeData
 
 instance ProgramSym JavaCode JavaProg JavaFile where
   prog n st fs = modifyReturnList
@@ -148,8 +149,8 @@ instance ProgramSym JavaCode JavaProg JavaFile where
     (revFiles . addProgNameToPaths n)
     (onCodeList (JP . progD n st . fmap ((R.package n endStatement) . javaFile)))
 
-instance CommonRenderSym JavaCode JavaMethod JavaVisibility JavaParam JavaBody JavaBlock JavaStatement Variable ScopeData Value BinderD TypeData
-instance OORenderSym JavaCode JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody JavaBlock JavaStatement Variable ScopeData Value BinderD TypeData
+instance CommonRenderSym JavaCode JavaMethod JavaVisibility JavaParam JavaBody JavaBlock JavaStatement JavaVar ScopeData Value BinderD TypeData
+instance OORenderSym JavaCode JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody JavaBlock JavaStatement JavaVar ScopeData Value BinderD TypeData
 
 instance FileSym JavaCode JavaFile JavaMod where
   fileDoc m = do
@@ -238,33 +239,33 @@ instance ScopeSym JavaCode ScopeData where
 instance ScopeElim JavaCode ScopeData where
   scopeData = unJC
 
-instance VariableSym JavaCode Variable TypeData where
+instance VariableSym JavaCode JavaVar TypeData where
   var         = G.var
   constant    = var
   extVar      = CS.extVar
 
-instance OOVariableSym JavaCode Variable Value TypeData where
+instance OOVariableSym JavaCode JavaVar Value TypeData where
   classVar = G.classVar
   classConst = classVar
   classVarAccess = CP.classVarAccess R.classVarAccess
   extClassVarAccess = classVarAccess
   instanceVarAccess = G.instanceVarAccess
 
-instance SelfSym JavaCode Variable where
+instance SelfSym JavaCode JavaVar where
   self = C.self
 
-instance VariableElim JavaCode Variable TypeData where
-  variableName = varName . unJC
-  variableType = onCodeValue varType
+instance VariableElim JavaCode JavaVar TypeData where
+  variableName = varName . javaVar . unJC
+  variableType = onCodeValue (varType . javaVar)
 
-instance InternalVarElim JavaCode Variable where
-  variableBind = varBind . unJC
-  variable = varDoc . unJC
+instance InternalVarElim JavaCode JavaVar where
+  variableBind = varBind . javaVar . unJC
+  variable = varDoc . javaVar . unJC
 
-instance RenderVariable JavaCode Variable TypeData where
+instance RenderVariable JavaCode JavaVar TypeData where
   varFromData b n t' d =  do
     t <- t'
-    toState $ on2CodeValues (vard b n) t (toCode d)
+    toState $ on2CodeValues (JVar .: vard b n) t (toCode d)
 
 instance ValueSym JavaCode Value TypeData where
   valueType = onCodeValue valType
@@ -291,7 +292,7 @@ instance Literal JavaCode Value TypeData where
 instance MathConstant JavaCode Value where
   pi = CP.pi
 
-instance VariableValue JavaCode Variable Value where
+instance VariableValue JavaCode JavaVar Value where
   valueOf = G.valueOf
 
 instance CommandLineArgs JavaCode Value where
@@ -338,7 +339,7 @@ instance Comparison JavaCode Value where
   (?==) = jEquality
   (?!=) = typeBinExpr G.notEqualOp bool
 
-instance ValueExpression JavaCode Variable Value BinderD TypeData where
+instance ValueExpression JavaCode JavaVar Value BinderD TypeData where
   inlineIf = C.inlineIf
 
   -- Exceptions from function/method calls should already be in the exception
@@ -358,7 +359,7 @@ instance ValueExpression JavaCode Variable Value BinderD TypeData where
 
   notNull = CP.notNull nullLabel
 
-instance OOValueExpression JavaCode Variable Value TypeData where
+instance OOValueExpression JavaCode JavaVar Value TypeData where
   newObjMixedArgs ot vs ns = addConstructorCallExcsCurrMod ot (\t ->
     G.newObjMixedArgs (new P.<> " ") t vs ns)
   extNewObjMixedArgs l ot vs ns = do
@@ -369,7 +370,7 @@ instance OOValueExpression JavaCode Variable Value TypeData where
     newObjMixedArgs (toState t) vs ns
   libNewObjMixedArgs = C.libNewObjMixedArgs
 
-instance RenderValue JavaCode Variable Value TypeData where
+instance RenderValue JavaCode JavaVar Value TypeData where
   inputFunc = modify (addLangImportVS $ utilImport jScanner) >> mkStateVal
     (obj jScanner) (parens $ new' <+> jScanner' <> parens (jSystem jStdIn))
   printFunc = mkStateVal void (jSystem (jStdOut `access` printLabel))
@@ -392,7 +393,7 @@ instance ValueElim JavaCode Value where
   valueInt = valInt . unJC
   value = val . unJC
 
-instance InternalValueExp JavaCode Variable Value TypeData where
+instance InternalValueExp JavaCode JavaVar Value TypeData where
   objMethodCallMixedArgs' f t o ps ns = do
     ob <- o
     mem <- getMethodExcMap
@@ -412,7 +413,7 @@ instance OOFunctionSym JavaCode Value TypeData where
     f <- f'
     G.objAccess vl (pure $ unJC f)
 
-instance GetSet JavaCode Variable Value where
+instance GetSet JavaCode JavaVar Value where
   get = G.get
   set = G.set
 
@@ -424,7 +425,7 @@ instance Reference JavaCode Value where
   makeRef = id
   maybeDeref = id
 
-instance Array JavaCode Variable Value where
+instance Array JavaCode JavaVar Value where
   arrayElem = G.arrayElem
   arrayLength arr = valueOf $ instanceVarAccess arr (var "length" int)
   arrayCopy arr = let
@@ -448,10 +449,10 @@ instance Set JavaCode Value where
   setRemove = CP.setMethodCall jListRemove
   setUnion = CP.setMethodCall jListUnion
 
-instance InternalList JavaCode JavaBlock Variable Value where
+instance InternalList JavaCode JavaBlock JavaVar Value where
   listSlice' = M.listSlice
 
-instance InternalGetSet JavaCode Variable Value TypeData where
+instance InternalGetSet JavaCode JavaVar Value TypeData where
   getFunc = G.getFunc
   setFunc = G.setFunc
 
@@ -474,7 +475,7 @@ instance RenderFunction JavaCode TypeData where
 instance FunctionElim JavaCode TypeData where
   functionType = onCodeValue fType
 
-instance InternalAssignStmt JavaCode JavaStatement Variable Value where
+instance InternalAssignStmt JavaCode JavaStatement JavaVar Value where
   multiAssign _ _ = error $ C.multiAssignError jName
 
 instance InternalIOStmt JavaCode JavaStatement Value where
@@ -509,7 +510,7 @@ instance ValueStatement JavaCode JavaStatement Value where
     v <- zoom lensMStoVS v'
     stmtFromData (RC.value v) Semi
 
-instance AssignStatement JavaCode JavaStatement Variable Value where
+instance AssignStatement JavaCode JavaStatement JavaVar Value where
   assign vr' v' = do
     vr <- zoom lensMStoVS vr'
     v <- zoom lensMStoVS v'
@@ -529,7 +530,7 @@ instance AssignStatement JavaCode JavaStatement Variable Value where
     vr <- zoom lensMStoVS vr'
     stmtFromData (R.decrement vr) Semi
 
-instance DeclStatement JavaCode JavaBody JavaStatement Variable ScopeData Value where
+instance DeclStatement JavaCode JavaBody JavaStatement JavaVar ScopeData Value where
   varDec v' scp = do
     v <- zoom lensMStoVS v'
     G.varDecInit v scp
@@ -570,7 +571,7 @@ instance DeclStatement JavaCode JavaBody JavaStatement Variable ScopeData Value 
   constDecDef = jConstDecDef
   funcDecDef = jFuncDecDef
 
-instance OODeclStatement JavaCode JavaStatement Variable ScopeData Value where
+instance OODeclStatement JavaCode JavaStatement JavaVar ScopeData Value where
   objDecDef = varDecDef
   objDecNew = G.objDecNew
   extObjDecNew = C.extObjDecNew
@@ -581,11 +582,11 @@ instance PrintConsole JavaCode JavaStatement Value where
   printStr   = jOut False Nothing printFunc   . litString
   printStrLn = jOut True  Nothing printLnFunc . litString
 
-instance ReadConsole JavaCode JavaStatement Variable where
+instance ReadConsole JavaCode JavaStatement JavaVar where
   getInput v = v &= jInput v inputFunc
   discardInput = jDiscardInput inputFunc
 
-instance FileHandling JavaCode JavaStatement Variable Value where
+instance FileHandling JavaCode JavaStatement JavaVar Value where
   openFileR = CP.openFileR jOpenFileR
   openFileW = CP.openFileW jOpenFileWorA
   openFileA = CP.openFileA jOpenFileWorA
@@ -597,7 +598,7 @@ instance PrintFile JavaCode JavaStatement Value where
   printFileStr f   = jOut False (Just f) (printFileFunc f)   . litString
   printFileStrLn f = jOut True  (Just f) (printFileLnFunc f) . litString
 
-instance ReadFile JavaCode JavaStatement Variable Value where
+instance ReadFile JavaCode JavaStatement JavaVar Value where
   getFileInput f v = v &= jInput v f
   discardFileInput = jDiscardInput
   getFileInputLine f v = v &= f $. jNextLineFunc
@@ -605,7 +606,7 @@ instance ReadFile JavaCode JavaStatement Variable Value where
   getFileInputAll f v = while (f $. jHasNextLineFunc)
     (oneLiner $ listAppend (valueOf v) (f $. jNextLineFunc))
 
-instance StringStatement JavaCode JavaStatement Variable Value where
+instance StringStatement JavaCode JavaStatement JavaVar Value where
   stringSplit d vnew s = do
     modify (addLangImport $ utilImport jArrays)
     ss <- zoom lensMStoVS $
@@ -615,17 +616,17 @@ instance StringStatement JavaCode JavaStatement Variable Value where
   stringListVals = M.stringListVals
   stringListLists = M.stringListLists
 
-instance FuncAppStatement JavaCode JavaStatement Variable Value where
+instance FuncAppStatement JavaCode JavaStatement JavaVar Value where
   inOutCall = jInOutCall funcApp
   extInOutCall m = jInOutCall (extFuncApp m)
 
-instance OOFuncAppStatement JavaCode JavaStatement Variable Value where
+instance OOFuncAppStatement JavaCode JavaStatement JavaVar Value where
   selfInOutCall = jInOutCall selfMethodCall
 
 instance CommentStatement JavaCode JavaStatement where
   comment c = stmtFromData (R.comment c commentStart) Empty
 
-instance ControlStatement JavaCode JavaBody JavaStatement Variable Value where
+instance ControlStatement JavaCode JavaBody JavaStatement JavaVar Value where
   break = stmtFromData R.break Semi
   continue = stmtFromData R.continue Semi
 
@@ -700,7 +701,7 @@ instance ControlStatement JavaCode JavaBody JavaStatement Variable Value where
 instance ObserverPattern JavaCode JavaStatement TypeData where
   notifyObservers = M.notifyObservers
 
-instance StrategyPattern JavaCode JavaBody JavaBlock Variable Value where
+instance StrategyPattern JavaCode JavaBody JavaBlock JavaVar Value where
   runStrategy = (fmap $ fmap JBlock) .:: M.runStrategy
 
 instance VisibilitySym JavaCode JavaVisibility where
@@ -719,21 +720,21 @@ instance MethodTypeSym JavaCode TypeData where
 instance OOMethodTypeSym JavaCode TypeData where
   construct = G.construct
 
-instance ParameterSym JavaCode JavaParam Variable where
+instance ParameterSym JavaCode JavaParam JavaVar where
   param = G.param R.param
   pointerParam = param
 
-instance RenderParam JavaCode JavaParam Variable where
+instance RenderParam JavaCode JavaParam JavaVar where
   paramFromData v' d = do
     v <- zoom lensMStoVS v'
-    toState $ on2CodeValues (JParam .: pd) v (toCode d)
+    toState $ on2CodeValues (JParam .: pd) (fmap javaVar v) (toCode d)
 
 instance ParamElim JavaCode JavaParam TypeData where
-  parameterName = variableName . onCodeValue (paramVar . javaParam)
-  parameterType = variableType . onCodeValue (paramVar . javaParam)
+  parameterName = variableName . onCodeValue (JVar . paramVar . javaParam)
+  parameterType = variableType . onCodeValue (JVar . paramVar . javaParam)
   parameter = paramDoc . javaParam . unJC
 
-instance MethodSym JavaCode JavaMethod JavaVisibility JavaParam JavaBody Variable TypeData where
+instance MethodSym JavaCode JavaMethod JavaVisibility JavaParam JavaBody JavaVar TypeData where
   docMain = CP.docMain
   function = G.function
   mainFunction = CP.mainFunction string mainFunc
@@ -742,7 +743,7 @@ instance MethodSym JavaCode JavaMethod JavaVisibility JavaParam JavaBody Variabl
   inOutFunc n s = jInOut (function n s)
   docInOutFunc n s = jDocInOut (inOutFunc n s)
 
-instance OOMethodSym JavaCode JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody Variable Value TypeData where
+instance OOMethodSym JavaCode JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody JavaVar Value TypeData where
   method = G.method
   getMethod = G.getMethod
   setMethod = G.setMethod
@@ -777,7 +778,7 @@ instance OORenderMethod JavaCode JavaMethod JavaAttachment JavaVisibility JavaPa
 instance MethodElim JavaCode JavaMethod where
   method = mthdDoc . javaMethod . unJC
 
-instance StateVarSym JavaCode JavaStateVar JavaAttachment JavaVisibility Variable Value where
+instance StateVarSym JavaCode JavaStateVar JavaAttachment JavaVisibility JavaVar Value where
   stateVar = (fmap $ fmap JSV) .:. CP.stateVar
   stateVarDef = (fmap $ fmap JSV) .:: CP.stateVarDef
   constVar = (fmap $ fmap JSV) .:. CP.constVar (RC.perm (classLevel :: JavaCode JavaAttachment))
@@ -1013,7 +1014,7 @@ jCast = join .: on2StateValues
           (RC.value v))
 
 jConstDecDef
-  :: VS (JavaCode Variable)
+  :: VS (JavaCode JavaVar)
   -> JavaCode ScopeData
   -> VS (JavaCode Value)
   -> MS (JavaCode JavaStatement)
@@ -1029,9 +1030,9 @@ jConstDecDef v' scp def' = do
     Semi
 
 jFuncDecDef
-  :: VS (JavaCode Variable)
+  :: VS (JavaCode JavaVar)
   -> JavaCode ScopeData
-  -> [VS (JavaCode Variable)]
+  -> [VS (JavaCode JavaVar)]
   -> MS (JavaCode JavaBody)
   -> MS (JavaCode JavaStatement)
 jFuncDecDef v scp ps bod = do
@@ -1101,7 +1102,7 @@ jOut newLn f printFn v = zoom lensMStoVS v >>= jOut' . getCodeType . valueType
 jDiscardInput :: VS (JavaCode Value) -> MS (JavaCode JavaStatement)
 jDiscardInput inFn = valStmt $ inFn $. jNextFunc
 
-jInput :: VS (JavaCode Variable) -> VS (JavaCode Value) -> VS (JavaCode Value)
+jInput :: VS (JavaCode JavaVar) -> VS (JavaCode Value) -> VS (JavaCode Value)
 jInput vr inFn = do
   v <- vr
   let jInput' Integer = jParseIntFunc $ inFn $. jNextLineFunc
@@ -1124,7 +1125,7 @@ jOpenFileWorA
 jOpenFileWorA n t wa = newObj t
   [newObj jFileWriterType [newObj jFileType [n], wa]]
 
-jStringSplit :: VS (JavaCode Variable) -> VS (JavaCode Value) -> VS Doc
+jStringSplit :: VS (JavaCode JavaVar) -> VS (JavaCode Value) -> VS Doc
 jStringSplit = on2StateValues (\vnew s -> RC.variable vnew <+> equals <+>
   new' <+> type' (variableType vnew) <> parens (RC.value s))
 
@@ -1147,11 +1148,11 @@ jMethod n es s p t ps b = vcat
   , rbrace
   ]
 
-outputs :: VS (JavaCode Variable)
+outputs :: VS (JavaCode JavaVar)
 outputs = var "outputs" jArrayType
 
 jAssignFromArray
-  :: Integer -> [VS (JavaCode Variable)] -> [MS (JavaCode JavaStatement)]
+  :: Integer -> [VS (JavaCode JavaVar)] -> [MS (JavaCode JavaStatement)]
 jAssignFromArray _ [] = []
 jAssignFromArray c (v:vs) = (v &= cast (onStateValue variableType v)
   (valueOf $ arrayElem (valueOf outputs) (litInt c))) : jAssignFromArray (c+1) vs
@@ -1160,8 +1161,8 @@ jInOutCall
   :: (Label -> VS (JavaCode TypeData) -> [VS (JavaCode Value)] -> VS (JavaCode Value))
   -> Label
   -> [VS (JavaCode Value)]
-  -> [VS (JavaCode Variable)]
-  -> [VS (JavaCode Variable)]
+  -> [VS (JavaCode JavaVar)]
+  -> [VS (JavaCode JavaVar)]
   -> MS (JavaCode JavaStatement)
 jInOutCall f n ins [] [] = valStmt $ f n void ins
 jInOutCall f n ins [out] [] = assign out $ f n (onStateValue variableType out)
@@ -1178,9 +1179,9 @@ jInOutCall f n ins outs both = fCall rets
 
 jInOut
   :: (VS (JavaCode TypeData) -> [MS (JavaCode JavaParam)] -> MS (JavaCode JavaBody) -> MS (JavaCode mthd))
-  -> [VS (JavaCode Variable)]
-  -> [VS (JavaCode Variable)]
-  -> [VS (JavaCode Variable)]
+  -> [VS (JavaCode JavaVar)]
+  -> [VS (JavaCode JavaVar)]
+  -> [VS (JavaCode JavaVar)]
   -> MS (JavaCode JavaBody)
   -> MS (JavaCode mthd)
 jInOut f ins [] [] b = f void (param <$> ins) b
@@ -1227,11 +1228,11 @@ jInOut f ins outs both b = f
 
 jDocInOut
   :: (BlockCommentSym r stmt, RenderMethod r mthd stmt)
-  => ([VS (r Variable)] -> [VS (r Variable)] -> [VS (r Variable)] -> MS (r JavaBody) -> MS (r mthd))
+  => ([VS (r JavaVar)] -> [VS (r JavaVar)] -> [VS (r JavaVar)] -> MS (r JavaBody) -> MS (r mthd))
   -> String
-  -> [(String, VS (r Variable))]
-  -> [(String, VS (r Variable))]
-  -> [(String, VS (r Variable))]
+  -> [(String, VS (r JavaVar))]
+  -> [(String, VS (r JavaVar))]
+  -> [(String, VS (r JavaVar))]
   -> MS (r JavaBody)
   -> MS (r mthd)
 jDocInOut f desc is [] [] b = docFuncRepr functionDox desc (fst <$> is) []

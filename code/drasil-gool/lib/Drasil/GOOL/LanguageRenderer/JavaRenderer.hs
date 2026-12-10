@@ -133,8 +133,9 @@ newtype JavaMod = JMod {javaMod  :: ModData}
 newtype JavaClass = JCl {javaClass :: Doc}
 newtype JavaStateVar = JSV {javaStateVar :: Doc}
 newtype JavaMethod = JMthd {javaMethod :: MethodData}
+newtype JavaAttachment = JAttch {javaAttachment :: Doc}
 
-instance OOProg JavaCode JavaProg JavaFile JavaMod JavaClass JavaStateVar JavaMethod Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
+instance OOProg JavaCode JavaProg JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 
 instance ProgramSym JavaCode JavaProg JavaFile where
   prog n st fs = modifyReturnList
@@ -143,7 +144,7 @@ instance ProgramSym JavaCode JavaProg JavaFile where
     (onCodeList (JP . progD n st . fmap ((R.package n endStatement) . javaFile)))
 
 instance CommonRenderSym JavaCode JavaMethod Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
-instance OORenderSym JavaCode JavaFile JavaMod JavaClass JavaStateVar JavaMethod Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
+instance OORenderSym JavaCode JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 
 instance FileSym JavaCode JavaFile JavaMod where
   fileDoc m = do
@@ -163,12 +164,12 @@ instance ImportSym JavaCode Statement where
   langImport = toCode . jImport
   modImport = langImport
 
-instance AttachmentSym JavaCode Doc where
-  classLevel = toCode R.classLevel
-  instanceLevel = toCode R.instanceLevel
+instance AttachmentSym JavaCode JavaAttachment where
+  classLevel = pure $ JAttch R.classLevel
+  instanceLevel = pure $ JAttch R.instanceLevel
 
-instance PermElim JavaCode Doc where
-  perm = unJC
+instance PermElim JavaCode JavaAttachment where
+  perm = javaAttachment . unJC
   binding = error $ CP.bindingError jName
 
 instance BodySym JavaCode Body Block where
@@ -528,7 +529,7 @@ instance DeclStatement JavaCode Body Statement Variable ScopeData Value where
     v <- zoom lensMStoVS v'
     G.varDecInit v scp
     stmtFromData
-      ( unJC (attachmentTag (variableBind v)) <+>
+      ( unJC ((fmap javaAttachment) $ attachmentTag (variableBind v)) <+>
         type' (variableType v) <+>
         RC.variable v
       )
@@ -736,7 +737,7 @@ instance MethodSym JavaCode JavaMethod Doc ParamData Body Variable TypeData wher
   inOutFunc n s = jInOut (function n s)
   docInOutFunc n s = jDocInOut (inOutFunc n s)
 
-instance OOMethodSym JavaCode JavaMethod Doc Doc ParamData Body Variable Value TypeData where
+instance OOMethodSym JavaCode JavaMethod JavaAttachment Doc ParamData Body Variable Value TypeData where
   method = G.method
   getMethod = G.getMethod
   setMethod = G.setMethod
@@ -753,7 +754,7 @@ instance RenderMethod JavaCode JavaMethod Statement where
 
   mthdFromData _ d = pure $ pure $ JMthd $ mthd "" d
 
-instance OORenderMethod JavaCode JavaMethod Doc Doc ParamData Body TypeData where
+instance OORenderMethod JavaCode JavaMethod JavaAttachment Doc ParamData Body TypeData where
   intMethod m n s p t ps b = do
     tp <- t
     pms <- sequence ps
@@ -771,10 +772,10 @@ instance OORenderMethod JavaCode JavaMethod Doc Doc ParamData Body TypeData wher
 instance MethodElim JavaCode JavaMethod where
   method = mthdDoc . javaMethod . unJC
 
-instance StateVarSym JavaCode JavaStateVar Doc Doc Variable Value where
+instance StateVarSym JavaCode JavaStateVar JavaAttachment Doc Variable Value where
   stateVar = (fmap $ fmap JSV) .:. CP.stateVar
   stateVarDef = (fmap $ fmap JSV) .:: CP.stateVarDef
-  constVar = (fmap $ fmap JSV) .:. CP.constVar (RC.perm (classLevel :: JavaCode Doc))
+  constVar = (fmap $ fmap JSV) .:. CP.constVar (RC.perm (classLevel :: JavaCode JavaAttachment))
 
 instance StateVarElim JavaCode JavaStateVar where
   stateVar = javaStateVar . unJC
@@ -1122,9 +1123,15 @@ jStringSplit :: VS (JavaCode Variable) -> VS (JavaCode Value) -> VS Doc
 jStringSplit = on2StateValues (\vnew s -> RC.variable vnew <+> equals <+>
   new' <+> type' (variableType vnew) <> parens (RC.value s))
 
-jMethod :: Label -> [String] -> JavaCode Doc ->
-  JavaCode Doc -> JavaCode TypeData ->
-  [JavaCode ParamData] -> JavaCode Body -> Doc
+jMethod
+  :: Label
+  -> [String]
+  -> JavaCode Doc
+  -> JavaCode JavaAttachment
+  -> JavaCode TypeData
+  -> [JavaCode ParamData]
+  -> JavaCode Body
+  -> Doc
 jMethod n es s p t ps b = vcat
   [ RC.visibility s <+> RC.perm p <+> type' t <+> text n <>
     parens (parameterList ps) <+>

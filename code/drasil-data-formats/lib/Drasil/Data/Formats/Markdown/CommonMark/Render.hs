@@ -372,7 +372,7 @@ safePlainBoundary Asterisk _ = True
 safePlainBoundary _ Nothing = True
 safePlainBoundary Underscore (Just c)
   | generalCategory c == Space = True
-  | elem c ['\t', '\n', '\f', '\r'] = True
+  | c `elem` ['\t', '\n', '\f', '\r'] = True
   | isPunctuation c || isSymbol c = True
   | otherwise = False
 

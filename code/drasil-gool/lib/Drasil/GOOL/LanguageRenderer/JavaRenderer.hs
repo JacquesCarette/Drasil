@@ -129,30 +129,32 @@ instance Monad JavaCode where
   JC x >>= f = f x
 
 newtype JavaProg = JP {javaProg :: ProgData}
+newtype JavaFile = JF {javaFile :: FileData}
 
-instance OOProg JavaCode JavaProg FileData ModData Class StateVar MethodData Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
+instance OOProg JavaCode JavaProg JavaFile ModData Class StateVar MethodData Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 
-instance ProgramSym JavaCode JavaProg FileData where
-  prog n st fs = modifyReturnList (zoom lensGStoFS <$> fs) (revFiles .
-    addProgNameToPaths n) (onCodeList (JP . progD n st . fmap (R.package n
-    endStatement)))
+instance ProgramSym JavaCode JavaProg JavaFile where
+  prog n st fs = modifyReturnList
+    (zoom lensGStoFS <$> fs)
+    (revFiles . addProgNameToPaths n)
+    (onCodeList (JP . progD n st . fmap ((R.package n endStatement) . javaFile)))
 
 instance CommonRenderSym JavaCode MethodData Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
-instance OORenderSym JavaCode FileData ModData Class StateVar MethodData Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
+instance OORenderSym JavaCode JavaFile ModData Class StateVar MethodData Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 
-instance FileSym JavaCode FileData ModData where
+instance FileSym JavaCode JavaFile ModData where
   fileDoc m = do
     modify (setFileType Combined)
     G.fileDoc jExt m
 
   docMod = CP.doxMod jExt
 
-instance RenderFile JavaCode FileData ModData Statement where
+instance RenderFile JavaCode JavaFile ModData Statement where
   commentedMod fl' cmt' = do
     fl <- fl'
-    pure . R.commentedMod (unJC fl) <$> cmt'
+    pure . JF . R.commentedMod (javaFile $ unJC fl) <$> cmt'
 
-  fileFromData = G.fileFromData (onCodeValue . fileD)
+  fileFromData = G.fileFromData (fmap . (JF .: fileD))
 
 instance ImportSym JavaCode Statement where
   langImport = toCode . jImport

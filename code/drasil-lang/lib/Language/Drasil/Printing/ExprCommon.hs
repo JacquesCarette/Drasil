@@ -41,7 +41,7 @@ lookupC' pinfo = lookupC (pinfo ^. stg) (pinfo ^. sysdb)
 -- `-Wno-redundant-constraints` OPTIONS_GHC pragma is at the top of the file.
 -- This is because we technically don't use `t` at all in the output expression.
 -- It can technically be anything!
-lookupSymb :: (IsChunk t, HasSymbol t) => PrintingInformation -> UIDRef t -> Symbol
+lookupSymb :: (IsChunk t, HasSymbol t Stage) => PrintingInformation -> UIDRef t -> Symbol
 lookupSymb pinfo u = sytyF (pinfo ^. stg) (findOrErr (raw u) (pinfo ^. sysdb) :: DefinedQuantityDict)
   where sytyF Equational = eqSymb
         sytyF Implementation = codeSymb

@@ -32,7 +32,7 @@ instance Definition  ParameterChunk where defn = pcc . defn
 -- | Finds the 'Space' of the 'CodeChunk' used to make the 'ParameterChunk'.
 instance HasSpace    ParameterChunk where typ = pcc . typ
 -- | Finds the 'Stage' dependent 'Symbol' of the 'CodeChunk' used to make the 'ParameterChunk'.
-instance HasSymbol   ParameterChunk where symbol = symbol . view pcc
+instance HasSymbol   ParameterChunk Stage where symbol = symbol . view pcc
 -- | Finds the code name and 'CodeChunk' of a 'ParameterChunk'.
 instance CodeIdea    ParameterChunk where
   codeName = codeName . view pcc

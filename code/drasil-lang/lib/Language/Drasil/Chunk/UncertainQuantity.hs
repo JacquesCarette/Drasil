@@ -15,16 +15,17 @@ import Drasil.Database (HasUID(..), HasChunkRefs(..), UID)
 
 import Language.Drasil.Chunk.DefinedQuantity (DefinedQuantityDict, dqdWr)
 import Language.Drasil.Chunk.Constrained (ConstrConcept(..))
-import Language.Drasil.Symbol
 import Language.Drasil.Classes (NamedIdea(term), Idea(getA), Express(express),
   Definition(defn), Concept, Quantity,
   Constrained(constraints), HasReasVal(reasVal))
 import Language.Drasil.Constraint (ConstraintE)
 import Language.Drasil.Chunk.UnitDefn (MayHaveUnit(getUnit))
 import Language.Drasil.Expr.Class (sy)
-import Language.Drasil.Space (HasSpace(..))
-import Language.Drasil.Uncertainty
 import Language.Drasil.ReasonableValue (ReasonableValue)
+import Language.Drasil.Space (HasSpace(..))
+import Language.Drasil.Stages (Stage)
+import Language.Drasil.Symbol
+import Language.Drasil.Uncertainty
 
 -- | UncertQs are conceptual symbolic quantities with constraints and an 'Uncertainty'.
 -- Contains the same information as a 'ConstrConcept' with an added 'Uncertainty'.
@@ -53,7 +54,7 @@ instance Idea           UncertQ where getA = getA . view defq
 -- | Finds the 'Space' of the 'DefinedQuantityDict' used to make the 'UncertQ'.
 instance HasSpace       UncertQ where typ = defq . typ
 -- | Finds the 'Symbol' of the 'DefinedQuantityDict' used to make the 'UncertQ'.
-instance HasSymbol      UncertQ where symbol c = symbol (c ^. defq)
+instance HasSymbol      UncertQ Stage where symbol c = symbol (c ^. defq)
 -- | Finds the uncertainty of an 'UncertQ'.
 instance HasUncertainty UncertQ where unc = unc''
 -- | Finds the 'Constraint's of a 'UncertQ'.

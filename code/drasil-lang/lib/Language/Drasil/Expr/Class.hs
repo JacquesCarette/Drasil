@@ -20,6 +20,7 @@ import Language.Drasil.Symbol
 import Language.Drasil.Expr.Lang
 import Language.Drasil.Literal.Lang
 import Language.Drasil.Space (DomainDesc(..), RTopology(..), RealInterval, Space)
+import Language.Drasil.Stages (Stage)
 import qualified Language.Drasil.ModelExpr.Lang as M
 import Language.Drasil.Literal.Class (LiteralC(..))
 
@@ -52,11 +53,12 @@ oneThird :: (ExprC r, LiteralC r) => r
 oneThird = frac 1 3
 
 -- | Similar to 'apply', but converts second argument into 'Symbol's.
-apply1 :: (ExprC r, IsChunk f, HasSymbol f, IsChunk a, HasSymbol a) => f -> a -> r
+apply1 :: (ExprC r, IsChunk f, HasSymbol f Stage, IsChunk a, HasSymbol a Stage) => f -> a -> r
 apply1 f a = apply f [sy a]
 
 -- | Similar to 'apply', but the applied function takes two parameters (which are both 'Symbol's).
-apply2 :: (ExprC r, IsChunk f, HasSymbol f, IsChunk a, HasSymbol a, IsChunk b, HasSymbol b)
+apply2 :: (ExprC r, IsChunk f, HasSymbol f Stage, IsChunk a, HasSymbol a Stage, IsChunk b,
+  HasSymbol b Stage)
     => f -> a -> b -> r
 apply2 f a b = apply f [sy a, sy b]
 
@@ -219,11 +221,11 @@ class ExprC r where
   set' :: Space -> [r] -> r
 
   -- | Applies a given function with a list of parameters.
-  apply :: (IsChunk f, HasSymbol f) => f -> [r] -> r
+  apply :: (IsChunk f, HasSymbol f Stage) => f -> [r] -> r
 
   -- Note how |sy| 'enforces' having a symbol
   -- | Create an 'Expr' from a 'Symbol'ic Chunk.
-  sy :: (IsChunk c, HasSymbol c) => c -> r
+  sy :: (IsChunk c, HasSymbol c Stage) => c -> r
 
 -- Useful synonym
 type PExpr = forall r . (ExprC r, LiteralC r) => r

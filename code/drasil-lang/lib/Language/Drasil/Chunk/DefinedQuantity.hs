@@ -62,7 +62,7 @@ instance Definition    DefinedQuantityDict where defn = con . defn
 -- | Finds the 'Space' of the 'DefinedQuantityDict'.
 instance HasSpace      DefinedQuantityDict where typ = spa
 -- | Finds the 'Stage' -> 'Symbol' of the 'DefinedQuantityDict'.
-instance HasSymbol     DefinedQuantityDict where symbol = view symb
+instance HasSymbol     DefinedQuantityDict Stage where symbol = view symb
 -- | Finds the units of the 'DefinedQuantityDict'.
 instance MayHaveUnit   DefinedQuantityDict where getUnit = view unit'
 -- | Convert the symbol of the 'DefinedQuantityDict' to a 'ModelExpr'.

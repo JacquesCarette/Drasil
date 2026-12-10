@@ -51,7 +51,7 @@ instance Idea          ConstrConcept where getA = getA . view defq
 -- | Finds the 'Space' of the 'DefinedQuantityDict' used to make the 'ConstrConcept'.
 instance HasSpace      ConstrConcept where typ = defq . typ
 -- | Finds the 'Symbol' of the 'DefinedQuantityDict' used to make the 'ConstrConcept'.
-instance HasSymbol     ConstrConcept where symbol c = symbol (c^.defq)
+instance HasSymbol     ConstrConcept Stage where symbol c = symbol (c^.defq)
 -- | Finds definition of the 'DefinedQuantityDict' used to make the 'ConstrConcept'.
 instance Definition    ConstrConcept where defn = defq . defn
 -- | Finds the 'Constraint's of a 'ConstrConcept'.

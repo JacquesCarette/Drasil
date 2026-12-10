@@ -20,13 +20,12 @@ import Drasil.Shared.InterfaceCommon (Label, Body, Block, Variable, Value,
   StringStatement(..), FuncAppStatement(..), CommentStatement(..), BinderSym(..),
   BinderElim(..), ControlStatement(..), ScopeSym(..), ParameterSym(..),
   MethodSym(..))
-import Drasil.GOOL.InterfaceGOOL (Class, StateVar, CSStateVar, OOProg,
-  ProgramSym(..), FileSym(..), ModuleSym(..), ClassSym(..), OOTypeSym(..),
-  OOVariableSym(..), SelfSym(..), StateVarSym(..), AttachmentSym(..),
-  OOValueExpression(..), objMethodCall, selfMethodCall, newObj,
-  InternalValueExp(..), OOFunctionSym(..), ($.), GetSet(..), OODeclStatement(..),
-  OOFuncAppStatement(..), ObserverPattern(..), StrategyPattern(..),
-  OOMethodSym(..), attachmentTag)
+import Drasil.GOOL.InterfaceGOOL (CSStateVar, OOProg, ProgramSym(..),
+  FileSym(..), ModuleSym(..), ClassSym(..), OOTypeSym(..), OOVariableSym(..),
+  SelfSym(..), StateVarSym(..), AttachmentSym(..), OOValueExpression(..),
+  objMethodCall, selfMethodCall, newObj, InternalValueExp(..), OOFunctionSym(..),
+  ($.), GetSet(..), OODeclStatement(..), OOFuncAppStatement(..),
+  ObserverPattern(..), StrategyPattern(..), OOMethodSym(..), attachmentTag)
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
   RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
   InternalTypeElim(..), RenderVariable(..), InternalVarElim(variableBind),
@@ -105,7 +104,7 @@ import qualified Prelude as P ((<>))
 import Control.Lens.Zoom (zoom)
 import Control.Monad (join)
 import Control.Monad.State (modify)
-import Data.Composition ((.:))
+import Data.Composition ((.:), (.:.), (.::), (.:::))
 import qualified Data.Map as Map (lookup)
 import Data.List (nub, intercalate, sort)
 import Text.PrettyPrint.HughesPJ (Doc, text, (<>), (<+>), ($$), parens, empty,
@@ -131,8 +130,10 @@ instance Monad JavaCode where
 newtype JavaProg = JP {javaProg :: ProgData}
 newtype JavaFile = JF {javaFile :: FileData}
 newtype JavaMod = JMod {javaMod  :: ModData}
+newtype JavaClass = JCl {javaClass :: Doc}
+newtype JavaStateVar = JSV {javaStateVar :: Doc}
 
-instance OOProg JavaCode JavaProg JavaFile JavaMod Class StateVar MethodData Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
+instance OOProg JavaCode JavaProg JavaFile JavaMod JavaClass JavaStateVar MethodData Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 
 instance ProgramSym JavaCode JavaProg JavaFile where
   prog n st fs = modifyReturnList
@@ -141,7 +142,7 @@ instance ProgramSym JavaCode JavaProg JavaFile where
     (onCodeList (JP . progD n st . fmap ((R.package n endStatement) . javaFile)))
 
 instance CommonRenderSym JavaCode MethodData Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
-instance OORenderSym JavaCode JavaFile JavaMod Class StateVar MethodData Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
+instance OORenderSym JavaCode JavaFile JavaMod JavaClass JavaStateVar MethodData Doc Doc ParamData Body Block Statement Variable ScopeData Value BinderD TypeData
 
 instance FileSym JavaCode JavaFile JavaMod where
   fileDoc m = do
@@ -769,29 +770,29 @@ instance OORenderMethod JavaCode MethodData Doc Doc ParamData Body TypeData wher
 instance MethodElim JavaCode MethodData where
   method = mthdDoc . unJC
 
-instance StateVarSym JavaCode Doc Doc Doc Variable Value where
-  stateVar = CP.stateVar
-  stateVarDef = CP.stateVarDef
-  constVar = CP.constVar (RC.perm (classLevel :: JavaCode Doc))
+instance StateVarSym JavaCode JavaStateVar Doc Doc Variable Value where
+  stateVar = (fmap $ fmap JSV) .:. CP.stateVar
+  stateVarDef = (fmap $ fmap JSV) .:: CP.stateVarDef
+  constVar = (fmap $ fmap JSV) .:. CP.constVar (RC.perm (classLevel :: JavaCode Doc))
 
-instance StateVarElim JavaCode StateVar where
-  stateVar = unJC
+instance StateVarElim JavaCode JavaStateVar where
+  stateVar = javaStateVar . unJC
 
-instance ClassSym JavaCode Class StateVar MethodData where
+instance ClassSym JavaCode JavaClass JavaStateVar MethodData where
   buildClass = G.buildClass jInheritFunc
   extraClass = jExtraClass
   implementingClass = G.implementingClass jImplementsFunc
 
   docClass = CP.doxClass
 
-instance RenderClass JavaCode Class StateVar MethodData Doc Statement where
-  intClass = CP.intClass R.class'
-  commentedClass = G.commentedClass
+instance RenderClass JavaCode JavaClass JavaStateVar MethodData Doc Statement where
+  intClass = (fmap $ fmap JCl) .::: (CP.intClass R.class')
+  commentedClass = (fmap $ fmap JCl) .: G.commentedClass
 
-instance ClassElim JavaCode Class where
-  class' = unJC
+instance ClassElim JavaCode JavaClass where
+  class' = javaClass . unJC
 
-instance ModuleSym JavaCode JavaMod Class MethodData where
+instance ModuleSym JavaCode JavaMod JavaClass MethodData where
   buildModule n = CP.buildModule' n langImport
 
 instance RenderMod JavaCode JavaMod where

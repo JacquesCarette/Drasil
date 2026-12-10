@@ -141,8 +141,9 @@ newtype JavaStatement = JStmt {javaStmt :: (Doc, Terminator)}
 newtype JavaVar = JVar {javaVar :: VarData}
 newtype JavaScope = JScp {javaScp :: ScopeData}
 newtype JavaVal = JVal {javaVal :: ValData}
+newtype JavaBinder = JBind {javaBind :: BinderD}
 
-instance OOProg JavaCode JavaProg JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody JavaBlock JavaStatement JavaVar JavaScope JavaVal BinderD TypeData
+instance OOProg JavaCode JavaProg JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody JavaBlock JavaStatement JavaVar JavaScope JavaVal JavaBinder TypeData
 
 instance ProgramSym JavaCode JavaProg JavaFile where
   prog n st fs = modifyReturnList
@@ -150,8 +151,8 @@ instance ProgramSym JavaCode JavaProg JavaFile where
     (revFiles . addProgNameToPaths n)
     (onCodeList (JP . progD n st . fmap ((R.package n endStatement) . javaFile)))
 
-instance CommonRenderSym JavaCode JavaMethod JavaVisibility JavaParam JavaBody JavaBlock JavaStatement JavaVar JavaScope JavaVal BinderD TypeData
-instance OORenderSym JavaCode JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody JavaBlock JavaStatement JavaVar JavaScope JavaVal BinderD TypeData
+instance CommonRenderSym JavaCode JavaMethod JavaVisibility JavaParam JavaBody JavaBlock JavaStatement JavaVar JavaScope JavaVal JavaBinder TypeData
+instance OORenderSym JavaCode JavaFile JavaMod JavaClass JavaStateVar JavaMethod JavaAttachment JavaVisibility JavaParam JavaBody JavaBlock JavaStatement JavaVar JavaScope JavaVal JavaBinder TypeData
 
 instance FileSym JavaCode JavaFile JavaMod where
   fileDoc m = do
@@ -340,7 +341,7 @@ instance Comparison JavaCode JavaVal where
   (?==) = jEquality
   (?!=) = typeBinExpr G.notEqualOp bool
 
-instance ValueExpression JavaCode JavaVar JavaVal BinderD TypeData where
+instance ValueExpression JavaCode JavaVar JavaVal JavaBinder TypeData where
   inlineIf = C.inlineIf
 
   -- Exceptions from function/method calls should already be in the exception
@@ -460,15 +461,15 @@ instance InternalGetSet JavaCode JavaVar JavaVal TypeData where
 instance InternalListFunc JavaCode JavaVal TypeData where
   listAccessFunc = CP.listAccessFunc' jListAccess
 
-instance BinderSym JavaCode BinderD TypeData where
-  binder nm tp = onCodeValue (bindFormD nm) <$> tp
+instance BinderSym JavaCode JavaBinder TypeData where
+  binder nm tp = onCodeValue (JBind . bindFormD nm) <$> tp
 
-instance BinderElim JavaCode BinderD TypeData where
-  binderName = bindName . unJC
-  binderType = onCodeValue bindType
+instance BinderElim JavaCode JavaBinder TypeData where
+  binderName = bindName . javaBind . unJC
+  binderType = onCodeValue (bindType . javaBind)
 
-instance InternalBinderElim JavaCode BinderD where
-  binderElim = text . bindName . unJC
+instance InternalBinderElim JavaCode JavaBinder where
+  binderElim = text . bindName . javaBind . unJC
 
 instance RenderFunction JavaCode TypeData where
   funcFromData d = onStateValue (onCodeValue (`fd` d))
@@ -1003,7 +1004,7 @@ jEquality v1 v2 = v2 >>= jEquality' . getCodeType . valueType
   where jEquality' String = objAccess v1 (jEqualsFunc v2)
         jEquality' _ = typeBinExpr G.equalOp bool v1 v2
 
-jLambda :: [r BinderD] -> r JavaVal -> Doc
+jLambda :: [r JavaBinder] -> r JavaVal -> Doc
 jLambda = error "Lambdas not supported in Java (yet). See #4956 for updates." -- \ps ex -> parens (binderList ps) <+> jLambdaSep <+> RC.value ex
 
 jCast :: VS (JavaCode TypeData) -> VS (JavaCode JavaVal) -> VS (JavaCode JavaVal)

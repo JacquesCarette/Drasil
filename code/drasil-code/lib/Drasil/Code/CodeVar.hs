@@ -60,7 +60,7 @@ instance Definition    CodeChunk where defn = qc . defn
 -- | Finds the 'Space' of the 'DefinedQuantityDict' used to make the 'CodeChunk'.
 instance HasSpace      CodeChunk where typ = qc . typ
 -- | Finds the 'Stage' dependent 'Symbol' of the 'DefinedQuantityDict' used to make the 'CodeChunk'.
-instance HasSymbol     CodeChunk where symbol = symbol . view qc
+instance HasSymbol     CodeChunk Stage where symbol = symbol . view qc
 -- | Equal if 'UID's are equal.
 instance Eq            CodeChunk where c1 == c2 = (c1 ^. uid) == (c2 ^. uid)
 -- | Finds the units of the 'DefinedQuantityDict' used to make the 'CodeChunk'.
@@ -89,7 +89,7 @@ instance Definition    CodeVarChunk where defn = ccv . defn
 -- | Finds the 'Space' of the 'CodeChunk' used to make the 'CodeVarChunk'.
 instance HasSpace      CodeVarChunk where typ = ccv . typ
 -- | Finds the 'Stage' dependent 'Symbol' of the 'CodeChunk' used to make the 'CodeVarChunk'.
-instance HasSymbol     CodeVarChunk where symbol = symbol . view ccv
+instance HasSymbol     CodeVarChunk Stage where symbol = symbol . view ccv
 -- | Equal if 'UID's are equal.
 instance Eq            CodeVarChunk where c1 == c2 = (c1 ^. uid) == (c2 ^. uid)
 -- | Finds the units of the 'CodeChunk' used to make the 'CodeVarChunk'.
@@ -126,7 +126,7 @@ instance Definition    CodeFuncChunk where defn = ccf . defn
 -- | Finds the 'Space' of the 'CodeChunk' used to make the 'CodeFuncChunk'.
 instance HasSpace      CodeFuncChunk where typ = ccf . typ
 -- | Finds the 'Stage' dependent 'Symbol' of the 'CodeChunk' used to make the 'CodeFuncChunk'.
-instance HasSymbol     CodeFuncChunk where symbol = symbol . view ccf
+instance HasSymbol     CodeFuncChunk Stage where symbol = symbol . view ccf
 -- | Functions are Callable.
 instance Callable      CodeFuncChunk
 -- | Equal if 'UID's are equal.

@@ -252,7 +252,7 @@ instance HasChunkRefs Sentence where
   chunkRefs (Sy s)        = chunkRefs s
   chunkRefs NP {}         = mempty
   chunkRefs S {}          = mempty
-  chunkRefs (P s)         = chunkRefs s
+  chunkRefs (P _)         = mempty
   chunkRefs (E e)         = chunkRefs e
   chunkRefs (Ref u dn ri) = Set.insert (raw u) (chunkRefs dn `Set.union` chunkRefs ri)
   chunkRefs (Quote s)     = chunkRefs s

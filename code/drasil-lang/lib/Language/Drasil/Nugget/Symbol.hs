@@ -8,8 +8,6 @@ module Language.Drasil.Nugget.Symbol (
   compsy
 ) where
 
-import Drasil.Database (HasChunkRefs(..))
-
 import Data.Char (toLower)
 
 -- | Decorations on symbols/characters such as hats or Vector representations
@@ -59,9 +57,6 @@ data Symbol =
   | Concat   [Symbol] -- ^ Concatentation of two symbols: @[s1, s2] -> s1s2@
   | Empty -- ^ Placeholder for when a symbol is not needed.
   deriving Eq
-
-instance HasChunkRefs Symbol where
-  chunkRefs _ = mempty
 
 -- | A HasSymbol is anything which has a 'Symbol' indexed by an (abstract) stage
 class HasSymbol c s where

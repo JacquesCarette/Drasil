@@ -22,7 +22,7 @@ import Language.Drasil.Classes (Definition(defn), Concept, Quantity,
 import Language.Drasil.Constraint (ConstraintE)
 import Language.Drasil.ExprClasses (Express(express))
 import Language.Drasil.Expr.Class (sy)
-import Language.Drasil.Nugget.Symbol (Symbol, HasSymbol(symbol))
+import Language.Drasil.Nugget.Symbol (HasSymbol(symbol))
 import Language.Drasil.ReasonableValue (ReasonableValue)
 import Language.Drasil.Space (HasSpace(..))
 import Language.Drasil.Stages (Stage)

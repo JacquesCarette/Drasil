@@ -14,8 +14,8 @@ import Language.Drasil.NaturalLanguage.English.NounPhrase (
 import Language.Drasil.Sentence.Fold (foldNums)
 import Language.Drasil.Chunk.NamedIdea (NamedIdea(term), Idea(getA))
 import Language.Drasil.Development.Sentence (toSent)
-import Language.Drasil.Document (IRefProg(..), LblType(..), ShortName,
-  getSentSN, HasRefAddress(..), HasShortName(..))
+import Language.Drasil.Document.Labels (IRefProg(..), LblType(..), HasRefAddress(..))
+import Language.Drasil.Document.ShortName ( ShortName, getSentSN, HasShortName(..))
 import qualified Drasil.Document.Layout.Internal as P
 import Language.Drasil.Printing.PrintingInformation (PrintingInformation, sysdb)
 import Language.Drasil.Printing.ExprCommon (lookupSymb)

@@ -8,9 +8,11 @@ import Data.Bifunctor (bimap, second)
 
 import Language.Drasil.Sentence.Fold (foldlSent_)
 -- TODO: this should be 'exploded' to below Document
-import Language.Drasil.Document (Document(..), Section(..), ItemType(..), ListType(..),
-  RawContent(..), LabelledContent(..), Contents(..), accessContents, HasCaption(..),
-  refAdd, getRefAdd, getAdd)
+import Language.Drasil.Document.Sections (Document(..), Section(..))
+import Language.Drasil.Document.Core (ItemType(..),
+  ListType(..), RawContent(..), LabelledContent(..), Contents(..),
+  accessContents, HasCaption(..))
+import Language.Drasil.Document.Labels (Referable(refAdd), getRefAdd, getAdd)
 
 import Language.Drasil.Printing.Citation (layCite)
 import Language.Drasil.Printing.Expr (expr)

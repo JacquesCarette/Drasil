@@ -40,42 +40,63 @@
       </p>
       <ul class="list">
         <li><a href="#Sec:ToC">Table of Contents</a></li>
-        <li><a href="#Sec:RefMat">Reference Material</a><ul class="list">
-          <li><a href="#Sec:ToU">Table of Units</a></li>
-          <li><a href="#Sec:ToS">Table of Symbols</a></li>
-          <li><a href="#Sec:TAbbAcc">Abbreviations and Acronyms</a></li>
-        </ul></li>
-        <li><a href="#Sec:Intro">Introduction</a><ul class="list">
-          <li><a href="#Sec:DocPurpose">Purpose of Document</a></li>
-          <li><a href="#Sec:ReqsScope">Scope of Requirements</a></li>
-          <li><a href="#Sec:ReaderChars">Characteristics of Intended Reader</a></li>
-          <li><a href="#Sec:DocOrg">Organization of Document</a></li>
-        </ul></li>
-        <li><a href="#Sec:GenSysDesc">General System Description</a><ul class="list">
-          <li><a href="#Sec:SysContext">System Context</a></li>
-          <li><a href="#Sec:UserChars">User Characteristics</a></li>
-          <li><a href="#Sec:SysConstraints">System Constraints</a></li>
-        </ul></li>
-        <li><a href="#Sec:SpecSystDesc">Specific System Description</a><ul class="list">
-          <li><a href="#Sec:ProbDesc">Problem Description</a><ul class="list">
-            <li><a href="#Sec:TermDefs">Terminology and Definitions</a></li>
-            <li><a href="#Sec:PhysSyst">Physical System Description</a></li>
-            <li><a href="#Sec:GoalStmt">Goal Statements</a></li>
-          </ul></li>
-          <li><a href="#Sec:SolCharSpec">Solution Characteristics Specification</a><ul class="list">
-            <li><a href="#Sec:Assumps">Assumptions</a></li>
-            <li><a href="#Sec:TMs">Theoretical Models</a></li>
-            <li><a href="#Sec:GDs">General Definitions</a></li>
-            <li><a href="#Sec:DDs">Data Definitions</a></li>
-            <li><a href="#Sec:IMs">Instance Models</a></li>
-            <li><a href="#Sec:DataConstraints">Data Constraints</a></li>
-            <li><a href="#Sec:CorSolProps">Properties of a Correct Solution</a></li>
-          </ul></li>
-        </ul></li>
-        <li><a href="#Sec:Requirements">Requirements</a><ul class="list">
-          <li><a href="#Sec:FRs">Functional Requirements</a></li>
-          <li><a href="#Sec:NFRs">Non-Functional Requirements</a></li>
-        </ul></li>
+        <li>
+          <a href="#Sec:RefMat">Reference Material</a>
+          <ul class="list">
+            <li><a href="#Sec:ToU">Table of Units</a></li>
+            <li><a href="#Sec:ToS">Table of Symbols</a></li>
+            <li><a href="#Sec:TAbbAcc">Abbreviations and Acronyms</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:Intro">Introduction</a>
+          <ul class="list">
+            <li><a href="#Sec:DocPurpose">Purpose of Document</a></li>
+            <li><a href="#Sec:ReqsScope">Scope of Requirements</a></li>
+            <li><a href="#Sec:ReaderChars">Characteristics of Intended Reader</a></li>
+            <li><a href="#Sec:DocOrg">Organization of Document</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:GenSysDesc">General System Description</a>
+          <ul class="list">
+            <li><a href="#Sec:SysContext">System Context</a></li>
+            <li><a href="#Sec:UserChars">User Characteristics</a></li>
+            <li><a href="#Sec:SysConstraints">System Constraints</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:SpecSystDesc">Specific System Description</a>
+          <ul class="list">
+            <li>
+              <a href="#Sec:ProbDesc">Problem Description</a>
+              <ul class="list">
+                <li><a href="#Sec:TermDefs">Terminology and Definitions</a></li>
+                <li><a href="#Sec:PhysSyst">Physical System Description</a></li>
+                <li><a href="#Sec:GoalStmt">Goal Statements</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#Sec:SolCharSpec">Solution Characteristics Specification</a>
+              <ul class="list">
+                <li><a href="#Sec:Assumps">Assumptions</a></li>
+                <li><a href="#Sec:TMs">Theoretical Models</a></li>
+                <li><a href="#Sec:GDs">General Definitions</a></li>
+                <li><a href="#Sec:DDs">Data Definitions</a></li>
+                <li><a href="#Sec:IMs">Instance Models</a></li>
+                <li><a href="#Sec:DataConstraints">Data Constraints</a></li>
+                <li><a href="#Sec:CorSolProps">Properties of a Correct Solution</a></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:Requirements">Requirements</a>
+          <ul class="list">
+            <li><a href="#Sec:FRs">Functional Requirements</a></li>
+            <li><a href="#Sec:NFRs">Non-Functional Requirements</a></li>
+          </ul>
+        </li>
         <li><a href="#Sec:LCs">Likely Changes</a></li>
         <li><a href="#Sec:UCs">Unlikely Changes</a></li>
         <li><a href="#Sec:TraceMatrices">Traceability Matrices and Graphs</a></li>
@@ -553,15 +574,21 @@
           <span title="Solar Water Heating System with no Phase Change Material">SWHSNoPCM</span> is mostly self-contained. The only external interaction is through the user interface. The responsibilities of the user and the system are as follows:
         </p>
         <ul class="list">
-          <li>User Responsibilities:<ul class="list">
-            <li>Provide the input data to the system, ensuring no errors in the data entry</li>
-            <li>Take care that consistent units are used for input variables</li>
-          </ul></li>
-          <li><span title="Solar Water Heating System with no Phase Change Material">SWHSNoPCM</span> Responsibilities:<ul class="list">
-            <li>Detect data type mismatch, such as a string of characters instead of a floating point number</li>
-            <li>Determine if the inputs satisfy the required physical and software constraints</li>
-            <li>Calculate the required outputs</li>
-          </ul></li>
+          <li>
+            User Responsibilities:
+            <ul class="list">
+              <li>Provide the input data to the system, ensuring no errors in the data entry</li>
+              <li>Take care that consistent units are used for input variables</li>
+            </ul>
+          </li>
+          <li>
+            <span title="Solar Water Heating System with no Phase Change Material">SWHSNoPCM</span> Responsibilities:
+            <ul class="list">
+              <li>Detect data type mismatch, such as a string of characters instead of a floating point number</li>
+              <li>Determine if the inputs satisfy the required physical and software constraints</li>
+              <li>Calculate the required outputs</li>
+            </ul>
+          </li>
         </ul>
       </section>
       <section id="Sec:UserChars" class="subsection">
@@ -701,9 +728,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Conservation of thermal energy
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Conservation of thermal energy
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -711,35 +740,44 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>∇</em> is the gradient (Unitless)</li>
-                <li><em><b>q</b></em> is the thermal flux vector (<em>\(\frac{\text{W}}{\text{m}^{2}}\)</em>)</li>
-                <li><em>g</em> is the volumetric heat generation per unit volume (<em>\(\frac{\text{W}}{\text{m}^{3}}\)</em>)</li>
-                <li><em>ρ</em> is the density (<em>\(\frac{\text{kg}}{\text{m}^{3}}\)</em>)</li>
-                <li><em>C</em> is the specific heat capacity (<em>\(\frac{\text{J}}{\text{kg}{}^{\circ}\text{C}}\)</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em>T</em> is the temperature (<em>°C</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>∇</em> is the gradient (Unitless)</li>
+                  <li><em><b>q</b></em> is the thermal flux vector (<em>\(\frac{\text{W}}{\text{m}^{2}}\)</em>)</li>
+                  <li><em>g</em> is the volumetric heat generation per unit volume (<em>\(\frac{\text{W}}{\text{m}^{3}}\)</em>)</li>
+                  <li><em>ρ</em> is the density (<em>\(\frac{\text{kg}}{\text{m}^{3}}\)</em>)</li>
+                  <li><em>C</em> is the specific heat capacity (<em>\(\frac{\text{J}}{\text{kg}{}^{\circ}\text{C}}\)</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em>T</em> is the temperature (<em>°C</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The above equation gives the law of conservation of energy for transient heat transfer in a given material.
-              </p><p class="paragraph">
-                For this equation to apply, other forms of energy, such as mechanical energy, are assumed to be negligible in the system (<a href="#assumpTEO">A:Thermal-Energy-Only</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The above equation gives the law of conservation of energy for transient heat transfer in a given material.
+                </p>
+                <p class="paragraph">
+                  For this equation to apply, other forms of energy, such as mechanical energy, are assumed to be negligible in the system (<a href="#assumpTEO">A:Thermal-Energy-Only</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="http://www.efunda.com/formulae/heat_transfer/conduction/overview_cond.cfm">Fourier Law of Heat Conduction and Heat Equation</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="http://www.efunda.com/formulae/heat_transfer/conduction/overview_cond.cfm">Fourier Law of Heat Conduction and Heat Equation</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:rocTempSimp">GD:rocTempSimp</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:rocTempSimp">GD:rocTempSimp</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="TM:sensHtE" class="defn-table">
@@ -749,9 +787,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Sensible heat energy (no state change)
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Sensible heat energy (no state change)
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -759,30 +799,38 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>E</em> is the sensible heat (<em>J</em>)</li>
-                <li><em>C<sup>L</sup></em> is the specific heat capacity of a liquid (<em>\(\frac{\text{J}}{\text{kg}{}^{\circ}\text{C}}\)</em>)</li>
-                <li><em>m</em> is the mass (<em>kg</em>)</li>
-                <li><em>ΔT</em> is the change in temperature (<em>°C</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>E</em> is the sensible heat (<em>J</em>)</li>
+                  <li><em>C<sup>L</sup></em> is the specific heat capacity of a liquid (<em>\(\frac{\text{J}}{\text{kg}{}^{\circ}\text{C}}\)</em>)</li>
+                  <li><em>m</em> is the mass (<em>kg</em>)</li>
+                  <li><em>ΔT</em> is the change in temperature (<em>°C</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em>E</em> occurs as long as the material does not reach a temperature where a phase change occurs, as assumed in <a href="#assumpWAL">A:Water-Always-Liquid</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>E</em> occurs as long as the material does not reach a temperature where a phase change occurs, as assumed in <a href="#assumpWAL">A:Water-Always-Liquid</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="http://en.wikipedia.org/wiki/Sensible_heat">Definition of Sensible Heat</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="http://en.wikipedia.org/wiki/Sensible_heat">Definition of Sensible Heat</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:heatEInWtr">IM:heatEInWtr</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:heatEInWtr">IM:heatEInWtr</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="TM:nwtnCooling" class="defn-table">
@@ -792,9 +840,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Newton&#39;s law of cooling
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Newton&#39;s law of cooling
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -802,34 +852,44 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>q</em> is the heat flux (<em>\(\frac{\text{W}}{\text{m}^{2}}\)</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em>h</em> is the convective heat transfer coefficient (<em>\(\frac{\text{W}}{\text{m}^{2}{}^{\circ}\text{C}}\)</em>)</li>
-                <li><em>ΔT</em> is the change in temperature (<em>°C</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>q</em> is the heat flux (<em>\(\frac{\text{W}}{\text{m}^{2}}\)</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em>h</em> is the convective heat transfer coefficient (<em>\(\frac{\text{W}}{\text{m}^{2}{}^{\circ}\text{C}}\)</em>)</li>
+                  <li><em>ΔT</em> is the change in temperature (<em>°C</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                Newton&#39;s law of cooling describes convective cooling from a surface. The law is stated as: the rate of heat loss from a body is proportional to the difference in temperatures between the body and its surroundings.
-              </p><p class="paragraph">
-                <em>h</em> is assumed to be independent of <em>T</em> (from <a href="#assumpHTCC">A:Heat-Transfer-Coeffs-Constant</a>).
-              </p><p class="paragraph">
-                <em>ΔT(t) = T(t)−T<sub>env</sub>(t)</em> is the time-dependant thermal gradient between the environment and the object.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Newton&#39;s law of cooling describes convective cooling from a surface. The law is stated as: the rate of heat loss from a body is proportional to the difference in temperatures between the body and its surroundings.
+                </p>
+                <p class="paragraph">
+                  <em>h</em> is assumed to be independent of <em>T</em> (from <a href="#assumpHTCC">A:Heat-Transfer-Coeffs-Constant</a>).
+                </p>
+                <p class="paragraph">
+                  <em>ΔT(t) = T(t)−T<sub>env</sub>(t)</em> is the time-dependant thermal gradient between the environment and the object.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#incroperaEtAl2007">incroperaEtAl2007</a>(pg. 8)
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#incroperaEtAl2007">incroperaEtAl2007</a>(pg. 8)
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:htFluxWaterFromCoil">GD:htFluxWaterFromCoil</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:htFluxWaterFromCoil">GD:htFluxWaterFromCoil</a>
+                </p>
+              </td>
             </tr>
           </table>
         </section>
@@ -845,9 +905,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Simplified rate of change of temperature
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Simplified rate of change of temperature
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -855,30 +917,36 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>m</em> is the mass (<em>kg</em>)</li>
-                <li><em>C</em> is the specific heat capacity (<em>\(\frac{\text{J}}{\text{kg}{}^{\circ}\text{C}}\)</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em>T</em> is the temperature (<em>°C</em>)</li>
-                <li><em>q<sub>in</sub></em> is the heat flux input (<em>\(\frac{\text{W}}{\text{m}^{2}}\)</em>)</li>
-                <li><em>A<sub>in</sub></em> is the surface area over which heat is transferred in (<em>m<sup>2</sup></em>)</li>
-                <li><em>q<sub>out</sub></em> is the heat flux output (<em>\(\frac{\text{W}}{\text{m}^{2}}\)</em>)</li>
-                <li><em>A<sub>out</sub></em> is the surface area over which heat is transferred out (<em>m<sup>2</sup></em>)</li>
-                <li><em>g</em> is the volumetric heat generation per unit volume (<em>\(\frac{\text{W}}{\text{m}^{3}}\)</em>)</li>
-                <li><em>V</em> is the volume (<em>m<sup>3</sup></em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>m</em> is the mass (<em>kg</em>)</li>
+                  <li><em>C</em> is the specific heat capacity (<em>\(\frac{\text{J}}{\text{kg}{}^{\circ}\text{C}}\)</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em>T</em> is the temperature (<em>°C</em>)</li>
+                  <li><em>q<sub>in</sub></em> is the heat flux input (<em>\(\frac{\text{W}}{\text{m}^{2}}\)</em>)</li>
+                  <li><em>A<sub>in</sub></em> is the surface area over which heat is transferred in (<em>m<sup>2</sup></em>)</li>
+                  <li><em>q<sub>out</sub></em> is the heat flux output (<em>\(\frac{\text{W}}{\text{m}^{2}}\)</em>)</li>
+                  <li><em>A<sub>out</sub></em> is the surface area over which heat is transferred out (<em>m<sup>2</sup></em>)</li>
+                  <li><em>g</em> is the volumetric heat generation per unit volume (<em>\(\frac{\text{W}}{\text{m}^{3}}\)</em>)</li>
+                  <li><em>V</em> is the volume (<em>m<sup>3</sup></em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:eBalanceOnWtr">IM:eBalanceOnWtr</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:eBalanceOnWtr">IM:eBalanceOnWtr</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:rocTempSimpDeriv" class="subsubsubsection">
@@ -911,15 +979,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Heat flux into the water from the coil
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Heat flux into the water from the coil
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{W}}{\text{m}^{2}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{W}}{\text{m}^{2}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -927,33 +999,42 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>q<sub>C</sub></em> is the heat flux into the water from the coil (<em>\(\frac{\text{W}}{\text{m}^{2}}\)</em>)</li>
-                <li><em>h<sub>C</sub></em> is the convective heat transfer coefficient between coil and water (<em>\(\frac{\text{W}}{\text{m}^{2}{}^{\circ}\text{C}}\)</em>)</li>
-                <li><em>T<sub>C</sub></em> is the temperature of the heating coil (<em>°C</em>)</li>
-                <li><em>T<sub>W</sub></em> is the temperature of the water (<em>°C</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>q<sub>C</sub></em> is the heat flux into the water from the coil (<em>\(\frac{\text{W}}{\text{m}^{2}}\)</em>)</li>
+                  <li><em>h<sub>C</sub></em> is the convective heat transfer coefficient between coil and water (<em>\(\frac{\text{W}}{\text{m}^{2}{}^{\circ}\text{C}}\)</em>)</li>
+                  <li><em>T<sub>C</sub></em> is the temperature of the heating coil (<em>°C</em>)</li>
+                  <li><em>T<sub>W</sub></em> is the temperature of the water (<em>°C</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em>q<sub>C</sub></em> is found by assuming that Newton&#39;s law of cooling applies (<a href="#assumpLCCCW">A:Newton-Law-Convective-Cooling-Coil-Water</a>). This law (defined in <a href="#TM:nwtnCooling">TM:nwtnCooling</a>) is used on the surface of the heating coil.
-              </p><p class="paragraph">
-                <a href="#assumpTHCCoT">A:Temp-Heating-Coil-Constant-over-Time</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>q<sub>C</sub></em> is found by assuming that Newton&#39;s law of cooling applies (<a href="#assumpLCCCW">A:Newton-Law-Convective-Cooling-Coil-Water</a>). This law (defined in <a href="#TM:nwtnCooling">TM:nwtnCooling</a>) is used on the surface of the heating coil.
+                </p>
+                <p class="paragraph">
+                  <a href="#assumpTHCCoT">A:Temp-Heating-Coil-Constant-over-Time</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#koothoor2013">koothoor2013</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#koothoor2013">koothoor2013</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:eBalanceOnWtr">IM:eBalanceOnWtr</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:eBalanceOnWtr">IM:eBalanceOnWtr</a>
+                </p>
+              </td>
             </tr>
           </table>
         </section>
@@ -969,21 +1050,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Mass of water
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Mass of water
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>m<sub>W</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>m<sub>W</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>kg</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>kg</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -991,29 +1078,37 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>m<sub>W</sub></em> is the mass of water (<em>kg</em>)</li>
-                <li><em>V<sub>W</sub></em> is the volume of water (<em>m<sup>3</sup></em>)</li>
-                <li><em>ρ<sub>W</sub></em> is the density of water (<em>\(\frac{\text{kg}}{\text{m}^{3}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>m<sub>W</sub></em> is the mass of water (<em>kg</em>)</li>
+                  <li><em>V<sub>W</sub></em> is the volume of water (<em>m<sup>3</sup></em>)</li>
+                  <li><em>ρ<sub>W</sub></em> is the density of water (<em>\(\frac{\text{kg}}{\text{m}^{3}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em>V<sub>W</sub></em> is defined in <a href="#DD:waterVolume_nopcm">DD:waterVolume_nopcm</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>V<sub>W</sub></em> is defined in <a href="#DD:waterVolume_nopcm">DD:waterVolume_nopcm</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#findMass">FR:Find-Mass</a> and <a href="#DD:balanceDecayRate">DD:balanceDecayRate</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#findMass">FR:Find-Mass</a> and <a href="#DD:balanceDecayRate">DD:balanceDecayRate</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:waterVolume_nopcm" class="defn-table">
@@ -1023,21 +1118,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Volume of water
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Volume of water
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>V<sub>W</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>V<sub>W</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>m<sup>3</sup></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>m<sup>3</sup></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1045,28 +1146,36 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>V<sub>W</sub></em> is the volume of water (<em>m<sup>3</sup></em>)</li>
-                <li><em>V<sub>tank</sub></em> is the volume of the cylindrical tank (<em>m<sup>3</sup></em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>V<sub>W</sub></em> is the volume of water (<em>m<sup>3</sup></em>)</li>
+                  <li><em>V<sub>tank</sub></em> is the volume of the cylindrical tank (<em>m<sup>3</sup></em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                Based on <a href="#assumpVCN">A:Volume-Coil-Negligible</a>. <em>V<sub>tank</sub></em> is defined in <a href="#DD:tankVolume">DD:tankVolume</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Based on <a href="#assumpVCN">A:Volume-Coil-Negligible</a>. <em>V<sub>tank</sub></em> is defined in <a href="#DD:tankVolume">DD:tankVolume</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#findMass">FR:Find-Mass</a> and <a href="#DD:waterMass">DD:waterMass</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#findMass">FR:Find-Mass</a> and <a href="#DD:waterMass">DD:waterMass</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:tankVolume" class="defn-table">
@@ -1076,21 +1185,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Volume of the cylindrical tank
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Volume of the cylindrical tank
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>V<sub>tank</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>V<sub>tank</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>m<sup>3</sup></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>m<sup>3</sup></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1098,24 +1213,30 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>V<sub>tank</sub></em> is the volume of the cylindrical tank (<em>m<sup>3</sup></em>)</li>
-                <li><em>π</em> is the ratio of circumference to diameter for any circle (Unitless)</li>
-                <li><em>D</em> is the diameter of tank (<em>m</em>)</li>
-                <li><em>L</em> is the length of tank (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>V<sub>tank</sub></em> is the volume of the cylindrical tank (<em>m<sup>3</sup></em>)</li>
+                  <li><em>π</em> is the ratio of circumference to diameter for any circle (Unitless)</li>
+                  <li><em>D</em> is the diameter of tank (<em>m</em>)</li>
+                  <li><em>L</em> is the length of tank (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#findMass">FR:Find-Mass</a> and <a href="#DD:waterVolume_nopcm">DD:waterVolume_nopcm</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#findMass">FR:Find-Mass</a> and <a href="#DD:waterVolume_nopcm">DD:waterVolume_nopcm</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:balanceDecayRate" class="defn-table">
@@ -1125,21 +1246,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                ODE parameter for water related to decay time
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  ODE parameter for water related to decay time
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>τ<sub>W</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>τ<sub>W</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>s</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>s</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1147,31 +1274,39 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>τ<sub>W</sub></em> is the ODE parameter for water related to decay time (<em>s</em>)</li>
-                <li><em>m<sub>W</sub></em> is the mass of water (<em>kg</em>)</li>
-                <li><em>C<sub>W</sub></em> is the specific heat capacity of water (<em>\(\frac{\text{J}}{\text{kg}{}^{\circ}\text{C}}\)</em>)</li>
-                <li><em>h<sub>C</sub></em> is the convective heat transfer coefficient between coil and water (<em>\(\frac{\text{W}}{\text{m}^{2}{}^{\circ}\text{C}}\)</em>)</li>
-                <li><em>A<sub>C</sub></em> is the heating coil surface area (<em>m<sup>2</sup></em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>τ<sub>W</sub></em> is the ODE parameter for water related to decay time (<em>s</em>)</li>
+                  <li><em>m<sub>W</sub></em> is the mass of water (<em>kg</em>)</li>
+                  <li><em>C<sub>W</sub></em> is the specific heat capacity of water (<em>\(\frac{\text{J}}{\text{kg}{}^{\circ}\text{C}}\)</em>)</li>
+                  <li><em>h<sub>C</sub></em> is the convective heat transfer coefficient between coil and water (<em>\(\frac{\text{W}}{\text{m}^{2}{}^{\circ}\text{C}}\)</em>)</li>
+                  <li><em>A<sub>C</sub></em> is the heating coil surface area (<em>m<sup>2</sup></em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em>m<sub>W</sub></em> is defined in <a href="#DD:waterMass">DD:waterMass</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>m<sub>W</sub></em> is defined in <a href="#DD:waterMass">DD:waterMass</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#koothoor2013">koothoor2013</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#koothoor2013">koothoor2013</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:eBalanceOnWtr">IM:eBalanceOnWtr</a> and <a href="#outputInputDerivVals">FR:Output-Input-Derived-Values</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:eBalanceOnWtr">IM:eBalanceOnWtr</a> and <a href="#outputInputDerivVals">FR:Output-Input-Derived-Values</a>
+                </p>
+              </td>
             </tr>
           </table>
         </section>
@@ -1190,21 +1325,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Energy balance on water to find the temperature of the water
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Energy balance on water to find the temperature of the water
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input</th>
-              <td><p class="paragraph">
-                <em>T<sub>C</sub></em>, <em>T<sub>init</sub></em>, <em>t<sub>final</sub></em>, <em>A<sub>C</sub></em>, <em>h<sub>C</sub></em>, <em>C<sub>W</sub></em>, <em>m<sub>W</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>T<sub>C</sub></em>, <em>T<sub>init</sub></em>, <em>t<sub>final</sub></em>, <em>A<sub>C</sub></em>, <em>h<sub>C</sub></em>, <em>C<sub>W</sub></em>, <em>m<sub>W</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Output</th>
-              <td><p class="paragraph">
-                <em>T<sub>W</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>T<sub>W</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input Constraints</th>
@@ -1220,32 +1361,41 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em>T<sub>W</sub></em> is the temperature of the water (<em>°C</em>)</li>
-                <li><em>τ<sub>W</sub></em> is the ODE parameter for water related to decay time (<em>s</em>)</li>
-                <li><em>T<sub>C</sub></em> is the temperature of the heating coil (<em>°C</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em>T<sub>W</sub></em> is the temperature of the water (<em>°C</em>)</li>
+                  <li><em>τ<sub>W</sub></em> is the ODE parameter for water related to decay time (<em>s</em>)</li>
+                  <li><em>T<sub>C</sub></em> is the temperature of the heating coil (<em>°C</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em>τ<sub>W</sub></em> is calculated from <a href="#DD:balanceDecayRate">DD:balanceDecayRate</a>.
-              </p><p class="paragraph">
-                The above equation applies as long as the water is in liquid form, <em>0 &lt; T<sub>W</sub> &lt; 100</em> (<em>°C</em>) where <em>0</em> (<em>°C</em>) and <em>100</em> (<em>°C</em>) are the melting and boiling point temperatures of water, respectively (<a href="#assumpWAL">A:Water-Always-Liquid</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>τ<sub>W</sub></em> is calculated from <a href="#DD:balanceDecayRate">DD:balanceDecayRate</a>.
+                </p>
+                <p class="paragraph">
+                  The above equation applies as long as the water is in liquid form, <em>0 &lt; T<sub>W</sub> &lt; 100</em> (<em>°C</em>) where <em>0</em> (<em>°C</em>) and <em>100</em> (<em>°C</em>) are the melting and boiling point temperatures of water, respectively (<a href="#assumpWAL">A:Water-Always-Liquid</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#koothoor2013">koothoor2013</a>(with PCM removed)
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#koothoor2013">koothoor2013</a>(with PCM removed)
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#unlikeChgNIHG">UC:No-Internal-Heat-Generation</a>, <a href="#outputValues">FR:Output-Values</a>, <a href="#findMass">FR:Find-Mass</a>, and <a href="#calcValues">FR:Calculate-Values</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#unlikeChgNIHG">UC:No-Internal-Heat-Generation</a>, <a href="#outputValues">FR:Output-Values</a>, <a href="#findMass">FR:Find-Mass</a>, and <a href="#calcValues">FR:Calculate-Values</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="IM:eBalanceOnWtrDeriv" class="subsubsubsection">
@@ -1274,21 +1424,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Heat energy in the water
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Heat energy in the water
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input</th>
-              <td><p class="paragraph">
-                <em>T<sub>init</sub></em>, <em>m<sub>W</sub></em>, <em>C<sub>W</sub></em>, <em>m<sub>W</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>T<sub>init</sub></em>, <em>m<sub>W</sub></em>, <em>C<sub>W</sub></em>, <em>m<sub>W</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Output</th>
-              <td><p class="paragraph">
-                <em>E<sub>W</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>E<sub>W</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input Constraints</th>
@@ -1304,36 +1460,46 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>E<sub>W</sub></em> is the change in heat energy in the water (<em>J</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em>C<sub>W</sub></em> is the specific heat capacity of water (<em>\(\frac{\text{J}}{\text{kg}{}^{\circ}\text{C}}\)</em>)</li>
-                <li><em>m<sub>W</sub></em> is the mass of water (<em>kg</em>)</li>
-                <li><em>T<sub>W</sub></em> is the temperature of the water (<em>°C</em>)</li>
-                <li><em>T<sub>init</sub></em> is the initial temperature (<em>°C</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>E<sub>W</sub></em> is the change in heat energy in the water (<em>J</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em>C<sub>W</sub></em> is the specific heat capacity of water (<em>\(\frac{\text{J}}{\text{kg}{}^{\circ}\text{C}}\)</em>)</li>
+                  <li><em>m<sub>W</sub></em> is the mass of water (<em>kg</em>)</li>
+                  <li><em>T<sub>W</sub></em> is the temperature of the water (<em>°C</em>)</li>
+                  <li><em>T<sub>init</sub></em> is the initial temperature (<em>°C</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The above equation is derived using <a href="#TM:sensHtE">TM:sensHtE</a>.
-              </p><p class="paragraph">
-                The change in temperature is the difference between the temperature of the water, <em>T<sub>W</sub></em> (<em>°C</em>), at time <em>t</em> (<em>s</em>) and the initial temperature, <em>T<sub>init</sub></em> (<em>°C</em>).
-              </p><p class="paragraph">
-                This equation applies as long as <em>0 &lt; T<sub>W</sub> &lt; 100</em><em>°C</em> (<a href="#assumpWAL">A:Water-Always-Liquid</a>, <a href="#assumpAPT">A:Atmospheric-Pressure-Tank</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The above equation is derived using <a href="#TM:sensHtE">TM:sensHtE</a>.
+                </p>
+                <p class="paragraph">
+                  The change in temperature is the difference between the temperature of the water, <em>T<sub>W</sub></em> (<em>°C</em>), at time <em>t</em> (<em>s</em>) and the initial temperature, <em>T<sub>init</sub></em> (<em>°C</em>).
+                </p>
+                <p class="paragraph">
+                  This equation applies as long as <em>0 &lt; T<sub>W</sub> &lt; 100</em><em>°C</em> (<a href="#assumpWAL">A:Water-Always-Liquid</a>, <a href="#assumpAPT">A:Atmospheric-Pressure-Tank</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#koothoor2013">koothoor2013</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#koothoor2013">koothoor2013</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#outputValues">FR:Output-Values</a> and <a href="#calcValues">FR:Calculate-Values</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#outputValues">FR:Output-Values</a> and <a href="#calcValues">FR:Calculate-Values</a>
+                </p>
+              </td>
             </tr>
           </table>
         </section>

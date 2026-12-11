@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <!-- 0. Empty external <script> in <head> above wastes 3 vertical lines -->
+    <!-- 1. Specific Issue #1172 example at GlassBR SRS nesting depth -->
+    <section>
+      <section>
+        <section>
+          <div class="list">
+            <p>
+              <span title="physical system description">PS</span>1: The glass slab.
+            </p>
+          </div>
+        </section>
+      </section>
+    </section>
+    <!-- 2. Basic Section -->
+    <section>
+      <p>
+        This section records information for easy reference.
+      </p>
+    </section>
+    <!-- 3. Depth sensitive: fits at depth 0, breaks when appropriate -->
+    <p>
+      A moderately long sentence that fits at 0 depth, is okay here.
+    </p>
+    <div>
+      <div>
+        <div>
+          <p>
+            A moderately long sentence that fits at 0 depth but breaks here.
+          </p>
+        </div>
+      </div>
+    </div>
+    <!-- 4. Stress testing inlining text and sequenced nodes -->
+    <dl>
+      <dt>Short term</dt>
+      <dd>
+        <p>
+          A
+        </p>
+        <p>
+          B
+        </p>
+      </dd>
+      <dd>
+        <p>
+          Short first paragraph.
+        </p>
+        <p>
+          Second paragraph that is long enough to force breaking past eighty characters.
+        </p>
+      </dd>
+    </dl>
+    <!-- 5. GlassBR Glass Types -->
+    <ol>
+      <li>
+        Glass Type:
+        <ul>
+          <li>Annealed</li>
+        </ul>
+      </li>
+    </ol>
+    <!-- 6. Ordered nested in Unordered -->
+    <ul>
+      <li>This unordered list item is far longer than eighty characters yet never wraps onto its own line.</li>
+      <li>
+        <ol>
+          <li>Sub</li>
+        </ol>
+      </li>
+    </ul>
+    <!-- 7. GlassBR `isSafeProb` definition -->
+    <table>
+      <tr>
+        <th>Notes</th>
+        <td>
+          <p class="paragraph">
+            If <em>isSafeProb</em>, the structure is considered safe.
+          </p>
+        </td>
+      </tr>
+      <tr>
+        <th>Multi</th>
+        <td>
+          <p>
+            First.
+          </p>
+          <p>
+            Second.
+          </p>
+        </td>
+      </tr>
+    </table>
+    <!-- 8. Stress testing Divs, Text, and Links -->
+    <div></div>
+    <div>
+      Hi
+    </div>
+    <div>
+      See <a href="https://example.com">docs</a>.
+    </div>
+  </body>
+</html>

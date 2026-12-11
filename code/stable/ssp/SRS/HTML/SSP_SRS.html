@@ -40,42 +40,63 @@
       </p>
       <ul class="list">
         <li><a href="#Sec:ToC">Table of Contents</a></li>
-        <li><a href="#Sec:RefMat">Reference Material</a><ul class="list">
-          <li><a href="#Sec:ToU">Table of Units</a></li>
-          <li><a href="#Sec:ToS">Table of Symbols</a></li>
-          <li><a href="#Sec:TAbbAcc">Abbreviations and Acronyms</a></li>
-        </ul></li>
-        <li><a href="#Sec:Intro">Introduction</a><ul class="list">
-          <li><a href="#Sec:DocPurpose">Purpose of Document</a></li>
-          <li><a href="#Sec:ReqsScope">Scope of Requirements</a></li>
-          <li><a href="#Sec:ReaderChars">Characteristics of Intended Reader</a></li>
-          <li><a href="#Sec:DocOrg">Organization of Document</a></li>
-        </ul></li>
-        <li><a href="#Sec:GenSysDesc">General System Description</a><ul class="list">
-          <li><a href="#Sec:SysContext">System Context</a></li>
-          <li><a href="#Sec:UserChars">User Characteristics</a></li>
-          <li><a href="#Sec:SysConstraints">System Constraints</a></li>
-        </ul></li>
-        <li><a href="#Sec:SpecSystDesc">Specific System Description</a><ul class="list">
-          <li><a href="#Sec:ProbDesc">Problem Description</a><ul class="list">
-            <li><a href="#Sec:TermDefs">Terminology and Definitions</a></li>
-            <li><a href="#Sec:PhysSyst">Physical System Description</a></li>
-            <li><a href="#Sec:GoalStmt">Goal Statements</a></li>
-          </ul></li>
-          <li><a href="#Sec:SolCharSpec">Solution Characteristics Specification</a><ul class="list">
-            <li><a href="#Sec:Assumps">Assumptions</a></li>
-            <li><a href="#Sec:TMs">Theoretical Models</a></li>
-            <li><a href="#Sec:GDs">General Definitions</a></li>
-            <li><a href="#Sec:DDs">Data Definitions</a></li>
-            <li><a href="#Sec:IMs">Instance Models</a></li>
-            <li><a href="#Sec:DataConstraints">Data Constraints</a></li>
-            <li><a href="#Sec:CorSolProps">Properties of a Correct Solution</a></li>
-          </ul></li>
-        </ul></li>
-        <li><a href="#Sec:Requirements">Requirements</a><ul class="list">
-          <li><a href="#Sec:FRs">Functional Requirements</a></li>
-          <li><a href="#Sec:NFRs">Non-Functional Requirements</a></li>
-        </ul></li>
+        <li>
+          <a href="#Sec:RefMat">Reference Material</a>
+          <ul class="list">
+            <li><a href="#Sec:ToU">Table of Units</a></li>
+            <li><a href="#Sec:ToS">Table of Symbols</a></li>
+            <li><a href="#Sec:TAbbAcc">Abbreviations and Acronyms</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:Intro">Introduction</a>
+          <ul class="list">
+            <li><a href="#Sec:DocPurpose">Purpose of Document</a></li>
+            <li><a href="#Sec:ReqsScope">Scope of Requirements</a></li>
+            <li><a href="#Sec:ReaderChars">Characteristics of Intended Reader</a></li>
+            <li><a href="#Sec:DocOrg">Organization of Document</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:GenSysDesc">General System Description</a>
+          <ul class="list">
+            <li><a href="#Sec:SysContext">System Context</a></li>
+            <li><a href="#Sec:UserChars">User Characteristics</a></li>
+            <li><a href="#Sec:SysConstraints">System Constraints</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:SpecSystDesc">Specific System Description</a>
+          <ul class="list">
+            <li>
+              <a href="#Sec:ProbDesc">Problem Description</a>
+              <ul class="list">
+                <li><a href="#Sec:TermDefs">Terminology and Definitions</a></li>
+                <li><a href="#Sec:PhysSyst">Physical System Description</a></li>
+                <li><a href="#Sec:GoalStmt">Goal Statements</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#Sec:SolCharSpec">Solution Characteristics Specification</a>
+              <ul class="list">
+                <li><a href="#Sec:Assumps">Assumptions</a></li>
+                <li><a href="#Sec:TMs">Theoretical Models</a></li>
+                <li><a href="#Sec:GDs">General Definitions</a></li>
+                <li><a href="#Sec:DDs">Data Definitions</a></li>
+                <li><a href="#Sec:IMs">Instance Models</a></li>
+                <li><a href="#Sec:DataConstraints">Data Constraints</a></li>
+                <li><a href="#Sec:CorSolProps">Properties of a Correct Solution</a></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:Requirements">Requirements</a>
+          <ul class="list">
+            <li><a href="#Sec:FRs">Functional Requirements</a></li>
+            <li><a href="#Sec:NFRs">Non-Functional Requirements</a></li>
+          </ul>
+        </li>
         <li><a href="#Sec:LCs">Likely Changes</a></li>
         <li><a href="#Sec:UCs">Unlikely Changes</a></li>
         <li><a href="#Sec:TraceMatrices">Traceability Matrices and Graphs</a></li>
@@ -753,18 +774,24 @@
           The responsibilities of the user and the system are as follows:
         </p>
         <ul class="list">
-          <li>User Responsibilities<ul class="list">
-            <li>Provide the input data related to the soil layer(s) and water table (if applicable), ensuring conformation to input data format required by <span title="Slope Stability analysis Program">SSP</span></li>
-            <li>Ensure that consistent units are used for input variables</li>
-            <li>Ensure required <a href="#Sec:Assumps">software assumptions</a> are appropriate for the problem to which the user is applying the software</li>
-          </ul></li>
-          <li><span title="Slope Stability analysis Program">SSP</span> Responsibilities<ul class="list">
-            <li>Detect data type mismatch, such as a string of characters input instead of a floating point number</li>
-            <li>Verify that the inputs satisfy the required physical and other <a href="#Sec:DataConstraints">data constraints</a></li>
-            <li>Identify the critical slip surface within the possible input range</li>
-            <li>Find the factor of safety for the slope</li>
-            <li>Find the interslice normal force and shear force along the critical slip surface</li>
-          </ul></li>
+          <li>
+            User Responsibilities
+            <ul class="list">
+              <li>Provide the input data related to the soil layer(s) and water table (if applicable), ensuring conformation to input data format required by <span title="Slope Stability analysis Program">SSP</span></li>
+              <li>Ensure that consistent units are used for input variables</li>
+              <li>Ensure required <a href="#Sec:Assumps">software assumptions</a> are appropriate for the problem to which the user is applying the software</li>
+            </ul>
+          </li>
+          <li>
+            <span title="Slope Stability analysis Program">SSP</span> Responsibilities
+            <ul class="list">
+              <li>Detect data type mismatch, such as a string of characters input instead of a floating point number</li>
+              <li>Verify that the inputs satisfy the required physical and other <a href="#Sec:DataConstraints">data constraints</a></li>
+              <li>Identify the critical slip surface within the possible input range</li>
+              <li>Find the factor of safety for the slope</li>
+              <li>Find the interslice normal force and shear force along the critical slip surface</li>
+            </ul>
+          </li>
         </ul>
       </section>
       <section id="Sec:UserChars" class="subsection">
@@ -941,9 +968,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Factor of safety
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Factor of safety
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -951,23 +980,29 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>F<sub>S</sub></em> is the factor of safety (Unitless)</li>
-                <li><em>P</em> is the resistive shear force (<em>N</em>)</li>
-                <li><em>S</em> is the mobilized shear force (<em>N</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>F<sub>S</sub></em> is the factor of safety (Unitless)</li>
+                  <li><em>P</em> is the resistive shear force (<em>N</em>)</li>
+                  <li><em>S</em> is the mobilized shear force (<em>N</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#fredlund1977">fredlund1977</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#fredlund1977">fredlund1977</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:mobShr">GD:mobShr</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:mobShr">GD:mobShr</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="TM:equilibrium" class="defn-table">
@@ -977,9 +1012,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Equilibrium
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Equilibrium
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -987,31 +1024,41 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>F<sub>x</sub></em> is the <em>x</em>-coordinate of the force (<em>N</em>)</li>
-              </ul><ul class="hide-list-style-no-indent">
-                <li><em>F<sub>y</sub></em> is the <em>y</em>-coordinate of the force (<em>N</em>)</li>
-              </ul><ul class="hide-list-style-no-indent">
-                <li><em>M</em> is the moment (<em>Nm</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>F<sub>x</sub></em> is the <em>x</em>-coordinate of the force (<em>N</em>)</li>
+                </ul>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>F<sub>y</sub></em> is the <em>y</em>-coordinate of the force (<em>N</em>)</li>
+                </ul>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>M</em> is the moment (<em>Nm</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                For a body in static equilibrium, the net forces and moments acting on the body will cancel out. Assuming a 2D problem (<a href="#assumpENSL">A:Effective-Norm-Stress-Large</a>), the <em>x</em>-coordinate of the force <em>F<sub>x</sub></em> and <em>y</em>-coordinate of the force <em>F<sub>y</sub></em> will be equal to <em>0</em>. All forces and their distance from the chosen point of rotation will create a net moment equal to <em>0</em>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  For a body in static equilibrium, the net forces and moments acting on the body will cancel out. Assuming a 2D problem (<a href="#assumpENSL">A:Effective-Norm-Stress-Large</a>), the <em>x</em>-coordinate of the force <em>F<sub>x</sub></em> and <em>y</em>-coordinate of the force <em>F<sub>y</sub></em> will be equal to <em>0</em>. All forces and their distance from the chosen point of rotation will create a net moment equal to <em>0</em>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#fredlund1977">fredlund1977</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#fredlund1977">fredlund1977</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:normForcEq">GD:normForcEq</a>, <a href="#GD:momentEql">GD:momentEql</a>, and <a href="#GD:bsShrFEq">GD:bsShrFEq</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:normForcEq">GD:normForcEq</a>, <a href="#GD:momentEql">GD:momentEql</a>, and <a href="#GD:bsShrFEq">GD:bsShrFEq</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="TM:mcShrStrgth" class="defn-table">
@@ -1021,9 +1068,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Mohr-Coulumb shear strength
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Mohr-Coulumb shear strength
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1031,30 +1080,38 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>τ<sup>f</sup></em> is the shear strength (<em>Pa</em>)</li>
-                <li><em>σ<sub>N</sub>′</em> is the effective normal stress (<em>Pa</em>)</li>
-                <li><em>φ′</em> is the effective angle of friction (<em>°</em>)</li>
-                <li><em>c′</em> is the effective cohesion (<em>Pa</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>τ<sup>f</sup></em> is the shear strength (<em>Pa</em>)</li>
+                  <li><em>σ<sub>N</sub>′</em> is the effective normal stress (<em>Pa</em>)</li>
+                  <li><em>φ′</em> is the effective angle of friction (<em>°</em>)</li>
+                  <li><em>c′</em> is the effective cohesion (<em>Pa</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                In this model the shear strength <em>τ<sup>f</sup></em> is proportional to the product of the effective normal stress <em>σ<sub>N</sub>′</em> on the plane with its static friction in the angular form <em>tan(φ′)</em>. The <em>τ<sup>f</sup></em> versus <em>σ<sub>N</sub>′</em> relationship is not truly linear, but assuming the effective normal forces is strong enough, it can be approximated with a linear fit (<a href="#assumpSBSBISL">A:Surface-Base-Slice-between-Interslice-Straight-Lines</a>) where the effective cohesion <em>c′</em> represents the <em>τ<sup>f</sup></em> intercept of the fitted line.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  In this model the shear strength <em>τ<sup>f</sup></em> is proportional to the product of the effective normal stress <em>σ<sub>N</sub>′</em> on the plane with its static friction in the angular form <em>tan(φ′)</em>. The <em>τ<sup>f</sup></em> versus <em>σ<sub>N</sub>′</em> relationship is not truly linear, but assuming the effective normal forces is strong enough, it can be approximated with a linear fit (<a href="#assumpSBSBISL">A:Surface-Base-Slice-between-Interslice-Straight-Lines</a>) where the effective cohesion <em>c′</em> represents the <em>τ<sup>f</sup></em> intercept of the fitted line.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#fredlund1977">fredlund1977</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#fredlund1977">fredlund1977</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:resShr">GD:resShr</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:resShr">GD:resShr</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="TM:effStress" class="defn-table">
@@ -1064,9 +1121,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Effective stress
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Effective stress
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1074,29 +1133,37 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>σ′</em> is the effective stress (<em>Pa</em>)</li>
-                <li><em>σ</em> is the total normal stress (<em>Pa</em>)</li>
-                <li><em>u</em> is the pore pressure (<em>Pa</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>σ′</em> is the effective stress (<em>Pa</em>)</li>
+                  <li><em>σ</em> is the total normal stress (<em>Pa</em>)</li>
+                  <li><em>u</em> is the pore pressure (<em>Pa</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em>σ</em> is defined in <a href="#DD:normStress">DD:normStress</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>σ</em> is defined in <a href="#DD:normStress">DD:normStress</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#fredlund1977">fredlund1977</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#fredlund1977">fredlund1977</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:effNormF">GD:effNormF</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:effNormF">GD:effNormF</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="TM:NewtonSecLawMot" class="defn-table">
@@ -1106,9 +1173,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Newton&#39;s second law of motion
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Newton&#39;s second law of motion
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1116,29 +1185,37 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>F</b></em> is the force (<em>N</em>)</li>
-                <li><em>m</em> is the mass (<em>kg</em>)</li>
-                <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>F</b></em> is the force (<em>N</em>)</li>
+                  <li><em>m</em> is the mass (<em>kg</em>)</li>
+                  <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The net force <em><b>F</b></em> on a body is proportional to the acceleration <em><b>a</b>(t)</em> of the body, where <em>m</em> denotes the mass of the body as the constant of proportionality.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The net force <em><b>F</b></em> on a body is proportional to the acceleration <em><b>a</b>(t)</em> of the body, where <em>m</em> denotes the mass of the body as the constant of proportionality.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#hibbeler2004">hibbeler2004</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#hibbeler2004">hibbeler2004</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:weight">GD:weight</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:weight">GD:weight</a>
+                </p>
+              </td>
             </tr>
           </table>
         </section>
@@ -1154,15 +1231,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Normal force equilibrium
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Normal force equilibrium
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{N}}{\text{m}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{N}}{\text{m}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1170,38 +1251,46 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>N</b></em> is the normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>W</b></em> is the weights (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>X</b></em> is the interslice shear forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>U</b><sub>g</sub></em> is the surface hydrostatic forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>β</b></em> is the surface angles (<em>°</em>)</li>
-                <li><em><b>Q</b></em> is the external forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>ω</b></em> is the imposed load angles (<em>°</em>)</li>
-                <li><em><b>α</b></em> is the base angles (<em>°</em>)</li>
-                <li><em>K<sub>c</sub></em> is the seismic coefficient (Unitless)</li>
-                <li><em><b>G</b></em> is the interslice normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>H</b></em> is the interslice normal water forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>N</b></em> is the normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>W</b></em> is the weights (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>X</b></em> is the interslice shear forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>U</b><sub>g</sub></em> is the surface hydrostatic forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>β</b></em> is the surface angles (<em>°</em>)</li>
+                  <li><em><b>Q</b></em> is the external forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>ω</b></em> is the imposed load angles (<em>°</em>)</li>
+                  <li><em><b>α</b></em> is the base angles (<em>°</em>)</li>
+                  <li><em>K<sub>c</sub></em> is the seismic coefficient (Unitless)</li>
+                  <li><em><b>G</b></em> is the interslice normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>H</b></em> is the interslice normal water forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                This equation satisfies <a href="#TM:equilibrium">TM:equilibrium</a> in the normal direction. <em><b>W</b></em> is defined in <a href="#GD:sliceWght">GD:sliceWght</a>, <em><b>U</b><sub>g</sub></em> is defined in <a href="#GD:srfWtrF">GD:srfWtrF</a>, <em><b>β</b></em> is defined in <a href="#DD:angleB">DD:angleB</a>, and <em><b>α</b></em> is defined in <a href="#DD:angleA">DD:angleA</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  This equation satisfies <a href="#TM:equilibrium">TM:equilibrium</a> in the normal direction. <em><b>W</b></em> is defined in <a href="#GD:sliceWght">GD:sliceWght</a>, <em><b>U</b><sub>g</sub></em> is defined in <a href="#GD:srfWtrF">GD:srfWtrF</a>, <em><b>β</b></em> is defined in <a href="#DD:angleB">DD:angleB</a>, and <em><b>α</b></em> is defined in <a href="#DD:angleA">DD:angleA</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#chen2005">chen2005</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#chen2005">chen2005</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:fctSfty">IM:fctSfty</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:fctSfty">IM:fctSfty</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:normForcEqDeriv" class="subsubsubsection">
@@ -1216,15 +1305,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Base shear force equilibrium
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Base shear force equilibrium
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{N}}{\text{m}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{N}}{\text{m}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1232,38 +1325,46 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>S</b></em> is the mobilized shear force (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>W</b></em> is the weights (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>X</b></em> is the interslice shear forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>U</b><sub>g</sub></em> is the surface hydrostatic forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>β</b></em> is the surface angles (<em>°</em>)</li>
-                <li><em><b>Q</b></em> is the external forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>ω</b></em> is the imposed load angles (<em>°</em>)</li>
-                <li><em><b>α</b></em> is the base angles (<em>°</em>)</li>
-                <li><em>K<sub>c</sub></em> is the seismic coefficient (Unitless)</li>
-                <li><em><b>G</b></em> is the interslice normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>H</b></em> is the interslice normal water forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>S</b></em> is the mobilized shear force (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>W</b></em> is the weights (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>X</b></em> is the interslice shear forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>U</b><sub>g</sub></em> is the surface hydrostatic forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>β</b></em> is the surface angles (<em>°</em>)</li>
+                  <li><em><b>Q</b></em> is the external forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>ω</b></em> is the imposed load angles (<em>°</em>)</li>
+                  <li><em><b>α</b></em> is the base angles (<em>°</em>)</li>
+                  <li><em>K<sub>c</sub></em> is the seismic coefficient (Unitless)</li>
+                  <li><em><b>G</b></em> is the interslice normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>H</b></em> is the interslice normal water forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                This equation satisfies <a href="#TM:equilibrium">TM:equilibrium</a> in the shear direction. <em><b>W</b></em> is defined in <a href="#GD:sliceWght">GD:sliceWght</a>, <em><b>U</b><sub>g</sub></em> is defined in <a href="#GD:srfWtrF">GD:srfWtrF</a>, <em><b>β</b></em> is defined in <a href="#DD:angleB">DD:angleB</a>, and <em><b>α</b></em> is defined in <a href="#DD:angleA">DD:angleA</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  This equation satisfies <a href="#TM:equilibrium">TM:equilibrium</a> in the shear direction. <em><b>W</b></em> is defined in <a href="#GD:sliceWght">GD:sliceWght</a>, <em><b>U</b><sub>g</sub></em> is defined in <a href="#GD:srfWtrF">GD:srfWtrF</a>, <em><b>β</b></em> is defined in <a href="#DD:angleB">DD:angleB</a>, and <em><b>α</b></em> is defined in <a href="#DD:angleA">DD:angleA</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#chen2005">chen2005</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#chen2005">chen2005</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:fctSfty">IM:fctSfty</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:fctSfty">IM:fctSfty</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:bsShrFEqDeriv" class="subsubsubsection">
@@ -1278,15 +1379,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Resistive shear force
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Resistive shear force
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{N}}{\text{m}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{N}}{\text{m}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1294,32 +1399,40 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>P</b></em> is the resistive shear forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>N′</b></em> is the effective normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>φ′</em> is the effective angle of friction (<em>°</em>)</li>
-                <li><em>c′</em> is the effective cohesion (<em>Pa</em>)</li>
-                <li><em><b>L</b><sub>b</sub></em> is the total base lengths of slices (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>P</b></em> is the resistive shear forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>N′</b></em> is the effective normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>φ′</em> is the effective angle of friction (<em>°</em>)</li>
+                  <li><em>c′</em> is the effective cohesion (<em>Pa</em>)</li>
+                  <li><em><b>L</b><sub>b</sub></em> is the total base lengths of slices (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em><b>L</b><sub>b</sub></em> is defined in <a href="#DD:lengthLb">DD:lengthLb</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>L</b><sub>b</sub></em> is defined in <a href="#DD:lengthLb">DD:lengthLb</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#chen2005">chen2005</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#chen2005">chen2005</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:mobShr">GD:mobShr</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:mobShr">GD:mobShr</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:resShrDeriv" class="subsubsubsection">
@@ -1334,15 +1447,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Mobilized shear force
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Mobilized shear force
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{N}}{\text{m}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{N}}{\text{m}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1350,34 +1467,42 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>S</b></em> is the mobilized shear force (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>P</b></em> is the resistive shear forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>F<sub>S</sub></em> is the factor of safety (Unitless)</li>
-                <li><em><b>N′</b></em> is the effective normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>φ′</em> is the effective angle of friction (<em>°</em>)</li>
-                <li><em>c′</em> is the effective cohesion (<em>Pa</em>)</li>
-                <li><em><b>L</b><sub>b</sub></em> is the total base lengths of slices (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>S</b></em> is the mobilized shear force (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>P</b></em> is the resistive shear forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>F<sub>S</sub></em> is the factor of safety (Unitless)</li>
+                  <li><em><b>N′</b></em> is the effective normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>φ′</em> is the effective angle of friction (<em>°</em>)</li>
+                  <li><em>c′</em> is the effective cohesion (<em>Pa</em>)</li>
+                  <li><em><b>L</b><sub>b</sub></em> is the total base lengths of slices (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em><b>L</b><sub>b</sub></em> is defined in <a href="#DD:lengthLb">DD:lengthLb</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>L</b><sub>b</sub></em> is defined in <a href="#DD:lengthLb">DD:lengthLb</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#chen2005">chen2005</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#chen2005">chen2005</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:fctSfty">IM:fctSfty</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:fctSfty">IM:fctSfty</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:mobShrDeriv" class="subsubsubsection">
@@ -1392,15 +1517,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Effective normal force
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Effective normal force
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{N}}{\text{m}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{N}}{\text{m}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1408,28 +1537,36 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>N′</b></em> is the effective normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>N</b></em> is the normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>U</b><sub>b</sub></em> is the base hydrostatic forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>N′</b></em> is the effective normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>N</b></em> is the normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>U</b><sub>b</sub></em> is the base hydrostatic forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em><b>U</b><sub>b</sub></em> is defined in <a href="#GD:baseWtrF">GD:baseWtrF</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>U</b><sub>b</sub></em> is defined in <a href="#GD:baseWtrF">GD:baseWtrF</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#chen2005">chen2005</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#chen2005">chen2005</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <section id="GD:effNormFDeriv" class="subsubsubsection">
@@ -1444,15 +1581,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Resistive shear force, without interslice normal and shear forces
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Resistive shear force, without interslice normal and shear forces
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{N}}{\text{m}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{N}}{\text{m}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1460,37 +1601,45 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>R</b></em> is the resistive shear forces without the influence of interslice forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>W</b></em> is the weights (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>U</b><sub>g</sub></em> is the surface hydrostatic forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>β</b></em> is the surface angles (<em>°</em>)</li>
-                <li><em><b>α</b></em> is the base angles (<em>°</em>)</li>
-                <li><em><b>H</b></em> is the interslice normal water forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>U</b><sub>b</sub></em> is the base hydrostatic forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>φ′</em> is the effective angle of friction (<em>°</em>)</li>
-                <li><em>c′</em> is the effective cohesion (<em>Pa</em>)</li>
-                <li><em><b>L</b><sub>b</sub></em> is the total base lengths of slices (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>R</b></em> is the resistive shear forces without the influence of interslice forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>W</b></em> is the weights (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>U</b><sub>g</sub></em> is the surface hydrostatic forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>β</b></em> is the surface angles (<em>°</em>)</li>
+                  <li><em><b>α</b></em> is the base angles (<em>°</em>)</li>
+                  <li><em><b>H</b></em> is the interslice normal water forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>U</b><sub>b</sub></em> is the base hydrostatic forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>φ′</em> is the effective angle of friction (<em>°</em>)</li>
+                  <li><em>c′</em> is the effective cohesion (<em>Pa</em>)</li>
+                  <li><em><b>L</b><sub>b</sub></em> is the total base lengths of slices (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em><b>W</b></em> is defined in <a href="#GD:sliceWght">GD:sliceWght</a>, <em><b>U</b><sub>g</sub></em> is defined in <a href="#GD:srfWtrF">GD:srfWtrF</a>, <em><b>β</b></em> is defined in <a href="#DD:angleB">DD:angleB</a>, <em><b>α</b></em> is defined in <a href="#DD:angleA">DD:angleA</a>, <em><b>H</b></em> is defined in <a href="#DD:intersliceWtrF">DD:intersliceWtrF</a>, <em><b>U</b><sub>b</sub></em> is defined in <a href="#GD:baseWtrF">GD:baseWtrF</a>, and <em><b>L</b><sub>b</sub></em> is defined in <a href="#DD:lengthLb">DD:lengthLb</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>W</b></em> is defined in <a href="#GD:sliceWght">GD:sliceWght</a>, <em><b>U</b><sub>g</sub></em> is defined in <a href="#GD:srfWtrF">GD:srfWtrF</a>, <em><b>β</b></em> is defined in <a href="#DD:angleB">DD:angleB</a>, <em><b>α</b></em> is defined in <a href="#DD:angleA">DD:angleA</a>, <em><b>H</b></em> is defined in <a href="#DD:intersliceWtrF">DD:intersliceWtrF</a>, <em><b>U</b><sub>b</sub></em> is defined in <a href="#GD:baseWtrF">GD:baseWtrF</a>, and <em><b>L</b><sub>b</sub></em> is defined in <a href="#DD:lengthLb">DD:lengthLb</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#chen2005">chen2005</a> and <a href="#karchewski2012">karchewski2012</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#chen2005">chen2005</a> and <a href="#karchewski2012">karchewski2012</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:intsliceFs">IM:intsliceFs</a> and <a href="#IM:fctSfty">IM:fctSfty</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:intsliceFs">IM:intsliceFs</a> and <a href="#IM:fctSfty">IM:fctSfty</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="GD:mobShearWO" class="defn-table">
@@ -1500,15 +1649,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Mobilized shear force, without interslice normal and shear forces
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Mobilized shear force, without interslice normal and shear forces
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{N}}{\text{m}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{N}}{\text{m}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1516,33 +1669,41 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>T</b></em> is the mobilized shear forces without the influence of interslice forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>W</b></em> is the weights (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>U</b><sub>g</sub></em> is the surface hydrostatic forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>β</b></em> is the surface angles (<em>°</em>)</li>
-                <li><em><b>α</b></em> is the base angles (<em>°</em>)</li>
-                <li><em><b>H</b></em> is the interslice normal water forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>T</b></em> is the mobilized shear forces without the influence of interslice forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>W</b></em> is the weights (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>U</b><sub>g</sub></em> is the surface hydrostatic forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>β</b></em> is the surface angles (<em>°</em>)</li>
+                  <li><em><b>α</b></em> is the base angles (<em>°</em>)</li>
+                  <li><em><b>H</b></em> is the interslice normal water forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em><b>W</b></em> is defined in <a href="#GD:sliceWght">GD:sliceWght</a>, <em><b>U</b><sub>g</sub></em> is defined in <a href="#GD:srfWtrF">GD:srfWtrF</a>, <em><b>β</b></em> is defined in <a href="#DD:angleB">DD:angleB</a>, <em><b>α</b></em> is defined in <a href="#DD:angleA">DD:angleA</a>, and <em><b>H</b></em> is defined in <a href="#DD:intersliceWtrF">DD:intersliceWtrF</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>W</b></em> is defined in <a href="#GD:sliceWght">GD:sliceWght</a>, <em><b>U</b><sub>g</sub></em> is defined in <a href="#GD:srfWtrF">GD:srfWtrF</a>, <em><b>β</b></em> is defined in <a href="#DD:angleB">DD:angleB</a>, <em><b>α</b></em> is defined in <a href="#DD:angleA">DD:angleA</a>, and <em><b>H</b></em> is defined in <a href="#DD:intersliceWtrF">DD:intersliceWtrF</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#chen2005">chen2005</a> and <a href="#karchewski2012">karchewski2012</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#chen2005">chen2005</a> and <a href="#karchewski2012">karchewski2012</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:intsliceFs">IM:intsliceFs</a> and <a href="#IM:fctSfty">IM:fctSfty</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:intsliceFs">IM:intsliceFs</a> and <a href="#IM:fctSfty">IM:fctSfty</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="GD:normShrR" class="defn-table">
@@ -1552,15 +1713,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Interslice shear forces
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Interslice shear forces
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{N}}{\text{m}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{N}}{\text{m}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1568,30 +1733,38 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>X</b></em> is the interslice shear forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>λ</em> is the proportionality constant (Unitless)</li>
-                <li><em><b>f</b></em> is the interslice normal to shear force ratio variation function (Unitless)</li>
-                <li><em><b>G</b></em> is the interslice normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>X</b></em> is the interslice shear forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>λ</em> is the proportionality constant (Unitless)</li>
+                  <li><em><b>f</b></em> is the interslice normal to shear force ratio variation function (Unitless)</li>
+                  <li><em><b>G</b></em> is the interslice normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                Mathematical representation of the primary assumption for the Morgenstern-Price method (<a href="#assumpINSFL">A:Interslice-Norm-Shear-Forces-Linear</a>). <em><b>f</b></em> is defined in <a href="#DD:ratioVariation">DD:ratioVariation</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Mathematical representation of the primary assumption for the Morgenstern-Price method (<a href="#assumpINSFL">A:Interslice-Norm-Shear-Forces-Linear</a>). <em><b>f</b></em> is defined in <a href="#DD:ratioVariation">DD:ratioVariation</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#chen2005">chen2005</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#chen2005">chen2005</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:nrmShrFor">IM:nrmShrFor</a> and <a href="#IM:fctSfty">IM:fctSfty</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:nrmShrFor">IM:nrmShrFor</a> and <a href="#IM:fctSfty">IM:fctSfty</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="GD:momentEql" class="defn-table">
@@ -1601,15 +1774,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Moment equilibrium
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Moment equilibrium
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>N</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>N</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1617,41 +1794,49 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>G</b></em> is the interslice normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>h</b><sub>z</sub></em> is the heights of interslice normal forces (<em>m</em>)</li>
-                <li><em><b>b</b></em> is the base width of slices (<em>m</em>)</li>
-                <li><em><b>α</b></em> is the base angles (<em>°</em>)</li>
-                <li><em><b>H</b></em> is the interslice normal water forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>h</b><sub>z,w</sub></em> is the heights of the water table (<em>m</em>)</li>
-                <li><em><b>X</b></em> is the interslice shear forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>K<sub>c</sub></em> is the seismic coefficient (Unitless)</li>
-                <li><em><b>W</b></em> is the weights (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>h</b></em> is the <em>y</em>-direction heights of slices (<em>m</em>)</li>
-                <li><em><b>U</b><sub>g</sub></em> is the surface hydrostatic forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>β</b></em> is the surface angles (<em>°</em>)</li>
-                <li><em><b>Q</b></em> is the external forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>ω</b></em> is the imposed load angles (<em>°</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>G</b></em> is the interslice normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>h</b><sub>z</sub></em> is the heights of interslice normal forces (<em>m</em>)</li>
+                  <li><em><b>b</b></em> is the base width of slices (<em>m</em>)</li>
+                  <li><em><b>α</b></em> is the base angles (<em>°</em>)</li>
+                  <li><em><b>H</b></em> is the interslice normal water forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>h</b><sub>z,w</sub></em> is the heights of the water table (<em>m</em>)</li>
+                  <li><em><b>X</b></em> is the interslice shear forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>K<sub>c</sub></em> is the seismic coefficient (Unitless)</li>
+                  <li><em><b>W</b></em> is the weights (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>h</b></em> is the <em>y</em>-direction heights of slices (<em>m</em>)</li>
+                  <li><em><b>U</b><sub>g</sub></em> is the surface hydrostatic forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>β</b></em> is the surface angles (<em>°</em>)</li>
+                  <li><em><b>Q</b></em> is the external forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>ω</b></em> is the imposed load angles (<em>°</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                This equation satisfies <a href="#TM:equilibrium">TM:equilibrium</a> for the net moment. <em><b>b</b></em> is defined in <a href="#DD:lengthB">DD:lengthB</a>, <em><b>α</b></em> is defined in <a href="#DD:angleA">DD:angleA</a>, <em><b>W</b></em> is defined in <a href="#GD:sliceWght">GD:sliceWght</a>, <em><b>h</b></em> is defined in <a href="#DD:slcHeight">DD:slcHeight</a>, <em><b>U</b><sub>g</sub></em> is defined in <a href="#GD:srfWtrF">GD:srfWtrF</a>, and <em><b>β</b></em> is defined in <a href="#DD:angleB">DD:angleB</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  This equation satisfies <a href="#TM:equilibrium">TM:equilibrium</a> for the net moment. <em><b>b</b></em> is defined in <a href="#DD:lengthB">DD:lengthB</a>, <em><b>α</b></em> is defined in <a href="#DD:angleA">DD:angleA</a>, <em><b>W</b></em> is defined in <a href="#GD:sliceWght">GD:sliceWght</a>, <em><b>h</b></em> is defined in <a href="#DD:slcHeight">DD:slcHeight</a>, <em><b>U</b><sub>g</sub></em> is defined in <a href="#GD:srfWtrF">GD:srfWtrF</a>, and <em><b>β</b></em> is defined in <a href="#DD:angleB">DD:angleB</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#chen2005">chen2005</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#chen2005">chen2005</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:nrmShrFor">IM:nrmShrFor</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:nrmShrFor">IM:nrmShrFor</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:momentEqlDeriv" class="subsubsubsection">
@@ -1719,15 +1904,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Weight
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Weight
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>N</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>N</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1735,23 +1924,29 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>W</em> is the weight (<em>N</em>)</li>
-                <li><em>V</em> is the volume (<em>m<sup>3</sup></em>)</li>
-                <li><em>γ</em> is the specific weight (<em>\(\frac{\text{N}}{\text{m}^{3}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>W</em> is the weight (<em>N</em>)</li>
+                  <li><em>V</em> is the volume (<em>m<sup>3</sup></em>)</li>
+                  <li><em>γ</em> is the specific weight (<em>\(\frac{\text{N}}{\text{m}^{3}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="https://en.wikipedia.org/wiki/Weight">Definition of Weight</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="https://en.wikipedia.org/wiki/Weight">Definition of Weight</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:sliceWght">GD:sliceWght</a> and <a href="#GD:momentEql">GD:momentEql</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:sliceWght">GD:sliceWght</a> and <a href="#GD:momentEql">GD:momentEql</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:weightDeriv" class="subsubsubsection">
@@ -1783,15 +1978,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Slice weight
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Slice weight
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{N}}{\text{m}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{N}}{\text{m}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1803,34 +2002,42 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>W</b></em> is the weights (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>b</b></em> is the base width of slices (<em>m</em>)</li>
-                <li><em><b>y</b><sub>slope</sub></em> is the <em>y</em>-coordinates of the slope (<em>m</em>)</li>
-                <li><em><b>y</b><sub>slip</sub></em> is the <em>y</em>-coordinates of the slip surface (<em>m</em>)</li>
-                <li><em>γ<sub>sat</sub></em> is the soil saturated unit weight (<em>\(\frac{\text{N}}{\text{m}^{3}}\)</em>)</li>
-                <li><em><b>y</b><sub>wt</sub></em> is the <em>y</em>-coordinates of the water table (<em>m</em>)</li>
-                <li><em>γ<sub>dry</sub></em> is the soil dry unit weight (<em>\(\frac{\text{N}}{\text{m}^{3}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>W</b></em> is the weights (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>b</b></em> is the base width of slices (<em>m</em>)</li>
+                  <li><em><b>y</b><sub>slope</sub></em> is the <em>y</em>-coordinates of the slope (<em>m</em>)</li>
+                  <li><em><b>y</b><sub>slip</sub></em> is the <em>y</em>-coordinates of the slip surface (<em>m</em>)</li>
+                  <li><em>γ<sub>sat</sub></em> is the soil saturated unit weight (<em>\(\frac{\text{N}}{\text{m}^{3}}\)</em>)</li>
+                  <li><em><b>y</b><sub>wt</sub></em> is the <em>y</em>-coordinates of the water table (<em>m</em>)</li>
+                  <li><em>γ<sub>dry</sub></em> is the soil dry unit weight (<em>\(\frac{\text{N}}{\text{m}^{3}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                This equation is based on the assumption that the surface and the base of a slice are straight lines (<a href="#assumpSBSBISL">A:Surface-Base-Slice-between-Interslice-Straight-Lines</a>). The soil dry unit weight <em>γ<sub>dry</sub></em> and the soil saturated unit weight <em>γ<sub>sat</sub></em> are not indexed by <em>i</em> because the soil is assumed to be homogeneous, with constant soil properties throughout (<a href="#assumpSLH">A:Soil-Layer-Homogeneous</a>). <em><b>b</b></em> is defined in <a href="#DD:lengthB">DD:lengthB</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  This equation is based on the assumption that the surface and the base of a slice are straight lines (<a href="#assumpSBSBISL">A:Surface-Base-Slice-between-Interslice-Straight-Lines</a>). The soil dry unit weight <em>γ<sub>dry</sub></em> and the soil saturated unit weight <em>γ<sub>sat</sub></em> are not indexed by <em>i</em> because the soil is assumed to be homogeneous, with constant soil properties throughout (<a href="#assumpSLH">A:Soil-Layer-Homogeneous</a>). <em><b>b</b></em> is defined in <a href="#DD:lengthB">DD:lengthB</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#fredlund1977">fredlund1977</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#fredlund1977">fredlund1977</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:resShearWO">GD:resShearWO</a>, <a href="#GD:normForcEq">GD:normForcEq</a>, <a href="#GD:momentEql">GD:momentEql</a>, <a href="#GD:mobShearWO">GD:mobShearWO</a>, and <a href="#GD:bsShrFEq">GD:bsShrFEq</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:resShearWO">GD:resShearWO</a>, <a href="#GD:normForcEq">GD:normForcEq</a>, <a href="#GD:momentEql">GD:momentEql</a>, <a href="#GD:mobShearWO">GD:mobShearWO</a>, and <a href="#GD:bsShrFEq">GD:bsShrFEq</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:sliceWghtDeriv" class="subsubsubsection">
@@ -1866,15 +2073,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Hydrostatic pressure
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Hydrostatic pressure
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>Pa</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>Pa</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1882,29 +2093,37 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>p</em> is the pressure (<em>Pa</em>)</li>
-                <li><em>γ</em> is the specific weight (<em>\(\frac{\text{N}}{\text{m}^{3}}\)</em>)</li>
-                <li><em>h</em> is the height (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>p</em> is the pressure (<em>Pa</em>)</li>
+                  <li><em>γ</em> is the specific weight (<em>\(\frac{\text{N}}{\text{m}^{3}}\)</em>)</li>
+                  <li><em>h</em> is the height (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                This equation is derived from Bernoulli&#39;s equation for a slow moving fluid through a porous material.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  This equation is derived from Bernoulli&#39;s equation for a slow moving fluid through a porous material.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="https://en.wikipedia.org/wiki/Pressure">Definition of Pressure</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="https://en.wikipedia.org/wiki/Pressure">Definition of Pressure</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:srfWtrF">GD:srfWtrF</a> and <a href="#GD:baseWtrF">GD:baseWtrF</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:srfWtrF">GD:srfWtrF</a> and <a href="#GD:baseWtrF">GD:baseWtrF</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="GD:baseWtrF" class="defn-table">
@@ -1914,15 +2133,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Base hydrostatic force
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Base hydrostatic force
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{N}}{\text{m}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{N}}{\text{m}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1933,32 +2156,40 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>U</b><sub>b</sub></em> is the base hydrostatic forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>L</b><sub>b</sub></em> is the total base lengths of slices (<em>m</em>)</li>
-                <li><em>γ<sub>w</sub></em> is the unit weight of water (<em>\(\frac{\text{N}}{\text{m}^{3}}\)</em>)</li>
-                <li><em><b>y</b><sub>wt</sub></em> is the <em>y</em>-coordinates of the water table (<em>m</em>)</li>
-                <li><em><b>y</b><sub>slip</sub></em> is the <em>y</em>-coordinates of the slip surface (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>U</b><sub>b</sub></em> is the base hydrostatic forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>L</b><sub>b</sub></em> is the total base lengths of slices (<em>m</em>)</li>
+                  <li><em>γ<sub>w</sub></em> is the unit weight of water (<em>\(\frac{\text{N}}{\text{m}^{3}}\)</em>)</li>
+                  <li><em><b>y</b><sub>wt</sub></em> is the <em>y</em>-coordinates of the water table (<em>m</em>)</li>
+                  <li><em><b>y</b><sub>slip</sub></em> is the <em>y</em>-coordinates of the slip surface (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                This equation is based on the assumption that the base of a slice is a straight line (<a href="#assumpSBSBISL">A:Surface-Base-Slice-between-Interslice-Straight-Lines</a>). <em><b>L</b><sub>b</sub></em> is defined in <a href="#DD:lengthLb">DD:lengthLb</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  This equation is based on the assumption that the base of a slice is a straight line (<a href="#assumpSBSBISL">A:Surface-Base-Slice-between-Interslice-Straight-Lines</a>). <em><b>L</b><sub>b</sub></em> is defined in <a href="#DD:lengthLb">DD:lengthLb</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#fredlund1977">fredlund1977</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#fredlund1977">fredlund1977</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:resShearWO">GD:resShearWO</a> and <a href="#GD:effNormF">GD:effNormF</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:resShearWO">GD:resShearWO</a> and <a href="#GD:effNormF">GD:effNormF</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:baseWtrFDeriv" class="subsubsubsection">
@@ -1985,15 +2216,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Surface hydrostatic force
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Surface hydrostatic force
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{N}}{\text{m}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{N}}{\text{m}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -2004,32 +2239,40 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>U</b><sub>g</sub></em> is the surface hydrostatic forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>L</b><sub>s</sub></em> is the surface lengths of slices (<em>m</em>)</li>
-                <li><em>γ<sub>w</sub></em> is the unit weight of water (<em>\(\frac{\text{N}}{\text{m}^{3}}\)</em>)</li>
-                <li><em><b>y</b><sub>wt</sub></em> is the <em>y</em>-coordinates of the water table (<em>m</em>)</li>
-                <li><em><b>y</b><sub>slope</sub></em> is the <em>y</em>-coordinates of the slope (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>U</b><sub>g</sub></em> is the surface hydrostatic forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>L</b><sub>s</sub></em> is the surface lengths of slices (<em>m</em>)</li>
+                  <li><em>γ<sub>w</sub></em> is the unit weight of water (<em>\(\frac{\text{N}}{\text{m}^{3}}\)</em>)</li>
+                  <li><em><b>y</b><sub>wt</sub></em> is the <em>y</em>-coordinates of the water table (<em>m</em>)</li>
+                  <li><em><b>y</b><sub>slope</sub></em> is the <em>y</em>-coordinates of the slope (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                This equation is based on the assumption that the surface of a slice is a straight line (<a href="#assumpSBSBISL">A:Surface-Base-Slice-between-Interslice-Straight-Lines</a>). <em><b>L</b><sub>s</sub></em> is defined in <a href="#DD:lengthLs">DD:lengthLs</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  This equation is based on the assumption that the surface of a slice is a straight line (<a href="#assumpSBSBISL">A:Surface-Base-Slice-between-Interslice-Straight-Lines</a>). <em><b>L</b><sub>s</sub></em> is defined in <a href="#DD:lengthLs">DD:lengthLs</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#fredlund1977">fredlund1977</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#fredlund1977">fredlund1977</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:resShearWO">GD:resShearWO</a>, <a href="#IM:nrmShrForNum">IM:nrmShrForNum</a>, <a href="#GD:normForcEq">GD:normForcEq</a>, <a href="#GD:momentEql">GD:momentEql</a>, <a href="#GD:mobShearWO">GD:mobShearWO</a>, and <a href="#GD:bsShrFEq">GD:bsShrFEq</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:resShearWO">GD:resShearWO</a>, <a href="#IM:nrmShrForNum">IM:nrmShrForNum</a>, <a href="#GD:normForcEq">GD:normForcEq</a>, <a href="#GD:momentEql">GD:momentEql</a>, <a href="#GD:mobShearWO">GD:mobShearWO</a>, and <a href="#GD:bsShrFEq">GD:bsShrFEq</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:srfWtrFDeriv" class="subsubsubsection">
@@ -2062,21 +2305,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Interslice normal water forces
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Interslice normal water forces
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>H</b></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>H</b></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{N}}{\text{m}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{N}}{\text{m}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -2088,26 +2337,32 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>H</b></em> is the interslice normal water forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>y</b><sub>slope</sub></em> is the <em>y</em>-coordinates of the slope (<em>m</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>y</b><sub>slip</sub></em> is the <em>y</em>-coordinates of the slip surface (<em>m</em>)</li>
-                <li><em>γ<sub>w</sub></em> is the unit weight of water (<em>\(\frac{\text{N}}{\text{m}^{3}}\)</em>)</li>
-                <li><em><b>y</b><sub>wt</sub></em> is the <em>y</em>-coordinates of the water table (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>H</b></em> is the interslice normal water forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>y</b><sub>slope</sub></em> is the <em>y</em>-coordinates of the slope (<em>m</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>y</b><sub>slip</sub></em> is the <em>y</em>-coordinates of the slip surface (<em>m</em>)</li>
+                  <li><em>γ<sub>w</sub></em> is the unit weight of water (<em>\(\frac{\text{N}}{\text{m}^{3}}\)</em>)</li>
+                  <li><em><b>y</b><sub>wt</sub></em> is the <em>y</em>-coordinates of the water table (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#fredlund1977">fredlund1977</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#fredlund1977">fredlund1977</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:resShearWO">GD:resShearWO</a>, <a href="#IM:nrmShrForNum">IM:nrmShrForNum</a>, and <a href="#GD:mobShearWO">GD:mobShearWO</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:resShearWO">GD:resShearWO</a>, <a href="#IM:nrmShrForNum">IM:nrmShrForNum</a>, and <a href="#GD:mobShearWO">GD:mobShearWO</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:angleA" class="defn-table">
@@ -2117,21 +2372,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Base angles
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Base angles
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>α</b></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>α</b></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>°</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>°</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -2139,30 +2400,38 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>α</b></em> is the base angles (<em>°</em>)</li>
-                <li><em><b>y</b><sub>slip</sub></em> is the <em>y</em>-coordinates of the slip surface (<em>m</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>x</b><sub>slip</sub></em> is the <em>x</em>-coordinates of the slip surface (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>α</b></em> is the base angles (<em>°</em>)</li>
+                  <li><em><b>y</b><sub>slip</sub></em> is the <em>y</em>-coordinates of the slip surface (<em>m</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>x</b><sub>slip</sub></em> is the <em>x</em>-coordinates of the slip surface (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                This equation is based on the assumption that the base of a slice is a straight line (<a href="#assumpSBSBISL">A:Surface-Base-Slice-between-Interslice-Straight-Lines</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  This equation is based on the assumption that the base of a slice is a straight line (<a href="#assumpSBSBISL">A:Surface-Base-Slice-between-Interslice-Straight-Lines</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#fredlund1977">fredlund1977</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#fredlund1977">fredlund1977</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:resShearWO">GD:resShearWO</a>, <a href="#IM:nrmShrForNum">IM:nrmShrForNum</a>, <a href="#GD:normForcEq">GD:normForcEq</a>, <a href="#GD:momentEql">GD:momentEql</a>, <a href="#GD:mobShearWO">GD:mobShearWO</a>, <a href="#GD:bsShrFEq">GD:bsShrFEq</a>, <a href="#DD:lengthLb">DD:lengthLb</a>, <a href="#DD:convertFunc2">DD:convertFunc2</a>, and <a href="#DD:convertFunc1">DD:convertFunc1</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:resShearWO">GD:resShearWO</a>, <a href="#IM:nrmShrForNum">IM:nrmShrForNum</a>, <a href="#GD:normForcEq">GD:normForcEq</a>, <a href="#GD:momentEql">GD:momentEql</a>, <a href="#GD:mobShearWO">GD:mobShearWO</a>, <a href="#GD:bsShrFEq">GD:bsShrFEq</a>, <a href="#DD:lengthLb">DD:lengthLb</a>, <a href="#DD:convertFunc2">DD:convertFunc2</a>, and <a href="#DD:convertFunc1">DD:convertFunc1</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:angleB" class="defn-table">
@@ -2172,21 +2441,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Surface angles
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Surface angles
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>β</b></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>β</b></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>°</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>°</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -2194,30 +2469,38 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>β</b></em> is the surface angles (<em>°</em>)</li>
-                <li><em><b>y</b><sub>slope</sub></em> is the <em>y</em>-coordinates of the slope (<em>m</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>x</b><sub>slope</sub></em> is the <em>x</em>-coordinates of the slope (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>β</b></em> is the surface angles (<em>°</em>)</li>
+                  <li><em><b>y</b><sub>slope</sub></em> is the <em>y</em>-coordinates of the slope (<em>m</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>x</b><sub>slope</sub></em> is the <em>x</em>-coordinates of the slope (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                This equation is based on the assumption that the surface of a slice is a straight line (<a href="#assumpSBSBISL">A:Surface-Base-Slice-between-Interslice-Straight-Lines</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  This equation is based on the assumption that the surface of a slice is a straight line (<a href="#assumpSBSBISL">A:Surface-Base-Slice-between-Interslice-Straight-Lines</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#fredlund1977">fredlund1977</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#fredlund1977">fredlund1977</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:resShearWO">GD:resShearWO</a>, <a href="#IM:nrmShrForNum">IM:nrmShrForNum</a>, <a href="#GD:normForcEq">GD:normForcEq</a>, <a href="#GD:momentEql">GD:momentEql</a>, <a href="#GD:mobShearWO">GD:mobShearWO</a>, <a href="#GD:bsShrFEq">GD:bsShrFEq</a>, and <a href="#DD:lengthLs">DD:lengthLs</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:resShearWO">GD:resShearWO</a>, <a href="#IM:nrmShrForNum">IM:nrmShrForNum</a>, <a href="#GD:normForcEq">GD:normForcEq</a>, <a href="#GD:momentEql">GD:momentEql</a>, <a href="#GD:mobShearWO">GD:mobShearWO</a>, <a href="#GD:bsShrFEq">GD:bsShrFEq</a>, and <a href="#DD:lengthLs">DD:lengthLs</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:lengthB" class="defn-table">
@@ -2227,21 +2510,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Base width of slices
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Base width of slices
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>b</b></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>b</b></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>m</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>m</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -2249,23 +2538,29 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>b</b></em> is the base width of slices (<em>m</em>)</li>
-                <li><em><b>x</b><sub>slip</sub></em> is the <em>x</em>-coordinates of the slip surface (<em>m</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>b</b></em> is the base width of slices (<em>m</em>)</li>
+                  <li><em><b>x</b><sub>slip</sub></em> is the <em>x</em>-coordinates of the slip surface (<em>m</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#fredlund1977">fredlund1977</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#fredlund1977">fredlund1977</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:sliceWght">GD:sliceWght</a>, <a href="#IM:nrmShrForNum">IM:nrmShrForNum</a>, <a href="#IM:nrmShrForDen">IM:nrmShrForDen</a>, <a href="#GD:momentEql">GD:momentEql</a>, <a href="#DD:lengthLs">DD:lengthLs</a>, and <a href="#DD:lengthLb">DD:lengthLb</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:sliceWght">GD:sliceWght</a>, <a href="#IM:nrmShrForNum">IM:nrmShrForNum</a>, <a href="#IM:nrmShrForDen">IM:nrmShrForDen</a>, <a href="#GD:momentEql">GD:momentEql</a>, <a href="#DD:lengthLs">DD:lengthLs</a>, and <a href="#DD:lengthLb">DD:lengthLb</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:lengthLb" class="defn-table">
@@ -2275,21 +2570,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Total base lengths of slices
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Total base lengths of slices
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>L</b><sub>b</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>L</b><sub>b</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>m</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>m</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -2297,30 +2598,38 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>L</b><sub>b</sub></em> is the total base lengths of slices (<em>m</em>)</li>
-                <li><em><b>b</b></em> is the base width of slices (<em>m</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>α</b></em> is the base angles (<em>°</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>L</b><sub>b</sub></em> is the total base lengths of slices (<em>m</em>)</li>
+                  <li><em><b>b</b></em> is the base width of slices (<em>m</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>α</b></em> is the base angles (<em>°</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em><b>b</b></em> is defined in <a href="#DD:lengthB">DD:lengthB</a> and <em><b>α</b></em> is defined in <a href="#DD:angleA">DD:angleA</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>b</b></em> is defined in <a href="#DD:lengthB">DD:lengthB</a> and <em><b>α</b></em> is defined in <a href="#DD:angleA">DD:angleA</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#fredlund1977">fredlund1977</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#fredlund1977">fredlund1977</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:resShr">GD:resShr</a>, <a href="#GD:resShearWO">GD:resShearWO</a>, <a href="#GD:mobShr">GD:mobShr</a>, and <a href="#GD:baseWtrF">GD:baseWtrF</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:resShr">GD:resShr</a>, <a href="#GD:resShearWO">GD:resShearWO</a>, <a href="#GD:mobShr">GD:mobShr</a>, and <a href="#GD:baseWtrF">GD:baseWtrF</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:lengthLs" class="defn-table">
@@ -2330,21 +2639,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Surface lengths of slices
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Surface lengths of slices
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>L</b><sub>s</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>L</b><sub>s</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>m</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>m</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -2352,30 +2667,38 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>L</b><sub>s</sub></em> is the surface lengths of slices (<em>m</em>)</li>
-                <li><em><b>b</b></em> is the base width of slices (<em>m</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>β</b></em> is the surface angles (<em>°</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>L</b><sub>s</sub></em> is the surface lengths of slices (<em>m</em>)</li>
+                  <li><em><b>b</b></em> is the base width of slices (<em>m</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>β</b></em> is the surface angles (<em>°</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em><b>b</b></em> is defined in <a href="#DD:lengthB">DD:lengthB</a> and <em><b>β</b></em> is defined in <a href="#DD:angleB">DD:angleB</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>b</b></em> is defined in <a href="#DD:lengthB">DD:lengthB</a> and <em><b>β</b></em> is defined in <a href="#DD:angleB">DD:angleB</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#fredlund1977">fredlund1977</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#fredlund1977">fredlund1977</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:srfWtrF">GD:srfWtrF</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:srfWtrF">GD:srfWtrF</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:slcHeight" class="defn-table">
@@ -2385,21 +2708,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                <em>y</em>-direction heights of slices
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>y</em>-direction heights of slices
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>h</b></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>h</b></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>m</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>m</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -2407,32 +2736,41 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>h</b></em> is the <em>y</em>-direction heights of slices (<em>m</em>)</li>
-                <li><em><b>h</b><sup>R</sup></em> is the heights of the right side of slices (<em>m</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>h</b><sup>L</sup></em> is the heights of the left side of slices (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>h</b></em> is the <em>y</em>-direction heights of slices (<em>m</em>)</li>
+                  <li><em><b>h</b><sup>R</sup></em> is the heights of the right side of slices (<em>m</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>h</b><sup>L</sup></em> is the heights of the left side of slices (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                This equation is based on the assumption that the surface and base of a slice are straight lines (<a href="#assumpSBSBISL">A:Surface-Base-Slice-between-Interslice-Straight-Lines</a>).
-              </p><p class="paragraph">
-                <em><b>h</b><sup>R</sup></em> and <em><b>h</b><sup>L</sup></em> are defined in <a href="#DD:sliceHghtRightDD">DD:sliceHghtRightDD</a> and <a href="#DD:sliceHghtLeftDD">DD:sliceHghtLeftDD</a>, respectively.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  This equation is based on the assumption that the surface and base of a slice are straight lines (<a href="#assumpSBSBISL">A:Surface-Base-Slice-between-Interslice-Straight-Lines</a>).
+                </p>
+                <p class="paragraph">
+                  <em><b>h</b><sup>R</sup></em> and <em><b>h</b><sup>L</sup></em> are defined in <a href="#DD:sliceHghtRightDD">DD:sliceHghtRightDD</a> and <a href="#DD:sliceHghtLeftDD">DD:sliceHghtLeftDD</a>, respectively.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#fredlund1977">fredlund1977</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#fredlund1977">fredlund1977</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:nrmShrForNum">IM:nrmShrForNum</a> and <a href="#GD:momentEql">GD:momentEql</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:nrmShrForNum">IM:nrmShrForNum</a> and <a href="#GD:momentEql">GD:momentEql</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:normStress" class="defn-table">
@@ -2442,21 +2780,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Total normal stress
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Total normal stress
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>σ</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>σ</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>Pa</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>Pa</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -2464,23 +2808,29 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>σ</em> is the total normal stress (<em>Pa</em>)</li>
-                <li><em>F<sub>n</sub></em> is the total normal force (<em>N</em>)</li>
-                <li><em>A</em> is the area (<em>m<sup>2</sup></em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>σ</em> is the total normal stress (<em>Pa</em>)</li>
+                  <li><em>F<sub>n</sub></em> is the total normal force (<em>N</em>)</li>
+                  <li><em>A</em> is the area (<em>m<sup>2</sup></em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#huston2008">huston2008</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#huston2008">huston2008</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:resShr">GD:resShr</a>, <a href="#TM:effStress">TM:effStress</a>, and <a href="#GD:effNormF">GD:effNormF</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:resShr">GD:resShr</a>, <a href="#TM:effStress">TM:effStress</a>, and <a href="#GD:effNormF">GD:effNormF</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:tangStress" class="defn-table">
@@ -2490,21 +2840,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Tangential stress
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Tangential stress
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>τ</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>τ</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>Pa</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>Pa</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -2512,23 +2868,29 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>τ</em> is the tangential stress (<em>Pa</em>)</li>
-                <li><em>F<sub>t</sub></em> is the tangential force (<em>N</em>)</li>
-                <li><em>A</em> is the area (<em>m<sup>2</sup></em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>τ</em> is the tangential stress (<em>Pa</em>)</li>
+                  <li><em>F<sub>t</sub></em> is the tangential force (<em>N</em>)</li>
+                  <li><em>A</em> is the area (<em>m<sup>2</sup></em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#huston2008">huston2008</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#huston2008">huston2008</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:resShr">GD:resShr</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:resShr">GD:resShr</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:torque" class="defn-table">
@@ -2538,21 +2900,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Torque
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Torque
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>τ</b></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>τ</b></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>Nm</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>Nm</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -2560,29 +2928,37 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>τ</b></em> is the torque (<em>Nm</em>)</li>
-                <li><em><b>r</b></em> is the position vector (<em>m</em>)</li>
-                <li><em><b>F</b></em> is the force (<em>N</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>τ</b></em> is the torque (<em>Nm</em>)</li>
+                  <li><em><b>r</b></em> is the position vector (<em>m</em>)</li>
+                  <li><em><b>F</b></em> is the force (<em>N</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The torque on a body measures the tendency of a force to rotate the body around an axis or pivot.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The torque on a body measures the tendency of a force to rotate the body around an axis or pivot.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:momentEql">GD:momentEql</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:momentEql">GD:momentEql</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:ratioVariation" class="defn-table">
@@ -2592,21 +2968,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Interslice normal to shear force ratio variation function
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Interslice normal to shear force ratio variation function
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>f</b></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>f</b></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                Unitless
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Unitless
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -2617,26 +2999,32 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>f</b></em> is the interslice normal to shear force ratio variation function (Unitless)</li>
-                <li><em>π</em> is the ratio of circumference to diameter for any circle (Unitless)</li>
-                <li><em><b>x</b><sub>slip</sub></em> is the <em>x</em>-coordinates of the slip surface (<em>m</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em>n</em> is the number of slices (Unitless)</li>
-                <li><em>const_f</em> is the decision on f (Unitless)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>f</b></em> is the interslice normal to shear force ratio variation function (Unitless)</li>
+                  <li><em>π</em> is the ratio of circumference to diameter for any circle (Unitless)</li>
+                  <li><em><b>x</b><sub>slip</sub></em> is the <em>x</em>-coordinates of the slip surface (<em>m</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em>n</em> is the number of slices (Unitless)</li>
+                  <li><em>const_f</em> is the decision on f (Unitless)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#fredlund1977">fredlund1977</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#fredlund1977">fredlund1977</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:nrmShrForDen">IM:nrmShrForDen</a>, <a href="#GD:normShrR">GD:normShrR</a>, <a href="#DD:convertFunc2">DD:convertFunc2</a>, and <a href="#DD:convertFunc1">DD:convertFunc1</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:nrmShrForDen">IM:nrmShrForDen</a>, <a href="#GD:normShrR">GD:normShrR</a>, <a href="#DD:convertFunc2">DD:convertFunc2</a>, and <a href="#DD:convertFunc1">DD:convertFunc1</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:convertFunc1" class="defn-table">
@@ -2646,21 +3034,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                First function for incorporating interslice forces into shear force
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  First function for incorporating interslice forces into shear force
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>Φ</b></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>Φ</b></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                Unitless
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Unitless
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -2668,33 +3062,41 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>Φ</b></em> is the first function for incorporating interslice forces into shear force (Unitless)</li>
-                <li><em>λ</em> is the proportionality constant (Unitless)</li>
-                <li><em><b>f</b></em> is the interslice normal to shear force ratio variation function (Unitless)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>α</b></em> is the base angles (<em>°</em>)</li>
-                <li><em>φ′</em> is the effective angle of friction (<em>°</em>)</li>
-                <li><em>F<sub>S</sub></em> is the factor of safety (Unitless)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>Φ</b></em> is the first function for incorporating interslice forces into shear force (Unitless)</li>
+                  <li><em>λ</em> is the proportionality constant (Unitless)</li>
+                  <li><em><b>f</b></em> is the interslice normal to shear force ratio variation function (Unitless)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>α</b></em> is the base angles (<em>°</em>)</li>
+                  <li><em>φ′</em> is the effective angle of friction (<em>°</em>)</li>
+                  <li><em>F<sub>S</sub></em> is the factor of safety (Unitless)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em><b>f</b></em> is defined in <a href="#DD:ratioVariation">DD:ratioVariation</a> and <em><b>α</b></em> is defined in <a href="#DD:angleA">DD:angleA</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>f</b></em> is defined in <a href="#DD:ratioVariation">DD:ratioVariation</a> and <em><b>α</b></em> is defined in <a href="#DD:angleA">DD:angleA</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#chen2005">chen2005</a> and <a href="#karchewski2012">karchewski2012</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#chen2005">chen2005</a> and <a href="#karchewski2012">karchewski2012</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:intsliceFs">IM:intsliceFs</a>, <a href="#IM:fctSfty">IM:fctSfty</a>, and <a href="#DD:convertFunc2">DD:convertFunc2</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:intsliceFs">IM:intsliceFs</a>, <a href="#IM:fctSfty">IM:fctSfty</a>, and <a href="#DD:convertFunc2">DD:convertFunc2</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:convertFunc2" class="defn-table">
@@ -2704,21 +3106,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Second function for incorporating interslice forces into shear force
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Second function for incorporating interslice forces into shear force
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>Ψ</b></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>Ψ</b></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                Unitless
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Unitless
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -2726,34 +3134,42 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>Ψ</b></em> is the second function for incorporating interslice forces into shear force (Unitless)</li>
-                <li><em>λ</em> is the proportionality constant (Unitless)</li>
-                <li><em><b>f</b></em> is the interslice normal to shear force ratio variation function (Unitless)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>α</b></em> is the base angles (<em>°</em>)</li>
-                <li><em>φ′</em> is the effective angle of friction (<em>°</em>)</li>
-                <li><em>F<sub>S</sub></em> is the factor of safety (Unitless)</li>
-                <li><em><b>Φ</b></em> is the first function for incorporating interslice forces into shear force (Unitless)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>Ψ</b></em> is the second function for incorporating interslice forces into shear force (Unitless)</li>
+                  <li><em>λ</em> is the proportionality constant (Unitless)</li>
+                  <li><em><b>f</b></em> is the interslice normal to shear force ratio variation function (Unitless)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>α</b></em> is the base angles (<em>°</em>)</li>
+                  <li><em>φ′</em> is the effective angle of friction (<em>°</em>)</li>
+                  <li><em>F<sub>S</sub></em> is the factor of safety (Unitless)</li>
+                  <li><em><b>Φ</b></em> is the first function for incorporating interslice forces into shear force (Unitless)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em><b>f</b></em> is defined in <a href="#DD:ratioVariation">DD:ratioVariation</a>, <em><b>α</b></em> is defined in <a href="#DD:angleA">DD:angleA</a>, and <em><b>Φ</b></em> is defined in <a href="#DD:convertFunc1">DD:convertFunc1</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>f</b></em> is defined in <a href="#DD:ratioVariation">DD:ratioVariation</a>, <em><b>α</b></em> is defined in <a href="#DD:angleA">DD:angleA</a>, and <em><b>Φ</b></em> is defined in <a href="#DD:convertFunc1">DD:convertFunc1</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#chen2005">chen2005</a> and <a href="#karchewski2012">karchewski2012</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#chen2005">chen2005</a> and <a href="#karchewski2012">karchewski2012</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:intsliceFs">IM:intsliceFs</a> and <a href="#IM:fctSfty">IM:fctSfty</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:intsliceFs">IM:intsliceFs</a> and <a href="#IM:fctSfty">IM:fctSfty</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:nrmForceSumDD" class="defn-table">
@@ -2763,21 +3179,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Sums of the interslice normal forces
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Sums of the interslice normal forces
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>F</b><sub>x</sub><sup>G</sup></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>F</b><sub>x</sub><sup>G</sup></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>N</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>N</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -2785,21 +3207,27 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>F</b><sub>x</sub><sup>G</sup></em> is the sums of the interslice normal forces (<em>N</em>)</li>
-                <li><em><b>G</b></em> is the interslice normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>F</b><sub>x</sub><sup>G</sup></em> is the sums of the interslice normal forces (<em>N</em>)</li>
+                  <li><em><b>G</b></em> is the interslice normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#fredlund1977">fredlund1977</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#fredlund1977">fredlund1977</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <table id="DD:watForceSumDD" class="defn-table">
@@ -2809,21 +3237,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Sums of the interslice normal water forces
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Sums of the interslice normal water forces
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>F</b><sub>x</sub><sup>H</sup></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>F</b><sub>x</sub><sup>H</sup></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>N</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>N</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -2831,21 +3265,27 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>F</b><sub>x</sub><sup>H</sup></em> is the sums of the interslice normal water forces (<em>N</em>)</li>
-                <li><em><b>H</b></em> is the interslice normal water forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>F</b><sub>x</sub><sup>H</sup></em> is the sums of the interslice normal water forces (<em>N</em>)</li>
+                  <li><em><b>H</b></em> is the interslice normal water forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#fredlund1977">fredlund1977</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#fredlund1977">fredlund1977</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <table id="DD:sliceHghtRightDD" class="defn-table">
@@ -2855,21 +3295,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Heights of the right side of slices
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Heights of the right side of slices
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>h</b><sup>R</sup></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>h</b><sup>R</sup></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>m</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>m</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -2877,24 +3323,30 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>h</b><sup>R</sup></em> is the heights of the right side of slices (<em>m</em>)</li>
-                <li><em><b>y</b><sub>slope</sub></em> is the <em>y</em>-coordinates of the slope (<em>m</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>y</b><sub>slip</sub></em> is the <em>y</em>-coordinates of the slip surface (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>h</b><sup>R</sup></em> is the heights of the right side of slices (<em>m</em>)</li>
+                  <li><em><b>y</b><sub>slope</sub></em> is the <em>y</em>-coordinates of the slope (<em>m</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>y</b><sub>slip</sub></em> is the <em>y</em>-coordinates of the slip surface (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#fredlund1977">fredlund1977</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#fredlund1977">fredlund1977</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#DD:slcHeight">DD:slcHeight</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#DD:slcHeight">DD:slcHeight</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:sliceHghtLeftDD" class="defn-table">
@@ -2904,21 +3356,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Heights of the left side of slices
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Heights of the left side of slices
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>h</b><sup>L</sup></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>h</b><sup>L</sup></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>m</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>m</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -2926,24 +3384,30 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>h</b><sup>L</sup></em> is the heights of the left side of slices (<em>m</em>)</li>
-                <li><em><b>y</b><sub>slope</sub></em> is the <em>y</em>-coordinates of the slope (<em>m</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>y</b><sub>slip</sub></em> is the <em>y</em>-coordinates of the slip surface (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>h</b><sup>L</sup></em> is the heights of the left side of slices (<em>m</em>)</li>
+                  <li><em><b>y</b><sub>slope</sub></em> is the <em>y</em>-coordinates of the slope (<em>m</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>y</b><sub>slip</sub></em> is the <em>y</em>-coordinates of the slip surface (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#fredlund1977">fredlund1977</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#fredlund1977">fredlund1977</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#DD:slcHeight">DD:slcHeight</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#DD:slcHeight">DD:slcHeight</a>
+                </p>
+              </td>
             </tr>
           </table>
         </section>
@@ -2965,21 +3429,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Factor of safety
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Factor of safety
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input</th>
-              <td><p class="paragraph">
-                <em><b>x</b><sub>slope</sub></em>, <em><b>y</b><sub>slope</sub></em>, <em><b>y</b><sub>wt</sub></em>, <em>c′</em>, <em>φ′</em>, <em>γ<sub>dry</sub></em>, <em>γ<sub>sat</sub></em>, <em>γ<sub>w</sub></em>, <em><b>x</b><sub>slip</sub></em>, <em><b>y</b><sub>slip</sub></em>, <em>const_f</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>x</b><sub>slope</sub></em>, <em><b>y</b><sub>slope</sub></em>, <em><b>y</b><sub>wt</sub></em>, <em>c′</em>, <em>φ′</em>, <em>γ<sub>dry</sub></em>, <em>γ<sub>sat</sub></em>, <em>γ<sub>w</sub></em>, <em><b>x</b><sub>slip</sub></em>, <em><b>y</b><sub>slip</sub></em>, <em>const_f</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Output</th>
-              <td><p class="paragraph">
-                <em>F<sub>S</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>F<sub>S</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input Constraints</th>
@@ -2995,33 +3465,41 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>F<sub>S</sub></em> is the factor of safety (Unitless)</li>
-                <li><em><b>R</b></em> is the resistive shear forces without the influence of interslice forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>Ψ</b></em> is the second function for incorporating interslice forces into shear force (Unitless)</li>
-                <li><em>v</em> is the local index (Unitless)</li>
-                <li><em>n</em> is the number of slices (Unitless)</li>
-                <li><em><b>T</b></em> is the mobilized shear forces without the influence of interslice forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>F<sub>S</sub></em> is the factor of safety (Unitless)</li>
+                  <li><em><b>R</b></em> is the resistive shear forces without the influence of interslice forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>Ψ</b></em> is the second function for incorporating interslice forces into shear force (Unitless)</li>
+                  <li><em>v</em> is the local index (Unitless)</li>
+                  <li><em>n</em> is the number of slices (Unitless)</li>
+                  <li><em><b>T</b></em> is the mobilized shear forces without the influence of interslice forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em><b>R</b></em> is defined in <a href="#GD:resShearWO">GD:resShearWO</a>, <em><b>Ψ</b></em> is defined in <a href="#DD:convertFunc2">DD:convertFunc2</a>, and <em><b>T</b></em> is defined in <a href="#GD:mobShearWO">GD:mobShearWO</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>R</b></em> is defined in <a href="#GD:resShearWO">GD:resShearWO</a>, <em><b>Ψ</b></em> is defined in <a href="#DD:convertFunc2">DD:convertFunc2</a>, and <em><b>T</b></em> is defined in <a href="#GD:mobShearWO">GD:mobShearWO</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#chen2005">chen2005</a> and <a href="#karchewski2012">karchewski2012</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#chen2005">chen2005</a> and <a href="#karchewski2012">karchewski2012</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:nrmShrFor">IM:nrmShrFor</a>, <a href="#IM:intsliceFs">IM:intsliceFs</a>, <a href="#displayShear">FR:Display-Interslice-Shear-Forces</a>, <a href="#displayNormal">FR:Display-Interslice-Normal-Forces</a>, <a href="#displayFS">FR:Display-Factor-of-Safety</a>, and <a href="#determineCritSlip">FR:Determine-Critical-Slip-Surface</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:nrmShrFor">IM:nrmShrFor</a>, <a href="#IM:intsliceFs">IM:intsliceFs</a>, <a href="#displayShear">FR:Display-Interslice-Shear-Forces</a>, <a href="#displayNormal">FR:Display-Interslice-Normal-Forces</a>, <a href="#displayFS">FR:Display-Factor-of-Safety</a>, and <a href="#determineCritSlip">FR:Determine-Critical-Slip-Surface</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="IM:fctSftyDeriv" class="subsubsubsection">
@@ -3116,21 +3594,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Normal and shear force proportionality constant
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Normal and shear force proportionality constant
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input</th>
-              <td><p class="paragraph">
-                <em><b>x</b><sub>slope</sub></em>, <em><b>y</b><sub>slope</sub></em>, <em><b>y</b><sub>wt</sub></em>, <em>γ<sub>w</sub></em>, <em><b>x</b><sub>slip</sub></em>, <em><b>y</b><sub>slip</sub></em>, <em>const_f</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>x</b><sub>slope</sub></em>, <em><b>y</b><sub>slope</sub></em>, <em><b>y</b><sub>wt</sub></em>, <em>γ<sub>w</sub></em>, <em><b>x</b><sub>slip</sub></em>, <em><b>y</b><sub>slip</sub></em>, <em>const_f</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Output</th>
-              <td><p class="paragraph">
-                <em>λ</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>λ</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input Constraints</th>
@@ -3146,31 +3630,39 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>λ</em> is the proportionality constant (Unitless)</li>
-                <li><em><b>C</b><sub>num</sub></em> is the proportionality constant numerator (<em>N</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em>n</em> is the number of slices (Unitless)</li>
-                <li><em><b>C</b><sub>den</sub></em> is the proportionality constant denominator (<em>N</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>λ</em> is the proportionality constant (Unitless)</li>
+                  <li><em><b>C</b><sub>num</sub></em> is the proportionality constant numerator (<em>N</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em>n</em> is the number of slices (Unitless)</li>
+                  <li><em><b>C</b><sub>den</sub></em> is the proportionality constant denominator (<em>N</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em><b>C</b><sub>num</sub></em> is defined in <a href="#IM:nrmShrForNum">IM:nrmShrForNum</a> and <em><b>C</b><sub>den</sub></em> is defined in <a href="#IM:nrmShrForDen">IM:nrmShrForDen</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>C</b><sub>num</sub></em> is defined in <a href="#IM:nrmShrForNum">IM:nrmShrForNum</a> and <em><b>C</b><sub>den</sub></em> is defined in <a href="#IM:nrmShrForDen">IM:nrmShrForDen</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#chen2005">chen2005</a> and <a href="#karchewski2012">karchewski2012</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#chen2005">chen2005</a> and <a href="#karchewski2012">karchewski2012</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:nrmShrForNum">IM:nrmShrForNum</a>, <a href="#IM:nrmShrForDen">IM:nrmShrForDen</a>, <a href="#IM:intsliceFs">IM:intsliceFs</a>, <a href="#IM:fctSfty">IM:fctSfty</a>, <a href="#displayShear">FR:Display-Interslice-Shear-Forces</a>, <a href="#displayNormal">FR:Display-Interslice-Normal-Forces</a>, <a href="#displayFS">FR:Display-Factor-of-Safety</a>, and <a href="#determineCritSlip">FR:Determine-Critical-Slip-Surface</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:nrmShrForNum">IM:nrmShrForNum</a>, <a href="#IM:nrmShrForDen">IM:nrmShrForDen</a>, <a href="#IM:intsliceFs">IM:intsliceFs</a>, <a href="#IM:fctSfty">IM:fctSfty</a>, <a href="#displayShear">FR:Display-Interslice-Shear-Forces</a>, <a href="#displayNormal">FR:Display-Interslice-Normal-Forces</a>, <a href="#displayFS">FR:Display-Factor-of-Safety</a>, and <a href="#determineCritSlip">FR:Determine-Critical-Slip-Surface</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="IM:nrmShrForDeriv" class="subsubsubsection">
@@ -3201,21 +3693,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Normal and shear force proportionality constant numerator
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Normal and shear force proportionality constant numerator
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input</th>
-              <td><p class="paragraph">
-                <em><b>x</b><sub>slope</sub></em>, <em><b>y</b><sub>slope</sub></em>, <em><b>y</b><sub>wt</sub></em>, <em>γ<sub>w</sub></em>, <em><b>x</b><sub>slip</sub></em>, <em><b>y</b><sub>slip</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>x</b><sub>slope</sub></em>, <em><b>y</b><sub>slope</sub></em>, <em><b>y</b><sub>wt</sub></em>, <em>γ<sub>w</sub></em>, <em><b>x</b><sub>slip</sub></em>, <em><b>y</b><sub>slip</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Output</th>
-              <td><p class="paragraph">
-                <em><b>C</b><sub>num</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>C</b><sub>num</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input Constraints</th>
@@ -3235,38 +3733,46 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>C</b><sub>num</sub></em> is the proportionality constant numerator (<em>N</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>b</b></em> is the base width of slices (<em>m</em>)</li>
-                <li><em><b>G</b></em> is the interslice normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>H</b></em> is the interslice normal water forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>α</b></em> is the base angles (<em>°</em>)</li>
-                <li><em><b>F</b><sub>x</sub><sup>G</sup></em> is the sums of the interslice normal forces (<em>N</em>)</li>
-                <li><em><b>F</b><sub>x</sub><sup>H</sup></em> is the sums of the interslice normal water forces (<em>N</em>)</li>
-                <li><em><b>h</b></em> is the <em>y</em>-direction heights of slices (<em>m</em>)</li>
-                <li><em><b>U</b><sub>g</sub></em> is the surface hydrostatic forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>β</b></em> is the surface angles (<em>°</em>)</li>
-                <li><em>n</em> is the number of slices (Unitless)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>C</b><sub>num</sub></em> is the proportionality constant numerator (<em>N</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>b</b></em> is the base width of slices (<em>m</em>)</li>
+                  <li><em><b>G</b></em> is the interslice normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>H</b></em> is the interslice normal water forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>α</b></em> is the base angles (<em>°</em>)</li>
+                  <li><em><b>F</b><sub>x</sub><sup>G</sup></em> is the sums of the interslice normal forces (<em>N</em>)</li>
+                  <li><em><b>F</b><sub>x</sub><sup>H</sup></em> is the sums of the interslice normal water forces (<em>N</em>)</li>
+                  <li><em><b>h</b></em> is the <em>y</em>-direction heights of slices (<em>m</em>)</li>
+                  <li><em><b>U</b><sub>g</sub></em> is the surface hydrostatic forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>β</b></em> is the surface angles (<em>°</em>)</li>
+                  <li><em>n</em> is the number of slices (Unitless)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em><b>b</b></em> is defined in <a href="#DD:lengthB">DD:lengthB</a>, <em><b>H</b></em> is defined in <a href="#DD:intersliceWtrF">DD:intersliceWtrF</a>, <em><b>α</b></em> is defined in <a href="#DD:angleA">DD:angleA</a>, <em><b>h</b></em> is defined in <a href="#DD:slcHeight">DD:slcHeight</a>, <em><b>U</b><sub>g</sub></em> is defined in <a href="#GD:srfWtrF">GD:srfWtrF</a>, and <em><b>β</b></em> is defined in <a href="#DD:angleB">DD:angleB</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>b</b></em> is defined in <a href="#DD:lengthB">DD:lengthB</a>, <em><b>H</b></em> is defined in <a href="#DD:intersliceWtrF">DD:intersliceWtrF</a>, <em><b>α</b></em> is defined in <a href="#DD:angleA">DD:angleA</a>, <em><b>h</b></em> is defined in <a href="#DD:slcHeight">DD:slcHeight</a>, <em><b>U</b><sub>g</sub></em> is defined in <a href="#GD:srfWtrF">GD:srfWtrF</a>, and <em><b>β</b></em> is defined in <a href="#DD:angleB">DD:angleB</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#chen2005">chen2005</a> and <a href="#karchewski2012">karchewski2012</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#chen2005">chen2005</a> and <a href="#karchewski2012">karchewski2012</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:nrmShrFor">IM:nrmShrFor</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:nrmShrFor">IM:nrmShrFor</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="IM:nrmShrForNumDeriv" class="subsubsubsection">
@@ -3281,21 +3787,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Normal and shear force proportionality constant denominator
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Normal and shear force proportionality constant denominator
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input</th>
-              <td><p class="paragraph">
-                <em><b>x</b><sub>slip</sub></em>, <em>const_f</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>x</b><sub>slip</sub></em>, <em>const_f</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Output</th>
-              <td><p class="paragraph">
-                <em><b>C</b><sub>den</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>C</b><sub>den</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input Constraints</th>
@@ -3315,32 +3827,40 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>C</b><sub>den</sub></em> is the proportionality constant denominator (<em>N</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em><b>b</b></em> is the base width of slices (<em>m</em>)</li>
-                <li><em><b>f</b></em> is the interslice normal to shear force ratio variation function (Unitless)</li>
-                <li><em><b>G</b></em> is the interslice normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>n</em> is the number of slices (Unitless)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>C</b><sub>den</sub></em> is the proportionality constant denominator (<em>N</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em><b>b</b></em> is the base width of slices (<em>m</em>)</li>
+                  <li><em><b>f</b></em> is the interslice normal to shear force ratio variation function (Unitless)</li>
+                  <li><em><b>G</b></em> is the interslice normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>n</em> is the number of slices (Unitless)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em><b>b</b></em> is defined in <a href="#DD:lengthB">DD:lengthB</a> and <em><b>f</b></em> is defined in <a href="#DD:ratioVariation">DD:ratioVariation</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>b</b></em> is defined in <a href="#DD:lengthB">DD:lengthB</a> and <em><b>f</b></em> is defined in <a href="#DD:ratioVariation">DD:ratioVariation</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#chen2005">chen2005</a> and <a href="#karchewski2012">karchewski2012</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#chen2005">chen2005</a> and <a href="#karchewski2012">karchewski2012</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:nrmShrFor">IM:nrmShrFor</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:nrmShrFor">IM:nrmShrFor</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="IM:nrmShrForDenDeriv" class="subsubsubsection">
@@ -3355,21 +3875,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Interslice normal forces
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Interslice normal forces
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input</th>
-              <td><p class="paragraph">
-                <em><b>x</b><sub>slope</sub></em>, <em><b>y</b><sub>slope</sub></em>, <em><b>y</b><sub>wt</sub></em>, <em>c′</em>, <em>φ′</em>, <em>γ<sub>dry</sub></em>, <em>γ<sub>sat</sub></em>, <em>γ<sub>w</sub></em>, <em><b>x</b><sub>slip</sub></em>, <em><b>y</b><sub>slip</sub></em>, <em>const_f</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>x</b><sub>slope</sub></em>, <em><b>y</b><sub>slope</sub></em>, <em><b>y</b><sub>wt</sub></em>, <em>c′</em>, <em>φ′</em>, <em>γ<sub>dry</sub></em>, <em>γ<sub>sat</sub></em>, <em>γ<sub>w</sub></em>, <em><b>x</b><sub>slip</sub></em>, <em><b>y</b><sub>slip</sub></em>, <em>const_f</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Output</th>
-              <td><p class="paragraph">
-                <em><b>G</b></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>G</b></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input Constraints</th>
@@ -3389,34 +3915,42 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>G</b></em> is the interslice normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em>i</em> is the index (Unitless)</li>
-                <li><em>F<sub>S</sub></em> is the factor of safety (Unitless)</li>
-                <li><em><b>T</b></em> is the mobilized shear forces without the influence of interslice forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>R</b></em> is the resistive shear forces without the influence of interslice forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
-                <li><em><b>Φ</b></em> is the first function for incorporating interslice forces into shear force (Unitless)</li>
-                <li><em><b>Ψ</b></em> is the second function for incorporating interslice forces into shear force (Unitless)</li>
-                <li><em>n</em> is the number of slices (Unitless)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>G</b></em> is the interslice normal forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em>i</em> is the index (Unitless)</li>
+                  <li><em>F<sub>S</sub></em> is the factor of safety (Unitless)</li>
+                  <li><em><b>T</b></em> is the mobilized shear forces without the influence of interslice forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>R</b></em> is the resistive shear forces without the influence of interslice forces (<em>\(\frac{\text{N}}{\text{m}}\)</em>)</li>
+                  <li><em><b>Φ</b></em> is the first function for incorporating interslice forces into shear force (Unitless)</li>
+                  <li><em><b>Ψ</b></em> is the second function for incorporating interslice forces into shear force (Unitless)</li>
+                  <li><em>n</em> is the number of slices (Unitless)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em><b>T</b></em> is defined in <a href="#GD:mobShearWO">GD:mobShearWO</a>, <em><b>R</b></em> is defined in <a href="#GD:resShearWO">GD:resShearWO</a>, <em><b>Φ</b></em> is defined in <a href="#DD:convertFunc1">DD:convertFunc1</a>, and <em><b>Ψ</b></em> is defined in <a href="#DD:convertFunc2">DD:convertFunc2</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>T</b></em> is defined in <a href="#GD:mobShearWO">GD:mobShearWO</a>, <em><b>R</b></em> is defined in <a href="#GD:resShearWO">GD:resShearWO</a>, <em><b>Φ</b></em> is defined in <a href="#DD:convertFunc1">DD:convertFunc1</a>, and <em><b>Ψ</b></em> is defined in <a href="#DD:convertFunc2">DD:convertFunc2</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#chen2005">chen2005</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#chen2005">chen2005</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:nrmShrFor">IM:nrmShrFor</a>, <a href="#IM:fctSfty">IM:fctSfty</a>, <a href="#displayShear">FR:Display-Interslice-Shear-Forces</a>, <a href="#displayNormal">FR:Display-Interslice-Normal-Forces</a>, <a href="#displayFS">FR:Display-Factor-of-Safety</a>, and <a href="#determineCritSlip">FR:Determine-Critical-Slip-Surface</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:nrmShrFor">IM:nrmShrFor</a>, <a href="#IM:fctSfty">IM:fctSfty</a>, <a href="#displayShear">FR:Display-Interslice-Shear-Forces</a>, <a href="#displayNormal">FR:Display-Interslice-Normal-Forces</a>, <a href="#displayFS">FR:Display-Factor-of-Safety</a>, and <a href="#determineCritSlip">FR:Determine-Critical-Slip-Surface</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="IM:intsliceFsDeriv" class="subsubsubsection">
@@ -3439,21 +3973,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Critical slip surface identification
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Critical slip surface identification
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input</th>
-              <td><p class="paragraph">
-                <em><b>x</b><sub>slope</sub></em>, <em><b>y</b><sub>slope</sub></em>, <em><b>x</b><sub>wt</sub></em>, <em><b>y</b><sub>wt</sub></em>, <em>c′</em>, <em>φ′</em>, <em>γ<sub>dry</sub></em>, <em>γ<sub>sat</sub></em>, <em>γ<sub>w</sub></em>, <em>const_f</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>x</b><sub>slope</sub></em>, <em><b>y</b><sub>slope</sub></em>, <em><b>x</b><sub>wt</sub></em>, <em><b>y</b><sub>wt</sub></em>, <em>c′</em>, <em>φ′</em>, <em>γ<sub>dry</sub></em>, <em>γ<sub>sat</sub></em>, <em>γ<sub>w</sub></em>, <em>const_f</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Output</th>
-              <td><p class="paragraph">
-                <em>F<sub>S</sub><sup>min</sup></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>F<sub>S</sub><sup>min</sup></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input Constraints</th>
@@ -3469,28 +4009,36 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>x</b><sub>slope</sub></em> is the <em>x</em>-coordinates of the slope (<em>m</em>)</li>
-                <li><em><b>y</b><sub>slope</sub></em> is the <em>y</em>-coordinates of the slope (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>x</b><sub>slope</sub></em> is the <em>x</em>-coordinates of the slope (<em>m</em>)</li>
+                  <li><em><b>y</b><sub>slope</sub></em> is the <em>y</em>-coordinates of the slope (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The minimization function must enforce the constraints on the critical slip surface expressed in <a href="#assumpSSC">A:Slip-Surface-Concave</a> and <a href="#Sec:CorSolProps">Sec:Properties of a Correct Solution</a>. The sizes of <em><b>x</b><sub>wt</sub></em> and <em><b>y</b><sub>wt</sub></em> must be equal and not 1. The sizes of <em><b>x</b><sub>slope</sub></em> and <em><b>y</b><sub>slope</sub></em> must be equal and at least 2. The first and last <em><b>x</b><sub>wt</sub></em> values must be equal to the first and last <em><b>x</b><sub>slope</sub></em> values. <em><b>x</b><sub>wt</sub></em> and <em><b>x</b><sub>slope</sub></em> values must be monotonically increasing. <em>x<sub>slip</sub><sup>maxExt</sup></em>, <em>x<sub>slip</sub><sup>maxEtr</sup></em>, <em>x<sub>slip</sub><sup>minExt</sup></em>, and <em>x<sub>slip</sub><sup>minEtr</sup></em> must be between or equal to the minimum and maximum <em><b>x</b><sub>slope</sub></em> values. <em>y<sub>slip</sub><sup>max</sup></em> cannot be below the minimum <em><b>y</b><sub>slope</sub></em> value. <em>y<sub>slip</sub><sup>min</sup></em> cannot be above the maximum <em><b>y</b><sub>slope</sub></em> value. All <em>x</em> values of <em><b>x</b><sub>cs</sub>,<b>y</b><sub>cs</sub></em> must be between <em>x<sub>slip</sub><sup>minEtr</sup></em> and <em>x<sub>slip</sub><sup>maxExt</sup></em>. All <em>y</em> values of <em><b>x</b><sub>cs</sub>,<b>y</b><sub>cs</sub></em> must not be below <em>y<sub>slip</sub><sup>min</sup></em>. For any given vertex in <em><b>x</b><sub>cs</sub>,<b>y</b><sub>cs</sub></em> the <em>y</em> value must not exceed the <em><b>y</b><sub>slope</sub></em> value corresponding to the same <em>x</em> value. The first and last vertices in <em><b>x</b><sub>cs</sub>,<b>y</b><sub>cs</sub></em> must each be equal to one of the vertices formed by <em><b>x</b><sub>slope</sub></em> and <em><b>y</b><sub>slope</sub></em>. The slope between consecutive vertices must be always increasing as <em>x</em> increases. The internal angle between consecutive vertices in <em><b>x</b><sub>cs</sub>,<b>y</b><sub>cs</sub></em> must not be below 110 degrees.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The minimization function must enforce the constraints on the critical slip surface expressed in <a href="#assumpSSC">A:Slip-Surface-Concave</a> and <a href="#Sec:CorSolProps">Sec:Properties of a Correct Solution</a>. The sizes of <em><b>x</b><sub>wt</sub></em> and <em><b>y</b><sub>wt</sub></em> must be equal and not 1. The sizes of <em><b>x</b><sub>slope</sub></em> and <em><b>y</b><sub>slope</sub></em> must be equal and at least 2. The first and last <em><b>x</b><sub>wt</sub></em> values must be equal to the first and last <em><b>x</b><sub>slope</sub></em> values. <em><b>x</b><sub>wt</sub></em> and <em><b>x</b><sub>slope</sub></em> values must be monotonically increasing. <em>x<sub>slip</sub><sup>maxExt</sup></em>, <em>x<sub>slip</sub><sup>maxEtr</sup></em>, <em>x<sub>slip</sub><sup>minExt</sup></em>, and <em>x<sub>slip</sub><sup>minEtr</sup></em> must be between or equal to the minimum and maximum <em><b>x</b><sub>slope</sub></em> values. <em>y<sub>slip</sub><sup>max</sup></em> cannot be below the minimum <em><b>y</b><sub>slope</sub></em> value. <em>y<sub>slip</sub><sup>min</sup></em> cannot be above the maximum <em><b>y</b><sub>slope</sub></em> value. All <em>x</em> values of <em><b>x</b><sub>cs</sub>,<b>y</b><sub>cs</sub></em> must be between <em>x<sub>slip</sub><sup>minEtr</sup></em> and <em>x<sub>slip</sub><sup>maxExt</sup></em>. All <em>y</em> values of <em><b>x</b><sub>cs</sub>,<b>y</b><sub>cs</sub></em> must not be below <em>y<sub>slip</sub><sup>min</sup></em>. For any given vertex in <em><b>x</b><sub>cs</sub>,<b>y</b><sub>cs</sub></em> the <em>y</em> value must not exceed the <em><b>y</b><sub>slope</sub></em> value corresponding to the same <em>x</em> value. The first and last vertices in <em><b>x</b><sub>cs</sub>,<b>y</b><sub>cs</sub></em> must each be equal to one of the vertices formed by <em><b>x</b><sub>slope</sub></em> and <em><b>y</b><sub>slope</sub></em>. The slope between consecutive vertices must be always increasing as <em>x</em> increases. The internal angle between consecutive vertices in <em><b>x</b><sub>cs</sub>,<b>y</b><sub>cs</sub></em> must not be below 110 degrees.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#li2010">li2010</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#li2010">li2010</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#displayGraph">FR:Display-Graph</a> and <a href="#determineCritSlip">FR:Determine-Critical-Slip-Surface</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#displayGraph">FR:Display-Graph</a> and <a href="#determineCritSlip">FR:Determine-Critical-Slip-Surface</a>
+                </p>
+              </td>
             </tr>
           </table>
         </section>

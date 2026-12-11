@@ -40,41 +40,62 @@
       </p>
       <ul class="list">
         <li><a href="#Sec:ToC">Table of Contents</a></li>
-        <li><a href="#Sec:RefMat">Reference Material</a><ul class="list">
-          <li><a href="#Sec:ToU">Table of Units</a></li>
-          <li><a href="#Sec:ToS">Table of Symbols</a></li>
-          <li><a href="#Sec:TAbbAcc">Abbreviations and Acronyms</a></li>
-        </ul></li>
-        <li><a href="#Sec:Intro">Introduction</a><ul class="list">
-          <li><a href="#Sec:DocPurpose">Purpose of Document</a></li>
-          <li><a href="#Sec:ReqsScope">Scope of Requirements</a></li>
-          <li><a href="#Sec:ReaderChars">Characteristics of Intended Reader</a></li>
-          <li><a href="#Sec:DocOrg">Organization of Document</a></li>
-        </ul></li>
-        <li><a href="#Sec:GenSysDesc">General System Description</a><ul class="list">
-          <li><a href="#Sec:SysContext">System Context</a></li>
-          <li><a href="#Sec:UserChars">User Characteristics</a></li>
-          <li><a href="#Sec:SysConstraints">System Constraints</a></li>
-        </ul></li>
-        <li><a href="#Sec:SpecSystDesc">Specific System Description</a><ul class="list">
-          <li><a href="#Sec:ProbDesc">Problem Description</a><ul class="list">
-            <li><a href="#Sec:TermDefs">Terminology and Definitions</a></li>
-            <li><a href="#Sec:GoalStmt">Goal Statements</a></li>
-          </ul></li>
-          <li><a href="#Sec:SolCharSpec">Solution Characteristics Specification</a><ul class="list">
-            <li><a href="#Sec:Assumps">Assumptions</a></li>
-            <li><a href="#Sec:TMs">Theoretical Models</a></li>
-            <li><a href="#Sec:GDs">General Definitions</a></li>
-            <li><a href="#Sec:DDs">Data Definitions</a></li>
-            <li><a href="#Sec:IMs">Instance Models</a></li>
-            <li><a href="#Sec:DataConstraints">Data Constraints</a></li>
-            <li><a href="#Sec:CorSolProps">Properties of a Correct Solution</a></li>
-          </ul></li>
-        </ul></li>
-        <li><a href="#Sec:Requirements">Requirements</a><ul class="list">
-          <li><a href="#Sec:FRs">Functional Requirements</a></li>
-          <li><a href="#Sec:NFRs">Non-Functional Requirements</a></li>
-        </ul></li>
+        <li>
+          <a href="#Sec:RefMat">Reference Material</a>
+          <ul class="list">
+            <li><a href="#Sec:ToU">Table of Units</a></li>
+            <li><a href="#Sec:ToS">Table of Symbols</a></li>
+            <li><a href="#Sec:TAbbAcc">Abbreviations and Acronyms</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:Intro">Introduction</a>
+          <ul class="list">
+            <li><a href="#Sec:DocPurpose">Purpose of Document</a></li>
+            <li><a href="#Sec:ReqsScope">Scope of Requirements</a></li>
+            <li><a href="#Sec:ReaderChars">Characteristics of Intended Reader</a></li>
+            <li><a href="#Sec:DocOrg">Organization of Document</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:GenSysDesc">General System Description</a>
+          <ul class="list">
+            <li><a href="#Sec:SysContext">System Context</a></li>
+            <li><a href="#Sec:UserChars">User Characteristics</a></li>
+            <li><a href="#Sec:SysConstraints">System Constraints</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:SpecSystDesc">Specific System Description</a>
+          <ul class="list">
+            <li>
+              <a href="#Sec:ProbDesc">Problem Description</a>
+              <ul class="list">
+                <li><a href="#Sec:TermDefs">Terminology and Definitions</a></li>
+                <li><a href="#Sec:GoalStmt">Goal Statements</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#Sec:SolCharSpec">Solution Characteristics Specification</a>
+              <ul class="list">
+                <li><a href="#Sec:Assumps">Assumptions</a></li>
+                <li><a href="#Sec:TMs">Theoretical Models</a></li>
+                <li><a href="#Sec:GDs">General Definitions</a></li>
+                <li><a href="#Sec:DDs">Data Definitions</a></li>
+                <li><a href="#Sec:IMs">Instance Models</a></li>
+                <li><a href="#Sec:DataConstraints">Data Constraints</a></li>
+                <li><a href="#Sec:CorSolProps">Properties of a Correct Solution</a></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:Requirements">Requirements</a>
+          <ul class="list">
+            <li><a href="#Sec:FRs">Functional Requirements</a></li>
+            <li><a href="#Sec:NFRs">Non-Functional Requirements</a></li>
+          </ul>
+        </li>
         <li><a href="#Sec:LCs">Likely Changes</a></li>
         <li><a href="#Sec:UCs">Unlikely Changes</a></li>
         <li><a href="#Sec:offShelfSolns">Off-The-Shelf Solutions</a></li>
@@ -637,16 +658,22 @@
           The interaction between the product and the user is through an application programming interface. The responsibilities of the user and the system are as follows:
         </p>
         <ul class="list">
-          <li>User Responsibilities<ul class="list">
-            <li>Provide initial conditions of the physical state of the simulation, rigid bodies present, and forces applied to them.</li>
-            <li>Ensure application programming interface use complies with the user guide.</li>
-            <li>Ensure required <a href="#Sec:Assumps">software assumptions</a> are appropriate for any particular problem the software addresses.</li>
-          </ul></li>
-          <li><span title="GamePhysics">GamePhysics</span> Responsibilities<ul class="list">
-            <li>Determine if the inputs and simulation state satisfy the required <a href="#Sec:DataConstraints">physical and system constraints</a>.</li>
-            <li>Calculate the new state of all rigid bodies within the simulation at each simulation step.</li>
-            <li>Provide updated physical state of all rigid bodies at the end of a simulation step.</li>
-          </ul></li>
+          <li>
+            User Responsibilities
+            <ul class="list">
+              <li>Provide initial conditions of the physical state of the simulation, rigid bodies present, and forces applied to them.</li>
+              <li>Ensure application programming interface use complies with the user guide.</li>
+              <li>Ensure required <a href="#Sec:Assumps">software assumptions</a> are appropriate for any particular problem the software addresses.</li>
+            </ul>
+          </li>
+          <li>
+            <span title="GamePhysics">GamePhysics</span> Responsibilities
+            <ul class="list">
+              <li>Determine if the inputs and simulation state satisfy the required <a href="#Sec:DataConstraints">physical and system constraints</a>.</li>
+              <li>Calculate the new state of all rigid bodies within the simulation at each simulation step.</li>
+              <li>Provide updated physical state of all rigid bodies at the end of a simulation step.</li>
+            </ul>
+          </li>
         </ul>
       </section>
       <section id="Sec:UserChars" class="subsection">
@@ -749,9 +776,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Newton&#39;s second law of motion
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Newton&#39;s second law of motion
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -759,29 +788,37 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>F</b></em> is the force (<em>N</em>)</li>
-                <li><em>m</em> is the mass (<em>kg</em>)</li>
-                <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>F</b></em> is the force (<em>N</em>)</li>
+                  <li><em>m</em> is the mass (<em>kg</em>)</li>
+                  <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The net force <em><b>F</b></em> on a body is proportional to the acceleration <em><b>a</b>(t)</em> of the body, where <em>m</em> denotes the mass of the body as the constant of proportionality.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The net force <em><b>F</b></em> on a body is proportional to the acceleration <em><b>a</b>(t)</em> of the body, where <em>m</em> denotes the mass of the body as the constant of proportionality.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#hibbeler2004">hibbeler2004</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#hibbeler2004">hibbeler2004</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:transMot">IM:transMot</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:transMot">IM:transMot</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="TM:NewtonThirdLawMot" class="defn-table">
@@ -791,9 +828,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Newton&#39;s third law of motion
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Newton&#39;s third law of motion
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -801,26 +840,34 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>F</b><sub>1</sub></em> is the force exerted by the first body (on another body) (<em>N</em>)</li>
-                <li><em><b>F</b><sub>2</sub></em> is the force exerted by the second body (on another body) (<em>N</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>F</b><sub>1</sub></em> is the force exerted by the first body (on another body) (<em>N</em>)</li>
+                  <li><em><b>F</b><sub>2</sub></em> is the force exerted by the second body (on another body) (<em>N</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                Every action has an equal and opposite reaction. In other words, the force <em><b>F</b><sub>1</sub></em> exerted on the second rigid body by the first is equal in magnitude and in the opposite direction to the force <em><b>F</b><sub>2</sub></em> exerted on the first rigid body by the second.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Every action has an equal and opposite reaction. In other words, the force <em><b>F</b><sub>1</sub></em> exerted on the second rigid body by the first is equal in magnitude and in the opposite direction to the force <em><b>F</b><sub>2</sub></em> exerted on the first rigid body by the second.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <table id="TM:UniversalGravLaw" class="defn-table">
@@ -830,9 +877,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Newton&#39;s law of universal gravitation
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Newton&#39;s law of universal gravitation
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -840,33 +889,41 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>F</b><sub><b>g</b></sub></em> is the force of gravity (<em>N</em>)</li>
-                <li><em>G</em> is the gravitational constant (<em>\(\frac{\text{m}^{3}}{\text{kg}\text{s}^{2}}\)</em>)</li>
-                <li><em>m<sub>1</sub></em> is the mass of the first body (<em>kg</em>)</li>
-                <li><em>m<sub>2</sub></em> is the mass of the second body (<em>kg</em>)</li>
-                <li><em>||<b>d</b>||</em> is the Euclidean norm of the distance between the center of mass of two bodies (<em>m</em>)</li>
-                <li><em><b>d̂</b></em> is the unit vector directed from the center of the large mass to the center of the smaller mass (<em>m</em>)</li>
-                <li><em><b>d</b></em> is the distance between the center of mass of the rigid bodies (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>F</b><sub><b>g</b></sub></em> is the force of gravity (<em>N</em>)</li>
+                  <li><em>G</em> is the gravitational constant (<em>\(\frac{\text{m}^{3}}{\text{kg}\text{s}^{2}}\)</em>)</li>
+                  <li><em>m<sub>1</sub></em> is the mass of the first body (<em>kg</em>)</li>
+                  <li><em>m<sub>2</sub></em> is the mass of the second body (<em>kg</em>)</li>
+                  <li><em>||<b>d</b>||</em> is the Euclidean norm of the distance between the center of mass of two bodies (<em>m</em>)</li>
+                  <li><em><b>d̂</b></em> is the unit vector directed from the center of the large mass to the center of the smaller mass (<em>m</em>)</li>
+                  <li><em><b>d</b></em> is the distance between the center of mass of the rigid bodies (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                Two rigid bodies in the universe attract each other with a force <em><b>F</b></em> that is directly proportional to the product of their masses, <em>m<sub>1</sub></em> and <em>m<sub>2</sub></em>, and inversely proportional to the squared distance <em>||<b>d</b>||<sup>2</sup></em> between them.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Two rigid bodies in the universe attract each other with a force <em><b>F</b></em> that is directly proportional to the product of their masses, <em>m<sub>1</sub></em> and <em>m<sub>2</sub></em>, and inversely proportional to the squared distance <em>||<b>d</b>||<sup>2</sup></em> between them.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:accelGravity">GD:accelGravity</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:accelGravity">GD:accelGravity</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="TM:NewtonSecLawRotMot" class="defn-table">
@@ -876,9 +933,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Newton&#39;s second law for rotational motion
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Newton&#39;s second law for rotational motion
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -886,29 +945,37 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>τ</b></em> is the torque (<em>Nm</em>)</li>
-                <li><em><b>I</b></em> is the moment of inertia (<em>kgm<sup>2</sup></em>)</li>
-                <li><em>α</em> is the angular acceleration (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>τ</b></em> is the torque (<em>Nm</em>)</li>
+                  <li><em><b>I</b></em> is the moment of inertia (<em>kgm<sup>2</sup></em>)</li>
+                  <li><em>α</em> is the angular acceleration (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The net torque <em><b>τ</b></em> on a rigid body is proportional to its angular acceleration <em>α</em>, where <em><b>I</b></em> denotes the moment of inertia of the rigid body as the constant of proportionality.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The net torque <em><b>τ</b></em> on a rigid body is proportional to its angular acceleration <em>α</em>, where <em><b>I</b></em> denotes the moment of inertia of the rigid body as the constant of proportionality.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#hibbeler2004">hibbeler2004</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#hibbeler2004">hibbeler2004</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:rotMot">IM:rotMot</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:rotMot">IM:rotMot</a>
+                </p>
+              </td>
             </tr>
           </table>
         </section>
@@ -924,15 +991,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Acceleration due to gravity
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Acceleration due to gravity
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -940,31 +1011,39 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>g</b></em> is the gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>G</em> is the gravitational constant (<em>\(\frac{\text{m}^{3}}{\text{kg}\text{s}^{2}}\)</em>)</li>
-                <li><em>M</em> is the mass of the larger rigid body (<em>kg</em>)</li>
-                <li><em>||<b>d</b>||</em> is the Euclidean norm of the distance between the center of mass of two bodies (<em>m</em>)</li>
-                <li><em><b>d̂</b></em> is the unit vector directed from the center of the large mass to the center of the smaller mass (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>g</b></em> is the gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>G</em> is the gravitational constant (<em>\(\frac{\text{m}^{3}}{\text{kg}\text{s}^{2}}\)</em>)</li>
+                  <li><em>M</em> is the mass of the larger rigid body (<em>kg</em>)</li>
+                  <li><em>||<b>d</b>||</em> is the Euclidean norm of the distance between the center of mass of two bodies (<em>m</em>)</li>
+                  <li><em><b>d̂</b></em> is the unit vector directed from the center of the large mass to the center of the smaller mass (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                If one of the masses is much larger than the other, it is convenient to define a gravitational field around the larger mass as shown above. The negative sign in the equation indicates that the force is an attractive force.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  If one of the masses is much larger than the other, it is convenient to define a gravitational field around the larger mass as shown above. The negative sign in the equation indicates that the force is an attractive force.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="https://en.wikipedia.org/wiki/Gravitational_acceleration">Definition of Gravitational Acceleration</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="https://en.wikipedia.org/wiki/Gravitational_acceleration">Definition of Gravitational Acceleration</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:transMot">IM:transMot</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:transMot">IM:transMot</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:accelGravityDeriv" class="subsubsubsection">
@@ -997,15 +1076,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Impulse for Collision
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Impulse for Collision
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>Ns</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>Ns</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1013,41 +1096,51 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>j</em> is the impulse (scalar) (<em>Ns</em>)</li>
-                <li><em>C<sub>R</sub></em> is the coefficient of restitution (Unitless)</li>
-                <li><em><b>v</b>(t)<sub>i</sub><sup>AB</sup></em> is the initial relative velocity between rigid bodies of A and B (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em><b>n</b></em> is the collision normal vector (<em>m</em>)</li>
-                <li><em>m<sub>A</sub></em> is the mass of rigid body A (<em>kg</em>)</li>
-                <li><em>m<sub>B</sub></em> is the mass of rigid body B (<em>kg</em>)</li>
-                <li><em>||<b>n</b>||</em> is the length of the normal vector (<em>m</em>)</li>
-                <li><em>||<b>u</b><sub>AP</sub>*<b>n</b>||</em> is the length of the perpendicular vector to the contact displacement vector of rigid body A (<em>m</em>)</li>
-                <li><em><b>I</b><sub>A</sub></em> is the moment of inertia of rigid body A (<em>kgm<sup>2</sup></em>)</li>
-                <li><em>||<b>u</b><sub>BP</sub>*<b>n</b>||</em> is the length of the perpendicular vector to the contact displacement vector of rigid body B (<em>m</em>)</li>
-                <li><em><b>I</b><sub>B</sub></em> is the moment of inertia of rigid body B (<em>kgm<sup>2</sup></em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>j</em> is the impulse (scalar) (<em>Ns</em>)</li>
+                  <li><em>C<sub>R</sub></em> is the coefficient of restitution (Unitless)</li>
+                  <li><em><b>v</b>(t)<sub>i</sub><sup>AB</sup></em> is the initial relative velocity between rigid bodies of A and B (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em><b>n</b></em> is the collision normal vector (<em>m</em>)</li>
+                  <li><em>m<sub>A</sub></em> is the mass of rigid body A (<em>kg</em>)</li>
+                  <li><em>m<sub>B</sub></em> is the mass of rigid body B (<em>kg</em>)</li>
+                  <li><em>||<b>n</b>||</em> is the length of the normal vector (<em>m</em>)</li>
+                  <li><em>||<b>u</b><sub>AP</sub>*<b>n</b>||</em> is the length of the perpendicular vector to the contact displacement vector of rigid body A (<em>m</em>)</li>
+                  <li><em><b>I</b><sub>A</sub></em> is the moment of inertia of rigid body A (<em>kgm<sup>2</sup></em>)</li>
+                  <li><em>||<b>u</b><sub>BP</sub>*<b>n</b>||</em> is the length of the perpendicular vector to the contact displacement vector of rigid body B (<em>m</em>)</li>
+                  <li><em><b>I</b><sub>B</sub></em> is the moment of inertia of rigid body B (<em>kgm<sup>2</sup></em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>) and two-dimensional (from <a href="#assumpOD">A:objectDimension</a>).
-              </p><p class="paragraph">
-                A right-handed coordinate system is used (from <a href="#assumpAD">A:axesDefined</a>).
-              </p><p class="paragraph">
-                All collisions are vertex-to-edge (from <a href="#assumpCT">A:collisionType</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>) and two-dimensional (from <a href="#assumpOD">A:objectDimension</a>).
+                </p>
+                <p class="paragraph">
+                  A right-handed coordinate system is used (from <a href="#assumpAD">A:axesDefined</a>).
+                </p>
+                <p class="paragraph">
+                  All collisions are vertex-to-edge (from <a href="#assumpCT">A:collisionType</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="http://www.chrishecker.com/images/e/e7/Gdmphys3.pdf">Impulse for Collision Ref</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="http://www.chrishecker.com/images/e/e7/Gdmphys3.pdf">Impulse for Collision Ref</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:col2D">IM:col2D</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:col2D">IM:col2D</a>
+                </p>
+              </td>
             </tr>
           </table>
         </section>
@@ -1063,21 +1156,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Center of Mass
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Center of Mass
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>p</b>(t)<sub>CM</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>p</b>(t)<sub>CM</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>m</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>m</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1085,30 +1184,38 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>p</b>(t)<sub>CM</sub></em> is the Center of Mass (<em>m</em>)</li>
-                <li><em>m<sub>j</sub></em> is the mass of the j-th particle (<em>kg</em>)</li>
-                <li><em><b>p</b>(t)<sub>j</sub></em> is the position vector of the j-th particle (<em>m</em>)</li>
-                <li><em>m<sub>T</sub></em> is the total mass of the rigid body (<em>kg</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>p</b>(t)<sub>CM</sub></em> is the Center of Mass (<em>m</em>)</li>
+                  <li><em>m<sub>j</sub></em> is the mass of the j-th particle (<em>kg</em>)</li>
+                  <li><em><b>p</b>(t)<sub>j</sub></em> is the position vector of the j-th particle (<em>m</em>)</li>
+                  <li><em>m<sub>T</sub></em> is the total mass of the rigid body (<em>kg</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:col2D">IM:col2D</a> and <a href="#IM:transMot">IM:transMot</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:col2D">IM:col2D</a> and <a href="#IM:transMot">IM:transMot</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:linDisp" class="defn-table">
@@ -1118,21 +1225,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Linear displacement
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Linear displacement
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>u(t)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>u(t)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>m</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>m</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1140,29 +1253,37 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>u(t)</em> is the linear displacement (<em>m</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em><b>p</b>(t)</em> is the position (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>u(t)</em> is the linear displacement (<em>m</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em><b>p</b>(t)</em> is the position (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:transMot">IM:transMot</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:transMot">IM:transMot</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:linVel" class="defn-table">
@@ -1172,21 +1293,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Linear velocity
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Linear velocity
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>v(t)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>v(t)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1194,29 +1321,37 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>v(t)</em> is the linear velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em><b>u</b></em> is the displacement (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>v(t)</em> is the linear velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em><b>u</b></em> is the displacement (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:transMot">IM:transMot</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:transMot">IM:transMot</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:linAcc" class="defn-table">
@@ -1226,21 +1361,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Linear acceleration
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Linear acceleration
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>a(t)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>a(t)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1248,29 +1389,37 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>a(t)</em> is the linear acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>a(t)</em> is the linear acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:transMot">IM:transMot</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:transMot">IM:transMot</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:angDisp" class="defn-table">
@@ -1280,21 +1429,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Angular displacement
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Angular displacement
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>θ</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>θ</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>rad</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>rad</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1302,29 +1457,37 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>θ</em> is the angular displacement (<em>rad</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em>ϕ</em> is the orientation (<em>rad</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>θ</em> is the angular displacement (<em>rad</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em>ϕ</em> is the orientation (<em>rad</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>) and two-dimensional (from <a href="#assumpOD">A:objectDimension</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>) and two-dimensional (from <a href="#assumpOD">A:objectDimension</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:rotMot">IM:rotMot</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:rotMot">IM:rotMot</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:angVel" class="defn-table">
@@ -1334,21 +1497,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Angular velocity
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Angular velocity
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>ω</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>ω</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{rad}}{\text{s}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{rad}}{\text{s}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1356,29 +1525,37 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>ω</em> is the angular velocity (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em>θ</em> is the angular displacement (<em>rad</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>ω</em> is the angular velocity (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em>θ</em> is the angular displacement (<em>rad</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>) and two-dimensional (from <a href="#assumpOD">A:objectDimension</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>) and two-dimensional (from <a href="#assumpOD">A:objectDimension</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:rotMot">IM:rotMot</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:rotMot">IM:rotMot</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:angAccel" class="defn-table">
@@ -1388,21 +1565,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Angular acceleration
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Angular acceleration
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>α</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>α</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1410,29 +1593,37 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>α</em> is the angular acceleration (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em>ω</em> is the angular velocity (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>α</em> is the angular acceleration (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em>ω</em> is the angular velocity (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>) and two-dimensional (from <a href="#assumpOD">A:objectDimension</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>) and two-dimensional (from <a href="#assumpOD">A:objectDimension</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:rotMot">IM:rotMot</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:rotMot">IM:rotMot</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:chaslesThm" class="defn-table">
@@ -1442,21 +1633,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Chasles&#39; theorem
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Chasles&#39; theorem
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>v</b>(t)<sub>B</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>v</b>(t)<sub>B</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1464,30 +1661,39 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>v</b>(t)<sub>B</sub></em> is the velocity at point B (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em><b>v</b>(t)<sub>O</sub></em> is the velocity at point origin (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>ω</em> is the angular velocity (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
-                <li><em><b>u</b><sub>OB</sub></em> is the displacement vector between the origin and point B (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>v</b>(t)<sub>B</sub></em> is the velocity at point B (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em><b>v</b>(t)<sub>O</sub></em> is the velocity at point origin (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>ω</em> is the angular velocity (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
+                  <li><em><b>u</b><sub>OB</sub></em> is the displacement vector between the origin and point B (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The linear velocity <em><b>v</b>(t)<sub>B</sub></em> of any point B in a rigid body is the sum of the linear velocity <em><b>v</b>(t)<sub>O</sub></em> of the rigid body at the origin (axis of rotation) and the resultant vector from the cross product of the rigid body&#39;s angular velocity <em>ω</em> and the displacement vector between the origin and point B <em><b>u</b><sub>OB</sub></em>.
-              </p><p class="paragraph">
-                All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The linear velocity <em><b>v</b>(t)<sub>B</sub></em> of any point B in a rigid body is the sum of the linear velocity <em><b>v</b>(t)<sub>O</sub></em> of the rigid body at the origin (axis of rotation) and the resultant vector from the cross product of the rigid body&#39;s angular velocity <em>ω</em> and the displacement vector between the origin and point B <em><b>u</b><sub>OB</sub></em>.
+                </p>
+                <p class="paragraph">
+                  All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#chaslesWiki">chaslesWiki</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#chaslesWiki">chaslesWiki</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <table id="DD:torque" class="defn-table">
@@ -1497,21 +1703,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Torque
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Torque
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>τ</b></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>τ</b></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>Nm</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>Nm</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1519,27 +1731,35 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>τ</b></em> is the torque (<em>Nm</em>)</li>
-                <li><em><b>r</b></em> is the position vector (<em>m</em>)</li>
-                <li><em><b>F</b></em> is the force (<em>N</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>τ</b></em> is the torque (<em>Nm</em>)</li>
+                  <li><em><b>r</b></em> is the position vector (<em>m</em>)</li>
+                  <li><em><b>F</b></em> is the force (<em>N</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The torque on a body measures the tendency of a force to rotate the body around an axis or pivot.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The torque on a body measures the tendency of a force to rotate the body around an axis or pivot.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <table id="DD:kEnergy" class="defn-table">
@@ -1549,21 +1769,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Kinetic energy
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Kinetic energy
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>KE</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>KE</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>J</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>J</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1571,31 +1797,41 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>KE</em> is the kinetic energy (<em>J</em>)</li>
-                <li><em>m</em> is the mass (<em>kg</em>)</li>
-                <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>KE</em> is the kinetic energy (<em>J</em>)</li>
+                  <li><em>m</em> is the mass (<em>kg</em>)</li>
+                  <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                Kinetic energy is the measure of the energy a body possesses due to its motion.
-              </p><p class="paragraph">
-                All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>) and two-dimensional (from <a href="#assumpOD">A:objectDimension</a>).
-              </p><p class="paragraph">
-                No damping occurs during the simulation (from <a href="#assumpDI">A:dampingInvolvement</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Kinetic energy is the measure of the energy a body possesses due to its motion.
+                </p>
+                <p class="paragraph">
+                  All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>) and two-dimensional (from <a href="#assumpOD">A:objectDimension</a>).
+                </p>
+                <p class="paragraph">
+                  No damping occurs during the simulation (from <a href="#assumpDI">A:dampingInvolvement</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <table id="DD:coeffRestitution" class="defn-table">
@@ -1605,21 +1841,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Coefficient of restitution
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Coefficient of restitution
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>C<sub>R</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>C<sub>R</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                Unitless
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Unitless
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1627,28 +1869,36 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>C<sub>R</sub></em> is the coefficient of restitution (Unitless)</li>
-                <li><em><b>v</b>(t)<sub>f</sub><sup>AB</sup></em> is the final relative velocity between rigid bodies of A and B (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em><b>n</b></em> is the collision normal vector (<em>m</em>)</li>
-                <li><em><b>v</b>(t)<sub>i</sub><sup>AB</sup></em> is the initial relative velocity between rigid bodies of A and B (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>C<sub>R</sub></em> is the coefficient of restitution (Unitless)</li>
+                  <li><em><b>v</b>(t)<sub>f</sub><sup>AB</sup></em> is the final relative velocity between rigid bodies of A and B (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em><b>n</b></em> is the collision normal vector (<em>m</em>)</li>
+                  <li><em><b>v</b>(t)<sub>i</sub><sup>AB</sup></em> is the initial relative velocity between rigid bodies of A and B (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The coefficient of restitution <em>C<sub>R</sub></em> determines the elasticity of a collision between two rigid bodies. <em>C<sub>R</sub> = 1</em> results in an elastic collision, <em>C<sub>R</sub> &lt; 1</em> results in an inelastic collision, and <em>C<sub>R</sub> = 0</em> results in a totally inelastic collision.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The coefficient of restitution <em>C<sub>R</sub></em> determines the elasticity of a collision between two rigid bodies. <em>C<sub>R</sub> = 1</em> results in an elastic collision, <em>C<sub>R</sub> &lt; 1</em> results in an inelastic collision, and <em>C<sub>R</sub> = 0</em> results in a totally inelastic collision.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <table id="DD:reVeInColl" class="defn-table">
@@ -1658,21 +1908,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Initial Relative Velocity Between Rigid Bodies of A and B
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Initial Relative Velocity Between Rigid Bodies of A and B
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>v</b>(t)<sub>i</sub><sup>AB</sup></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>v</b>(t)<sub>i</sub><sup>AB</sup></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1680,29 +1936,38 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>v</b>(t)<sub>i</sub><sup>AB</sup></em> is the initial relative velocity between rigid bodies of A and B (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em><b>v</b>(t)<sup>AP</sup></em> is the velocity of the point of collision P in body A (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em><b>v</b>(t)<sup>BP</sup></em> is the velocity of the point of collision P in body B (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>v</b>(t)<sub>i</sub><sup>AB</sup></em> is the initial relative velocity between rigid bodies of A and B (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em><b>v</b>(t)<sup>AP</sup></em> is the velocity of the point of collision P in body A (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em><b>v</b>(t)<sup>BP</sup></em> is the velocity of the point of collision P in body B (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                In a collision, the velocity of a rigid body A colliding with another rigid body B relative to that body <em><b>v</b>(t)<sub>i</sub><sup>AB</sup></em> is the difference between the velocities of A and B at point P.
-              </p><p class="paragraph">
-                All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  In a collision, the velocity of a rigid body A colliding with another rigid body B relative to that body <em><b>v</b>(t)<sub>i</sub><sup>AB</sup></em> is the difference between the velocities of A and B at point P.
+                </p>
+                <p class="paragraph">
+                  All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <table id="DD:impulseV" class="defn-table">
@@ -1712,21 +1977,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Impulse (vector)
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Impulse (vector)
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>J</b></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>J</b></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>Ns</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>Ns</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1734,29 +2005,38 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>J</b></em> is the impulse (vector) (<em>Ns</em>)</li>
-                <li><em>m</em> is the mass (<em>kg</em>)</li>
-                <li><em>Δ<b>v</b></em> is the change in velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>J</b></em> is the impulse (vector) (<em>Ns</em>)</li>
+                  <li><em>m</em> is the mass (<em>kg</em>)</li>
+                  <li><em>Δ<b>v</b></em> is the change in velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                An impulse (vector) <em><b>J</b></em> occurs when a force <em><b>F</b></em> acts over a body over an interval of time.
-              </p><p class="paragraph">
-                All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  An impulse (vector) <em><b>J</b></em> occurs when a force <em><b>F</b></em> acts over a body over an interval of time.
+                </p>
+                <p class="paragraph">
+                  All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <section id="DD:impulseVDeriv" class="subsubsubsection">
@@ -1781,21 +2061,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Potential energy
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Potential energy
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>PE</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>PE</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>J</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>J</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1803,32 +2089,42 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>PE</em> is the potential energy (<em>J</em>)</li>
-                <li><em>m</em> is the mass (<em>kg</em>)</li>
-                <li><em><b>g</b></em> is the gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>h</em> is the height (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>PE</em> is the potential energy (<em>J</em>)</li>
+                  <li><em>m</em> is the mass (<em>kg</em>)</li>
+                  <li><em><b>g</b></em> is the gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>h</em> is the height (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The potential energy of an object is the energy held by an object because of its position to other objects.
-              </p><p class="paragraph">
-                All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>) and two-dimensional (from <a href="#assumpOD">A:objectDimension</a>).
-              </p><p class="paragraph">
-                No damping occurs during the simulation (from <a href="#assumpDI">A:dampingInvolvement</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The potential energy of an object is the energy held by an object because of its position to other objects.
+                </p>
+                <p class="paragraph">
+                  All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>) and two-dimensional (from <a href="#assumpOD">A:objectDimension</a>).
+                </p>
+                <p class="paragraph">
+                  No damping occurs during the simulation (from <a href="#assumpDI">A:dampingInvolvement</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <table id="DD:momentOfInertia" class="defn-table">
@@ -1838,21 +2134,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Moment of inertia
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Moment of inertia
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>I</b></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>I</b></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>kgm<sup>2</sup></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>kgm<sup>2</sup></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1860,29 +2162,38 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>I</b></em> is the moment of inertia (<em>kgm<sup>2</sup></em>)</li>
-                <li><em>m<sub>j</sub></em> is the mass of the j-th particle (<em>kg</em>)</li>
-                <li><em>d<sub>j</sub></em> is the distance between the j-th particle and the axis of rotation (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>I</b></em> is the moment of inertia (<em>kgm<sup>2</sup></em>)</li>
+                  <li><em>m<sub>j</sub></em> is the mass of the j-th particle (<em>kg</em>)</li>
+                  <li><em>d<sub>j</sub></em> is the distance between the j-th particle and the axis of rotation (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The moment of inertia <em><b>I</b></em> of a body measures how much torque is needed for the body to achieve angular acceleration about the axis of rotation.
-              </p><p class="paragraph">
-                All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The moment of inertia <em><b>I</b></em> of a body measures how much torque is needed for the body to achieve angular acceleration about the axis of rotation.
+                </p>
+                <p class="paragraph">
+                  All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
         </section>
@@ -1901,21 +2212,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                J-Th Body&#39;s Acceleration
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  J-Th Body&#39;s Acceleration
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input</th>
-              <td><p class="paragraph">
-                <em><b>v</b>(t)<sub>j</sub></em>, <em>t</em>, <em><b>g</b></em>, <em><b>F</b><sub>j</sub></em>, <em>m<sub>j</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>v</b>(t)<sub>j</sub></em>, <em>t</em>, <em><b>g</b></em>, <em><b>F</b><sub>j</sub></em>, <em>m<sub>j</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Output</th>
-              <td><p class="paragraph">
-                <em><b>a</b>(t)<sub>j</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>a</b>(t)<sub>j</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input Constraints</th>
@@ -1931,35 +2248,46 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>a</b>(t)<sub>j</sub></em> is the j-th body&#39;s acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em><b>g</b></em> is the gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em><b>F</b><sub>j</sub></em> is the force applied to the j-th body at time t (<em>N</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em>m<sub>j</sub></em> is the mass of the j-th particle (<em>kg</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>a</b>(t)<sub>j</sub></em> is the j-th body&#39;s acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em><b>g</b></em> is the gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em><b>F</b><sub>j</sub></em> is the force applied to the j-th body at time t (<em>N</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em>m<sub>j</sub></em> is the mass of the j-th particle (<em>kg</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The above equation expresses the total acceleration of the rigid body <em>j</em> as the sum of gravitational acceleration (from <a href="#GD:accelGravity">GD:accelGravity</a>) and acceleration due to applied force <em><b>F</b><sub>j</sub>(t)</em> (from <a href="#TM:NewtonSecLawMot">TM:NewtonSecLawMot</a>). The resultant outputs are then obtained from this equation using <a href="#DD:linDisp">DD:linDisp</a>, <a href="#DD:linVel">DD:linVel</a>, and <a href="#DD:linAcc">DD:linAcc</a>.
-              </p><p class="paragraph">
-                The output of the instance model will be the functions of position and velocity over time that satisfy the <span title="ordinary differential equation">ODE</span> for the acceleration, with the given initial conditions for position and velocity. The motion is translational, so the position and velocity functions are for the centre of mass (from <a href="#DD:ctrOfMass">DD:ctrOfMass</a>).
-              </p><p class="paragraph">
-                All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>) and two-dimensional (from <a href="#assumpOD">A:objectDimension</a>).
-              </p><p class="paragraph">
-                It is currently assumed that no damping occurs during the simulation (from <a href="#assumpDI">A:dampingInvolvement</a>) and that no constraints are involved (from <a href="#assumpCAJI">A:constraintsAndJointsInvolvement</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The above equation expresses the total acceleration of the rigid body <em>j</em> as the sum of gravitational acceleration (from <a href="#GD:accelGravity">GD:accelGravity</a>) and acceleration due to applied force <em><b>F</b><sub>j</sub>(t)</em> (from <a href="#TM:NewtonSecLawMot">TM:NewtonSecLawMot</a>). The resultant outputs are then obtained from this equation using <a href="#DD:linDisp">DD:linDisp</a>, <a href="#DD:linVel">DD:linVel</a>, and <a href="#DD:linAcc">DD:linAcc</a>.
+                </p>
+                <p class="paragraph">
+                  The output of the instance model will be the functions of position and velocity over time that satisfy the <span title="ordinary differential equation">ODE</span> for the acceleration, with the given initial conditions for position and velocity. The motion is translational, so the position and velocity functions are for the centre of mass (from <a href="#DD:ctrOfMass">DD:ctrOfMass</a>).
+                </p>
+                <p class="paragraph">
+                  All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>) and two-dimensional (from <a href="#assumpOD">A:objectDimension</a>).
+                </p>
+                <p class="paragraph">
+                  It is currently assumed that no damping occurs during the simulation (from <a href="#assumpDI">A:dampingInvolvement</a>) and that no constraints are involved (from <a href="#assumpCAJI">A:constraintsAndJointsInvolvement</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <section id="IM:transMotDeriv" class="subsubsubsection">
@@ -1980,21 +2308,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                J-Th Body&#39;s Angular Acceleration
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  J-Th Body&#39;s Angular Acceleration
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input</th>
-              <td><p class="paragraph">
-                <em>ω</em>, <em>t</em>, <em><b>τ</b><sub>j</sub></em>, <em><b>I</b></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>ω</em>, <em>t</em>, <em><b>τ</b><sub>j</sub></em>, <em><b>I</b></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Output</th>
-              <td><p class="paragraph">
-                <em>α<sub>j</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>α<sub>j</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input Constraints</th>
@@ -2010,32 +2344,42 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>α<sub>j</sub></em> is the j-th body&#39;s angular acceleration (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
-                <li><em><b>τ</b><sub>j</sub></em> is the torque applied to the j-th body (<em>Nm</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em><b>I</b></em> is the moment of inertia (<em>kgm<sup>2</sup></em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>α<sub>j</sub></em> is the j-th body&#39;s angular acceleration (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em><b>τ</b><sub>j</sub></em> is the torque applied to the j-th body (<em>Nm</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em><b>I</b></em> is the moment of inertia (<em>kgm<sup>2</sup></em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The above equation for the total angular acceleration of the rigid body <em>j</em> is derived from <a href="#TM:NewtonSecLawRotMot">TM:NewtonSecLawRotMot</a>, and the resultant outputs are then obtained from this equation using <a href="#DD:angDisp">DD:angDisp</a>, <a href="#DD:angVel">DD:angVel</a>, and <a href="#DD:angAccel">DD:angAccel</a>.
-              </p><p class="paragraph">
-                All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>) and two-dimensional (from <a href="#assumpOD">A:objectDimension</a>).
-              </p><p class="paragraph">
-                A right-handed coordinate system is used (from <a href="#assumpAD">A:axesDefined</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The above equation for the total angular acceleration of the rigid body <em>j</em> is derived from <a href="#TM:NewtonSecLawRotMot">TM:NewtonSecLawRotMot</a>, and the resultant outputs are then obtained from this equation using <a href="#DD:angDisp">DD:angDisp</a>, <a href="#DD:angVel">DD:angVel</a>, and <a href="#DD:angAccel">DD:angAccel</a>.
+                </p>
+                <p class="paragraph">
+                  All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>) and two-dimensional (from <a href="#assumpOD">A:objectDimension</a>).
+                </p>
+                <p class="paragraph">
+                  A right-handed coordinate system is used (from <a href="#assumpAD">A:axesDefined</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <section id="IM:rotMotDeriv" class="subsubsubsection">
@@ -2056,21 +2400,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Collisions on 2D rigid bodies
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Collisions on 2D rigid bodies
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input</th>
-              <td><p class="paragraph">
-                <em>t</em>, <em>j</em>, <em>m<sub>A</sub></em>, <em><b>n</b></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>t</em>, <em>j</em>, <em>m<sub>A</sub></em>, <em><b>n</b></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Output</th>
-              <td><p class="paragraph">
-                <em>t<sub>c</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>t<sub>c</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input Constraints</th>
@@ -2086,40 +2436,53 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>v</b>(t)<sub>A</sub></em> is the velocity at point A (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>t<sub>c</sub></em> is the denotes the time at collision (<em>s</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em>j</em> is the impulse (scalar) (<em>Ns</em>)</li>
-                <li><em>m<sub>A</sub></em> is the mass of rigid body A (<em>kg</em>)</li>
-                <li><em><b>n</b></em> is the collision normal vector (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>v</b>(t)<sub>A</sub></em> is the velocity at point A (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>t<sub>c</sub></em> is the denotes the time at collision (<em>s</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em>j</em> is the impulse (scalar) (<em>Ns</em>)</li>
+                  <li><em>m<sub>A</sub></em> is the mass of rigid body A (<em>kg</em>)</li>
+                  <li><em><b>n</b></em> is the collision normal vector (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The output of the instance model will be the functions of position, velocity, orientation, and angular acceleration over time that satisfy the equations for the velocity and angular acceleration, with the given initial conditions for position, velocity, orientation, and angular acceleration. The motion is translational, so the position, velocity, orientation, and angular acceleration functions are for the centre of mass (from <a href="#DD:ctrOfMass">DD:ctrOfMass</a>).
-              </p><p class="paragraph">
-                All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>) and two-dimensional (from <a href="#assumpOD">A:objectDimension</a>).
-              </p><p class="paragraph">
-                A right-handed coordinate system is used (from <a href="#assumpAD">A:axesDefined</a>).
-              </p><p class="paragraph">
-                All collisions are vertex-to-edge (from <a href="#assumpCT">A:collisionType</a>).
-              </p><p class="paragraph">
-                It is currently assumed that no damping occurs during the simulation (from <a href="#assumpDI">A:dampingInvolvement</a>) and that no constraints are involved (from <a href="#assumpCAJI">A:constraintsAndJointsInvolvement</a>).
-              </p><p class="paragraph">
-                <em>j</em> is defined in <a href="#GD:impulse">GD:impulse</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The output of the instance model will be the functions of position, velocity, orientation, and angular acceleration over time that satisfy the equations for the velocity and angular acceleration, with the given initial conditions for position, velocity, orientation, and angular acceleration. The motion is translational, so the position, velocity, orientation, and angular acceleration functions are for the centre of mass (from <a href="#DD:ctrOfMass">DD:ctrOfMass</a>).
+                </p>
+                <p class="paragraph">
+                  All bodies are assumed to be rigid (from <a href="#assumpOT">A:objectTy</a>) and two-dimensional (from <a href="#assumpOD">A:objectDimension</a>).
+                </p>
+                <p class="paragraph">
+                  A right-handed coordinate system is used (from <a href="#assumpAD">A:axesDefined</a>).
+                </p>
+                <p class="paragraph">
+                  All collisions are vertex-to-edge (from <a href="#assumpCT">A:collisionType</a>).
+                </p>
+                <p class="paragraph">
+                  It is currently assumed that no damping occurs during the simulation (from <a href="#assumpDI">A:dampingInvolvement</a>) and that no constraints are involved (from <a href="#assumpCAJI">A:constraintsAndJointsInvolvement</a>).
+                </p>
+                <p class="paragraph">
+                  <em>j</em> is defined in <a href="#GD:impulse">GD:impulse</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
         </section>

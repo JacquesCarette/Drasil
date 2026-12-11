@@ -13,8 +13,8 @@ import qualified Data.Set as S (unions)
 
 import Drasil.Database (UID, UIDRef, HasUID(..), HasChunkRefs(..))
 
-import Language.Drasil.Classes (NamedIdea(term), Idea(getA),
-  Definition(defn))
+import Language.Drasil.Chunk.NamedIdea (NamedIdea(term), Idea(getA))
+import Language.Drasil.Classes (Definition(defn))
 import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
 import Language.Drasil.Sentence (Sentence)
 

@@ -16,9 +16,8 @@ import qualified Data.Set as S (unions, fromList)
 
 import Drasil.Database (UID, HasUID(uid), HasChunkRefs(..))
 
-import Language.Drasil.Chunk.NamedIdea (IdeaDict, idea')
-import Language.Drasil.Classes (NamedIdea(term), Idea(getA),
- CommonIdea(abrv))
+import Language.Drasil.Chunk.NamedIdea (IdeaDict, idea', NamedIdea(term), Idea(getA))
+import Language.Drasil.Classes (CommonIdea(abrv))
 import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
 
 -- | The common idea (with 'NounPhrase') data type. It must have a 'UID',

@@ -18,9 +18,10 @@ import qualified Data.Set as Set
 
 import Language.Drasil.Chunk.UnitDefn (MayHaveUnit(getUnit), UnitDefn)
 import Language.Drasil.Symbol (HasSymbol(symbol), Symbol)
-import Language.Drasil.Classes (NamedIdea(term), Idea(getA),
-  DefiningExpr(defnExpr), Definition(defn), Quantity,
-  Express(express), Concept)
+import Language.Drasil.Chunk.NamedIdea (NamedIdea(term), Idea(getA))
+import Language.Drasil.Classes (DefiningExpr(defnExpr), Definition(defn),
+  Quantity, Concept)
+import Language.Drasil.ExprClasses (Express(express))
 import Language.Drasil.Chunk.DefinedQuantity (DefinedQuantityDict, DefinesQuantity(defLhs),
   quant, quantNoUnit, quant', quantNoUnit', quantAU)
 import Language.Drasil.Expr.Lang (Expr)

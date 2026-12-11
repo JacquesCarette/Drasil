@@ -2,9 +2,7 @@
 module Language.Drasil.Classes (
     -- * Classes
     -- ** Chunks
-    NamedIdea(term)
-  , Idea(getA)
-  , CommonIdea(abrv)
+    CommonIdea(abrv)
   , Concept
   , Definition(defn)
   , Quantity
@@ -15,7 +13,6 @@ module Language.Drasil.Classes (
     -- the unsorted rest
   , IsUnit(udefn, getUnits)
     -- ** Expr and expressions
-  , Express(express, mexpress)
   , DefiningExpr(defnExpr)
   ) where
 
@@ -26,10 +23,9 @@ import Drasil.Database (UID)
 -- some classes are so 'core' that they are defined elsewhere
 -- also helps with cycles...
 import Language.Drasil.Symbol (HasSymbol)
-import Language.Drasil.Chunk.NamedIdea (Idea(..), NamedIdea(..))
+import Language.Drasil.Chunk.NamedIdea (Idea, NamedIdea)
 import Language.Drasil.Constraint (ConstraintE)
 import Language.Drasil.UnitLang (UDefn, USymb)
-import Language.Drasil.ExprClasses (Express(express, mexpress))
 import Language.Drasil.ReasonableValue (ReasonableValue)
 import Language.Drasil.Sentence (Sentence)
 import Language.Drasil.Space (HasSpace)

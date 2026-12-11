@@ -1,25 +1,24 @@
 -- | The logic to render C# code is contained in this module
 module Drasil.GOOL.LanguageRenderer.CSharpRenderer (
   -- * C# Code Configuration -- defines syntax of all C# code
-  CSharpCode(..), csName, csVersion
+  CSharpCode(..), csProg, csName, csVersion
 ) where
 
 import Drasil.FileHandling.Legacy (indent)
 
 import Drasil.Shared.CodeType (CodeType(..))
-import Drasil.Shared.InterfaceCommon (Label, Body, Value, BodySym(..), oneLiner,
-  BlockSym(..), TypeSym(..), TypeElim(..), TypeString(..), VariableSym(..),
-  VisibilitySym(..), VariableElim(..), ValueSym(..), Argument(..), Literal(..),
-  MathConstant(..), VariableValue(..), CommandLineArgs(..),
-  NumericExpression(..), BooleanExpression(..), Comparison(..),
-  ValueExpression(..), funcApp, extFuncApp, IndexTranslator(..), Reference(..),
-  Array(..), List(..), ListStatement(..), Set(..), InternalList(..),
-  EmptyStatement(..), MultiStatement(..), ValueStatement(..),
-  AssignStatement(..), (&=), DeclStatement(..), PrintConsole(..),
-  ReadConsole(..), FileHandling(..), PrintFile(..), ReadFile(..),
-  StringStatement(..), FuncAppStatement(..), CommentStatement(..),
-  BinderSym(..), BinderElim(..), ControlStatement(..), ScopeSym(..),
-  ParameterSym(..), MethodSym(..))
+import Drasil.Shared.InterfaceCommon (Label, BodySym(..), oneLiner, BlockSym(..),
+  TypeSym(..), TypeElim(..), TypeString(..), VariableSym(..), VisibilitySym(..),
+  VariableElim(..), ValueSym(..), Argument(..), Literal(..), MathConstant(..),
+  VariableValue(..), CommandLineArgs(..), NumericExpression(..),
+  BooleanExpression(..), Comparison(..), ValueExpression(..), funcApp,
+  extFuncApp, IndexTranslator(..), Reference(..), Array(..), List(..),
+  ListStatement(..), Set(..), InternalList(..), EmptyStatement(..),
+  MultiStatement(..), ValueStatement(..), AssignStatement(..), (&=),
+  DeclStatement(..), PrintConsole(..), ReadConsole(..), FileHandling(..),
+  PrintFile(..), ReadFile(..), StringStatement(..), FuncAppStatement(..),
+  CommentStatement(..), BinderSym(..), BinderElim(..), ControlStatement(..),
+  ScopeSym(..), ParameterSym(..), MethodSym(..))
 import Drasil.GOOL.InterfaceGOOL (OOProg, ProgramSym(..), FileSym(..),
   ModuleSym(..), ClassSym(..), OOTypeSym(..), OOVariableSym(..), SelfSym(..),
   StateVarSym(..), AttachmentSym(..), OOValueExpression(..), selfMethodCall,
@@ -103,7 +102,7 @@ import qualified Prelude as P ((<>))
 import Control.Lens.Zoom (zoom)
 import Control.Monad (join)
 import Control.Monad.State (modify)
-import Data.Composition ((.:))
+import Data.Composition ((.:), (.:.), (.::), (.:::))
 import Data.List (intercalate)
 import Text.PrettyPrint.HughesPJ (Doc, text, (<>), (<+>), ($$), parens, empty,
   equals, vcat, lbrace, rbrace, braces, colon, space, quotes, semi, brackets)
@@ -149,9 +148,9 @@ instance ProgramSym CSharpCode CSharpProg CSharpFile where
   prog n st files = do
     fs <- mapM (zoom lensGStoFS) files
     modify revFiles
-    pure $ onCodeList (progD n st) fs
+    pure $ onCodeList (CSP . progD n st) (fmap (fmap csFile) fs)
 
-instance CommonRenderSym CSharpCode CSharpMethod Doc CSharpParam CSharpBody CSharpBlock CSharpStatement CSharpVar CSharpScope CSharpVal CSharpBinder CSharpType
+instance CommonRenderSym CSharpCode CSharpMethod CSharpVisibility CSharpParam CSharpBody CSharpBlock CSharpStatement CSharpVar CSharpScope CSharpVal CSharpBinder CSharpType
 instance OORenderSym CSharpCode CSharpFile CSharpMod CSharpClass CSharpStateVar CSharpMethod CSharpAttachment CSharpVisibility CSharpParam CSharpBody CSharpBlock CSharpStatement CSharpVar CSharpScope CSharpVal CSharpBinder CSharpType
 
 instance FileSym CSharpCode CSharpFile CSharpMod where
@@ -164,41 +163,41 @@ instance FileSym CSharpCode CSharpFile CSharpMod where
 instance RenderFile CSharpCode CSharpFile CSharpMod CSharpStatement where
   commentedMod fl' cmt' = do
     fl <- fl'
-    pure . R.commentedMod (unCSC fl) <$> cmt'
+    pure . CSF . R.commentedMod (csFile $ unCSC fl) <$> cmt'
 
-  fileFromData = G.fileFromData (onCodeValue . fileD)
+  fileFromData = G.fileFromData (fmap . (\f -> CSF . fileD f . csMod))
 
 instance ImportSym CSharpCode CSharpStatement where
   langImport = toCode . csImport
   modImport = langImport
 
 instance AttachmentSym CSharpCode CSharpAttachment where
-  classLevel = toCode R.classLevel
-  instanceLevel = toCode R.instanceLevel
+  classLevel = pure $ CSAttch R.classLevel
+  instanceLevel = pure $ CSAttch R.instanceLevel
 
-instance PermElim CSharpCode Doc where
-  perm = unCSC
+instance PermElim CSharpCode CSharpAttachment where
+  perm = csAttachment . unCSC
   binding = error $ CP.bindingError csName
 
 instance BodySym CSharpCode CSharpBody CSharpBlock where
-  body = onStateList (onCodeList R.body)
+  body = onStateList (onCodeList (CSBody . R.body . fmap csBlock))
 
-  addComments s = onStateValue (onCodeValue (R.addComments s commentStart))
+  addComments s = fmap (fmap (CSBody . R.addComments s commentStart . csBody))
 
 instance RenderBody CSharpCode CSharpBody where
-  multiBody = G.multiBody
+  multiBody = fmap (fmap CSBody) . G.multiBody
 
 instance BodyElim CSharpCode CSharpBody where
-  body = unCSC
+  body = csBody . unCSC
 
 instance BlockSym CSharpCode CSharpBlock CSharpStatement where
-  block = G.block
+  block = fmap (fmap $ fmap CSBlock) G.block
 
 instance RenderBlock CSharpCode CSharpBlock where
-  multiBlock = G.multiBlock
+  multiBlock = fmap (fmap CSBlock) . G.multiBlock
 
 instance BlockElim CSharpCode CSharpBlock where
-  block = unCSC
+  block = csBlock . unCSC
 
 instance TypeSym CSharpCode CSharpType where
   bool = addSystemImport csBoolType
@@ -226,21 +225,21 @@ instance OOTypeSym CSharpCode CSharpType where
 
 instance RenderType CSharpCode CSharpType where
   multiType _ = error $ C.multiTypeError csName
-  typeFromData t s d = toState $ toCode $ td t s d
+  typeFromData t s d = toState $ toCode $ CSType $ td t s d
 
 instance TypeElim CSharpCode CSharpType where
-  getCodeType = cType . unCSC
+  getCodeType = cType . csType . unCSC
 
 instance TypeString CSharpCode CSharpType where
-  getTypeString = typeString . unCSC
+  getTypeString = typeString . csType . unCSC
 
 instance InternalTypeElim CSharpCode CSharpType where
-  type' = typeDoc . unCSC
+  type' = typeDoc . csType . unCSC
 
 instance ScopeSym CSharpCode CSharpScope where
-  global = CP.global
+  global = fmap CSScp CP.global
   mainFn = local
-  local = G.local
+  local = fmap CSScp G.local
 
 instance ScopeElim CSharpCode CSharpScope where
   scopeData = unCSC
@@ -261,20 +260,20 @@ instance SelfSym CSharpCode CSharpVar where
   self = C.self
 
 instance VariableElim CSharpCode CSharpVar CSharpType where
-  variableName = varName . unCSC
-  variableType = onCodeValue varType
+  variableName = varName . csVar . unCSC
+  variableType = onCodeValue (CSType . varType . csVar)
 
 instance InternalVarElim CSharpCode CSharpVar where
-  variableBind = varBind . unCSC
-  variable = varDoc . unCSC
+  variableBind = varBind . csVar . unCSC
+  variable = varDoc . csVar . unCSC
 
 instance RenderVariable CSharpCode CSharpVar CSharpType where
   varFromData b n t' d = do
     t <- t'
-    toState $ on2CodeValues (vard b n) t (toCode d)
+    toState $ on2CodeValues (CSVar .: vard b n) (fmap csType t) (toCode d)
 
 instance ValueSym CSharpCode CSharpVal CSharpType where
-  valueType = onCodeValue valType
+  valueType = onCodeValue (CSType . valType . csVal)
 
 instance Argument CSharpCode CSharpVal where
   pointerArg = id
@@ -374,12 +373,12 @@ instance RenderValue CSharpCode CSharpVar CSharpVal CSharpType where
 
   valFromData p i t' d = do
     t <- t'
-    toState $ on2CodeValues (vd p i) t (toCode d)
+    toState $ on2CodeValues (CSVal .: vd p i) (fmap csType t) (toCode d)
 
 instance ValueElim CSharpCode CSharpVal where
-  valuePrec = valPrec . unCSC
-  valueInt = valInt . unCSC
-  value = val . unCSC
+  valuePrec = valPrec . csVal . unCSC
+  valueInt = valInt . csVal . unCSC
+  value = val . csVal . unCSC
 
 instance InternalValueExp CSharpCode CSharpVar CSharpVal CSharpType where
   objMethodCallMixedArgs' = G.objMethodCall
@@ -438,20 +437,20 @@ instance InternalListFunc CSharpCode CSharpVal CSharpType where
   listAccessFunc = CS.listAccessFunc
 
 instance BinderSym CSharpCode CSharpBinder CSharpType where
-  binder nm tp = onCodeValue (bindFormD nm) <$> tp
+  binder nm tp = onCodeValue (CSBind . bindFormD nm) <$> (fmap $ fmap csType) tp
 
 instance BinderElim CSharpCode CSharpBinder CSharpType where
-  binderName = bindName . unCSC
-  binderType = onCodeValue bindType
+  binderName = bindName . csBind . unCSC
+  binderType = onCodeValue (CSType . bindType . csBind)
 
 instance InternalBinderElim CSharpCode CSharpBinder where
-  binderElim = text . bindName . unCSC
+  binderElim = text . bindName . csBind . unCSC
 
 instance RenderFunction CSharpCode CSharpType where
-  funcFromData d = onStateValue (onCodeValue (`fd` d))
+  funcFromData d = onStateValue (onCodeValue ((`fd` d) . csType))
 
 instance FunctionElim CSharpCode CSharpType where
-  functionType = onCodeValue fType
+  functionType = onCodeValue (CSType . fType)
 
 instance InternalAssignStmt CSharpCode CSharpStatement CSharpVar CSharpVal where
   multiAssign _ _ = error $ C.multiAssignError csName
@@ -472,16 +471,16 @@ instance RenderStatement CSharpCode CSharpStatement where
 
 instance StatementElim CSharpCode CSharpStatement where
   statement = C.statement
-  preStatement = fst . unCSC
+  preStatement = fst . csStmt . unCSC
 
 instance StatementTerm CSharpCode CSharpStatement where
-  statementTerm = snd . unCSC
+  statementTerm = snd . csStmt . unCSC
 
 instance EmptyStatement CSharpCode CSharpStatement where
   emptyStmt = stmtFromData empty Empty
 
 instance MultiStatement CSharpCode CSharpStatement where
-  multi = onStateList (onCodeList R.multiStmt)
+  multi = onStateList (onCodeList (CSStmt . R.multiStmt . fmap csStmt))
 
 instance ValueStatement CSharpCode CSharpStatement CSharpVal where
   valStmt v' = do
@@ -511,10 +510,10 @@ instance AssignStatement CSharpCode CSharpStatement CSharpVar CSharpVal where
 instance DeclStatement CSharpCode CSharpBody CSharpStatement CSharpVar CSharpScope CSharpVal where
   varDec v' scp = do
     v <- zoom lensMStoVS v'
-    G.varDecInit unCSC v scp
+    G.varDecInit (csScp . unCSC) v scp
     csVarDec (variableBind v) $
       stmtFromData
-        ( unCSC (attachmentTag (variableBind v)) <+>
+        ( unCSC (csAttachment <$> attachmentTag (variableBind v)) <+>
           type' (variableType v) <+>
           RC.variable v
         )
@@ -535,7 +534,7 @@ instance DeclStatement CSharpCode CSharpBody CSharpStatement CSharpVar CSharpSco
   arrayDec n _ vr' scp = do
     sz <- zoom lensMStoVS (litInt n :: VS (CSharpCode CSharpVal))
     vr <- zoom lensMStoVS vr'
-    G.varDecInit unCSC vr scp
+    G.varDecInit (csScp . unCSC) vr scp
     let tp = variableType vr
     innerTp <- zoom lensMStoVS (innerType $ pure tp)
     stmtFromData
@@ -551,7 +550,7 @@ instance DeclStatement CSharpCode CSharpBody CSharpStatement CSharpVar CSharpSco
   constDecDef vr' scp vl' = do
     vr <- zoom lensMStoVS vr'
     vl <- zoom lensMStoVS vl'
-    G.varDecInit unCSC vr scp
+    G.varDecInit (csScp . unCSC) vr scp
     stmtFromData (renderConstDecDef vr vl) Semi
   funcDecDef = csFuncDecDef
 
@@ -685,17 +684,17 @@ instance ObserverPattern CSharpCode CSharpStatement CSharpType where
   notifyObservers = M.notifyObservers
 
 instance StrategyPattern CSharpCode CSharpBody CSharpBlock CSharpVar CSharpVal where
-  runStrategy = M.runStrategy
+  runStrategy = fmap (fmap CSBlock) .:: M.runStrategy
 
 instance VisibilitySym CSharpCode CSharpVisibility where
-  private = toCode R.private
-  public = toCode R.public
+  private = pure $ CSVis R.private
+  public = pure $ CSVis R.public
 
-instance RenderVisibility CSharpCode Doc where
-  visibilityFromData _ = toCode
+instance RenderVisibility CSharpCode CSharpVisibility where
+  visibilityFromData _ = pure . CSVis
 
-instance VisibilityElim CSharpCode Doc where
-  visibility = unCSC
+instance VisibilityElim CSharpCode CSharpVisibility where
+  visibility = csVis . unCSC
 
 instance MethodTypeSym CSharpCode CSharpType where
   mType = zoom lensMStoVS
@@ -710,12 +709,12 @@ instance ParameterSym CSharpCode CSharpParam CSharpVar where
 instance RenderParam CSharpCode CSharpParam CSharpVar where
   paramFromData v' d = do
     v <- zoom lensMStoVS v'
-    toState $ on2CodeValues pd v (toCode d)
+    toState $ on2CodeValues (CSParam .: pd) (fmap csVar v) (toCode d)
 
 instance ParamElim CSharpCode CSharpParam CSharpType where
-  parameterName = variableName . onCodeValue paramVar
-  parameterType = variableType . onCodeValue paramVar
-  parameter = paramDoc . unCSC
+  parameterName = variableName . onCodeValue (CSVar . paramVar . csParam)
+  parameterType = variableType . onCodeValue (CSVar . paramVar . csParam)
+  parameter = paramDoc . csParam . unCSC
 
 instance MethodSym CSharpCode CSharpMethod CSharpVisibility CSharpParam CSharpBody CSharpVar CSharpType where
   docMain = CP.docMain
@@ -739,29 +738,30 @@ instance RenderMethod CSharpCode CSharpMethod CSharpStatement where
   commentedFunc cmt' m' = do
     m <- m'
     cmt <- cmt'
-    pure $ pure $ updateMthd (unCSC m) (R.commentedItem (statement cmt))
+    pure $ pure $ CSMthd $
+      updateMthd (csMethod $ unCSC m) (R.commentedItem (statement cmt))
 
-  mthdFromData _ d = toState $ toCode $ mthd "" d
+  mthdFromData _ d = pure $ pure $ CSMthd $ mthd "" d
 
 instance OORenderMethod CSharpCode CSharpMethod CSharpAttachment CSharpVisibility CSharpParam CSharpBody CSharpType where
   intMethod m n s p t ps b = do
     modify (if m then setCurrMain else id)
     tp <- t
     pms <- sequence ps
-    toCode . mthd n . renderMethod n s p tp pms <$> b
+    pure . CSMthd . mthd n . renderMethod n s p tp pms <$> b
   intFunc = intMethod
   destructor _ = error $ CP.destructorError csName
 
 instance MethodElim CSharpCode CSharpMethod where
-  method = mthdDoc . unCSC
+  method = mthdDoc . csMethod . unCSC
 
 instance StateVarSym CSharpCode CSharpStateVar CSharpAttachment CSharpVisibility CSharpVar CSharpVal where
-  stateVar = CP.stateVar
-  stateVarDef = CP.stateVarDef
-  constVar = CP.constVar empty
+  stateVar = fmap (fmap CSSV) .:. CP.stateVar
+  stateVarDef = fmap (fmap CSSV) .:: CP.stateVarDef
+  constVar = fmap (fmap CSSV) .:. CP.constVar empty
 
 instance StateVarElim CSharpCode CSharpStateVar where
-  stateVar = unCSC
+  stateVar = csStateVar . unCSC
 
 instance ClassSym CSharpCode CSharpClass CSharpStateVar CSharpMethod where
   buildClass = G.buildClass CP.inherit
@@ -771,26 +771,28 @@ instance ClassSym CSharpCode CSharpClass CSharpStateVar CSharpMethod where
   docClass = CP.doxClass
 
 instance RenderClass CSharpCode CSharpClass CSharpStateVar CSharpMethod CSharpVisibility CSharpStatement where
-  intClass = CP.intClass R.class'
-  commentedClass = G.commentedClass
+  intClass = fmap (fmap CSCl) .::: CP.intClass R.class'
+  commentedClass = fmap (fmap CSCl) .: G.commentedClass
 
 instance ClassElim CSharpCode CSharpClass where
-  class' = unCSC
+  class' = csClass . unCSC
 
 instance ModuleSym CSharpCode CSharpMod CSharpClass CSharpMethod where
   buildModule n = CP.buildModule' n langImport
 
 instance RenderMod CSharpCode CSharpMod where
-  modFromData n = G.modFromData n (toCode . md n)
-  updateModuleDoc f = onCodeValue (updateMod f)
+  modFromData n = G.modFromData n (toCode . CSMod . md n)
+  updateModuleDoc f = onCodeValue (CSMod . updateMod f . csMod)
 
 instance ModuleElim CSharpCode CSharpMod where
-  module' = modDoc . unCSC
+  module' = modDoc . csMod . unCSC
 
 instance BlockCommentSym CSharpCode CSharpStatement where
-  blockComment lns = toCode (R.blockCmt lns blockCmtStart blockCmtEnd, Empty)
-  docComment = onStateValue (\lns -> toCode (R.docCmt lns docCmtStart
-    blockCmtEnd, Empty))
+  blockComment lns = toCode $ CSStmt (R.blockCmt lns blockCmtStart blockCmtEnd, Empty)
+  docComment = onStateValue
+    (\lns -> toCode $ CSStmt
+      (R.docCmt lns docCmtStart blockCmtEnd, Empty)
+    )
 
 addSystemImport :: VS a -> VS a
 addSystemImport = (>>) $ modify (addLangImportVS csSystem)
@@ -800,15 +802,15 @@ csName = "C#"
 csVersion = "6.0"
 
 stmtFromData :: Doc -> Terminator -> MS (CSharpCode CSharpStatement)
-stmtFromData d t = toState $ toCode (d, t)
+stmtFromData d t = toState $ toCode $ CSStmt (d, t)
 
 csImport :: Label -> CSharpStatement
-csImport n = (text ("using " P.<> n), Semi)
+csImport n = CSStmt (text ("using " P.<> n), Semi)
 
 csBoolType :: (RenderType r typ) => VS (r typ)
 csBoolType = typeFromData Boolean csBool (text csBool)
 
-csFuncType :: [VS (CSharpCode CSharpType)] -> VS (CSharpCode TypeData) -> VS (CSharpCode TypeData)
+csFuncType :: [VS (CSharpCode CSharpType)] -> VS (CSharpCode CSharpType) -> VS (CSharpCode CSharpType)
 csFuncType ps r = do
   pts <- sequence ps
   rt <- r
@@ -870,7 +872,7 @@ csOutfileType = join $ modifyReturn (addLangImportVS csIO) $
   typeFromData OutFile csWriter (text csWriter)
 
 csLitList
-  :: (VS (CSharpCode CSharpType) -> VS (CSharpCode TypeData))
+  :: (VS (CSharpCode CSharpType) -> VS (CSharpCode CSharpType))
   -> VS (CSharpCode CSharpType)
   -> [VS (CSharpCode CSharpVal)]
   -> VS (CSharpCode CSharpVal)
@@ -886,26 +888,28 @@ csLambda ps ex = parens (binderList ps) <+> csLambdaSep <+> RC.value ex
 csReadLineFunc :: VS (CSharpCode CSharpVal)
 csReadLineFunc = extFuncApp csConsole csReadLine string []
 
-csIntParse :: VS (CSharpCode CSharpVal) -> VS (CSharpCode Value)
+csIntParse :: VS (CSharpCode CSharpVal) -> VS (CSharpCode CSharpVal)
 csIntParse v = extFuncApp csInt csParse int [v]
 
-csFloatParse :: VS (CSharpCode CSharpVal) -> VS (CSharpCode Value)
+csFloatParse :: VS (CSharpCode CSharpVal) -> VS (CSharpCode CSharpVal)
 csFloatParse v = extFuncApp csFloat csParse float [v]
 
-csDblParse :: VS (CSharpCode CSharpVal) -> VS (CSharpCode Value)
+csDblParse :: VS (CSharpCode CSharpVal) -> VS (CSharpCode CSharpVal)
 csDblParse v = extFuncApp CP.doubleRender csParse double [v]
 
-csBoolParse :: VS (CSharpCode CSharpVal) -> VS (CSharpCode Value)
+csBoolParse :: VS (CSharpCode CSharpVal) -> VS (CSharpCode CSharpVal)
 csBoolParse v = extFuncApp csBool csParse bool [v]
 
-csCharParse :: VS (CSharpCode CSharpVal) -> VS (CSharpCode Value)
+csCharParse :: VS (CSharpCode CSharpVal) -> VS (CSharpCode CSharpVal)
 csCharParse v = extFuncApp csChar csParse char [v]
 
 csSplitFunc :: Char -> VS (CSharpCode FuncData)
 csSplitFunc d = func csSplit (listType string) [litChar d]
 
 csCast
-  :: VS (CSharpCode CSharpType) -> VS (CSharpCode CSharpVal) -> VS (CSharpCode Value)
+  :: VS (CSharpCode CSharpType)
+  -> VS (CSharpCode CSharpVal)
+  -> VS (CSharpCode CSharpVal)
 csCast = join .: on2StateValues (\t v -> csCast' (getCodeType t) (getCodeType $
   valueType v) t v)
   where csCast' Double String _ v = csDblParse (toState v)
@@ -928,7 +932,7 @@ csFuncDecDef
 csFuncDecDef v scp ps bod = do
   vr <- zoom lensMStoVS v
   modify $ useVarName $ variableName vr
-  modify $ setVarScope (variableName vr) (scopeData scp)
+  modify $ setVarScope (variableName vr) (csScp $ scopeData scp)
   pms <- mapM (zoom lensMStoVS) ps
   t <- zoom lensMStoVS $ funcType (pure . variableType <$> pms)
     (pure $ variableType vr)
@@ -942,7 +946,7 @@ csThrowDoc :: CSharpCode CSharpVal -> Doc
 csThrowDoc errMsg = throwLabel <+> new' <+> exceptionObj' <>
   parens (RC.value errMsg)
 
-csTryCatch :: CSharpCode CSharpBody -> CSharpCode Body -> Doc
+csTryCatch :: CSharpCode CSharpBody -> CSharpCode CSharpBody -> Doc
 csTryCatch tb cb = vcat [
   tryLabel <+> lbrace,
   indent $ RC.body tb,
@@ -951,7 +955,7 @@ csTryCatch tb cb = vcat [
   indent $ RC.body cb,
   rbrace]
 
-csAssert :: CSharpCode CSharpVal -> CSharpCode Value -> Doc
+csAssert :: CSharpCode CSharpVal -> CSharpCode CSharpVal -> Doc
 csAssert condition errorMessage = vcat [
   text "Debug.Assert(" <+> RC.value condition <+> text "," <+> RC.value errorMessage <> text ")" <> semi
   ]
@@ -961,13 +965,13 @@ csDiscardInput = valStmt
 
 csFileInput
   :: (TypeSym r typ, InternalValueExp r var CSharpVal typ)
-  => VS (r Value) -> VS (r Value)
+  => VS (r CSharpVal) -> VS (r CSharpVal)
 csFileInput f = objMethodCallNoParams string f csReadLine
 
 csInput
   :: VS (CSharpCode CSharpType)
   -> VS (CSharpCode CSharpVal)
-  -> VS (CSharpCode Value)
+  -> VS (CSharpCode CSharpVal)
 csInput tp inFn = do
   t <- tp
   csInputImport (getCodeType t) (csInput' (getCodeType t) inFn)
@@ -997,7 +1001,7 @@ csOut :: Doc -> Doc
 csOut p = text "out" <+> p
 
 csInOutCall
-  :: (Label -> VS (CSharpCode CSharpType) -> [VS (CSharpCode CSharpVal)] -> VS (CSharpCode Value))
+  :: (Label -> VS (CSharpCode CSharpType) -> [VS (CSharpCode CSharpVal)] -> VS (CSharpCode CSharpVal))
   -> Label
   -> [VS (CSharpCode CSharpVal)]
   -> [VS (CSharpCode CSharpVar)]
@@ -1007,9 +1011,13 @@ csInOutCall f n ins [out] [] = assign out $ f n (onStateValue variableType out)
   ins
 csInOutCall f n ins [] [out] = assign out $ f n (onStateValue variableType out)
   (valueOf out : ins)
-csInOutCall f n ins outs both = valStmt $ f n void (fmap (onStateValue
-  (onCodeValue (updateValDoc csRef)) . valueOf) both P.<> ins P.<> fmap
-  (onStateValue (onCodeValue (updateValDoc csOut)) . valueOf) outs)
+csInOutCall f n ins outs both = valStmt $ f n void
+  (fmap
+    (fmap (fmap ((CSVal . updateValDoc csRef) . csVal)) . valueOf)
+    both P.<> ins P.<> fmap
+    (onStateValue (onCodeValue (CSVal . updateValDoc csOut)) . (fmap (fmap csVal) . valueOf))
+    outs
+  )
 
 csVarDec :: AttachmentTag -> MS (CSharpCode stmt) -> MS (CSharpCode stmt)
 csVarDec ClassLevel _ = error "ClassLevel variables can't be declared locally to a function in C#. Use stateVar to make a ClassLevel state variable instead."
@@ -1023,14 +1031,33 @@ csInOut
   -> MS (CSharpCode CSharpBody)
   -> MS (CSharpCode mthd)
 csInOut f ins [v] [] b = f (onStateValue variableType v) (param <$> ins)
-  (on3StateValues (on3CodeValues surroundBody) (varDec v local) b (returnStmt $
-  valueOf v))
-csInOut f ins [] [v] b = f (onStateValue variableType v)
-  (param <$> v : ins) (on2StateValues (on2CodeValues appendToBody) b
-  (returnStmt $ valueOf v))
-csInOut f ins outs both b = f void (fmap (onStateValue (onCodeValue
-  (updateParam csRef)) . param) both P.<> fmap param ins P.<> fmap (onStateValue
-  (onCodeValue (updateParam csOut)) . param) outs) b
+  (on3StateValues
+    (on3CodeValues (CSBody .:. surroundBody))
+    (fmap csStmt <$> varDec v local)
+    (fmap (fmap csBody) b)
+    (fmap (fmap csStmt) $ returnStmt $ valueOf v)
+  )
+csInOut f ins [] [v] b = f
+  (onStateValue variableType v)
+  (param <$> v : ins)
+  (on2StateValues
+    (on2CodeValues (CSBody .: appendToBody))
+    (fmap (fmap csBody) b)
+    (fmap (fmap csStmt) $ returnStmt $ valueOf v)
+  )
+csInOut f ins outs both b = f
+  void
+  (fmap
+    (onStateValue
+     (onCodeValue (CSParam . updateParam csRef)) . (fmap (fmap csParam) . param)
+    )
+    both P.<> fmap param ins P.<> fmap
+    (onStateValue
+     (onCodeValue (CSParam . updateParam csOut)) . (fmap (fmap csParam) . param)
+    )
+    outs
+  )
+  b
 
 csPrint
   ::

@@ -193,7 +193,7 @@ instance BodyElim JavaCode JavaBody where
   body = javaBody . unJC
 
 instance BlockSym JavaCode JavaBlock JavaStatement where
-  block = (fmap $ fmap $ fmap JBlock) G.block
+  block = fmap (fmap $ fmap JBlock) G.block
 
 instance RenderBlock JavaCode JavaBlock where
   multiBlock = fmap (fmap JBlock) . G.multiBlock
@@ -1200,7 +1200,7 @@ jInOut f ins [] [v] b = f
   (param <$> v : ins)
   (on2StateValues
     (on2CodeValues (JBody .: appendToBody))
-    ((fmap $ fmap javaBody) b)
+    (fmap (fmap javaBody) b)
     (fmap (fmap javaStmt) $ returnStmt $ valueOf v)
   )
 jInOut f ins outs both b = f

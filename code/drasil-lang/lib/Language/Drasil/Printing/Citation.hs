@@ -6,8 +6,9 @@ import Drasil.Database (showUID)
 import qualified Language.Drasil.Data.Date as L (Month(..))
 import qualified Language.Drasil.People as L (Person, fullName,
   rendPersLFM, rendPersLFM', rendPersLFM'')
-import Language.Drasil.Document (Citation, CiteField(..), HP(..), citeKind, HasFields(..))
-import qualified Language.Drasil.Document as L (CitationKind(..))
+import Language.Drasil.Document.Citation.Core (Citation, citeKind)
+import qualified Language.Drasil.Document.Citation.Components as L (CitationKind(..))
+import Language.Drasil.Document.Citation.Components (CiteField(..), HasFields(..), HP(..))
 
 import qualified Drasil.Document.Layout.Internal as P
 

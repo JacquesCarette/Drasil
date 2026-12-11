@@ -8,7 +8,7 @@ import Theory.Drasil
 import qualified Language.Drasil.Sentence.Combinators as S
 
 import Data.Drasil.Citations (velocityWiki, accelerationWiki, hibbeler2004,
-  weightWiki)
+  pressureWiki, weightWiki)
 import Data.Drasil.Concepts.Documentation (component, material_, value, constant)
 import Data.Drasil.Concepts.Math (cartesian, equation, vector)
 import qualified Data.Drasil.Concepts.Physics as CP (gravity, twoD, rigidBody)
@@ -74,14 +74,10 @@ weightDerivSpecWeightSentence = [S "Substituting", phrase QPP.specWeight,
 
 hsPressureGD :: GenDefn
 hsPressureGD = gd (equationalModel' hsPressureQD) (getUnit pressure) Nothing
-  [dRef hsPressureSrc] "hsPressure" [hsPressureNotes]
+  [dRef pressureWiki] "hsPressure" [hsPressureNotes]
 
 hsPressureQD :: ModelQDef
 hsPressureQD = mkQuantDef' pressure (nounPhraseSP "hydrostatic pressure") hsPressureEqn
-
-hsPressureSrc :: Reference
-hsPressureSrc = makeURI "hsPressureSrc" "https://en.wikipedia.org/wiki/Pressure" $
-  shortname' $ S "Definition of Pressure"
 
 hsPressureNotes :: Sentence
 hsPressureNotes = S "This" +:+ phrase equation +:+ S "is derived from" +:+

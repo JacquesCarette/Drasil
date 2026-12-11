@@ -33,13 +33,13 @@ import Drasil.Shared.RendererClassesCommon (InternalVarElim(variableBind),
   RenderValue(valFromData), RenderFunction(funcFromData),
   FunctionElim(functionType), StatementElim, MethodTypeSym(mType),
   RenderParam(paramFromData), RenderMethod(commentedFunc), BlockCommentSym(..),
-  ValueElim (value), RenderVariable, ScopeElim(..), RenderType(..))
+  ValueElim (value), RenderVariable, RenderType(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(commentedMod),
   OORenderMethod(intMethod), RenderClass, ParentSpec)
 import qualified Drasil.GOOL.RendererClassesOO as RO
 import Drasil.Shared.AST (AttachmentTag(..), isSource, ScopeTag(Local),
-  ScopeData, sd, TypeData(..), FuncData(..))
+  ScopeData, sd, FuncData(..))
 import Drasil.Shared.Helpers (doubleQuotedText, vibcat, emptyIfEmpty, toCode,
   toState, onStateValue, on2StateValues, onStateList, getNestDegree,
   on2StateWrapped)

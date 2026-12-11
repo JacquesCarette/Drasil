@@ -463,7 +463,7 @@ instance InternalListFunc JavaCode JavaVal JavaType where
   listAccessFunc = CP.listAccessFunc' jListAccess
 
 instance BinderSym JavaCode JavaBinder JavaType where
-  binder nm tp = onCodeValue (JBind . bindFormD nm) <$> (fmap $ fmap javaType) tp
+  binder nm tp = onCodeValue (JBind . bindFormD nm) <$> fmap (fmap javaType) tp
 
 instance BinderElim JavaCode JavaBinder JavaType where
   binderName = bindName . javaBind . unJC

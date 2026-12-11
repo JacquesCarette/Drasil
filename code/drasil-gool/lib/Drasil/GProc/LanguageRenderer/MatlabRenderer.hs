@@ -418,8 +418,8 @@ instance AssignStatement MatlabCode Statement Variable Value where
   (&--) = M.decrement1
 
 instance DeclStatement MatlabCode Body Statement Variable ScopeData Value where
-  varDec v scp = CS.varDecDef v scp Nothing
-  varDecDef v scp e = CS.varDecDef v scp (Just e)
+  varDec v scp = CS.varDecDef unMLC v scp Nothing
+  varDecDef v scp e = CS.varDecDef unMLC v scp (Just e)
   setDec = varDec
   setDecDef = varDecDef
   listDec _ = mlListDec
@@ -801,7 +801,7 @@ mlListDec v scp = do
   let emptyInit = case getCodeType (variableType vr) of
         List String -> braces empty
         _           -> brackets empty
-  CS.varDecDef (pure vr) scp
+  CS.varDecDef unMLC (pure vr) scp
     (Just (mkStateVal (toState $ variableType vr) emptyInit))
 
 mlReadAllLines

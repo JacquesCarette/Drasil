@@ -440,8 +440,8 @@ instance AssignStatement JuliaCode Statement Variable Value where
   (&--) = M.decrement1
 
 instance DeclStatement JuliaCode Body Statement Variable ScopeData Value where
-  varDec v scp = CS.varDecDef v scp Nothing
-  varDecDef v scp e = CS.varDecDef v scp (Just e)
+  varDec v scp = CS.varDecDef unJLC v scp Nothing
+  varDecDef v scp e = CS.varDecDef unJLC v scp (Just e)
   setDec = varDec
   setDecDef = varDecDef
   listDec _ = CP.listDec

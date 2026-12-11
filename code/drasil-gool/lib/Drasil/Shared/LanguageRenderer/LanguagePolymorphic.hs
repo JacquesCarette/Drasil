@@ -198,9 +198,9 @@ moduloOp = multPrec "%"
 varDecInit
   :: (VariableElim r var typ)
   => (r scp -> ScopeData) -> r var -> r scp -> MS ()
-varDecInit unWrap v scp = do
+varDecInit unwrap v scp = do
     modify $ useVarName (variableName v)
-    modify $ setVarScope (variableName v) (unWrap scp)
+    modify $ setVarScope (variableName v) (unwrap scp)
 
 var :: (RenderVariable r var typ) => Label -> VS (r typ) -> VS (r var)
 var n t = mkStateVar n t (R.var n)

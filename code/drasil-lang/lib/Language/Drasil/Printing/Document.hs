@@ -6,8 +6,11 @@ module Language.Drasil.Printing.Document (
 import Control.Lens ((^.))
 import Data.Bifunctor (bimap, second)
 
-import Language.Drasil (foldlSent_)
-import Language.Drasil.Document
+import Language.Drasil.Sentence.Fold (foldlSent_)
+-- TODO: this should be 'exploded' to below Document
+import Language.Drasil.Document (Document(..), Section(..), ItemType(..), ListType(..),
+  RawContent(..), LabelledContent(..), Contents(..), accessContents, HasCaption(..),
+  refAdd, getRefAdd, getAdd)
 
 import Language.Drasil.Printing.Citation (layCite)
 import Language.Drasil.Printing.Expr (expr)
@@ -15,20 +18,19 @@ import Language.Drasil.Printing.ModelExpr (modelExpr)
 import Language.Drasil.Printing.Sentence (spec)
 import Drasil.Document.Layout (mkProject)
 import qualified Drasil.Document.Layout.Internal as P
-import qualified Drasil.Document.Layout.Internal as T
 import Language.Drasil.Printing.PrintingInformation (PrintingInformation)
 
 -- * Main Function
 
--- | Translates from 'Document' to a printable representation of 'T.Document'.
-makeDocument :: PrintingInformation -> Document -> T.Document
+-- | Translates from 'Document' to a printable representation of 'P.Document'.
+makeDocument :: PrintingInformation -> Document -> P.Document
 makeDocument sm (Document titleLb authorName _ sections) =
-  T.Document (spec sm titleLb) (spec sm authorName) (createLayout sm sections)
+  P.Document (spec sm titleLb) (spec sm authorName) (createLayout sm sections)
 makeDocument sm (Notebook titleLb authorName sections) =
-  T.Document (spec sm titleLb) (spec sm authorName) (createLayout' sm sections)
+  P.Document (spec sm titleLb) (spec sm authorName) (createLayout' sm sections)
 
--- | Translates from 'Document' to a printable representation of 'T.Project'.
-makeProject :: PrintingInformation -> Document -> T.Project
+-- | Translates from 'Document' to a printable representation of 'P.Project'.
+makeProject :: PrintingInformation -> Document -> P.Project
 makeProject _ Notebook {} = error "Unsupported format: Notebook"
 makeProject sm (Document titleLb authorName _ sections) =
   mkProject (spec sm titleLb) (spec sm authorName) (createFiles sm sections)
@@ -36,98 +38,98 @@ makeProject sm (Document titleLb authorName _ sections) =
 -- * Helpers
 
 -- | Helper function for creating sections as Files.
-createFiles :: PrintingInformation -> [Section] -> [T.File]
+createFiles :: PrintingInformation -> [Section] -> [P.File]
 createFiles sm secs = file sm <$> secs'
   where
     secs' = concatMap (extractSubS 0) secs
 
 -- | Helper function for creating sections as layout objects.
-createLayout :: PrintingInformation -> [Section] -> [T.LayoutObj]
+createLayout :: PrintingInformation -> [Section] -> [P.LayoutObj]
 createLayout sm = fmap (sec sm 0)
 
-createLayout' :: PrintingInformation -> [Section] -> [T.LayoutObj]
+createLayout' :: PrintingInformation -> [Section] -> [P.LayoutObj]
 createLayout' sm = concatMap (cel sm 0)
 
 -- | Helper for extracting subsections into their own sections.
-extractSubS :: Int -> Section -> [(T.Depth, Section)]
+extractSubS :: Int -> Section -> [(P.Depth, Section)]
 extractSubS d x@(Section tl pcs ssc r)
   | d > 1 = [(d, x)]
   | otherwise = (d, Section tl pcs [] r) :
       concatMap (extractSubS (d + 1)) ssc
 
 -- | Helper for converting a Section to a File
-file :: PrintingInformation -> (T.Depth, Section) -> T.File
+file :: PrintingInformation -> (P.Depth, Section) -> P.File
 file sm (d, x@(Section titleLb pcs ssc _)) =
-  T.File (spec sm titleLb) fn d los
+  P.File (spec sm titleLb) fn d los
   where
     refr = refAdd x
     fn = filter (/= ':') refr
-    los = T.Header d (spec sm titleLb) (P.S refr) :
+    los = P.Header d (spec sm titleLb) (P.S refr) :
       fmap (lay sm) pcs <> fmap (sec sm (d + 1)) ssc
 
 -- | Helper function for creating sections at the appropriate depth.
-sec :: PrintingInformation -> Int -> Section -> T.LayoutObj
+sec :: PrintingInformation -> Int -> Section -> P.LayoutObj
 sec sm depth x@(Section titleLb pcs ssc _) = --FIXME: should ShortName be used somewhere?
   let refr = P.S (refAdd x) in
-  T.HDiv [concat (replicate depth "sub") <> "section"]
-  (T.Header depth (spec sm titleLb) refr :
+  P.HDiv [concat (replicate depth "sub") <> "section"]
+  (P.Header depth (spec sm titleLb) refr :
    fmap (lay sm) pcs <> fmap (sec sm (depth + 1)) ssc) refr
 
-cel :: PrintingInformation -> Int -> Section -> [T.LayoutObj]
+cel :: PrintingInformation -> Int -> Section -> [P.LayoutObj]
 cel sm depth x@(Section titleLb pcs ssc _) =
   let refr = P.S (refAdd x) in
-  T.Cell [T.Header depth (spec sm titleLb) refr] :
-   fmap (T.Cell . pure . lay sm) pcs <>
-   fmap (T.Cell . cel sm (depth + 1)) ssc
+  P.Cell [P.Header depth (spec sm titleLb) refr] :
+   fmap (P.Cell . pure . lay sm) pcs <>
+   fmap (P.Cell . cel sm (depth + 1)) ssc
 
--- | Helper that translates 'Contents' to a printable representation of 'T.LayoutObj'.
+-- | Helper that translates 'Contents' to a printable representation of 'P.LayoutObj'.
 -- Called internally by 'layout'.
-lay :: PrintingInformation -> Contents -> T.LayoutObj
+lay :: PrintingInformation -> Contents -> P.LayoutObj
 lay sm (LlC x) = layLabelled sm x
 lay sm (UlC x) = layUnlabelled sm (x ^. accessContents)
 
--- | Helper that translates 'LabelledContent's to a printable representation of 'T.LayoutObj'.
-layLabelled :: PrintingInformation -> LabelledContent -> T.LayoutObj
-layLabelled sm x@(LblC _ _ (Table hdr lls t b)) = T.Table ["table"]
+-- | Helper that translates 'LabelledContent's to a printable representation of 'P.LayoutObj'.
+layLabelled :: PrintingInformation -> LabelledContent -> P.LayoutObj
+layLabelled sm x@(LblC _ _ (Table hdr lls t b)) = P.Table ["table"]
   (fmap (spec sm) hdr : fmap (fmap (spec sm)) lls)
   (P.S $ getAdd $ getRefAdd x)
   b (spec sm t)
-layLabelled sm x@(LblC _ _ (Figure c f wp hc))  = T.Figure
+layLabelled sm x@(LblC _ _ (Figure c f wp hc))  = P.Figure
   (P.S $ getAdd $ getRefAdd x)
   (if hc == WithCaption then Just (spec sm c) else Nothing)
   f wp
-layLabelled sm x@(LblC _ _ (Graph ps w h t))    = T.Graph
+layLabelled sm x@(LblC _ _ (Graph ps w h t))    = P.Graph
   (bimap (spec sm) (spec sm) <$> ps) w h (spec sm t)
   (P.S $ getAdd $ getRefAdd x)
 layLabelled sm x@(LblC _ _ (Defini pairs)) =
-  T.Definition (layPairs pairs) (P.S $ getAdd $ getRefAdd x)
+  P.Definition (layPairs pairs) (P.S $ getAdd $ getRefAdd x)
   where layPairs = fmap (second (fmap (lay sm)))
-layLabelled sm x@(LblC _ _ (DerivBlock h d))    = T.HDiv ["subsubsubsection"]
-  (T.Header 3 (spec sm h) refr : fmap (layUnlabelled sm) d) refr
+layLabelled sm x@(LblC _ _ (DerivBlock h d))    = P.HDiv ["subsubsubsection"]
+  (P.Header 3 (spec sm h) refr : fmap (layUnlabelled sm) d) refr
   where refr = P.S $ refAdd x <> "Deriv"
 layLabelled sm (LblC _ _ rc)                    = layUnlabelled sm rc
 
--- | Helper that translates 'RawContent's to a printable representation of 'T.LayoutObj'.
+-- | Helper that translates 'RawContent's to a printable representation of 'P.LayoutObj'.
 -- Called internally by 'lay'.
-layUnlabelled :: PrintingInformation -> RawContent -> T.LayoutObj
-layUnlabelled sm (Table hdr lls t b) = T.Table ["table"]
+layUnlabelled :: PrintingInformation -> RawContent -> P.LayoutObj
+layUnlabelled sm (Table hdr lls t b) = P.Table ["table"]
   (fmap (spec sm) hdr : fmap (fmap (spec sm)) lls) (P.S "nolabel0") b (spec sm t)
-layUnlabelled sm (Para c)         = T.Paragraph (spec sm $ foldlSent_ c)
-layUnlabelled sm (EqnBlock c)     = T.EqnBlock (P.E (modelExpr c sm))
-layUnlabelled sm (DerivBlock h d) = T.HDiv ["subsubsubsection"]
-  (T.Header 3 (spec sm h) refr : fmap (layUnlabelled sm) d) refr
+layUnlabelled sm (Para c)         = P.Paragraph (spec sm $ foldlSent_ c)
+layUnlabelled sm (EqnBlock c)     = P.EqnBlock (P.E (modelExpr c sm))
+layUnlabelled sm (DerivBlock h d) = P.HDiv ["subsubsubsection"]
+  (P.Header 3 (spec sm h) refr : fmap (layUnlabelled sm) d) refr
   where refr = P.S "nolabel1"
-layUnlabelled sm (Enumeration cs) = T.List $ makeL sm cs
-layUnlabelled sm (Figure c f wp hc)  = T.Figure (P.S "nolabel2")
+layUnlabelled sm (Enumeration cs) = P.List $ makeL sm cs
+layUnlabelled sm (Figure c f wp hc)  = P.Figure (P.S "nolabel2")
   (if hc == WithCaption then Just (spec sm c) else Nothing) f wp
-layUnlabelled sm (Graph ps w h t) = T.Graph (bimap (spec sm) (spec sm) <$> ps)
+layUnlabelled sm (Graph ps w h t) = P.Graph (bimap (spec sm) (spec sm) <$> ps)
                                w h (spec sm t) (P.S "nolabel6")
-layUnlabelled sm (Defini pairs)  = T.Definition (layPairs pairs) (P.S "nolabel7")
+layUnlabelled sm (Defini pairs)  = P.Definition (layPairs pairs) (P.S "nolabel7")
   where layPairs = fmap (second (fmap temp))
         temp  y   = layUnlabelled sm (y ^. accessContents)
-layUnlabelled  _ (Bib bib)              = T.Bib $ layCite <$> bib
+layUnlabelled  _ (Bib bib)              = P.Bib $ layCite <$> bib
 -- FIXME: `CodeBlock` should accept rendered `Doc`s rather than raw `Expr`s.
-layUnlabelled sm (CodeBlock c)     = T.CodeBlock (P.E (expr c sm))
+layUnlabelled sm (CodeBlock c)     = P.CodeBlock (P.E (expr c sm))
 
 -- | Translates lists to be printable.
 makeL :: PrintingInformation -> ListType -> P.ListType

@@ -5,7 +5,8 @@ module Drasil.Data.Formats.HTML.Render
     renderHTMLFragment,
     HTMLRenderOptions (..),
     HTMLLayout (..),
-    InlineContents (..),
+    ElementLayout (..),
+    defaultElementLayouts,
     defaultHTMLRO,
   )
 where
@@ -36,6 +37,7 @@ import Prettyprinter
     dquotes,
     equals,
     group,
+    hardline,
     hcat,
     hsep,
     indent,
@@ -49,25 +51,33 @@ import Prettyprinter
 -- | Layout within HTML elements and body fragments.
 data HTMLLayout
   = VerticalLayout
-    -- ^ Put block contents on indented lines.
-    -- Inline elements add no layout line breaks.
+    -- ^ Lay out elements according to their tag names.
     Int
     -- ^ The number of spaces to use for each level of indentation.
-    InlineContents
-    -- ^ Where to put the inline contents of a @p@, a @dd@ or an ordered @li@.
+    (M.Map Text ElementLayout)
+    -- ^ Per-tag layouts; missing tags use 'OwnLines'.
   | InlineLayout
     -- ^ Add no layout whitespace within elements or between fragment nodes.
     -- Preserve whitespace already present in the content.
     -- A @script@ body still goes on its own lines.
 
--- | Where vertical layout puts the inline contents of a @p@, a @dd@ or
--- an ordered @li@.
-data InlineContents
-  = OwnLines
-    -- ^ Always on indented lines between the tags.
+-- | Where vertical layout puts an element's children.
+data ElementLayout
+  = SameLine
+    -- ^ Concatenate the opening tag, children and closing tag without breaks.
+  | OwnLines
+    -- ^ Always on indented lines between the tags, with hard breaks.
   | SameLineIfFits
     -- ^ On the same line as the tags when the whole element fits within
     -- the available page width; otherwise as 'OwnLines'.
+
+-- | Default per-tag layouts; unlisted tags use 'OwnLines'.
+defaultElementLayouts :: M.Map Text ElementLayout
+defaultElementLayouts = M.fromList $
+  [(tag, SameLine) | tag <-
+    [ "li", "dt", "th", "td", "figcaption", "b", "em", "sub", "sup",
+      "span", "a", "h1", "h2", "h3", "h4", "h5", "h6"
+    ]] <> [("p", OwnLines), ("dd", OwnLines)]
 
 data HTMLRenderOptions = HTMLRO
   { -- | What 'TagType' is each 'CustomTag'?
@@ -78,7 +88,7 @@ data HTMLRenderOptions = HTMLRO
 
 -- | Default 'HTMLRenderOptions' with standard indentation and no custom tags.
 defaultHTMLRO :: HTMLRenderOptions
-defaultHTMLRO = HTMLRO M.empty (VerticalLayout 2 OwnLines)
+defaultHTMLRO = HTMLRO M.empty (VerticalLayout 2 defaultElementLayouts)
 
 -- | Internal: A 'Doc' built by reading the 'HTMLRenderOptions'.
 type HTMLDoc ann = Reader HTMLRenderOptions (Doc ann)
@@ -120,7 +130,7 @@ renderHeadSec heads = do
 renderBodySec :: [HTMLBody] -> HTMLDoc ann
 renderBodySec bodies = do
   contents <- renderFragment bodies
-  wrapBlock "body" [] [contents]
+  wrapBlock "body" [] [contents | not (null bodies)]
 
 -- | Internal: Render 'head' elements
 renderHead :: HTMLHead -> HTMLDoc ann
@@ -139,25 +149,25 @@ renderHead (Script attrs txt) = do
 
 -- | Internal: Render 'body' elements
 renderBody :: HTMLBody -> HTMLDoc ann
-renderBody (Div attrs ch) = renderBlock "div" attrs ch
-renderBody (Paragraph attrs ch) = renderBlockInline "p" attrs ch
+renderBody (Div attrs ch) = renderElement "div" attrs ch
+renderBody (Paragraph attrs ch) = renderElement "p" attrs ch
 renderBody (List Unordered attrs items) = do
   itemDocs <- traverse renderIList items
   wrapBlock "ul" attrs itemDocs
   where
-    renderIList (LItem iAttrs ch) = renderLine "li" iAttrs ch
+    renderIList (LItem iAttrs ch) = renderElement "li" iAttrs ch
 renderBody (List Ordered attrs items) = do
   itemDocs <- traverse renderIList items
   wrapBlock "ol" attrs itemDocs
   where
-    renderIList (LItem iAttrs ch) = renderBlockInline "li" iAttrs ch
-renderBody (Section attrs ch) = renderBlock "section" attrs ch
+    renderIList (LItem iAttrs ch) = renderElement "li" iAttrs ch
+renderBody (Section attrs ch) = renderElement "section" attrs ch
 renderBody (DescriptionList attrs items) = do
   itemDocs <- traverse renderDItem items
   wrapBlock "dl" attrs itemDocs
   where
-    renderDItem (DTerm iAttrs ch) = renderLine "dt" iAttrs ch
-    renderDItem (DDetails iAttrs ch) = renderBlockInline "dd" iAttrs ch
+    renderDItem (DTerm iAttrs ch) = renderElement "dt" iAttrs ch
+    renderDItem (DDetails iAttrs ch) = renderElement "dd" iAttrs ch
 renderBody (Table attrs rows) = do
   rowDocs <- traverse renderRow rows
   wrapBlock "table" attrs rowDocs
@@ -165,13 +175,14 @@ renderBody (Table attrs rows) = do
     renderRow (Row rAttrs cells) = do
       cellDocs <- traverse renderCell cells
       wrapBlock "tr" rAttrs cellDocs
-    renderCell (THeader cAttrs ch) = renderLine "th" cAttrs ch
-    renderCell (TData cAttrs ch) = renderLine "td" cAttrs ch
-renderBody (Figure attrs ch) = renderBlock "figure" attrs ch
-renderBody (FigCaption attrs ch) = renderLine "figcaption" attrs ch
-renderBody (TextFormat fmt attrs ch) = renderLine (fmtTag fmt) attrs ch
-renderBody (Heading lvl attrs ch) = renderLine (headTag lvl) attrs ch
-renderBody (Anchor url attrs ch) = renderLine "a" (Attr "href" url : attrs) ch
+    renderCell (THeader cAttrs ch) = renderElement "th" cAttrs ch
+    renderCell (TData cAttrs ch) = renderElement "td" cAttrs ch
+renderBody (Figure attrs ch) = renderElement "figure" attrs ch
+renderBody (FigCaption attrs ch) = renderElement "figcaption" attrs ch
+renderBody (TextFormat fmt attrs ch) = renderElement (fmtTag fmt) attrs ch
+renderBody (Heading lvl attrs ch) = renderElement (headTag lvl) attrs ch
+renderBody (Anchor url attrs ch) =
+  renderElement "a" (Attr "href" url : attrs) ch
 renderBody (Img source altTxt attrs) =
   pure $ angles ("img" <> renderAttrs (Attr "src" source : Attr "alt" altTxt : attrs))
 renderBody (RawText txt) = pure $ prettyContent (escapeHTMLText txt)
@@ -179,7 +190,7 @@ renderBody (Custom (CT tagName) attrs ch) = do
   tagTypes <- asks customElementTagTypes
   case M.lookup (CT tagName) tagTypes of
     Just Void -> pure $ angles (pretty tagName <> renderAttrs attrs <> " /")
-    _ -> renderBlock tagName attrs ch
+    _ -> renderElement tagName attrs ch
 renderBody (Comment cmmnt) = pure $ "<!-- " <> prettyContent cmmnt <> " -->"
 
 -- | Internal: gets tag from text format
@@ -199,28 +210,45 @@ headTag H4 = "h4"
 headTag H5 = "h5"
 headTag H6 = "h6"
 
--- | Internal: Render the element and its children in the same line
-renderLine :: Text -> [Attr] -> [HTMLBody] -> HTMLDoc ann
-renderLine tag attrs ch = wrapLine tag attrs <$> traverse renderBody ch
+-- | Internal: Render an element using its configured per-tag layout.
+renderElement :: Text -> [Attr] -> [HTMLBody] -> HTMLDoc ann
+renderElement tag attrs [] = pure $ wrapLine tag attrs []
+renderElement tag attrs ch = do
+  docs <- traverse renderBody ch
+  layout <- asks htmlLayout
+  let opening = angles (pretty tag <> renderAttrs attrs)
+      closing = angles ("/" <> pretty tag)
+      contents br = joinChildren br (zip ch docs)
+  pure $ case layout of
+    InlineLayout -> wrapLine tag attrs docs
+    VerticalLayout indentation layouts ->
+      case M.findWithDefault OwnLines tag layouts of
+        SameLine -> wrapLine tag attrs docs
+        OwnLines -> hardVcat
+          [opening, indent indentation (contents hardline), closing]
+        SameLineIfFits -> group $
+          opening <> nest indentation (line' <> contents line')
+            <> line' <> closing
+  where
+    joinChildren br ((node, doc) : rest@((next, _) : _)) =
+      doc <> (if isBlock node || isBlock next then br else mempty)
+        <> joinChildren br rest
+    joinChildren _ nodes = hcat (snd <$> nodes)
 
--- | Internal: In vertical layout, put children on separate lines.
-renderBlock :: Text -> [Attr] -> [HTMLBody] -> HTMLDoc ann
-renderBlock tag attrs ch = do
-  childDocs <- traverse renderBody ch
-  wrapBlock tag attrs childDocs
-
--- | Internal: Render children and wrap them with 'wrapBlockInline'.
--- Empty elements keep their opening and closing tags together.
-renderBlockInline :: Text -> [Attr] -> [HTMLBody] -> HTMLDoc ann
-renderBlockInline tag attrs [] = pure $ wrapLine tag attrs []
-renderBlockInline tag attrs ch = do
-  childDocs <- traverse renderBody ch
-  wrapBlockInline tag attrs childDocs
+-- | Internal: Whether a body node requires breaks between neighbouring nodes.
+isBlock :: HTMLBody -> Bool
+isBlock (RawText _) = False
+isBlock TextFormat{} = False
+isBlock Anchor{} = False
+isBlock Img{} = False
+isBlock _ = True
 
 -- | Internal: In vertical layout, indent children on separate lines
 -- between the opening and closing tags.
+-- Empty elements keep their opening and closing tags together.
 -- Hard breaks prevent enclosing groups from flattening nested blocks.
 wrapBlock :: Text -> [Attr] -> [Doc ann] -> HTMLDoc ann
+wrapBlock tag attrs [] = pure $ wrapLine tag attrs []
 wrapBlock tag attrs docs = do
   layout <- asks htmlLayout
   case layout of
@@ -236,23 +264,6 @@ wrapBlock tag attrs docs = do
 wrapLine :: Text -> [Attr] -> [Doc ann] -> Doc ann
 wrapLine tag attrs docs =
   angles (pretty tag <> renderAttrs attrs) <> hcat docs <> angles ("/" <> pretty tag)
-
--- | Internal: In vertical layout, 'OwnLines' treats the contents as one
--- block child. 'SameLineIfFits' puts them on one line when the whole element
--- fits within the available page width, otherwise on indented lines.
--- 'nest' indents broken lines without adding spaces to the one-line form.
-wrapBlockInline :: Text -> [Attr] -> [Doc ann] -> HTMLDoc ann
-wrapBlockInline tag attrs docs = do
-  layout <- asks htmlLayout
-  case layout of
-    InlineLayout -> pure $ wrapLine tag attrs docs
-    VerticalLayout _ OwnLines -> wrapBlock tag attrs [hcat docs]
-    VerticalLayout indentation SameLineIfFits ->
-      pure $ group $
-        angles (pretty tag <> renderAttrs attrs)
-          <> nest indentation (line' <> hcat docs)
-          <> line'
-          <> angles ("/" <> pretty tag)
 
 -- | Internal: Render attribute in the format 'key="value"'
 renderAttrs :: [Attr] -> Doc ann

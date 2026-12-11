@@ -1,9 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <script src="app.js" defer>
-      
-    </script>
+    <script src="app.js" defer></script>
   </head>
   <body>
     <!-- 0. Empty external <script> in <head> above wastes 3 vertical lines -->
@@ -39,7 +37,8 @@
       <dt>Short term</dt>
       <dd><p>A</p><p>B</p></dd>
       <dd>
-        <p>Short first paragraph.</p><p>
+        <p>Short first paragraph.</p>
+        <p>
           Second paragraph that is long enough to force breaking past eighty characters.
         </p>
       </dd>
@@ -47,25 +46,32 @@
     <!-- 5. GlassBR Glass Types -->
     <ol>
       <li>
-        Glass Type:<ul>
+        Glass Type:
+        <ul>
           <li>Annealed</li>
         </ul>
       </li>
     </ol>
     <!-- 6. Ordered nested in Unordered -->
     <ul>
-      <li>This unordered list item is far longer than eighty characters yet never wraps onto its own line.</li>
-      <li><ol>
-        <li>Sub</li>
-      </ol></li>
+      <li>
+        This unordered list item is far longer than eighty characters yet never wraps onto its own line.
+      </li>
+      <li>
+        <ol>
+          <li>Sub</li>
+        </ol>
+      </li>
     </ul>
     <!-- 7. GlassBR `isSafeProb` definition -->
     <table>
       <tr>
         <th>Notes</th>
-        <td><p class="paragraph">
-          If <em>isSafeProb</em>, the structure is considered safe.
-        </p></td>
+        <td>
+          <p class="paragraph">
+            If <em>isSafeProb</em>, the structure is considered safe.
+          </p>
+        </td>
       </tr>
       <tr>
         <th>Multi</th>
@@ -73,16 +79,8 @@
       </tr>
     </table>
     <!-- 8. Stress testing Divs, Text, and Links -->
-    <div>
-      
-    </div>
-    <div>
-      Hi
-    </div>
-    <div>
-      See 
-      <a href="https://example.com">docs</a>
-      .
-    </div>
+    <div></div>
+    <div>Hi</div>
+    <div>See <a href="https://example.com">docs</a>.</div>
   </body>
 </html>

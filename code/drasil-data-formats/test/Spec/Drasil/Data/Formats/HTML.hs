@@ -7,7 +7,7 @@ import Drasil.Data.Formats.HTML (
     Row(..), Cell(..), LItem(..), DItem(..), ListType(..), Attr(..), renderHTML,
     bold, emphasis, subscript, superscript, figureImage, customTag,
     HTMLRenderOptions(..), defaultHTMLRO, HTMLLayout(..), renderHTMLFragment,
-    InlineContents(..)
+    ElementLayout(..), defaultElementLayouts
   )
 
 import qualified Drasil.Data.Formats.HTML as HTML (span)
@@ -163,13 +163,15 @@ renderHTMLTests =
         goldenTest "fragmentVerticalHTMLTest" $
           file [ps|fragment-vertical.html|] $
             renderHTMLFragment
-              (defaultHTMLRO {htmlLayout = VerticalLayout 2 SameLineIfFits})
+              (defaultHTMLRO {htmlLayout = VerticalLayout 2 $
+                M.fromList [(tag, SameLineIfFits) | tag <- ["p", "li", "dd"]]
+                  `M.union` defaultElementLayouts})
               fragmentVerticalHTMLTest,
 
         goldenTest "fragmentVerticalOwnLinesHTMLTest" $
           file [ps|fragment-vertical-own-lines.html|] $
             renderHTMLFragment
-              (defaultHTMLRO {htmlLayout = VerticalLayout 2 OwnLines})
+              defaultHTMLRO
               fragmentVerticalHTMLTest,
 
         goldenTest "fragmentInlineHTMLTest" $
@@ -189,7 +191,11 @@ codeTag = customTag "code"
 issue1172RO :: HTMLRenderOptions
 issue1172RO = defaultHTMLRO
   { customElementTagTypes = M.fromList [(codeTag, Standard)],
-    htmlLayout = VerticalLayout 2 SameLineIfFits
+    htmlLayout = VerticalLayout 2 $
+      M.fromList [(tag, SameLineIfFits) | tag <-
+        [ "p", "li", "dd", "dt", "td", "th", "h1", "h2", "h3", "h4",
+          "h5", "h6", "div", "section"
+        ]] `M.union` defaultElementLayouts
   }
 
 issue1172HTML :: HTML

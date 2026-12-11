@@ -312,7 +312,7 @@ For the case where the water table is between the slope surface and slip surface
 |Equation   |\\[p=γ\\,h\\]                                                                                                                                                                              |
 |Description|<ul><li>\\(p\\) is the pressure (\\({\text{Pa}}\\))</li><li>\\(γ\\) is the specific weight (\\(\frac{\text{N}}{\text{m}^{3}}\\))</li><li>\\(h\\) is the height (\\({\text{m}}\\))</li></ul>|
 |Notes      |<ul><li>This equation is derived from Bernoulli's equation for a slow moving fluid through a porous material.</li></ul>                                                                    |
-|Source     |[Definition of Pressure](https://en.wikipedia.org/wiki/Pressure)                                                                                                                           |
+|Source     |[pressureWiki](./SecReferences.md#pressureWiki)                                                                                                                                            |
 |RefBy      |[GD:srfWtrF](./SecGDs.md#GD:srfWtrF) and [GD:baseWtrF](./SecGDs.md#GD:baseWtrF)                                                                                                            |
 
 <div align="center">

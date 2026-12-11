@@ -48,10 +48,14 @@
 
 [12]: Smith, W. Spencer, Lai, Lei, and Khedri, Ridha. "Requirements Analysis for Engineering Computation: A Systematic Approach for Improving Software Reliability." *Reliable Computing, Special Issue on Reliable Engineering Computation*, vol. 13, no. 1, February, 2007. <https://doi.org/10.1007/s11155-006-9020-7>. pp. 83&ndash;107.
 
+<div id="pressureWiki"></div>
+
+[13]: Wikipedia Contributors. *Pressure*. June, 2019. <https://en.wikipedia.org/wiki/Pressure>.
+
 <div id="weightWiki"></div>
 
-[13]: Wikipedia Contributors. *Weight*. May, 2019. <https://en.wikipedia.org/wiki/Weight>.
+[14]: Wikipedia Contributors. *Weight*. May, 2019. <https://en.wikipedia.org/wiki/Weight>.
 
 <div id="li2010"></div>
 
-[14]: Yu-Chao, Li, Yun-Min, Chen, Zhan, Tony L. T., Sao-Sheng, Ling, and Cleall, Peter John. "An efficient approach for locating the critical slip surface in slope stability analyses using a real-coded genetic algorithm." *Canadian Geotechnical Journal*, vol. 47, no. 7, June, 2010. pp. 806&ndash;820. Print.
+[15]: Yu-Chao, Li, Yun-Min, Chen, Zhan, Tony L. T., Sao-Sheng, Ling, and Cleall, Peter John. "An efficient approach for locating the critical slip surface in slope stability analyses using a real-coded genetic algorithm." *Canadian Geotechnical Journal*, vol. 47, no. 7, June, 2010. pp. 806&ndash;820. Print.

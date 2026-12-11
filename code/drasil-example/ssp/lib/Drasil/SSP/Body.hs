@@ -6,7 +6,7 @@ import Prelude hiding (sin, cos, tan)
 import Drasil.Database (ChunkDB)
 import Language.Drasil hiding (variable)
 import Language.Drasil.Document (fig, llccFig, ulcc, Contents(..),
-  LabelledContent, RawContent(..), Reference, namedRef, refS, foldlSP,
+  LabelledContent, RawContent(..), namedRef, refS, foldlSP,
   foldlSPCol, bulletNested, bulletFlat, ConceptInstance)
 import qualified Language.Drasil.Development as D
 import Drasil.SRS
@@ -35,7 +35,6 @@ import Data.Drasil.Quantities.Physics (cohesion, force, strain, time)
 import Data.Drasil.Concepts.Software (program, softwarecon)
 import Data.Drasil.Concepts.SolidMechanics (mobShear, normForce, shearForce,
   shearRes, solidcon)
-import Data.Drasil.Theories.Physics (hsPressureSrc)
 
 import Data.Drasil.People (brooks, henryFrankis)
 import Data.Drasil.SI_Units (degree)
@@ -136,12 +135,8 @@ conceptChunks =
   [friction, linear, gravity, stress, strain, fbd]
 
 symbMap :: ChunkDB
-symbMap = withCommonKnowledge projName allRefs symbols ideaDicts [] conceptChunks
+symbMap = withCommonKnowledge projName [] symbols ideaDicts [] conceptChunks
   [degree] dataDefs iMods generalDefinitions tMods concIns citations labCon
-
--- | Holds all references and links used in the document.
-allRefs :: [Reference]
-allRefs = [hsPressureSrc]
 
 -- SECTION 1 --
 --automatically generated in mkSRS -

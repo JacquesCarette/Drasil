@@ -59,7 +59,7 @@ hibbeler2004 = cBookA [rcHibbeler]
 -- ** Wikipedia
 
 dampingSource, accelerationWiki, velocityWiki, cartesianWiki, laplaceWiki, pidWiki,
-  weightWiki :: Citation
+  weightWiki, pressureWiki :: Citation
 
 dampingSource = cMisc
   [author [wikiAuthors], title "Damping",
@@ -104,6 +104,14 @@ weightWiki = cMisc
   , month May, year 2019
   ]
   "weightWiki"
+
+pressureWiki = cMisc
+  [ author [wikiAuthors]
+  , title "Pressure"
+  , howPublishedU "https://en.wikipedia.org/wiki/Pressure"
+  , month Jun, year 2019
+  ]
+  "pressureWiki"
 
 -- * Common Cite Fields
 

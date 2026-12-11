@@ -30,7 +30,7 @@ import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
 import Language.Drasil.UnitLang (USymb)
 import Language.Drasil.Space (HasSpace)
 import Language.Drasil.Stages (Stage)
-import Language.Drasil.Symbol (HasSymbol, Symbol)
+import Language.Drasil.Nugget.Symbol (HasSymbol, Symbol)
 
 import qualified Data.Set as Set
 import Data.String (IsString (..))

@@ -22,7 +22,6 @@ import Drasil.Database (UID)
 
 -- some classes are so 'core' that they are defined elsewhere
 -- also helps with cycles...
-import Language.Drasil.Symbol (HasSymbol)
 import Language.Drasil.Chunk.NamedIdea (Idea, NamedIdea)
 import Language.Drasil.Constraint (ConstraintE)
 import Language.Drasil.UnitLang (UDefn, USymb)
@@ -30,6 +29,7 @@ import Language.Drasil.ReasonableValue (ReasonableValue)
 import Language.Drasil.Sentence (Sentence)
 import Language.Drasil.Space (HasSpace)
 import Language.Drasil.Stages (Stage)
+import Language.Drasil.Nugget.Symbol (HasSymbol)
 
 -- | Defines a chunk.
 class Definition c where

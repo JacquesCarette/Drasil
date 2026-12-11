@@ -10,7 +10,7 @@ import Data.Function (on)
 import Data.List (sortBy)
 import Data.List.Split (splitOn)
 
-import Language.Drasil.Symbol (HasSymbol(symbol), Symbol(..), Decoration(..), compsy)
+import Language.Drasil.Nugget.Symbol (HasSymbol(symbol), Symbol(..), Decoration(..), compsy)
 import Language.Drasil.Stages (Stage(Equational,Implementation))
 
 -- | Helper for creating smart constructors for 'Symbol's.

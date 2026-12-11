@@ -16,7 +16,7 @@ import Control.Lens ((^.))
 import Drasil.Database (HasUID(..), IsChunk, UID)
 import Data.List.Extras (toColumn)
 
-import Language.Drasil.Symbol
+import Language.Drasil.Nugget.Symbol (Symbol, HasSymbol)
 import Language.Drasil.Expr.Lang
 import Language.Drasil.Literal.Lang
 import Language.Drasil.Space (DomainDesc(..), RTopology(..), RealInterval, Space)

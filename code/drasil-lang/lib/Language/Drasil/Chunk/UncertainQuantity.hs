@@ -16,17 +16,17 @@ import Drasil.Database (HasUID(..), HasChunkRefs(..), UID)
 import Language.Drasil.Chunk.DefinedQuantity (DefinedQuantityDict, dqdWr)
 import Language.Drasil.Chunk.Constrained (ConstrConcept(..))
 import Language.Drasil.Chunk.NamedIdea (NamedIdea(term), Idea(getA))
+import Language.Drasil.Chunk.UnitDefn (MayHaveUnit(getUnit))
 import Language.Drasil.Classes (Definition(defn), Concept, Quantity,
   Constrained(constraints), HasReasVal(reasVal))
-import Language.Drasil.ExprClasses (Express(express))
 import Language.Drasil.Constraint (ConstraintE)
-import Language.Drasil.Chunk.UnitDefn (MayHaveUnit(getUnit))
+import Language.Drasil.ExprClasses (Express(express))
 import Language.Drasil.Expr.Class (sy)
+import Language.Drasil.Nugget.Symbol (Symbol, HasSymbol(symbol))
 import Language.Drasil.ReasonableValue (ReasonableValue)
 import Language.Drasil.Space (HasSpace(..))
 import Language.Drasil.Stages (Stage)
-import Language.Drasil.Symbol
-import Language.Drasil.Uncertainty
+import Language.Drasil.Uncertainty (Uncertainty, HasUncertainty(unc))
 
 -- | UncertQs are conceptual symbolic quantities with constraints and an 'Uncertainty'.
 -- Contains the same information as a 'ConstrConcept' with an added 'Uncertainty'.

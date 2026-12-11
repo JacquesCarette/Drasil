@@ -1,5 +1,5 @@
 -- | Drasil uses symbols in expressions and sentences.
-module Language.Drasil.Symbol (
+module Language.Drasil.Nugget.Symbol (
   -- * Types
   Decoration(..), Symbol(..),
   -- * Classes

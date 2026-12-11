@@ -181,7 +181,14 @@ renderHTMLTests =
 
         goldenTest "Issue #1172 Regression Test" $
           file [ps|issue1172.html|] $
-            renderHTML issue1172RO issue1172HTML
+            renderHTML issue1172RO issue1172HTML,
+
+        goldenTest "Issue #1172 default layout" $
+          file [ps|issue1172-default.html|] $
+            renderHTML
+              (defaultHTMLRO
+                {customElementTagTypes = customElementTagTypes issue1172RO})
+              issue1172HTML
       ]
     ]
 

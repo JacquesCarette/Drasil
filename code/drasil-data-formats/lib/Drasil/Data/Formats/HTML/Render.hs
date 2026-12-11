@@ -64,20 +64,23 @@ data HTMLLayout
 -- | Where vertical layout puts an element's children.
 data ElementLayout
   = SameLine
-    -- ^ Concatenate the opening tag, children and closing tag without breaks.
+    -- ^ Concatenate the tags and inline children without added breaks.
+    -- If any child is a block node, lay out the element as 'OwnLines'.
   | OwnLines
     -- ^ Always on indented lines between the tags, with hard breaks.
   | SameLineIfFits
     -- ^ On the same line as the tags when the whole element fits within
     -- the available page width; otherwise as 'OwnLines'.
+    -- The page width comes from the layout options used when the 'Doc' is
+    -- laid out; this renderer does not set it.
 
 -- | Default per-tag layouts; unlisted tags use 'OwnLines'.
 defaultElementLayouts :: M.Map Text ElementLayout
-defaultElementLayouts = M.fromList $
+defaultElementLayouts = M.fromList
   [(tag, SameLine) | tag <-
     [ "li", "dt", "th", "td", "figcaption", "b", "em", "sub", "sup",
       "span", "a", "h1", "h2", "h3", "h4", "h5", "h6"
-    ]] <> [("p", OwnLines), ("dd", OwnLines)]
+    ]]
 
 data HTMLRenderOptions = HTMLRO
   { -- | What 'TagType' is each 'CustomTag'?
@@ -153,28 +156,28 @@ renderBody (Div attrs ch) = renderElement "div" attrs ch
 renderBody (Paragraph attrs ch) = renderElement "p" attrs ch
 renderBody (List Unordered attrs items) = do
   itemDocs <- traverse renderIList items
-  wrapBlock "ul" attrs itemDocs
+  layoutElement "ul" attrs ((True,) <$> itemDocs)
   where
     renderIList (LItem iAttrs ch) = renderElement "li" iAttrs ch
 renderBody (List Ordered attrs items) = do
   itemDocs <- traverse renderIList items
-  wrapBlock "ol" attrs itemDocs
+  layoutElement "ol" attrs ((True,) <$> itemDocs)
   where
     renderIList (LItem iAttrs ch) = renderElement "li" iAttrs ch
 renderBody (Section attrs ch) = renderElement "section" attrs ch
 renderBody (DescriptionList attrs items) = do
   itemDocs <- traverse renderDItem items
-  wrapBlock "dl" attrs itemDocs
+  layoutElement "dl" attrs ((True,) <$> itemDocs)
   where
     renderDItem (DTerm iAttrs ch) = renderElement "dt" iAttrs ch
     renderDItem (DDetails iAttrs ch) = renderElement "dd" iAttrs ch
 renderBody (Table attrs rows) = do
   rowDocs <- traverse renderRow rows
-  wrapBlock "table" attrs rowDocs
+  layoutElement "table" attrs ((True,) <$> rowDocs)
   where
     renderRow (Row rAttrs cells) = do
       cellDocs <- traverse renderCell cells
-      wrapBlock "tr" rAttrs cellDocs
+      layoutElement "tr" rAttrs ((True,) <$> cellDocs)
     renderCell (THeader cAttrs ch) = renderElement "th" cAttrs ch
     renderCell (TData cAttrs ch) = renderElement "td" cAttrs ch
 renderBody (Figure attrs ch) = renderElement "figure" attrs ch
@@ -212,26 +215,32 @@ headTag H6 = "h6"
 
 -- | Internal: Render an element using its configured per-tag layout.
 renderElement :: Text -> [Attr] -> [HTMLBody] -> HTMLDoc ann
-renderElement tag attrs [] = pure $ wrapLine tag attrs []
 renderElement tag attrs ch = do
   docs <- traverse renderBody ch
+  layoutElement tag attrs (zip (isBlock <$> ch) docs)
+
+-- | Internal: Lay out rendered children, each marked as block or inline.
+layoutElement :: Text -> [Attr] -> [(Bool, Doc ann)] -> HTMLDoc ann
+layoutElement tag attrs [] = pure $ wrapLine tag attrs []
+layoutElement tag attrs ch = do
   layout <- asks htmlLayout
   let opening = angles (pretty tag <> renderAttrs attrs)
       closing = angles ("/" <> pretty tag)
-      contents br = joinChildren br (zip ch docs)
+      docs = snd <$> ch
+      contents br = joinChildren br ch
   pure $ case layout of
     InlineLayout -> wrapLine tag attrs docs
     VerticalLayout indentation layouts ->
       case M.findWithDefault OwnLines tag layouts of
-        SameLine -> wrapLine tag attrs docs
-        OwnLines -> hardVcat
-          [opening, indent indentation (contents hardline), closing]
+        SameLine | not (any fst ch) -> wrapLine tag attrs docs
         SameLineIfFits -> group $
           opening <> nest indentation (line' <> contents line')
             <> line' <> closing
+        _ -> hardVcat
+          [opening, indent indentation (contents hardline), closing]
   where
-    joinChildren br ((node, doc) : rest@((next, _) : _)) =
-      doc <> (if isBlock node || isBlock next then br else mempty)
+    joinChildren br ((block, doc) : rest@((nextBlock, _) : _)) =
+      doc <> (if block || nextBlock then br else mempty)
         <> joinChildren br rest
     joinChildren _ nodes = hcat (snd <$> nodes)
 

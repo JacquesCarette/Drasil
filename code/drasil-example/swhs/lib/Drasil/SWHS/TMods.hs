@@ -78,7 +78,7 @@ sensHtETemplate pc desc = tm (equationalModel' qd)
       eqn = sensHtEEqn pc
 
 sensHtEQD :: PhaseChange -> ModelExpr -> Sentence -> ModelQDef
-sensHtEQD pc eqn desc = fromEqnSt'' "sensHeat" np desc (symbol sensHeat) (sensHeat ^. typ) eqn
+sensHtEQD pc eqn desc = fromEqnSt' (mkUid "sensHeat") np desc (symbol sensHeat) (sensHeat ^. typ) eqn
   where np = nounPhraseSP ("Sensible heat energy" <> case pc of
                                                        Liquid -> " (no state change)"
                                                        AllPhases -> "")

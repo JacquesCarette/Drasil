@@ -5,15 +5,15 @@ module Language.Drasil.Chunk.Eq (
   -- * Types
   QDefinition,
   -- * Constructors
-  fromEqn, fromEqn', fromEqnSt,
-  fromEqnSt', fromEqnSt'', mkQDefSt, mkQuantDef, mkQuantDef', mkQuantDefQd,
+  fromEqnSt,
+  fromEqnSt', mkQDefSt, mkQuantDef, mkQuantDef', mkQuantDefQd,
   mkFuncDef, mkFuncDef', mkFuncDefByQ,
   -- * Synonyms
   ConstQDef, SimpleQDef, ModelQDef
 ) where
 
 import Control.Lens ((^.), view, makeLenses)
-import Drasil.Database (UID, HasUID(..), HasChunkRefs(..), IsChunk, mkUid, nsUid)
+import Drasil.Database (UID, HasUID(..), HasChunkRefs(..), IsChunk, nsUid)
 import qualified Data.Set as Set
 
 import Language.Drasil.Chunk.UnitDefn (MayHaveUnit(getUnit), UnitDefn)
@@ -23,7 +23,7 @@ import Language.Drasil.Classes (DefiningExpr(defnExpr), Definition(defn),
   Quantity, Concept)
 import Language.Drasil.ExprClasses (Express(express))
 import Language.Drasil.Chunk.DefinedQuantity (DefinedQuantityDict, DefinesQuantity(defLhs),
-  quant, quantNoUnit, quant', quantNoUnit', quantAU)
+  quant', quantNoUnit', quantAU)
 import Language.Drasil.Expr.Lang (Expr)
 import Language.Drasil.Expr.Class (ExprC(apply, sy, ($=)), syUID)
 import Language.Drasil.Literal.Lang (Literal)
@@ -87,36 +87,17 @@ instance RequiresChecking (QDefinition Expr) Expr Space where
   -- checking at time of chunk creation rather than here, really.
   requiredChecks q = pure (apply (q ^. qua) (syUID <$> (q ^. inputs)) $= (q ^. expr), Boolean)
 
--- | Create a 'QDefinition' with a 'UID' (as a 'String'), term ('NP'), definition ('Sentence'), 'Symbol',
--- 'Space', unit, and defining expression.
-fromEqn :: String -> NP -> Sentence -> Symbol -> Space -> UnitDefn -> e -> QDefinition e
-fromEqn nm desc def symb sp un =
-  QD u (quant u desc def symb sp un) []
-  where u = mkUid nm
-
--- | Same as 'fromEqn', but has no units.
-fromEqn' :: String -> NP -> Sentence -> Symbol -> Space -> e -> QDefinition e
-fromEqn' nm desc def symb sp =
-  QD u (quantNoUnit u desc def symb sp) []
-  where u = mkUid nm
-
--- | Same as 'fromEqn', but symbol depends on stage.
+-- | Create a 'QDefinition' with a 'UID', term ('NP'), definition ('Sentence'),
+-- 'Stage'-dependent 'Symbol', 'Space', unit, and defining expression.
 fromEqnSt :: UID -> NP -> Sentence -> (Stage -> Symbol) ->
   Space -> UnitDefn -> e -> QDefinition e
 fromEqnSt nm desc def symb sp un =
   QD nm (quant' nm desc def symb sp un) []
 
--- | Same as 'fromEqn', but symbol depends on stage and has no units.
+-- | Same as 'fromEqnSt', but has no units.
 fromEqnSt' :: UID -> NP -> Sentence -> (Stage -> Symbol) -> Space -> e -> QDefinition e
 fromEqnSt' nm desc def symb sp =
   QD nm (quantNoUnit' nm desc def symb sp) []
-
--- | Same as 'fromEqnSt'', but takes a 'String' instead of a 'UID'.
-fromEqnSt'' :: String -> NP -> Sentence -> (Stage -> Symbol) -> Space -> e ->
-  QDefinition e
-fromEqnSt'' nm desc def symb sp =
-  QD u (quantNoUnit' u desc def symb sp) []
-  where u = mkUid nm
 
 -- | Wrapper for fromEqnSt and fromEqnSt'
 mkQDefSt :: UID -> NP -> Sentence -> (Stage -> Symbol) -> Space ->

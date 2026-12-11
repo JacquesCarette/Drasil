@@ -1,6 +1,7 @@
 module Drasil.SWHS.GenDefs (genDefs, htFluxWaterFromCoil, htFluxPCMFromWater,
   rocTempSimp, rocTempSimpDeriv, rocTempSimpRC) where
 
+import Drasil.Database (mkUid)
 import Data.Drasil.Citations (koothoor2013)
 import Data.Drasil.Concepts.Math (rOfChng, unit_)
 import Data.Drasil.Concepts.Thermodynamics (lawConvCooling)
@@ -43,7 +44,7 @@ rocTempSimp = gdNoRefs (deModel' rocTempSimpRC) (Nothing :: Maybe UnitDefn)
   "rocTempSimp" [{-Notes-}]
 
 rocTempSimpRC :: RelationConcept
-rocTempSimpRC = makeRC "rocTempSimpRC" (nounPhraseSP $ "Simplified rate " <>
+rocTempSimpRC = makeRC (mkUid "rocTempSimpRC") (nounPhraseSP $ "Simplified rate " <>
   "of change of temperature") EmptyS rocTempSimpRel
 
 rocTempSimpRel :: ModelExpr

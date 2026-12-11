@@ -12,6 +12,7 @@ import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Development as D
 import qualified Language.Drasil.Sentence.Combinators as S
 import Drasil.SRS.Concepts (propCorSol)
+import Drasil.Database (mkUid)
 
 -- Needed for derivations
 import Data.Drasil.Concepts.Documentation (analysis, assumption, constraint,
@@ -469,7 +470,7 @@ nrmShrForNum = im (othModel' nrmShrForNumRC) [qwUC slopeDist, qwUC slopeHght, qw
   (Just nrmShrFNumDeriv) "nrmShrForNum" [nrmShrFNumDesc]
 
 nrmShrForNumRC :: RelationConcept
-nrmShrForNumRC = makeRC "nrmShrForNumRC" (nounPhraseSP "normal and shear force proportionality constant numerator")
+nrmShrForNumRC = makeRC (mkUid "nrmShrForNumRC") (nounPhraseSP "normal and shear force proportionality constant numerator")
   nrmShrFNumDesc nrmShrFNumRel
 
 nrmShrFNumRel :: Relation
@@ -506,7 +507,7 @@ nrmShrForDen = im (othModel' nrmShrForDenRC) [qwUC slipDist, qwUC constF]
   (Just nrmShrFDenDeriv) "nrmShrForDen" [nrmShrFDenDesc]
 
 nrmShrForDenRC :: RelationConcept
-nrmShrForDenRC = makeRC "nrmShrForDenRC" (nounPhraseSP "normal and shear force proportionality constant denominator")
+nrmShrForDenRC = makeRC (mkUid "nrmShrForDenRC") (nounPhraseSP "normal and shear force proportionality constant denominator")
   nrmShrFDenDesc nrmShrFDenRel
 
 nrmShrFDenRel :: Relation
@@ -537,7 +538,7 @@ intsliceFs = im (othModel' intsliceFsRC) [qwUC slopeDist, qwUC slopeHght, qwUC w
   intNormForce [] [dRef chen2005] (Just intrSlcDeriv) "intsliceFs" [sliceFsDesc]
 
 intsliceFsRC :: RelationConcept
-intsliceFsRC = makeRC "intsliceFsRC" (nounPhraseSP "interslice normal forces")
+intsliceFsRC = makeRC (mkUid "intsliceFsRC") (nounPhraseSP "interslice normal forces")
   sliceFsDesc sliceFsRel -- inslideFxL
 
 sliceFsRel :: Relation
@@ -597,7 +598,7 @@ crtSlpId = imNoDeriv (othModel' crtSlpIdRC) [qwUC slopeDist, qwUC slopeHght, qwU
   [crtSlpIdDesc]
 
 crtSlpIdRC :: RelationConcept
-crtSlpIdRC = makeRC "crtSlpIdIM"
+crtSlpIdRC = makeRC (mkUid "crtSlpIdIM")
   (nounPhraseSP "critical slip surface identification")
   crtSlpIdDesc
   crtSlpIdRel

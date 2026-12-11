@@ -25,7 +25,7 @@ generalDefns :: [GenDefn]
 generalDefns = [accelGravityGD, impulseGD]
 
 {-conservationOfMomentGDef :: RelationConcept
-conservationOfMomentGDef = makeRC "conservOfMoment" (nounPhraseSP "Conservation of Momentum")
+conservationOfMomentGDef = makeRC (mkUid "conservOfMoment") (nounPhraseSP "Conservation of Momentum")
   conservationOfMomentDesc conservationOfMomentRel
 
 conservationOfMomentRel :: Relation

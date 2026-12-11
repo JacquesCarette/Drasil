@@ -17,7 +17,7 @@ import Language.Drasil.Expr.Lang (Expr, ArithBinOp(..), AssocArithOper(..),
   NVVBinOp(..), ESSBinOp(..), ESBBinOp(..))
 import Language.Drasil.Expr.Precedence (eprec, precA, precB, precC)
 import Language.Drasil.Expr.Fold (ExprAlg(..), paraExprF, Sub)
-import Language.Drasil.Literal.Development (Literal(..))
+import Language.Drasil.Literal.Lang (Literal(..))
 
 import qualified Drasil.Document.Layout.Internal as P
 import Language.Drasil.Printing.PrintingInformation (PrintingInformation, notation)

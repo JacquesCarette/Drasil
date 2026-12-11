@@ -9,14 +9,15 @@ import Language.Drasil.Space (DomainDesc(..), RealInterval(..), Inclusive(..),
   RTopology(..))
 import Language.Drasil.Literal.Class (LiteralC(int))
 import qualified Language.Drasil.Symbol as S (Symbol(..))
-import Language.Drasil.Literal.Development (Literal(..))
-import Language.Drasil.ModelExpr.Development (
-    ModelExpr(..), UFunc(..), UFuncB(..), UFuncVV(..), UFuncVN(..)
+import Language.Drasil.Literal.Lang (Literal(..))
+import Language.Drasil.Expr.Lang (UFunc(..), UFuncB(..), UFuncVV(..), UFuncVN(..)
   , ArithBinOp(..), EqBinOp(..), LABinOp(..), OrdBinOp(..)
-  , SpaceBinOp(..), StatBinOp(..), VVVBinOp(..), VVNBinOp(..), NVVBinOp(..), ESSBinOp(..), ESBBinOp(..)
-  , AssocArithOper(..), AssocBoolOper(..), AssocConcatOper(..)
-  , DerivType(..)
-  , mePrec, precC, precB, precA)
+  , VVVBinOp(..), VVNBinOp(..), NVVBinOp(..), ESSBinOp(..), ESBBinOp(..)
+  , AssocArithOper(..), AssocConcatOper(..))
+import Language.Drasil.Expr.Precedence (precA, precC)
+import Language.Drasil.ModelExpr.Lang (ModelExpr(..), SpaceBinOp(..),
+  StatBinOp(..), AssocBoolOper(..), DerivType(..))
+import Language.Drasil.ModelExpr.Precedence (mePrec, precB)
 
 import qualified Drasil.Document.Layout.Internal as P
 import Language.Drasil.Printing.PrintingInformation (PrintingInformation, notation)

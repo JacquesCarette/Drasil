@@ -5,7 +5,8 @@ module Language.Drasil.Sentence.Generators (
 
 import Control.Lens ((^.))
 
-import Language.Drasil.Classes (NamedIdea(..), Quantity)
+import Language.Drasil.Chunk.NamedIdea (NamedIdea(..))
+import Language.Drasil.Classes (Quantity)
 import Language.Drasil.Development.Sentence (phrase)
 import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
 import Language.Drasil.Sentence (Sentence,(+:+), ch)

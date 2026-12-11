@@ -16,8 +16,9 @@ import Drasil.Database (HasChunkRefs(..), HasUID(..), UID)
 import qualified Data.Set as Set
 
 import Language.Drasil.Symbol (HasSymbol(symbol), Symbol)
-import Language.Drasil.Classes (NamedIdea(term), Idea(getA), Concept, Express(..),
-  Definition(defn), Quantity)
+import Language.Drasil.Chunk.NamedIdea (NamedIdea(term), Idea(getA))
+import Language.Drasil.Classes (Concept, Definition(defn), Quantity)
+import Language.Drasil.ExprClasses (Express(..))
 import Language.Drasil.Chunk.Concept (ConceptChunk, cw, cncpt'', cncpt''')
 import Language.Drasil.Expr.Class (sy)
 import Language.Drasil.Chunk.UnitDefn (UnitDefn, MayHaveUnit(getUnit))

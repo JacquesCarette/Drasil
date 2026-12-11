@@ -13,9 +13,10 @@ import Drasil.Database (HasUID(..), HasChunkRefs(..), UID)
 
 import Language.Drasil.Chunk.DefinedQuantity (DefinedQuantityDict, dqdWr, quantAU)
 import Language.Drasil.Symbol (HasSymbol(..), Symbol)
-import Language.Drasil.Classes (NamedIdea(term), Idea(getA), Express(express),
-  Definition(defn), Concept, Quantity,
+import Language.Drasil.Chunk.NamedIdea (NamedIdea(term), Idea(getA))
+import Language.Drasil.Classes (Definition(defn), Concept, Quantity,
   Constrained(constraints), HasReasVal(reasVal))
+import Language.Drasil.ExprClasses (Express(express))
 import Language.Drasil.Constraint (ConstraintE)
 import Language.Drasil.Chunk.UnitDefn (MayHaveUnit(getUnit), UnitDefn)
 import Language.Drasil.Expr.Lang (Expr)

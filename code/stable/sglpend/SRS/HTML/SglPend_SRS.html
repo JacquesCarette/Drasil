@@ -24,9 +24,7 @@
         }
       };
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript" id="MathJax-script" async>
-      
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript" id="MathJax-script" async></script>
   </head>
   <body>
     <div class="title">
@@ -42,42 +40,63 @@
       </p>
       <ul class="list">
         <li><a href="#Sec:ToC">Table of Contents</a></li>
-        <li><a href="#Sec:RefMat">Reference Material</a><ul class="list">
-          <li><a href="#Sec:ToU">Table of Units</a></li>
-          <li><a href="#Sec:ToS">Table of Symbols</a></li>
-          <li><a href="#Sec:TAbbAcc">Abbreviations and Acronyms</a></li>
-        </ul></li>
-        <li><a href="#Sec:Intro">Introduction</a><ul class="list">
-          <li><a href="#Sec:DocPurpose">Purpose of Document</a></li>
-          <li><a href="#Sec:ReqsScope">Scope of Requirements</a></li>
-          <li><a href="#Sec:ReaderChars">Characteristics of Intended Reader</a></li>
-          <li><a href="#Sec:DocOrg">Organization of Document</a></li>
-        </ul></li>
-        <li><a href="#Sec:GenSysDesc">General System Description</a><ul class="list">
-          <li><a href="#Sec:SysContext">System Context</a></li>
-          <li><a href="#Sec:UserChars">User Characteristics</a></li>
-          <li><a href="#Sec:SysConstraints">System Constraints</a></li>
-        </ul></li>
-        <li><a href="#Sec:SpecSystDesc">Specific System Description</a><ul class="list">
-          <li><a href="#Sec:ProbDesc">Problem Description</a><ul class="list">
-            <li><a href="#Sec:TermDefs">Terminology and Definitions</a></li>
-            <li><a href="#Sec:PhysSyst">Physical System Description</a></li>
-            <li><a href="#Sec:GoalStmt">Goal Statements</a></li>
-          </ul></li>
-          <li><a href="#Sec:SolCharSpec">Solution Characteristics Specification</a><ul class="list">
-            <li><a href="#Sec:Assumps">Assumptions</a></li>
-            <li><a href="#Sec:TMs">Theoretical Models</a></li>
-            <li><a href="#Sec:GDs">General Definitions</a></li>
-            <li><a href="#Sec:DDs">Data Definitions</a></li>
-            <li><a href="#Sec:IMs">Instance Models</a></li>
-            <li><a href="#Sec:DataConstraints">Data Constraints</a></li>
-            <li><a href="#Sec:CorSolProps">Properties of a Correct Solution</a></li>
-          </ul></li>
-        </ul></li>
-        <li><a href="#Sec:Requirements">Requirements</a><ul class="list">
-          <li><a href="#Sec:FRs">Functional Requirements</a></li>
-          <li><a href="#Sec:NFRs">Non-Functional Requirements</a></li>
-        </ul></li>
+        <li>
+          <a href="#Sec:RefMat">Reference Material</a>
+          <ul class="list">
+            <li><a href="#Sec:ToU">Table of Units</a></li>
+            <li><a href="#Sec:ToS">Table of Symbols</a></li>
+            <li><a href="#Sec:TAbbAcc">Abbreviations and Acronyms</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:Intro">Introduction</a>
+          <ul class="list">
+            <li><a href="#Sec:DocPurpose">Purpose of Document</a></li>
+            <li><a href="#Sec:ReqsScope">Scope of Requirements</a></li>
+            <li><a href="#Sec:ReaderChars">Characteristics of Intended Reader</a></li>
+            <li><a href="#Sec:DocOrg">Organization of Document</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:GenSysDesc">General System Description</a>
+          <ul class="list">
+            <li><a href="#Sec:SysContext">System Context</a></li>
+            <li><a href="#Sec:UserChars">User Characteristics</a></li>
+            <li><a href="#Sec:SysConstraints">System Constraints</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:SpecSystDesc">Specific System Description</a>
+          <ul class="list">
+            <li>
+              <a href="#Sec:ProbDesc">Problem Description</a>
+              <ul class="list">
+                <li><a href="#Sec:TermDefs">Terminology and Definitions</a></li>
+                <li><a href="#Sec:PhysSyst">Physical System Description</a></li>
+                <li><a href="#Sec:GoalStmt">Goal Statements</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#Sec:SolCharSpec">Solution Characteristics Specification</a>
+              <ul class="list">
+                <li><a href="#Sec:Assumps">Assumptions</a></li>
+                <li><a href="#Sec:TMs">Theoretical Models</a></li>
+                <li><a href="#Sec:GDs">General Definitions</a></li>
+                <li><a href="#Sec:DDs">Data Definitions</a></li>
+                <li><a href="#Sec:IMs">Instance Models</a></li>
+                <li><a href="#Sec:DataConstraints">Data Constraints</a></li>
+                <li><a href="#Sec:CorSolProps">Properties of a Correct Solution</a></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:Requirements">Requirements</a>
+          <ul class="list">
+            <li><a href="#Sec:FRs">Functional Requirements</a></li>
+            <li><a href="#Sec:NFRs">Non-Functional Requirements</a></li>
+          </ul>
+        </li>
         <li><a href="#Sec:TraceMatrices">Traceability Matrices and Graphs</a></li>
         <li><a href="#Sec:AuxConstants">Values of Auxiliary Constants</a></li>
         <li><a href="#Sec:References">References</a></li>
@@ -430,17 +449,23 @@
           The interaction between the product and the user is through an application programming interface. The responsibilities of the user and the system are as follows:
         </p>
         <ul class="list">
-          <li>User Responsibilities<ul class="list">
-            <li>Provide initial conditions of the physical state of the motion and the input data related to the Single Pendulum, ensuring no errors in the data entry.</li>
-            <li>Ensure that consistent units are used for input variables.</li>
-            <li>Ensure required <a href="#Sec:Assumps">software assumptions</a> are appropriate for any particular problem input to the software.</li>
-          </ul></li>
-          <li><span title="Single Pendulum">SglPend</span> Responsibilities<ul class="list">
-            <li>Detect data type mismatch, such as a string of characters input instead of a floating point number.</li>
-            <li>Determine if the inputs satisfy the required physical and software constraints.</li>
-            <li>Calculate the required outputs.</li>
-            <li>Generate the required graphs.</li>
-          </ul></li>
+          <li>
+            User Responsibilities
+            <ul class="list">
+              <li>Provide initial conditions of the physical state of the motion and the input data related to the Single Pendulum, ensuring no errors in the data entry.</li>
+              <li>Ensure that consistent units are used for input variables.</li>
+              <li>Ensure required <a href="#Sec:Assumps">software assumptions</a> are appropriate for any particular problem input to the software.</li>
+            </ul>
+          </li>
+          <li>
+            <span title="Single Pendulum">SglPend</span> Responsibilities
+            <ul class="list">
+              <li>Detect data type mismatch, such as a string of characters input instead of a floating point number.</li>
+              <li>Determine if the inputs satisfy the required physical and software constraints.</li>
+              <li>Calculate the required outputs.</li>
+              <li>Generate the required graphs.</li>
+            </ul>
+          </li>
         </ul>
       </section>
       <section id="Sec:UserChars" class="subsection">
@@ -545,9 +570,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Acceleration
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Acceleration
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -555,21 +582,27 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#accelerationWiki">accelerationWiki</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#accelerationWiki">accelerationWiki</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <table id="TM:velocity" class="defn-table">
@@ -579,9 +612,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Velocity
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Velocity
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -589,21 +624,27 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em><b>p</b>(t)</em> is the position (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em><b>p</b>(t)</em> is the position (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#velocityWiki">velocityWiki</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#velocityWiki">velocityWiki</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <table id="TM:NewtonSecLawMot" class="defn-table">
@@ -613,9 +654,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Newton&#39;s second law of motion
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Newton&#39;s second law of motion
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -623,27 +666,35 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>F</b></em> is the force (<em>N</em>)</li>
-                <li><em>m</em> is the mass (<em>kg</em>)</li>
-                <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>F</b></em> is the force (<em>N</em>)</li>
+                  <li><em>m</em> is the mass (<em>kg</em>)</li>
+                  <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The net force <em><b>F</b></em> on a body is proportional to the acceleration <em><b>a</b>(t)</em> of the body, where <em>m</em> denotes the mass of the body as the constant of proportionality.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The net force <em><b>F</b></em> on a body is proportional to the acceleration <em><b>a</b>(t)</em> of the body, where <em>m</em> denotes the mass of the body as the constant of proportionality.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#hibbeler2004">hibbeler2004</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#hibbeler2004">hibbeler2004</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <table id="TM:NewtonSecLawRotMot" class="defn-table">
@@ -653,9 +704,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Newton&#39;s second law for rotational motion
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Newton&#39;s second law for rotational motion
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -663,29 +716,37 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>τ</b></em> is the torque (<em>Nm</em>)</li>
-                <li><em><b>I</b></em> is the moment of inertia (<em>kgm<sup>2</sup></em>)</li>
-                <li><em>α</em> is the angular acceleration (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>τ</b></em> is the torque (<em>Nm</em>)</li>
+                  <li><em><b>I</b></em> is the moment of inertia (<em>kgm<sup>2</sup></em>)</li>
+                  <li><em>α</em> is the angular acceleration (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The net torque <em><b>τ</b></em> on a rigid body is proportional to its angular acceleration <em>α</em>, where <em><b>I</b></em> denotes the moment of inertia of the rigid body as the constant of proportionality.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The net torque <em><b>τ</b></em> on a rigid body is proportional to its angular acceleration <em>α</em>, where <em><b>I</b></em> denotes the moment of inertia of the rigid body as the constant of proportionality.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#hibbeler2004">hibbeler2004</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#hibbeler2004">hibbeler2004</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:calOfAngularDisplacement">IM:calOfAngularDisplacement</a> and <a href="#GD:angFrequencyGD">GD:angFrequencyGD</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:calOfAngularDisplacement">IM:calOfAngularDisplacement</a> and <a href="#GD:angFrequencyGD">GD:angFrequencyGD</a>
+                </p>
+              </td>
             </tr>
           </table>
         </section>
@@ -701,15 +762,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                The <em>x</em>-component of velocity of the pendulum
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The <em>x</em>-component of velocity of the pendulum
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -717,22 +782,28 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>v<sub>x</sub></em> is the <em>x</em>-component of velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>ω</em> is the angular velocity (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
-                <li><em>L<sub>rod</sub></em> is the length of the rod (<em>m</em>)</li>
-                <li><em>θ<sub>p</sub></em> is the displacement angle of the pendulum (<em>rad</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>v<sub>x</sub></em> is the <em>x</em>-component of velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>ω</em> is the angular velocity (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
+                  <li><em>L<sub>rod</sub></em> is the length of the rod (<em>m</em>)</li>
+                  <li><em>θ<sub>p</sub></em> is the displacement angle of the pendulum (<em>rad</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <section id="GD:velocityIXDeriv" class="subsubsubsection">
@@ -765,15 +836,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                The <em>y</em>-component of velocity of the pendulum
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The <em>y</em>-component of velocity of the pendulum
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -781,22 +856,28 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>v<sub>y</sub></em> is the <em>y</em>-component of velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>ω</em> is the angular velocity (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
-                <li><em>L<sub>rod</sub></em> is the length of the rod (<em>m</em>)</li>
-                <li><em>θ<sub>p</sub></em> is the displacement angle of the pendulum (<em>rad</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>v<sub>y</sub></em> is the <em>y</em>-component of velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>ω</em> is the angular velocity (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
+                  <li><em>L<sub>rod</sub></em> is the length of the rod (<em>m</em>)</li>
+                  <li><em>θ<sub>p</sub></em> is the displacement angle of the pendulum (<em>rad</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <section id="GD:velocityIYDeriv" class="subsubsubsection">
@@ -829,15 +910,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                The <em>x</em>-component of acceleration of the pendulum
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The <em>x</em>-component of acceleration of the pendulum
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -845,23 +930,29 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>a<sub>x</sub></em> is the <em>x</em>-component of acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>ω</em> is the angular velocity (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
-                <li><em>L<sub>rod</sub></em> is the length of the rod (<em>m</em>)</li>
-                <li><em>θ<sub>p</sub></em> is the displacement angle of the pendulum (<em>rad</em>)</li>
-                <li><em>α</em> is the angular acceleration (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>a<sub>x</sub></em> is the <em>x</em>-component of acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>ω</em> is the angular velocity (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
+                  <li><em>L<sub>rod</sub></em> is the length of the rod (<em>m</em>)</li>
+                  <li><em>θ<sub>p</sub></em> is the displacement angle of the pendulum (<em>rad</em>)</li>
+                  <li><em>α</em> is the angular acceleration (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <section id="GD:accelerationIXDeriv" class="subsubsubsection">
@@ -894,15 +985,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                The <em>y</em>-component of acceleration of the pendulum
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The <em>y</em>-component of acceleration of the pendulum
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -910,23 +1005,29 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>a<sub>y</sub></em> is the <em>y</em>-component of acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>ω</em> is the angular velocity (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
-                <li><em>L<sub>rod</sub></em> is the length of the rod (<em>m</em>)</li>
-                <li><em>θ<sub>p</sub></em> is the displacement angle of the pendulum (<em>rad</em>)</li>
-                <li><em>α</em> is the angular acceleration (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>a<sub>y</sub></em> is the <em>y</em>-component of acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>ω</em> is the angular velocity (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
+                  <li><em>L<sub>rod</sub></em> is the length of the rod (<em>m</em>)</li>
+                  <li><em>θ<sub>p</sub></em> is the displacement angle of the pendulum (<em>rad</em>)</li>
+                  <li><em>α</em> is the angular acceleration (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <section id="GD:accelerationIYDeriv" class="subsubsubsection">
@@ -959,15 +1060,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Horizontal force on the pendulum
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Horizontal force on the pendulum
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>N</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>N</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -975,23 +1080,29 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>F<sub>x</sub></em> is the horizontal force on the pendulum (<em>N</em>)</li>
-                <li><em>m</em> is the mass (<em>kg</em>)</li>
-                <li><em>a<sub>x</sub></em> is the <em>x</em>-component of acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em><b>T</b></em> is the tension (<em>N</em>)</li>
-                <li><em>θ<sub>p</sub></em> is the displacement angle of the pendulum (<em>rad</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>F<sub>x</sub></em> is the horizontal force on the pendulum (<em>N</em>)</li>
+                  <li><em>m</em> is the mass (<em>kg</em>)</li>
+                  <li><em>a<sub>x</sub></em> is the <em>x</em>-component of acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em><b>T</b></em> is the tension (<em>N</em>)</li>
+                  <li><em>θ<sub>p</sub></em> is the displacement angle of the pendulum (<em>rad</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <section id="GD:hForceOnPendulumDeriv" class="subsubsubsection">
@@ -1005,15 +1116,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Vertical force on the pendulum
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Vertical force on the pendulum
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>N</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>N</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1021,24 +1136,30 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>F<sub>y</sub></em> is the vertical force on the pendulum (<em>N</em>)</li>
-                <li><em>m</em> is the mass (<em>kg</em>)</li>
-                <li><em>a<sub>y</sub></em> is the <em>y</em>-component of acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em><b>T</b></em> is the tension (<em>N</em>)</li>
-                <li><em>θ<sub>p</sub></em> is the displacement angle of the pendulum (<em>rad</em>)</li>
-                <li><em><b>g</b></em> is the gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>F<sub>y</sub></em> is the vertical force on the pendulum (<em>N</em>)</li>
+                  <li><em>m</em> is the mass (<em>kg</em>)</li>
+                  <li><em>a<sub>y</sub></em> is the <em>y</em>-component of acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em><b>T</b></em> is the tension (<em>N</em>)</li>
+                  <li><em>θ<sub>p</sub></em> is the displacement angle of the pendulum (<em>rad</em>)</li>
+                  <li><em><b>g</b></em> is the gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <section id="GD:vForceOnPendulumDeriv" class="subsubsubsection">
@@ -1052,15 +1173,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                The angular frequency of the pendulum
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The angular frequency of the pendulum
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>s</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>s</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1068,29 +1193,37 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>Ω</em> is the angular frequency (<em>s</em>)</li>
-                <li><em><b>g</b></em> is the gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>L<sub>rod</sub></em> is the length of the rod (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>Ω</em> is the angular frequency (<em>s</em>)</li>
+                  <li><em><b>g</b></em> is the gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>L<sub>rod</sub></em> is the length of the rod (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The torque is defined in <a href="#TM:NewtonSecLawRotMot">TM:NewtonSecLawRotMot</a> and frequency is <em>f</em> is defined in <a href="#DD:frequencyDD">DD:frequencyDD</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The torque is defined in <a href="#TM:NewtonSecLawRotMot">TM:NewtonSecLawRotMot</a> and frequency is <em>f</em> is defined in <a href="#DD:frequencyDD">DD:frequencyDD</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:periodPend">GD:periodPend</a> and <a href="#IM:calOfAngularDisplacement">IM:calOfAngularDisplacement</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:periodPend">GD:periodPend</a> and <a href="#IM:calOfAngularDisplacement">IM:calOfAngularDisplacement</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:angFrequencyGDDeriv" class="subsubsubsection">
@@ -1131,15 +1264,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                The period of the pendulum
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The period of the pendulum
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>s</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>s</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1147,28 +1284,36 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>T</em> is the period (<em>s</em>)</li>
-                <li><em>π</em> is the ratio of circumference to diameter for any circle (Unitless)</li>
-                <li><em>L<sub>rod</sub></em> is the length of the rod (<em>m</em>)</li>
-                <li><em><b>g</b></em> is the gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>T</em> is the period (<em>s</em>)</li>
+                  <li><em>π</em> is the ratio of circumference to diameter for any circle (Unitless)</li>
+                  <li><em>L<sub>rod</sub></em> is the length of the rod (<em>m</em>)</li>
+                  <li><em><b>g</b></em> is the gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The frequency and period are defined in the data definitions for <a href="#DD:frequencyDD">frequency</a> and <a href="#DD:periodSHMDD">period</a> respectively
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The frequency and period are defined in the data definitions for <a href="#DD:frequencyDD">frequency</a> and <a href="#DD:periodSHMDD">period</a> respectively
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <section id="GD:periodPendDeriv" class="subsubsubsection">
@@ -1195,21 +1340,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                <em>x</em>-component of initial position
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>x</em>-component of initial position
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>p<sub>x</sub><sup>i</sup></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>p<sub>x</sub><sup>i</sup></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>m</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>m</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1217,29 +1368,38 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>p<sub>x</sub><sup>i</sup></em> is the <em>x</em>-component of initial position (<em>m</em>)</li>
-                <li><em>L<sub>rod</sub></em> is the length of the rod (<em>m</em>)</li>
-                <li><em>θ<sub>i</sub></em> is the initial pendulum angle (<em>rad</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>p<sub>x</sub><sup>i</sup></em> is the <em>x</em>-component of initial position (<em>m</em>)</li>
+                  <li><em>L<sub>rod</sub></em> is the length of the rod (<em>m</em>)</li>
+                  <li><em>θ<sub>i</sub></em> is the initial pendulum angle (<em>rad</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em>p<sub>x</sub><sup>i</sup></em> is the horizontal position
-              </p><p class="paragraph">
-                <em>p<sub>x</sub><sup>i</sup></em> is shown in <a href="#Figure:sglpend">Fig:sglpend</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>p<sub>x</sub><sup>i</sup></em> is the horizontal position
+                </p>
+                <p class="paragraph">
+                  <em>p<sub>x</sub><sup>i</sup></em> is shown in <a href="#Figure:sglpend">Fig:sglpend</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <table id="DD:positionIY" class="defn-table">
@@ -1249,21 +1409,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                <em>y</em>-component of initial position
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>y</em>-component of initial position
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>p<sub>y</sub><sup>i</sup></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>p<sub>y</sub><sup>i</sup></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>m</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>m</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1271,29 +1437,38 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>p<sub>y</sub><sup>i</sup></em> is the <em>y</em>-component of initial position (<em>m</em>)</li>
-                <li><em>L<sub>rod</sub></em> is the length of the rod (<em>m</em>)</li>
-                <li><em>θ<sub>i</sub></em> is the initial pendulum angle (<em>rad</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>p<sub>y</sub><sup>i</sup></em> is the <em>y</em>-component of initial position (<em>m</em>)</li>
+                  <li><em>L<sub>rod</sub></em> is the length of the rod (<em>m</em>)</li>
+                  <li><em>θ<sub>i</sub></em> is the initial pendulum angle (<em>rad</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em>p<sub>y</sub><sup>i</sup></em> is the vertical position
-              </p><p class="paragraph">
-                <em>p<sub>y</sub><sup>i</sup></em> is shown in <a href="#Figure:sglpend">Fig:sglpend</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>p<sub>y</sub><sup>i</sup></em> is the vertical position
+                </p>
+                <p class="paragraph">
+                  <em>p<sub>y</sub><sup>i</sup></em> is shown in <a href="#Figure:sglpend">Fig:sglpend</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <table id="DD:frequencyDD" class="defn-table">
@@ -1303,21 +1478,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Frequency
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Frequency
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>f</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>f</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>Hz</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>Hz</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1325,28 +1506,36 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>f</em> is the frequency (<em>Hz</em>)</li>
-                <li><em>T</em> is the period (<em>s</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>f</em> is the frequency (<em>Hz</em>)</li>
+                  <li><em>T</em> is the period (<em>s</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em>f</em> is the number of back and forth swings in one second
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>f</em> is the number of back and forth swings in one second
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:periodPend">GD:periodPend</a>, <a href="#GD:angFrequencyGD">GD:angFrequencyGD</a>, and <a href="#DD:periodSHMDD">DD:periodSHMDD</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:periodPend">GD:periodPend</a>, <a href="#GD:angFrequencyGD">GD:angFrequencyGD</a>, and <a href="#DD:periodSHMDD">DD:periodSHMDD</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:angFrequencyDD" class="defn-table">
@@ -1356,21 +1545,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Angular frequency
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Angular frequency
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>Ω</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>Ω</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>s</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>s</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1378,29 +1573,37 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>Ω</em> is the angular frequency (<em>s</em>)</li>
-                <li><em>π</em> is the ratio of circumference to diameter for any circle (Unitless)</li>
-                <li><em>T</em> is the period (<em>s</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>Ω</em> is the angular frequency (<em>s</em>)</li>
+                  <li><em>π</em> is the ratio of circumference to diameter for any circle (Unitless)</li>
+                  <li><em>T</em> is the period (<em>s</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em>T</em> is from <a href="#DD:periodSHMDD">DD:periodSHMDD</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>T</em> is from <a href="#DD:periodSHMDD">DD:periodSHMDD</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:periodPend">GD:periodPend</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:periodPend">GD:periodPend</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:periodSHMDD" class="defn-table">
@@ -1410,21 +1613,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Period
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Period
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>T</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>T</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>s</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>s</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1432,28 +1641,36 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>T</em> is the period (<em>s</em>)</li>
-                <li><em>f</em> is the frequency (<em>Hz</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>T</em> is the period (<em>s</em>)</li>
+                  <li><em>f</em> is the frequency (<em>Hz</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em>T</em> is from <a href="#DD:frequencyDD">DD:frequencyDD</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>T</em> is from <a href="#DD:frequencyDD">DD:frequencyDD</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:periodPend">GD:periodPend</a> and <a href="#DD:angFrequencyDD">DD:angFrequencyDD</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:periodPend">GD:periodPend</a> and <a href="#DD:angFrequencyDD">DD:angFrequencyDD</a>
+                </p>
+              </td>
             </tr>
           </table>
         </section>
@@ -1469,21 +1686,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Calculation of angular displacement
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Calculation of angular displacement
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input</th>
-              <td><p class="paragraph">
-                <em>L<sub>rod</sub></em>, <em>θ<sub>i</sub></em>, <em><b>g</b></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>L<sub>rod</sub></em>, <em>θ<sub>i</sub></em>, <em><b>g</b></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Output</th>
-              <td><p class="paragraph">
-                <em>θ<sub>p</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>θ<sub>p</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input Constraints</th>
@@ -1499,30 +1722,38 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>θ<sub>p</sub></em> is the displacement angle of the pendulum (<em>rad</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em>θ<sub>i</sub></em> is the initial pendulum angle (<em>rad</em>)</li>
-                <li><em>Ω</em> is the angular frequency (<em>s</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>θ<sub>p</sub></em> is the displacement angle of the pendulum (<em>rad</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em>θ<sub>i</sub></em> is the initial pendulum angle (<em>rad</em>)</li>
+                  <li><em>Ω</em> is the angular frequency (<em>s</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The constraint <em>θ<sub>i</sub> &gt; 0</em> is required. The angular frequency is defined in <a href="#GD:angFrequencyGD">GD:angFrequencyGD</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The constraint <em>θ<sub>i</sub> &gt; 0</em> is required. The angular frequency is defined in <a href="#GD:angFrequencyGD">GD:angFrequencyGD</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#outputValues">FR:Output-Values</a> and <a href="#calcAngPos">FR:Calculate-Angular-Position-Of-Mass</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#outputValues">FR:Output-Values</a> and <a href="#calcAngPos">FR:Calculate-Angular-Position-Of-Mass</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="IM:calOfAngularDisplacementDeriv" class="subsubsubsection">

@@ -24,9 +24,7 @@
         }
       };
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript" id="MathJax-script" async>
-      
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript" id="MathJax-script" async></script>
   </head>
   <body>
     <div class="title">
@@ -42,42 +40,63 @@
       </p>
       <ul class="list">
         <li><a href="#Sec:ToC">Table of Contents</a></li>
-        <li><a href="#Sec:RefMat">Reference Material</a><ul class="list">
-          <li><a href="#Sec:ToU">Table of Units</a></li>
-          <li><a href="#Sec:ToS">Table of Symbols</a></li>
-          <li><a href="#Sec:TAbbAcc">Abbreviations and Acronyms</a></li>
-        </ul></li>
-        <li><a href="#Sec:Intro">Introduction</a><ul class="list">
-          <li><a href="#Sec:DocPurpose">Purpose of Document</a></li>
-          <li><a href="#Sec:ReqsScope">Scope of Requirements</a></li>
-          <li><a href="#Sec:ReaderChars">Characteristics of Intended Reader</a></li>
-          <li><a href="#Sec:DocOrg">Organization of Document</a></li>
-        </ul></li>
-        <li><a href="#Sec:GenSysDesc">General System Description</a><ul class="list">
-          <li><a href="#Sec:SysContext">System Context</a></li>
-          <li><a href="#Sec:UserChars">User Characteristics</a></li>
-          <li><a href="#Sec:SysConstraints">System Constraints</a></li>
-        </ul></li>
-        <li><a href="#Sec:SpecSystDesc">Specific System Description</a><ul class="list">
-          <li><a href="#Sec:ProbDesc">Problem Description</a><ul class="list">
-            <li><a href="#Sec:TermDefs">Terminology and Definitions</a></li>
-            <li><a href="#Sec:PhysSyst">Physical System Description</a></li>
-            <li><a href="#Sec:GoalStmt">Goal Statements</a></li>
-          </ul></li>
-          <li><a href="#Sec:SolCharSpec">Solution Characteristics Specification</a><ul class="list">
-            <li><a href="#Sec:Assumps">Assumptions</a></li>
-            <li><a href="#Sec:TMs">Theoretical Models</a></li>
-            <li><a href="#Sec:GDs">General Definitions</a></li>
-            <li><a href="#Sec:DDs">Data Definitions</a></li>
-            <li><a href="#Sec:IMs">Instance Models</a></li>
-            <li><a href="#Sec:DataConstraints">Data Constraints</a></li>
-            <li><a href="#Sec:CorSolProps">Properties of a Correct Solution</a></li>
-          </ul></li>
-        </ul></li>
-        <li><a href="#Sec:Requirements">Requirements</a><ul class="list">
-          <li><a href="#Sec:FRs">Functional Requirements</a></li>
-          <li><a href="#Sec:NFRs">Non-Functional Requirements</a></li>
-        </ul></li>
+        <li>
+          <a href="#Sec:RefMat">Reference Material</a>
+          <ul class="list">
+            <li><a href="#Sec:ToU">Table of Units</a></li>
+            <li><a href="#Sec:ToS">Table of Symbols</a></li>
+            <li><a href="#Sec:TAbbAcc">Abbreviations and Acronyms</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:Intro">Introduction</a>
+          <ul class="list">
+            <li><a href="#Sec:DocPurpose">Purpose of Document</a></li>
+            <li><a href="#Sec:ReqsScope">Scope of Requirements</a></li>
+            <li><a href="#Sec:ReaderChars">Characteristics of Intended Reader</a></li>
+            <li><a href="#Sec:DocOrg">Organization of Document</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:GenSysDesc">General System Description</a>
+          <ul class="list">
+            <li><a href="#Sec:SysContext">System Context</a></li>
+            <li><a href="#Sec:UserChars">User Characteristics</a></li>
+            <li><a href="#Sec:SysConstraints">System Constraints</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:SpecSystDesc">Specific System Description</a>
+          <ul class="list">
+            <li>
+              <a href="#Sec:ProbDesc">Problem Description</a>
+              <ul class="list">
+                <li><a href="#Sec:TermDefs">Terminology and Definitions</a></li>
+                <li><a href="#Sec:PhysSyst">Physical System Description</a></li>
+                <li><a href="#Sec:GoalStmt">Goal Statements</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#Sec:SolCharSpec">Solution Characteristics Specification</a>
+              <ul class="list">
+                <li><a href="#Sec:Assumps">Assumptions</a></li>
+                <li><a href="#Sec:TMs">Theoretical Models</a></li>
+                <li><a href="#Sec:GDs">General Definitions</a></li>
+                <li><a href="#Sec:DDs">Data Definitions</a></li>
+                <li><a href="#Sec:IMs">Instance Models</a></li>
+                <li><a href="#Sec:DataConstraints">Data Constraints</a></li>
+                <li><a href="#Sec:CorSolProps">Properties of a Correct Solution</a></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:Requirements">Requirements</a>
+          <ul class="list">
+            <li><a href="#Sec:FRs">Functional Requirements</a></li>
+            <li><a href="#Sec:NFRs">Non-Functional Requirements</a></li>
+          </ul>
+        </li>
         <li><a href="#Sec:TraceMatrices">Traceability Matrices and Graphs</a></li>
         <li><a href="#Sec:AuxConstants">Values of Auxiliary Constants</a></li>
         <li><a href="#Sec:References">References</a></li>
@@ -464,17 +483,23 @@
           The interaction between the product and the user is through an application programming interface. The responsibilities of the user and the system are as follows:
         </p>
         <ul class="list">
-          <li>User Responsibilities<ul class="list">
-            <li>Provide initial conditions of the physical state of the motion and the input data related to the Double Pendulum, ensuring no errors in the data entry.</li>
-            <li>Ensure that consistent units are used for input variables.</li>
-            <li>Ensure required <a href="#Sec:Assumps">software assumptions</a> are appropriate for any particular problem input to the software.</li>
-          </ul></li>
-          <li><span title="Double Pendulum">DblPend</span> Responsibilities<ul class="list">
-            <li>Detect data type mismatch, such as a string of characters input instead of a floating point number.</li>
-            <li>Determine if the inputs satisfy the required physical and software constraints.</li>
-            <li>Calculate the required outputs.</li>
-            <li>Generate the required graphs.</li>
-          </ul></li>
+          <li>
+            User Responsibilities
+            <ul class="list">
+              <li>Provide initial conditions of the physical state of the motion and the input data related to the Double Pendulum, ensuring no errors in the data entry.</li>
+              <li>Ensure that consistent units are used for input variables.</li>
+              <li>Ensure required <a href="#Sec:Assumps">software assumptions</a> are appropriate for any particular problem input to the software.</li>
+            </ul>
+          </li>
+          <li>
+            <span title="Double Pendulum">DblPend</span> Responsibilities
+            <ul class="list">
+              <li>Detect data type mismatch, such as a string of characters input instead of a floating point number.</li>
+              <li>Determine if the inputs satisfy the required physical and software constraints.</li>
+              <li>Calculate the required outputs.</li>
+              <li>Generate the required graphs.</li>
+            </ul>
+          </li>
         </ul>
       </section>
       <section id="Sec:UserChars" class="subsection">
@@ -585,9 +610,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Acceleration
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Acceleration
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -595,21 +622,27 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#accelerationWiki">accelerationWiki</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#accelerationWiki">accelerationWiki</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <table id="TM:velocity" class="defn-table">
@@ -619,9 +652,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Velocity
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Velocity
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -629,21 +664,27 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em><b>p</b>(t)</em> is the position (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em><b>p</b>(t)</em> is the position (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#velocityWiki">velocityWiki</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#velocityWiki">velocityWiki</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <table id="TM:NewtonSecLawMot" class="defn-table">
@@ -653,9 +694,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Newton&#39;s second law of motion
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Newton&#39;s second law of motion
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -663,27 +706,35 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>F</b></em> is the force (<em>N</em>)</li>
-                <li><em>m</em> is the mass (<em>kg</em>)</li>
-                <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>F</b></em> is the force (<em>N</em>)</li>
+                  <li><em>m</em> is the mass (<em>kg</em>)</li>
+                  <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The net force <em><b>F</b></em> on a body is proportional to the acceleration <em><b>a</b>(t)</em> of the body, where <em>m</em> denotes the mass of the body as the constant of proportionality.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The net force <em><b>F</b></em> on a body is proportional to the acceleration <em><b>a</b>(t)</em> of the body, where <em>m</em> denotes the mass of the body as the constant of proportionality.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#hibbeler2004">hibbeler2004</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#hibbeler2004">hibbeler2004</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
         </section>
@@ -699,15 +750,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                The <em>x</em>-component of velocity of the first object
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The <em>x</em>-component of velocity of the first object
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -715,22 +770,28 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>v<sub>x1</sub></em> is the horizontal velocity of the first object (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>w<sub>1</sub></em> is the angular velocity of the first object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
-                <li><em>L<sub>1</sub></em> is the length of the first rod (<em>m</em>)</li>
-                <li><em>θ<sub>1</sub></em> is the angle of the first rod (<em>rad</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>v<sub>x1</sub></em> is the horizontal velocity of the first object (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>w<sub>1</sub></em> is the angular velocity of the first object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
+                  <li><em>L<sub>1</sub></em> is the length of the first rod (<em>m</em>)</li>
+                  <li><em>θ<sub>1</sub></em> is the angle of the first rod (<em>rad</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <section id="GD:velocityX1Deriv" class="subsubsubsection">
@@ -763,15 +824,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                The <em>y</em>-component of velocity of the first object
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The <em>y</em>-component of velocity of the first object
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -779,22 +844,28 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>v<sub>y1</sub></em> is the vertical velocity of the first object (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>w<sub>1</sub></em> is the angular velocity of the first object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
-                <li><em>L<sub>1</sub></em> is the length of the first rod (<em>m</em>)</li>
-                <li><em>θ<sub>1</sub></em> is the angle of the first rod (<em>rad</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>v<sub>y1</sub></em> is the vertical velocity of the first object (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>w<sub>1</sub></em> is the angular velocity of the first object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
+                  <li><em>L<sub>1</sub></em> is the length of the first rod (<em>m</em>)</li>
+                  <li><em>θ<sub>1</sub></em> is the angle of the first rod (<em>rad</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <section id="GD:velocityY1Deriv" class="subsubsubsection">
@@ -827,15 +898,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                The <em>x</em>-component of velocity of the second object
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The <em>x</em>-component of velocity of the second object
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -843,23 +918,29 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>v<sub>x2</sub></em> is the horizontal velocity of the second object (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>v<sub>x1</sub></em> is the horizontal velocity of the first object (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>w<sub>2</sub></em> is the angular velocity of the second object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
-                <li><em>L<sub>2</sub></em> is the length of the second rod (<em>m</em>)</li>
-                <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>v<sub>x2</sub></em> is the horizontal velocity of the second object (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>v<sub>x1</sub></em> is the horizontal velocity of the first object (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>w<sub>2</sub></em> is the angular velocity of the second object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
+                  <li><em>L<sub>2</sub></em> is the length of the second rod (<em>m</em>)</li>
+                  <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <section id="GD:velocityX2Deriv" class="subsubsubsection">
@@ -888,15 +969,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                The <em>y</em>-component of velocity of the second object
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The <em>y</em>-component of velocity of the second object
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -904,23 +989,29 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>v<sub>y2</sub></em> is the vertical velocity of the second object (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>v<sub>y1</sub></em> is the vertical velocity of the first object (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>w<sub>2</sub></em> is the angular velocity of the second object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
-                <li><em>L<sub>2</sub></em> is the length of the second rod (<em>m</em>)</li>
-                <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>v<sub>y2</sub></em> is the vertical velocity of the second object (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>v<sub>y1</sub></em> is the vertical velocity of the first object (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>w<sub>2</sub></em> is the angular velocity of the second object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
+                  <li><em>L<sub>2</sub></em> is the length of the second rod (<em>m</em>)</li>
+                  <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <section id="GD:velocityY2Deriv" class="subsubsubsection">
@@ -949,15 +1040,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                The <em>x</em>-component of acceleration of the first object
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The <em>x</em>-component of acceleration of the first object
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -965,25 +1060,31 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>a<sub>x1</sub></em> is the horizontal acceleration of the first object (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>w<sub>1</sub></em> is the angular velocity of the first object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
-                <li><em>L<sub>1</sub></em> is the length of the first rod (<em>m</em>)</li>
-                <li><em>θ<sub>1</sub></em> is the angle of the first rod (<em>rad</em>)</li>
-                <li><em>α<sub>1</sub></em> is the angular acceleration of the first object (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>a<sub>x1</sub></em> is the horizontal acceleration of the first object (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>w<sub>1</sub></em> is the angular velocity of the first object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
+                  <li><em>L<sub>1</sub></em> is the length of the first rod (<em>m</em>)</li>
+                  <li><em>θ<sub>1</sub></em> is the angle of the first rod (<em>rad</em>)</li>
+                  <li><em>α<sub>1</sub></em> is the angular acceleration of the first object (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:calOfAngle2">IM:calOfAngle2</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:calOfAngle2">IM:calOfAngle2</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:accelerationX1Deriv" class="subsubsubsection">
@@ -1016,15 +1117,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                The <em>y</em>-component of acceleration of the first object
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The <em>y</em>-component of acceleration of the first object
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1032,25 +1137,31 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>a<sub>y1</sub></em> is the vertical acceleration of the first object (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>w<sub>1</sub></em> is the angular velocity of the first object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
-                <li><em>L<sub>1</sub></em> is the length of the first rod (<em>m</em>)</li>
-                <li><em>θ<sub>1</sub></em> is the angle of the first rod (<em>rad</em>)</li>
-                <li><em>α<sub>1</sub></em> is the angular acceleration of the first object (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>a<sub>y1</sub></em> is the vertical acceleration of the first object (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>w<sub>1</sub></em> is the angular velocity of the first object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
+                  <li><em>L<sub>1</sub></em> is the length of the first rod (<em>m</em>)</li>
+                  <li><em>θ<sub>1</sub></em> is the angle of the first rod (<em>rad</em>)</li>
+                  <li><em>α<sub>1</sub></em> is the angular acceleration of the first object (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:calOfAngle2">IM:calOfAngle2</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:calOfAngle2">IM:calOfAngle2</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:accelerationY1Deriv" class="subsubsubsection">
@@ -1083,15 +1194,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                The <em>x</em>-component of acceleration of the second object
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The <em>x</em>-component of acceleration of the second object
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1099,26 +1214,32 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>a<sub>x2</sub></em> is the horizontal acceleration of the second object (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>a<sub>x1</sub></em> is the horizontal acceleration of the first object (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>w<sub>2</sub></em> is the angular velocity of the second object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
-                <li><em>L<sub>2</sub></em> is the length of the second rod (<em>m</em>)</li>
-                <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
-                <li><em>α<sub>2</sub></em> is the angular acceleration of the second object (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>a<sub>x2</sub></em> is the horizontal acceleration of the second object (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>a<sub>x1</sub></em> is the horizontal acceleration of the first object (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>w<sub>2</sub></em> is the angular velocity of the second object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
+                  <li><em>L<sub>2</sub></em> is the length of the second rod (<em>m</em>)</li>
+                  <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
+                  <li><em>α<sub>2</sub></em> is the angular acceleration of the second object (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:calOfAngle2">IM:calOfAngle2</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:calOfAngle2">IM:calOfAngle2</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:accelerationX2Deriv" class="subsubsubsection">
@@ -1147,15 +1268,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                The <em>y</em>-component of acceleration of the second object
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The <em>y</em>-component of acceleration of the second object
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1163,26 +1288,32 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>a<sub>y2</sub></em> is the vertical acceleration of the second object (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>a<sub>y1</sub></em> is the vertical acceleration of the first object (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>w<sub>2</sub></em> is the angular velocity of the second object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
-                <li><em>L<sub>2</sub></em> is the length of the second rod (<em>m</em>)</li>
-                <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
-                <li><em>α<sub>2</sub></em> is the angular acceleration of the second object (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>a<sub>y2</sub></em> is the vertical acceleration of the second object (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>a<sub>y1</sub></em> is the vertical acceleration of the first object (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>w<sub>2</sub></em> is the angular velocity of the second object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
+                  <li><em>L<sub>2</sub></em> is the length of the second rod (<em>m</em>)</li>
+                  <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
+                  <li><em>α<sub>2</sub></em> is the angular acceleration of the second object (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:calOfAngle2">IM:calOfAngle2</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:calOfAngle2">IM:calOfAngle2</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:accelerationY2Deriv" class="subsubsubsection">
@@ -1211,15 +1342,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Horizontal force on the first object
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Horizontal force on the first object
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>N</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>N</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1227,27 +1362,33 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>F<sub>x1</sub></em> is the horizontal force on the first object (<em>N</em>)</li>
-                <li><em>m</em> is the mass (<em>kg</em>)</li>
-                <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em><b>T</b><sub>1</sub></em> is the tension of the first object (<em>N</em>)</li>
-                <li><em>θ<sub>1</sub></em> is the angle of the first rod (<em>rad</em>)</li>
-                <li><em><b>T</b><sub>2</sub></em> is the tension of the second object (<em>N</em>)</li>
-                <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>F<sub>x1</sub></em> is the horizontal force on the first object (<em>N</em>)</li>
+                  <li><em>m</em> is the mass (<em>kg</em>)</li>
+                  <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em><b>T</b><sub>1</sub></em> is the tension of the first object (<em>N</em>)</li>
+                  <li><em>θ<sub>1</sub></em> is the angle of the first rod (<em>rad</em>)</li>
+                  <li><em><b>T</b><sub>2</sub></em> is the tension of the second object (<em>N</em>)</li>
+                  <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:calOfAngle2">IM:calOfAngle2</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:calOfAngle2">IM:calOfAngle2</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:xForce1Deriv" class="subsubsubsection">
@@ -1261,15 +1402,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Vertical force on the first object
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Vertical force on the first object
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>N</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>N</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1277,29 +1422,35 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>F<sub>y1</sub></em> is the vertical force on the first object (<em>N</em>)</li>
-                <li><em>m</em> is the mass (<em>kg</em>)</li>
-                <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em><b>T</b><sub>1</sub></em> is the tension of the first object (<em>N</em>)</li>
-                <li><em>θ<sub>1</sub></em> is the angle of the first rod (<em>rad</em>)</li>
-                <li><em><b>T</b><sub>2</sub></em> is the tension of the second object (<em>N</em>)</li>
-                <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
-                <li><em>m<sub>1</sub></em> is the mass of the first object (<em>kg</em>)</li>
-                <li><em><b>g</b></em> is the gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>F<sub>y1</sub></em> is the vertical force on the first object (<em>N</em>)</li>
+                  <li><em>m</em> is the mass (<em>kg</em>)</li>
+                  <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em><b>T</b><sub>1</sub></em> is the tension of the first object (<em>N</em>)</li>
+                  <li><em>θ<sub>1</sub></em> is the angle of the first rod (<em>rad</em>)</li>
+                  <li><em><b>T</b><sub>2</sub></em> is the tension of the second object (<em>N</em>)</li>
+                  <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
+                  <li><em>m<sub>1</sub></em> is the mass of the first object (<em>kg</em>)</li>
+                  <li><em><b>g</b></em> is the gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:calOfAngle2">IM:calOfAngle2</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:calOfAngle2">IM:calOfAngle2</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:yForce1Deriv" class="subsubsubsection">
@@ -1313,15 +1464,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Horizontal force on the second object
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Horizontal force on the second object
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>N</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>N</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1329,25 +1484,31 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>F<sub>x2</sub></em> is the horizontal force on the second object (<em>N</em>)</li>
-                <li><em>m</em> is the mass (<em>kg</em>)</li>
-                <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em><b>T</b><sub>2</sub></em> is the tension of the second object (<em>N</em>)</li>
-                <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>F<sub>x2</sub></em> is the horizontal force on the second object (<em>N</em>)</li>
+                  <li><em>m</em> is the mass (<em>kg</em>)</li>
+                  <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em><b>T</b><sub>2</sub></em> is the tension of the second object (<em>N</em>)</li>
+                  <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:calOfAngle2">IM:calOfAngle2</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:calOfAngle2">IM:calOfAngle2</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:xForce2Deriv" class="subsubsubsection">
@@ -1361,15 +1522,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Vertical force on the second object
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Vertical force on the second object
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>N</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>N</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1377,27 +1542,33 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>F<sub>y2</sub></em> is the vertical force on the second object (<em>N</em>)</li>
-                <li><em>m</em> is the mass (<em>kg</em>)</li>
-                <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em><b>T</b><sub>2</sub></em> is the tension of the second object (<em>N</em>)</li>
-                <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
-                <li><em>m<sub>2</sub></em> is the mass of the second object (<em>kg</em>)</li>
-                <li><em><b>g</b></em> is the gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>F<sub>y2</sub></em> is the vertical force on the second object (<em>N</em>)</li>
+                  <li><em>m</em> is the mass (<em>kg</em>)</li>
+                  <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em><b>T</b><sub>2</sub></em> is the tension of the second object (<em>N</em>)</li>
+                  <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
+                  <li><em>m<sub>2</sub></em> is the mass of the second object (<em>kg</em>)</li>
+                  <li><em><b>g</b></em> is the gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:calOfAngle2">IM:calOfAngle2</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:calOfAngle2">IM:calOfAngle2</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:yForce2Deriv" class="subsubsubsection">
@@ -1417,21 +1588,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Velocity
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Velocity
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em><b>v</b>(t)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em><b>v</b>(t)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1439,23 +1616,29 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em><b>p</b>(t)</em> is the position (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em><b>p</b>(t)</em> is the position (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:velocityY2">GD:velocityY2</a>, <a href="#GD:velocityY1">GD:velocityY1</a>, <a href="#GD:velocityX2">GD:velocityX2</a>, and <a href="#GD:velocityX1">GD:velocityX1</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:velocityY2">GD:velocityY2</a>, <a href="#GD:velocityY1">GD:velocityY1</a>, <a href="#GD:velocityX2">GD:velocityX2</a>, and <a href="#GD:velocityX1">GD:velocityX1</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:positionXDD1" class="defn-table">
@@ -1465,21 +1648,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Horizontal position of the first object
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Horizontal position of the first object
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>p<sub>x1</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>p<sub>x1</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>m</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>m</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1487,31 +1676,40 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>p<sub>x1</sub></em> is the horizontal position of the first object (<em>m</em>)</li>
-                <li><em>L<sub>1</sub></em> is the length of the first rod (<em>m</em>)</li>
-                <li><em>θ<sub>1</sub></em> is the angle of the first rod (<em>rad</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>p<sub>x1</sub></em> is the horizontal position of the first object (<em>m</em>)</li>
+                  <li><em>L<sub>1</sub></em> is the length of the first rod (<em>m</em>)</li>
+                  <li><em>θ<sub>1</sub></em> is the angle of the first rod (<em>rad</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em>p<sub>x1</sub></em> is the horizontal position
-              </p><p class="paragraph">
-                <em>p<sub>x1</sub></em> is shown in <a href="#Figure:dblpend">Fig:dblpend</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>p<sub>x1</sub></em> is the horizontal position
+                </p>
+                <p class="paragraph">
+                  <em>p<sub>x1</sub></em> is shown in <a href="#Figure:dblpend">Fig:dblpend</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:velocityX1">GD:velocityX1</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:velocityX1">GD:velocityX1</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:positionYDD1" class="defn-table">
@@ -1521,21 +1719,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Vertical position of the first object
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Vertical position of the first object
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>p<sub>y1</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>p<sub>y1</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>m</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>m</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1543,31 +1747,40 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>p<sub>y1</sub></em> is the vertical position of the first object (<em>m</em>)</li>
-                <li><em>L<sub>1</sub></em> is the length of the first rod (<em>m</em>)</li>
-                <li><em>θ<sub>1</sub></em> is the angle of the first rod (<em>rad</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>p<sub>y1</sub></em> is the vertical position of the first object (<em>m</em>)</li>
+                  <li><em>L<sub>1</sub></em> is the length of the first rod (<em>m</em>)</li>
+                  <li><em>θ<sub>1</sub></em> is the angle of the first rod (<em>rad</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em>p<sub>y1</sub></em> is the vertical position
-              </p><p class="paragraph">
-                <em>p<sub>y1</sub></em> is shown in <a href="#Figure:dblpend">Fig:dblpend</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>p<sub>y1</sub></em> is the vertical position
+                </p>
+                <p class="paragraph">
+                  <em>p<sub>y1</sub></em> is shown in <a href="#Figure:dblpend">Fig:dblpend</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:velocityY1">GD:velocityY1</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:velocityY1">GD:velocityY1</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:positionXDD2" class="defn-table">
@@ -1577,21 +1790,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Horizontal position of the second object
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Horizontal position of the second object
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>p<sub>x2</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>p<sub>x2</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>m</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>m</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1599,32 +1818,41 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>p<sub>x2</sub></em> is the horizontal position of the second object (<em>m</em>)</li>
-                <li><em>p<sub>x1</sub></em> is the horizontal position of the first object (<em>m</em>)</li>
-                <li><em>L<sub>2</sub></em> is the length of the second rod (<em>m</em>)</li>
-                <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>p<sub>x2</sub></em> is the horizontal position of the second object (<em>m</em>)</li>
+                  <li><em>p<sub>x1</sub></em> is the horizontal position of the first object (<em>m</em>)</li>
+                  <li><em>L<sub>2</sub></em> is the length of the second rod (<em>m</em>)</li>
+                  <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em>p<sub>x2</sub></em> is the horizontal position
-              </p><p class="paragraph">
-                <em>p<sub>x2</sub></em> is shown in <a href="#Figure:dblpend">Fig:dblpend</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>p<sub>x2</sub></em> is the horizontal position
+                </p>
+                <p class="paragraph">
+                  <em>p<sub>x2</sub></em> is shown in <a href="#Figure:dblpend">Fig:dblpend</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:velocityX2">GD:velocityX2</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:velocityX2">GD:velocityX2</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:positionYDD2" class="defn-table">
@@ -1634,21 +1862,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Vertical position of the second object
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Vertical position of the second object
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>p<sub>y2</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>p<sub>y2</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>m</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>m</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1656,32 +1890,41 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>p<sub>y2</sub></em> is the vertical position of the second object (<em>m</em>)</li>
-                <li><em>p<sub>y1</sub></em> is the vertical position of the first object (<em>m</em>)</li>
-                <li><em>L<sub>2</sub></em> is the length of the second rod (<em>m</em>)</li>
-                <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>p<sub>y2</sub></em> is the vertical position of the second object (<em>m</em>)</li>
+                  <li><em>p<sub>y1</sub></em> is the vertical position of the first object (<em>m</em>)</li>
+                  <li><em>L<sub>2</sub></em> is the length of the second rod (<em>m</em>)</li>
+                  <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em>p<sub>y2</sub></em> is the vertical position
-              </p><p class="paragraph">
-                <em>p<sub>y2</sub></em> is shown in <a href="#Figure:dblpend">Fig:dblpend</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>p<sub>y2</sub></em> is the vertical position
+                </p>
+                <p class="paragraph">
+                  <em>p<sub>y2</sub></em> is shown in <a href="#Figure:dblpend">Fig:dblpend</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:velocityY2">GD:velocityY2</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:velocityY2">GD:velocityY2</a>
+                </p>
+              </td>
             </tr>
           </table>
         </section>
@@ -1697,21 +1940,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Calculation of angle of first rod
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Calculation of angle of first rod
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input</th>
-              <td><p class="paragraph">
-                <em>L<sub>1</sub></em>, <em>L<sub>2</sub></em>, <em>m<sub>1</sub></em>, <em>m<sub>2</sub></em>, <em>θ<sub>1</sub></em>, <em>θ<sub>2</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>L<sub>1</sub></em>, <em>L<sub>2</sub></em>, <em>m<sub>1</sub></em>, <em>m<sub>2</sub></em>, <em>θ<sub>1</sub></em>, <em>θ<sub>2</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Output</th>
-              <td><p class="paragraph">
-                <em>θ<sub>1</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>θ<sub>1</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input Constraints</th>
@@ -1727,36 +1976,44 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>α<sub>1</sub></em> is the angular acceleration of the first object (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>θ<sub>1</sub></em> is the angle of the first rod (<em>rad</em>)</li>
-                <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
-                <li><em>w<sub>1</sub></em> is the angular velocity of the first object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
-                <li><em>w<sub>2</sub></em> is the angular velocity of the second object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
-                <li><em>g</em> is the magnitude of gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>m<sub>1</sub></em> is the mass of the first object (<em>kg</em>)</li>
-                <li><em>m<sub>2</sub></em> is the mass of the second object (<em>kg</em>)</li>
-                <li><em>L<sub>2</sub></em> is the length of the second rod (<em>m</em>)</li>
-                <li><em>L<sub>1</sub></em> is the length of the first rod (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>α<sub>1</sub></em> is the angular acceleration of the first object (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>θ<sub>1</sub></em> is the angle of the first rod (<em>rad</em>)</li>
+                  <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
+                  <li><em>w<sub>1</sub></em> is the angular velocity of the first object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
+                  <li><em>w<sub>2</sub></em> is the angular velocity of the second object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
+                  <li><em>g</em> is the magnitude of gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>m<sub>1</sub></em> is the mass of the first object (<em>kg</em>)</li>
+                  <li><em>m<sub>2</sub></em> is the mass of the second object (<em>kg</em>)</li>
+                  <li><em>L<sub>2</sub></em> is the length of the second rod (<em>m</em>)</li>
+                  <li><em>L<sub>1</sub></em> is the length of the first rod (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em>θ<sub>1</sub></em> is calculated by solving the <span title="ordinary differential equation">ODE</span> here together with the initial conditions and <a href="#IM:calOfAngle2">IM:calOfAngle2</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>θ<sub>1</sub></em> is calculated by solving the <span title="ordinary differential equation">ODE</span> here together with the initial conditions and <a href="#IM:calOfAngle2">IM:calOfAngle2</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:calOfAngle2">IM:calOfAngle2</a>, <a href="#outputValues">FR:Output-Values</a>, and <a href="#calcAng">FR:Calculate-Angle-Of-Rod</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:calOfAngle2">IM:calOfAngle2</a>, <a href="#outputValues">FR:Output-Values</a>, and <a href="#calcAng">FR:Calculate-Angle-Of-Rod</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="IM:calOfAngle2" class="defn-table">
@@ -1766,21 +2023,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Calculation of angle of second rod
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Calculation of angle of second rod
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input</th>
-              <td><p class="paragraph">
-                <em>L<sub>1</sub></em>, <em>L<sub>2</sub></em>, <em>m<sub>1</sub></em>, <em>m<sub>2</sub></em>, <em>θ<sub>1</sub></em>, <em>θ<sub>2</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>L<sub>1</sub></em>, <em>L<sub>2</sub></em>, <em>m<sub>1</sub></em>, <em>m<sub>2</sub></em>, <em>θ<sub>1</sub></em>, <em>θ<sub>2</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Output</th>
-              <td><p class="paragraph">
-                <em>θ<sub>2</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>θ<sub>2</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input Constraints</th>
@@ -1796,36 +2059,44 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>α<sub>2</sub></em> is the angular acceleration of the second object (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>θ<sub>1</sub></em> is the angle of the first rod (<em>rad</em>)</li>
-                <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
-                <li><em>w<sub>1</sub></em> is the angular velocity of the first object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
-                <li><em>w<sub>2</sub></em> is the angular velocity of the second object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
-                <li><em>L<sub>1</sub></em> is the length of the first rod (<em>m</em>)</li>
-                <li><em>m<sub>1</sub></em> is the mass of the first object (<em>kg</em>)</li>
-                <li><em>m<sub>2</sub></em> is the mass of the second object (<em>kg</em>)</li>
-                <li><em>g</em> is the magnitude of gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>L<sub>2</sub></em> is the length of the second rod (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>α<sub>2</sub></em> is the angular acceleration of the second object (<em>\(\frac{\text{rad}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>θ<sub>1</sub></em> is the angle of the first rod (<em>rad</em>)</li>
+                  <li><em>θ<sub>2</sub></em> is the angle of the second rod (<em>rad</em>)</li>
+                  <li><em>w<sub>1</sub></em> is the angular velocity of the first object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
+                  <li><em>w<sub>2</sub></em> is the angular velocity of the second object (<em>\(\frac{\text{rad}}{\text{s}}\)</em>)</li>
+                  <li><em>L<sub>1</sub></em> is the length of the first rod (<em>m</em>)</li>
+                  <li><em>m<sub>1</sub></em> is the mass of the first object (<em>kg</em>)</li>
+                  <li><em>m<sub>2</sub></em> is the mass of the second object (<em>kg</em>)</li>
+                  <li><em>g</em> is the magnitude of gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>L<sub>2</sub></em> is the length of the second rod (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em>θ<sub>2</sub></em> is calculated by solving the <span title="ordinary differential equation">ODE</span> here together with the initial conditions and <a href="#IM:calOfAngle1">IM:calOfAngle1</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>θ<sub>2</sub></em> is calculated by solving the <span title="ordinary differential equation">ODE</span> here together with the initial conditions and <a href="#IM:calOfAngle1">IM:calOfAngle1</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:calOfAngle1">IM:calOfAngle1</a>, <a href="#outputValues">FR:Output-Values</a>, and <a href="#calcAng">FR:Calculate-Angle-Of-Rod</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:calOfAngle1">IM:calOfAngle1</a>, <a href="#outputValues">FR:Output-Values</a>, and <a href="#calcAng">FR:Calculate-Angle-Of-Rod</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="IM:calOfAngle2Deriv" class="subsubsubsection">

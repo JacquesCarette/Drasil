@@ -6,7 +6,8 @@ import Drasil.Data.Formats.HTML (
     HTML(..), HTMLBody(..), HTMLHead(..), TagType(..), HeadingLevel(..), CustomTag(..),
     Row(..), Cell(..), LItem(..), DItem(..), ListType(..), Attr(..), renderHTML,
     bold, emphasis, subscript, superscript, figureImage, customTag,
-    HTMLRenderOptions(..), defaultHTMLRO, HTMLLayout(..), renderHTMLFragment
+    HTMLRenderOptions(..), defaultHTMLRO, HTMLLayout(..), renderHTMLFragment,
+    ElementLayout(..), defaultElementLayouts
   )
 
 import qualified Drasil.Data.Formats.HTML as HTML (span)
@@ -32,6 +33,9 @@ testRenderOptions = defaultHTMLRO
     (blockquoteTag, Standard),
     (inputTag, Void)
   ]}
+
+emptyHTML :: HTML
+emptyHTML = HTML [] []
 
 tagsHTMLTest :: HTML
 tagsHTMLTest =
@@ -115,6 +119,20 @@ fragmentHTMLTest =
     Paragraph [] [RawText "Second"]
   ]
 
+fragmentVerticalHTMLTest :: [HTMLBody]
+fragmentVerticalHTMLTest = fragmentHTMLTest <>
+  [ List Ordered []
+      [LItem [] [List Unordered [] [LItem [] [RawText "nested"]]]],
+    Paragraph [] [RawText "alpha\nbeta"],
+    List Ordered []
+      [ LItem [] [RawText "Short item"],
+        LItem []
+          [ RawText "This item is too long to fit on one line with its tags, ",
+            RawText "so it moves to its own line."
+          ]
+      ]
+  ]
+
 renderHTMLTests :: TestTree
 renderHTMLTests =
   testGroup
@@ -123,7 +141,10 @@ renderHTMLTests =
       [osp|test/build/html|]
       [osp|test/golden/html|]
       "Golden Tests"
-      [ goldenTest "tagsHTMLTest" $
+      [ goldenTest "empty HTML" $
+          file [ps|empty.html|] $ renderHTML defaultHTMLRO emptyHTML,
+
+        goldenTest "tagsHTMLTest" $
           file [ps|tags.html|] $ renderHTML testRenderOptions tagsHTMLTest,
 
         goldenTest "tagsInlineHTMLTest" $
@@ -141,11 +162,125 @@ renderHTMLTests =
 
         goldenTest "fragmentVerticalHTMLTest" $
           file [ps|fragment-vertical.html|] $
-            renderHTMLFragment defaultHTMLRO fragmentHTMLTest,
+            renderHTMLFragment
+              (defaultHTMLRO {htmlLayout = VerticalLayout 2 $
+                M.fromList [(tag, SameLineIfFits) | tag <- ["p", "li", "dd"]]
+                  `M.union` defaultElementLayouts})
+              fragmentVerticalHTMLTest,
+
+        goldenTest "fragmentVerticalOwnLinesHTMLTest" $
+          file [ps|fragment-vertical-own-lines.html|] $
+            renderHTMLFragment
+              defaultHTMLRO
+              fragmentVerticalHTMLTest,
 
         goldenTest "fragmentInlineHTMLTest" $
           file [ps|fragment-inline.html|] $
             renderHTMLFragment (defaultHTMLRO {htmlLayout = InlineLayout})
-              fragmentHTMLTest
+              fragmentHTMLTest,
+
+        goldenTest "Issue #1172 Regression Test" $
+          file [ps|issue1172.html|] $
+            renderHTML issue1172RO issue1172HTML,
+
+        goldenTest "Issue #1172 default layout" $
+          file [ps|issue1172-default.html|] $
+            renderHTML
+              (defaultHTMLRO
+                {customElementTagTypes = customElementTagTypes issue1172RO})
+              issue1172HTML
       ]
+    ]
+
+codeTag :: CustomTag
+codeTag = customTag "code"
+
+issue1172RO :: HTMLRenderOptions
+issue1172RO = defaultHTMLRO
+  { customElementTagTypes = M.fromList [(codeTag, Standard)],
+    htmlLayout = VerticalLayout 2 $
+      M.fromList [(tag, SameLineIfFits) | tag <-
+        [ "p", "li", "dd", "dt", "td", "th", "h1", "h2", "h3", "h4",
+          "h5", "h6", "div", "section"
+        ]] `M.union` defaultElementLayouts
+  }
+
+issue1172HTML :: HTML
+issue1172HTML =
+  HTML
+    [ Script [Attr "src" "app.js", Attr "defer" ""] ""
+    ]
+    [ Comment "0. Empty external <script> in <head> above wastes 3 vertical lines",
+
+      Comment "1. Specific Issue #1172 example at GlassBR SRS nesting depth",
+      Section [] [Section [] [Section [] [Div [Attr "class" "list"]
+        [ Paragraph []
+            [ HTML.span [Attr "title" "physical system description"] "PS",
+              RawText "1: The glass slab."
+            ]
+        ]]]],
+
+      Comment "2. Basic Section",
+      Section []
+        [ Paragraph []
+            [RawText "This section records information for easy reference."]
+        ],
+
+      Comment "3. Depth sensitive: fits at depth 0, breaks when appropriate",
+      Paragraph []
+        [ RawText "A moderately long sentence that fits at 0 depth, is okay here." ],
+      Div [] [Div [] [Div []
+        [ Paragraph []
+            [ RawText "A moderately long sentence that fits at 0 depth but breaks here." ]
+        ]]],
+
+      Comment "4. Stress testing inlining text and sequenced nodes",
+      DescriptionList []
+        [ DTerm [] [RawText "Short term"],
+          DDetails []
+            [ Paragraph [] [RawText "A"],
+              Paragraph [] [RawText "B"]
+            ],
+          DDetails []
+            [ Paragraph [] [RawText "Short first paragraph."],
+              Paragraph [] [RawText "Second paragraph that is long enough to force breaking past eighty characters."]
+            ]
+        ],
+
+      Comment "5. GlassBR Glass Types",
+      List Ordered []
+        [ LItem []
+            [ RawText "Glass Type:",
+              List Unordered [] [LItem [] [RawText "Annealed"]]
+            ]
+        ],
+
+      Comment "6. Ordered nested in Unordered",
+      List Unordered []
+        [ LItem [] [RawText "This unordered list item is far longer than eighty characters yet never wraps onto its own line."],
+          LItem [] [List Ordered [] [LItem [] [RawText "Sub"]]]
+        ],
+
+      Comment "7. GlassBR `isSafeProb` definition",
+      Table []
+        [ Row []
+            [ THeader [] [RawText "Notes"],
+              TData []
+                [ Paragraph [Attr "class" "paragraph"]
+                    [ RawText "If ", emphasis [] "isSafeProb", RawText ", the structure is considered safe." ]
+                ]
+            ],
+          Row []
+            [ THeader [] [RawText "Multi"],
+              TData []
+                [ Paragraph [] [RawText "First."],
+                  Paragraph [] [RawText "Second."]
+                ]
+            ]
+        ],
+
+      Comment "8. Stress testing Divs, Text, and Links",
+      Div [] [],
+      Div [] [RawText "Hi"],
+      Div [] [RawText "See ", Anchor "https://example.com" [] [RawText "docs"], RawText "."]
     ]

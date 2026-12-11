@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings, QuasiQuotes #-}
 
-module Spec.Drasil.Data.Formats.Markdown.CommonMark (commonMarkTests) where
+module Spec.Drasil.Data.Formats.Markdown.CommonMark.Render (commonMarkTests) where
 
 import Data.Text (Text)
 import Data.Text qualified as T

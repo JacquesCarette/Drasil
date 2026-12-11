@@ -7,11 +7,13 @@ import Data.Maybe (fromMaybe)
 import Data.List.Extras (containsNoneOf)
 
 import Drasil.Database (UIDRef, raw, findOrErr, unhideOrErr, IsChunk)
-import Language.Drasil (Sentence(..), NP, NounPhrase(..), (+:+), sParen,
-  atStartNP, atStartNP', titleizeNP, titleizeNP', foldNums,
-  SentenceStyle(..), TermCapitalization(..), RefInfo(..), NamedIdea(term),
-  Idea(getA))
-import Language.Drasil.Development (toSent)
+import Language.Drasil.Sentence (Sentence(..), (+:+), sParen)
+import Language.Drasil.NaturalLanguage.English.NounPhrase (
+  NP, NounPhrase(..), atStartNP, atStartNP', titleizeNP, titleizeNP')
+import Language.Drasil.Sentence.Fold (foldNums)
+import Language.Drasil.Sentence (SentenceStyle(..), TermCapitalization(..), RefInfo(..))
+import Language.Drasil.Chunk.NamedIdea (NamedIdea(term), Idea(getA))
+import Language.Drasil.Development.Sentence (toSent)
 import Language.Drasil.Document (IRefProg(..), LblType(..), ShortName,
   getSentSN, HasRefAddress(..), HasShortName(..))
 import qualified Drasil.Document.Layout.Internal as P

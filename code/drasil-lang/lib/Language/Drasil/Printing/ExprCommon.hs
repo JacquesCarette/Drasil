@@ -10,8 +10,10 @@ module Language.Drasil.Printing.ExprCommon (
 import Control.Lens ((^.))
 
 import Drasil.Database (UID, ChunkDB, findOrErr, UIDRef, IsChunk, raw)
-import Language.Drasil (Stage(..), codeSymb, eqSymb, Symbol, HasSymbol,
-  DefinedQuantityDict)
+import Language.Drasil.Stages (Stage(..))
+import Language.Drasil.Symbol(Symbol, HasSymbol)
+import Language.Drasil.Symbol.Helpers(codeSymb, eqSymb)
+import Language.Drasil.Chunk.DefinedQuantity (DefinedQuantityDict)
 
 import qualified Drasil.Document.Layout.Internal as P
 import Language.Drasil.Printing.PrintingInformation (PrintingInformation, stg, sysdb)

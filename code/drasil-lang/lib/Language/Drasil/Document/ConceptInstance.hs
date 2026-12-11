@@ -12,7 +12,8 @@ import Drasil.Database (UID, UIDRef, HasUID(..), hide, declareHasChunkRefs,
 
 import Language.Drasil.Chunk.Concept.Core (ConceptChunk, ConceptDomain(cdom))
 import Language.Drasil.Document.ShortName (HasShortName(..), ShortName, shortname')
-import Language.Drasil.Classes (NamedIdea(term), Idea(getA), Definition(defn))
+import Language.Drasil.Chunk.NamedIdea (NamedIdea(term), Idea(getA))
+import Language.Drasil.Classes (Definition(defn))
 import Language.Drasil.Document.Labels ((+::+), defer, name, raw,
   LblType(..), Referable(..), HasRefAddress(..))
 import Language.Drasil.Sentence (Sentence (S))

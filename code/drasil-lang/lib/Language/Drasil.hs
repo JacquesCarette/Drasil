@@ -156,16 +156,16 @@ module Language.Drasil (
   , getActorName, getInnerSpace
   , mkFunction, Primitive
   -- Language.Drasil.Symbol
-  , Decoration, Symbol
+  , Symbol
   -- Language.Drasil.UnitLang
   , USymb(US)
   -- Language.Drasil.Stages
   , Stage(Equational,Implementation)
   -- Language.Drasil.Symbol.Helpers
-  , eqSymb, codeSymb, hasStageSymbol
+  , eqSymb, codeSymb, codeOnly, hasStageSymbol
   , sortBySymbol, sortBySymbolTuple
   , autoStage, hat, prime, circle, staged, sub, subStr, sup , unicodeConv, upperLeft, vec
-  , label, variable
+  , magOf, deltaOf, smash, numeral, label, variable
 
   -- * Type Synonyms
   , ConstQDef, SimpleQDef, ModelQDef
@@ -195,7 +195,7 @@ import Language.Drasil.Literal.Class (LiteralC(..))
 import Language.Drasil.Literal.Lang (Literal)
 import Language.Drasil.ModelExpr.Class (ModelExprC(..))
 import Language.Drasil.ModelExpr.Lang (ModelExpr, DerivType, ModelExpr(Spc))
-import Language.Drasil.Symbol (HasSymbol(symbol), Decoration, Symbol)
+import Language.Drasil.Symbol (HasSymbol(symbol), Symbol)
 import Language.Drasil.Classes (Definition(defn), Concept, HasUnitSymbol(usymb),
   IsUnit(getUnits), CommonIdea(abrv), HasAdditionalNotes(getNotes), Constrained(constraints),
   HasReasVal(reasVal), DefiningExpr(defnExpr), Quantity)
@@ -221,9 +221,9 @@ import Language.Drasil.Sentence (Sentence(..), SentenceStyle(..), TermCapitaliza
   (+:+.), (+:), (!.), capSent, ch, eS, eS', sC, sDash, sParen)
 import Language.Drasil.Sentence.Fold
 import Language.Drasil.Sentence.Generators (fterms, getTandS)
-import Language.Drasil.Symbol.Helpers (eqSymb, codeSymb, hasStageSymbol,
+import Language.Drasil.Symbol.Helpers (eqSymb, codeSymb, codeOnly, hasStageSymbol,
   autoStage, hat, prime, circle, staged, sub, subStr, sup, unicodeConv, upperLeft, vec,
-  label, variable, sortBySymbol, sortBySymbolTuple)
+  magOf, deltaOf, smash, numeral, label, variable, sortBySymbol, sortBySymbolTuple)
 import Language.Drasil.Stages (Stage(..))
 import Language.Drasil.People (People, Person, person, HasName(..),
   person', personWM, personWM', mononym, fullName, nameStr, rendPersLFM,

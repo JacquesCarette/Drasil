@@ -1,7 +1,8 @@
 -- | Routines to help with Symbols and Stages.
-module Language.Drasil.Symbol.Helpers(eqSymb, codeSymb, hasStageSymbol,
+module Language.Drasil.Symbol.Helpers(eqSymb, codeSymb, codeOnly, hasStageSymbol,
   autoStage, hat, prime, staged, sub, subStr, sup, unicodeConv, upperLeft,
-  vec, label, circle, variable, sortBySymbol, sortBySymbolTuple, compareBySymbol) where
+  vec, label, magOf, deltaOf, circle, variable, sortBySymbol, sortBySymbolTuple,
+  smash, numeral, compareBySymbol) where
 
 import Data.Char (isLatin1, toLower)
 import Data.Char.Properties.Names (getCharacterName)
@@ -26,15 +27,21 @@ variable :: String -> Symbol
 variable = neSymb Variable "variable"
 
 -- | Helper function for getting a symbol in the Equational Stage.
-eqSymb :: HasSymbol q => q -> Symbol
+eqSymb :: HasSymbol q Stage => q -> Symbol
 eqSymb c = symbol c Equational
 
 -- | Helper function for getting a symbol in the Implementation Stage.
-codeSymb :: HasSymbol q => q -> Symbol
+codeSymb :: HasSymbol q Stage => q -> Symbol
 codeSymb c = symbol c Implementation
 
--- | Finds if a 'Stage' symbol is real or Empty. True if real.
-hasStageSymbol :: HasSymbol q => q -> Stage -> Bool
+-- | Build a symbol that only exists at Implementation Stage
+codeOnly :: Symbol -> Stage -> Symbol
+codeOnly sym = f
+  where
+    f Implementation = sym
+    f Equational     = Empty
+
+hasStageSymbol :: HasSymbol q st => q -> st -> Bool
 hasStageSymbol q st = symbol q st /= Empty
 
 -- | Helper for creating a symbol with a superscript on the left side of the symbol.
@@ -69,9 +76,25 @@ vec = Atop Vector
 prime :: Symbol -> Symbol
 prime = Atop Prime
 
+-- | Helper for creating something surrounded by || ||
+magOf :: Symbol -> Symbol
+magOf = Atop Magnitude
+
+-- | prepend a delta
+deltaOf :: Symbol -> Symbol
+deltaOf = Atop Delta
+
 -- | Hack to not export the Symbol Circle directly
 circle :: Symbol
 circle = Circle
+
+-- | We want to form a symbol by 'smashing' a bunch of them together
+smash :: [ Symbol ] -> Symbol
+smash = Concat
+
+-- | Insert a number into a symbol
+numeral :: Int -> Symbol
+numeral = Integ
 
 -- | Helper for creating a symbol that depends on the stage.
 staged :: Symbol -> Symbol -> Stage -> Symbol
@@ -107,13 +130,13 @@ unicodeString = concatMap (\x -> if isLatin1 x then [x] else getName $ nameList 
 -- Useful for sorting
 
 -- | Compare the equational 'Symbol' of two things.
-compareBySymbol :: HasSymbol a => a -> a -> Ordering
+compareBySymbol :: HasSymbol a Stage => a -> a -> Ordering
 compareBySymbol a b = compsy (eqSymb a) (eqSymb b)
 
 -- | Sorts a list of 'HasSymbols' by 'Symbol'.
-sortBySymbol :: HasSymbol a => [a] -> [a]
+sortBySymbol :: HasSymbol a Stage => [a] -> [a]
 sortBySymbol = sortBy compareBySymbol
 
 -- | Sorts a tuple list of 'HasSymbols' by first Symbol in the tuple.
-sortBySymbolTuple :: HasSymbol a => [(a, b)] -> [(a, b)]
+sortBySymbolTuple :: HasSymbol a Stage => [(a, b)] -> [(a, b)]
 sortBySymbolTuple = sortBy (compareBySymbol `on` fst)

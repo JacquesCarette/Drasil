@@ -1,4 +1,3 @@
-{-# LANGUAGE TemplateHaskell #-}
 -- | Drasil uses symbols in expressions and sentences.
 module Language.Drasil.Symbol (
   -- * Types
@@ -9,8 +8,7 @@ module Language.Drasil.Symbol (
   compsy
 ) where
 
-import Drasil.Database (HasChunkRefs(..), declareHasChunkRefs, Generically(..))
-import Language.Drasil.Stages (Stage)
+import Drasil.Database (HasChunkRefs(..))
 
 import Data.Char (toLower)
 
@@ -24,8 +22,6 @@ data Decoration =
   | Magnitude -- ^ Places @||@ before and after a symbol.
   deriving (Eq, Ord)
 
-instance HasChunkRefs Decoration where
-  chunkRefs _ = mempty
 -- | A 'Symbol' is actually going to be a graphical description of what gets
 -- rendered as a (unique) symbol.  This is actually NOT based on semantics at
 -- all, but just a description of how things look.
@@ -64,13 +60,13 @@ data Symbol =
   | Empty -- ^ Placeholder for when a symbol is not needed.
   deriving Eq
 
-declareHasChunkRefs ''Symbol
+instance HasChunkRefs Symbol where
+  chunkRefs _ = mempty
 
--- TODO: Instead of having "Stage" as a parameter of "symbol", we can make it a typeclass parameter instead.. extensibility for cheap!
--- | A HasSymbol is anything which has a 'Symbol'.
-class HasSymbol c where
+-- | A HasSymbol is anything which has a 'Symbol' indexed by an (abstract) stage
+class HasSymbol c s where
   -- | Provides the 'Symbol' for a particular stage of generation.
-  symbol  :: c -> Stage -> Symbol
+  symbol  :: c -> s -> Symbol
 
 -- | Symbols may be concatenated.
 instance Semigroup Symbol where

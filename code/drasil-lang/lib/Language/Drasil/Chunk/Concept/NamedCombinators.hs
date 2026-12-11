@@ -40,8 +40,7 @@ import Control.Lens ((^.))
 
 import Drasil.Database ((+++!))
 
-import Language.Drasil.Chunk.NamedIdea (IdeaDict, idea')
-import Language.Drasil.Classes (Idea, NamedIdea(..))
+import Language.Drasil.Chunk.NamedIdea (IdeaDict, idea', Idea, NamedIdea(..))
 import Language.Drasil.NaturalLanguage.English.NounPhrase (NP, CapitalizationRuleG(CapWords, Replace,
   CapFirst), NounPhrase(phraseNP, pluralNP), nounPhrase'', compoundPhrase,
   compoundPhrase'', compoundPhrase''', npS, (.+.), NPStruct)

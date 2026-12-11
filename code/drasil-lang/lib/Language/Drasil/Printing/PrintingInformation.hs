@@ -11,7 +11,7 @@ module Language.Drasil.Printing.PrintingInformation (
 import Control.Lens (makeLenses)
 
 import Drasil.Database (ChunkDB)
-import Language.Drasil (Stage(..))
+import Language.Drasil.Stages (Stage)
 
 -- | Notation can be scientific or for engineering.
 data Notation = Scientific

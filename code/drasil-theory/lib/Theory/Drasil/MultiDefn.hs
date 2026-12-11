@@ -65,7 +65,7 @@ instance HasChunkRefs e => HasChunkRefs (MultiDefn e) where
   {-# INLINABLE chunkRefs #-}
 
 instance HasUID           (MultiDefn e) where uid     = rUid
-instance HasSymbol        (MultiDefn e) where symbol  = symbol . (^. qd)
+instance HasSymbol        (MultiDefn e) Stage where symbol  = symbol . (^. qd)
 instance HasChunkRefs e => NamedIdea (MultiDefn e) where term = qd . term
 instance HasChunkRefs e => Idea      (MultiDefn e) where getA = getA . (^. qd)
 instance HasSpace         (MultiDefn e) where typ     = qd . typ

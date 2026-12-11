@@ -2,9 +2,7 @@
 module Language.Drasil.Classes (
     -- * Classes
     -- ** Chunks
-    NamedIdea(term)
-  , Idea(getA)
-  , CommonIdea(abrv)
+    CommonIdea(abrv)
   , Concept
   , Definition(defn)
   , Quantity
@@ -15,7 +13,6 @@ module Language.Drasil.Classes (
     -- the unsorted rest
   , IsUnit(udefn, getUnits)
     -- ** Expr and expressions
-  , Express(express, mexpress)
   , DefiningExpr(defnExpr)
   ) where
 
@@ -26,13 +23,13 @@ import Drasil.Database (UID)
 -- some classes are so 'core' that they are defined elsewhere
 -- also helps with cycles...
 import Language.Drasil.Symbol (HasSymbol)
-import Language.Drasil.Chunk.NamedIdea (Idea(..), NamedIdea(..))
+import Language.Drasil.Chunk.NamedIdea (Idea, NamedIdea)
 import Language.Drasil.Constraint (ConstraintE)
 import Language.Drasil.UnitLang (UDefn, USymb)
-import Language.Drasil.ExprClasses (Express(express, mexpress))
 import Language.Drasil.ReasonableValue (ReasonableValue)
-import Language.Drasil.Space (HasSpace)
 import Language.Drasil.Sentence (Sentence)
+import Language.Drasil.Space (HasSpace)
+import Language.Drasil.Stages (Stage)
 
 -- | Defines a chunk.
 class Definition c where
@@ -70,7 +67,7 @@ class HasReasVal c where
 -- | A Quantity is an 'Idea' with a 'Space' and a 'Symbol'.
 -- In theory, it should also restrict to being a part of 'MayHaveUnit', but that causes
 -- all sorts of import cycles (or lots of orphans).
-type Quantity c = (Idea c, HasSpace c, HasSymbol c)
+type Quantity c = (Idea c, HasSpace c, HasSymbol c Stage)
 
 --  An UncertainQuantity is just a Quantity with some uncertainty associated to it.
 -- This uncertainty is represented as a decimal value between 0 and 1 (percentage).

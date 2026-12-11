@@ -9,7 +9,7 @@ module Language.Drasil.Chunk.NamedArgument (
 import Control.Lens ((^.), makeLenses, view)
 
 import Drasil.Database (HasUID(..), declareHasChunkRefs, Generically(..))
-import Language.Drasil (HasSpace(..), HasSymbol(..),
+import Language.Drasil (HasSpace(..), HasSymbol(..), Stage,
   Idea(..), MayHaveUnit(..), NamedIdea(..), Quantity,
   DefinedQuantityDict, Concept, dqdWr, Definition (defn))
 
@@ -33,7 +33,7 @@ instance Definition     NamedArgument where defn = qtd . defn
 -- | Finds the 'Space' of the 'DefinedQuantityDict' used to make the 'NamedArgument'.
 instance HasSpace       NamedArgument where typ = qtd . typ
 -- | Finds the 'Symbol' of the 'DefinedQuantityDict' used to make the 'NamedArgument'.
-instance HasSymbol      NamedArgument where symbol = symbol . view qtd
+instance HasSymbol      NamedArgument Stage where symbol = symbol . view qtd
 -- | 'NamedArgument's have an argument name.
 instance IsArgumentName NamedArgument where
 -- | Equal if 'UID's are equal.

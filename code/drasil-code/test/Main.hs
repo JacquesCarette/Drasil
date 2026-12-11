@@ -10,8 +10,8 @@ import Prelude hiding (return,print,log,exp,sin,cos,tan)
 
 import Drasil.FileHandling (FileLayout, directory, ps, ps, (</>))
 import Drasil.GOOL (OOProg, Literal, Comparison, GetSet, StrategyPattern,
-  ObserverPattern, DeclStatement, ControlStatement, unJC, unPC, unCSC, unCPPC,
-  unSC, initialState, ProgData(..), headers, sources, mainMod, GOOLState)
+  ObserverPattern, DeclStatement, ControlStatement, unJC, javaProg, unPC, unCSC,
+  unCPPC, unSC, initialState, ProgData(..), headers, sources, mainMod, GOOLState)
 import qualified Drasil.GOOL as OO (unCI, GSProgram)
 import Drasil.GProc (ProcProg, NativeVectorType, NativeVector, unJLC, unMLC)
 import qualified Drasil.GProc as Proc (GSProgram)
@@ -69,7 +69,7 @@ goolTestGroup n p =
     ([osp|test/build|] </> [ps|{n}|])
     ([osp|test/golden|] </> [ps|{n}|])
     n
-    [ goldenTest "java" $ directory [ps|java|] $ genCodeGOOL Java unJC p,
+    [ goldenTest "java" $ directory [ps|java|] $ genCodeGOOL Java (javaProg . unJC) p,
       goldenTest "python" $ directory [ps|python|] $ genCodeGOOL Python unPC p,
       goldenTest "csharp" $ directory [ps|csharp|] $ genCodeGOOL CSharp unCSC p,
       goldenTest "cpp" $ directory [ps|cpp|] $ genCodeGOOL Cpp unCPPC p,
@@ -144,13 +144,13 @@ genCodeProcNoMake unRepr p =
 
 genCodeGOOL
   ::
-    ( OOProg r ProgData file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+    ( OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
     , GetSet r var val
     , StrategyPattern r bod block var val
     , ObserverPattern r stmt typ
     )
   => Lang
-  -> (r ProgData -> ProgData)
+  -> (r prg -> ProgData)
   -> ( forall s prg' file' mod' cls' stvr' mthd' attch' vis' param' bod' block' stmt' var' scope' val' binder' typ'.
        ( OOProg s prg' file' mod' cls' stvr' mthd' attch' vis' param' bod' block' stmt' var' scope' val' binder' typ'
        , GetSet s var' val'

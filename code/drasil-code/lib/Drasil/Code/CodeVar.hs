@@ -14,8 +14,7 @@ import Drasil.Database (HasUID(uid), UID, (+++), declareHasChunkRefs, Genericall
 import Language.Drasil (DefinedQuantityDict, dqdWr, quantAU, quantNoUnit',
   MayHaveUnit(getUnit), UnitDefn, Quantity, Idea(getA), NamedIdea(..), Concept,
   Definition(defn), NP, HasSpace(..), Space(..), Stage(..), HasSymbol(symbol),
-  Sentence(S))
-import Language.Drasil.Display (Symbol(Empty))
+  Sentence(S), codeOnly, Symbol)
 
 import Drasil.Code.Classes (Callable)
 import Drasil.Code.CodeExpr.Lang (CodeExpr)
@@ -61,7 +60,7 @@ instance Definition    CodeChunk where defn = qc . defn
 -- | Finds the 'Space' of the 'DefinedQuantityDict' used to make the 'CodeChunk'.
 instance HasSpace      CodeChunk where typ = qc . typ
 -- | Finds the 'Stage' dependent 'Symbol' of the 'DefinedQuantityDict' used to make the 'CodeChunk'.
-instance HasSymbol     CodeChunk where symbol = symbol . view qc
+instance HasSymbol     CodeChunk Stage where symbol = symbol . view qc
 -- | Equal if 'UID's are equal.
 instance Eq            CodeChunk where c1 == c2 = (c1 ^. uid) == (c2 ^. uid)
 -- | Finds the units of the 'DefinedQuantityDict' used to make the 'CodeChunk'.
@@ -90,7 +89,7 @@ instance Definition    CodeVarChunk where defn = ccv . defn
 -- | Finds the 'Space' of the 'CodeChunk' used to make the 'CodeVarChunk'.
 instance HasSpace      CodeVarChunk where typ = ccv . typ
 -- | Finds the 'Stage' dependent 'Symbol' of the 'CodeChunk' used to make the 'CodeVarChunk'.
-instance HasSymbol     CodeVarChunk where symbol = symbol . view ccv
+instance HasSymbol     CodeVarChunk Stage where symbol = symbol . view ccv
 -- | Equal if 'UID's are equal.
 instance Eq            CodeVarChunk where c1 == c2 = (c1 ^. uid) == (c2 ^. uid)
 -- | Finds the units of the 'CodeChunk' used to make the 'CodeVarChunk'.
@@ -127,7 +126,7 @@ instance Definition    CodeFuncChunk where defn = ccf . defn
 -- | Finds the 'Space' of the 'CodeChunk' used to make the 'CodeFuncChunk'.
 instance HasSpace      CodeFuncChunk where typ = ccf . typ
 -- | Finds the 'Stage' dependent 'Symbol' of the 'CodeChunk' used to make the 'CodeFuncChunk'.
-instance HasSymbol     CodeFuncChunk where symbol = symbol . view ccf
+instance HasSymbol     CodeFuncChunk Stage where symbol = symbol . view ccf
 -- | Functions are Callable.
 instance Callable      CodeFuncChunk
 -- | Equal if 'UID's are equal.
@@ -156,24 +155,13 @@ listToArray c = newSpc (c ^. typ)
 
 -- | Makes a variable that is implementation-only.
 implVar :: UID -> NP -> String -> Space -> Symbol -> DefinedQuantityDict
-implVar i ter desc sp sym = quantNoUnit' i ter (S desc) f sp
-  where
-    f :: Stage -> Symbol
-    f Implementation = sym
-    f Equational = Empty
+implVar i ter desc sp sym = quantNoUnit' i ter (S desc) (codeOnly sym) sp
 
 -- | Similar to 'implVar', but takes in a 'Sentence' for the description rather than a 'String'.
 implVar' :: UID -> NP -> Sentence -> Space -> Symbol -> DefinedQuantityDict
-implVar' i ter desc sp sym = quantNoUnit' i ter desc f sp
-  where
-    f :: Stage -> Symbol
-    f Implementation = sym
-    f Equational = Empty
+implVar' i ter desc sp sym = quantNoUnit' i ter desc (codeOnly sym) sp
 
 -- | Similar to 'implVarAU but takes a Sentence for the description rather than a String.
 implVarAU :: UID -> NP -> Sentence -> Maybe String -> Space -> Symbol ->
   Maybe UnitDefn -> DefinedQuantityDict
-implVarAU s np desc a t sym = quantAU s np desc a f t
-  where f :: Stage -> Symbol
-        f Implementation = sym
-        f Equational = Empty
+implVarAU s np desc a t sym = quantAU s np desc a (codeOnly sym) t

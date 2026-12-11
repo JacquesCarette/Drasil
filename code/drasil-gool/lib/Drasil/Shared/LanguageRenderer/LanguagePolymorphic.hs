@@ -33,13 +33,13 @@ import Drasil.Shared.RendererClassesCommon (InternalVarElim(variableBind),
   RenderValue(valFromData), RenderFunction(funcFromData),
   FunctionElim(functionType), StatementElim, MethodTypeSym(mType),
   RenderParam(paramFromData), RenderMethod(commentedFunc), BlockCommentSym(..),
-  ValueElim (value), RenderVariable, ScopeElim(..), RenderType(..))
+  ValueElim (value), RenderVariable, RenderType(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(commentedMod),
   OORenderMethod(intMethod), RenderClass, ParentSpec)
 import qualified Drasil.GOOL.RendererClassesOO as RO
 import Drasil.Shared.AST (AttachmentTag(..), isSource, ScopeTag(Local),
-  ScopeData, sd, TypeData(..), FuncData(..))
+  ScopeData, sd, FuncData(..))
 import Drasil.Shared.Helpers (doubleQuotedText, vibcat, emptyIfEmpty, toCode,
   toState, onStateValue, on2StateValues, onStateList, getNestDegree,
   on2StateWrapped)
@@ -196,11 +196,11 @@ moduloOp = multPrec "%"
 -- Variables --
 
 varDecInit
-  :: (VariableElim r var typ, ScopeElim r ScopeData)
-  => r var -> r ScopeData -> MS ()
-varDecInit v scp = do
+  :: (VariableElim r var typ)
+  => (r scp -> ScopeData) -> r var -> r scp -> MS ()
+varDecInit unWrap v scp = do
     modify $ useVarName (variableName v)
-    modify $ setVarScope (variableName v) (scopeData scp)
+    modify $ setVarScope (variableName v) (unWrap scp)
 
 var :: (RenderVariable r var typ) => Label -> VS (r typ) -> VS (r var)
 var n t = mkStateVar n t (R.var n)
@@ -312,8 +312,8 @@ funcAppMixedArgs :: (RenderValue r var val typ) => MixedCall r var val typ
 funcAppMixedArgs = RC.call Nothing Nothing
 
 newObjMixedArgs
-  :: (RenderValue r var val TypeData, TypeString r TypeData)
-  => String -> MixedCtorCall r var val TypeData
+  :: (RenderValue r var val typ, TypeString r typ)
+  => String -> MixedCtorCall r var val typ
 newObjMixedArgs s tp vs ns = do
   t <- tp
   RC.call Nothing Nothing (s P.<> getTypeString t) (pure t) vs ns

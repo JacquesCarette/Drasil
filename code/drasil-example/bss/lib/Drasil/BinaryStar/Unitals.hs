@@ -9,7 +9,6 @@ module Drasil.BinaryStar.Unitals (
 
 import Language.Drasil
 import qualified Language.Drasil.Development as D
-import Language.Drasil.Display (Symbol(Integ))
 import Language.Drasil.ShortHands
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Sentence.Combinators as S
@@ -200,9 +199,9 @@ sepDist = quant (mkUid "r_12") (nounPhraseSP "separation distance")
 ---------------------------------------------------------
 
 label1, label2, label0, labelx, labely :: Symbol
-label1 = Integ 1
-label2 = Integ 2
-label0 = Integ 0
+label1 = numeral 1
+label2 = numeral 2
+label0 = numeral 0
 labelx = label "x"
 labely = label "y"
 

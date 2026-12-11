@@ -4,9 +4,9 @@ module Language.Drasil.Printing.Symbol (symbol, pUnit) where
 import Data.Bifunctor (second)
 import Data.List (partition)
 
-import Language.Drasil (USymb(..))
 import Language.Drasil.ShortHands (cDelta)
-import Language.Drasil.Display (Decoration(..), Symbol(..))
+import Language.Drasil.Symbol (Decoration(..), Symbol(..))
+import Language.Drasil.UnitLang (USymb(..))
 import qualified Drasil.Document.Layout.Internal as P
 
 -- | Converts a symbol into an expression.

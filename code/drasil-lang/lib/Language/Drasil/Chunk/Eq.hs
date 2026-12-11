@@ -18,9 +18,10 @@ import qualified Data.Set as Set
 
 import Language.Drasil.Chunk.UnitDefn (MayHaveUnit(getUnit), UnitDefn)
 import Language.Drasil.Symbol (HasSymbol(symbol), Symbol)
-import Language.Drasil.Classes (NamedIdea(term), Idea(getA),
-  DefiningExpr(defnExpr), Definition(defn), Quantity,
-  Express(express), Concept)
+import Language.Drasil.Chunk.NamedIdea (NamedIdea(term), Idea(getA))
+import Language.Drasil.Classes (DefiningExpr(defnExpr), Definition(defn),
+  Quantity, Concept)
+import Language.Drasil.ExprClasses (Express(express))
 import Language.Drasil.Chunk.DefinedQuantity (DefinedQuantityDict, DefinesQuantity(defLhs),
   quant, quantNoUnit, quant', quantNoUnit', quantAU)
 import Language.Drasil.Expr.Lang (Expr)
@@ -63,7 +64,7 @@ instance HasChunkRefs e => NamedIdea (QDefinition e) where term = qua . term
 instance HasChunkRefs e => Idea      (QDefinition e) where getA = getA . (^. qua)
 instance DefinesQuantity (QDefinition e) where defLhs = qua
 instance HasSpace        (QDefinition e) where typ = qua . typ
-instance HasSymbol       (QDefinition e) where symbol = symbol . (^. qua)
+instance HasSymbol       (QDefinition e) Stage where symbol = symbol . (^. qua)
 instance Definition      (QDefinition e) where defn = qua . defn
 instance Eq              (QDefinition e) where a == b = a ^. uid == b ^. uid
 instance MayHaveUnit     (QDefinition e) where getUnit = getUnit . view qua
@@ -143,8 +144,8 @@ mkQuantDefQd q dfn = QD
   []
 
 -- | Factored version of 'QDefinition' functions.
-mkFuncDef0 :: (IsChunk f, HasSymbol f, HasSpace f,
-               IsChunk i, HasSymbol i, HasSpace i) =>
+mkFuncDef0 :: (IsChunk f, HasSymbol f Stage, HasSpace f,
+               IsChunk i, HasSymbol i Stage, HasSpace i) =>
   f -> NP -> Sentence -> Maybe UnitDefn -> [i] -> e -> QDefinition e
 mkFuncDef0 f n s u is = QD
   (f ^. uid)
@@ -153,15 +154,15 @@ mkFuncDef0 f n s u is = QD
 
 -- | Create a 'QDefinition' function with a symbol, name, term, list of inputs,
 -- resultant units, and a defining Expr
-mkFuncDef :: (IsChunk f, HasSymbol f, HasSpace f,
-              IsChunk i, HasSymbol i, HasSpace i) =>
+mkFuncDef :: (IsChunk f, HasSymbol f Stage, HasSpace f,
+              IsChunk i, HasSymbol i Stage, HasSpace i) =>
   f -> NP -> Sentence -> UnitDefn -> [i] -> e -> QDefinition e
 mkFuncDef f n s u = mkFuncDef0 f n s (Just u)
 
 -- | Create a 'QDefinition' function with a symbol, name, term, list of inputs,
 -- and a defining Expr
-mkFuncDef' :: (IsChunk f, HasSymbol f, HasSpace f,
-               IsChunk i, HasSymbol i, HasSpace i) =>
+mkFuncDef' :: (IsChunk f, HasSymbol f Stage, HasSpace f,
+               IsChunk i, HasSymbol i Stage, HasSpace i) =>
   f -> NP -> Sentence -> [i] -> e -> QDefinition e
 mkFuncDef' f n s = mkFuncDef0 f n s Nothing
 

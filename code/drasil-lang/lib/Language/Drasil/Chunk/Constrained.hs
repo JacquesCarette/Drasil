@@ -13,9 +13,10 @@ import Drasil.Database (HasUID(..), HasChunkRefs(..), UID)
 
 import Language.Drasil.Chunk.DefinedQuantity (DefinedQuantityDict, dqdWr, quantAU)
 import Language.Drasil.Symbol (HasSymbol(..), Symbol)
-import Language.Drasil.Classes (NamedIdea(term), Idea(getA), Express(express),
-  Definition(defn), Concept, Quantity,
+import Language.Drasil.Chunk.NamedIdea (NamedIdea(term), Idea(getA))
+import Language.Drasil.Classes (Definition(defn), Concept, Quantity,
   Constrained(constraints), HasReasVal(reasVal))
+import Language.Drasil.ExprClasses (Express(express))
 import Language.Drasil.Constraint (ConstraintE)
 import Language.Drasil.Chunk.UnitDefn (MayHaveUnit(getUnit), UnitDefn)
 import Language.Drasil.Expr.Lang (Expr)
@@ -51,7 +52,7 @@ instance Idea          ConstrConcept where getA = getA . view defq
 -- | Finds the 'Space' of the 'DefinedQuantityDict' used to make the 'ConstrConcept'.
 instance HasSpace      ConstrConcept where typ = defq . typ
 -- | Finds the 'Symbol' of the 'DefinedQuantityDict' used to make the 'ConstrConcept'.
-instance HasSymbol     ConstrConcept where symbol c = symbol (c^.defq)
+instance HasSymbol     ConstrConcept Stage where symbol c = symbol (c^.defq)
 -- | Finds definition of the 'DefinedQuantityDict' used to make the 'ConstrConcept'.
 instance Definition    ConstrConcept where defn = defq . defn
 -- | Finds the 'Constraint's of a 'ConstrConcept'.

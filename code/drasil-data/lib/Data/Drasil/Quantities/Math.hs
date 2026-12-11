@@ -4,7 +4,6 @@ module Data.Drasil.Quantities.Math where
 import Language.Drasil
 import Language.Drasil.Chunk.Concept.NamedCombinators (combineNINI)
 import Drasil.Database (mkUid)
-import Language.Drasil.Display (Symbol(Atop), Decoration(Magnitude))
 import Language.Drasil.ShortHands
 
 import Control.Lens ((^.))
@@ -53,7 +52,7 @@ negInf = quantNoUnit' (mkUid "NegInf") (cn' "Negative Infinity")
            (staged lNegInf (variable "posInf")) Real
 euclidNorm  = quantNoUnit' (mkUid "euclidNorm")    (combineNINI euclidSpace CM.norm)
   (S "euclidean norm")
-  (const $ Atop Magnitude $ vec lD) Real
+  (const $ magOf $ vec lD) Real
 
 -- | The unit vectors, with the axiom that their magnitude is one attached.
 unitVect, unitVectj :: ConstrConcept

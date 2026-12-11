@@ -7,7 +7,7 @@ import Drasil.Database (HasUID(..), IsChunk)
 import Drasil.Code.Classes (IsArgumentName, Callable)
 import Drasil.Code.CodeExpr.Lang (CodeExpr(FCall, New, Message, Field))
 import Drasil.Code.CodeVar (CodeIdea, CodeVarChunk)
-import Language.Drasil (HasSymbol, Space(Actor), HasSpace(..), ExprC(..))
+import Language.Drasil (HasSymbol, Space(Actor), Stage, HasSpace(..), ExprC(..))
 
 class CodeExprC r where
   -- | Constructs a CodeExpr for actor creation (constructor call)
@@ -30,7 +30,7 @@ class CodeExprC r where
   field :: CodeVarChunk -> CodeVarChunk -> r
 
   -- | Similar to 'apply', but takes a relation to apply to 'FCall'.
-  applyWithNamedArgs :: (IsChunk f, HasSymbol f, IsChunk a, IsArgumentName a) => f
+  applyWithNamedArgs :: (IsChunk f, HasSymbol f Stage, IsChunk a, IsArgumentName a) => f
     -> [r] -> [(a, r)] -> r
 
 instance CodeExprC CodeExpr where

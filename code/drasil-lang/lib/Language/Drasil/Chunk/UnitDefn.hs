@@ -21,9 +21,10 @@ import Control.Arrow (second)
 import Drasil.Database (HasChunkRefs(..), UID, HasUID(..), mkUid, nsUid)
 
 import Language.Drasil.Chunk.Concept (ConceptChunk, cncpt''')
+import Language.Drasil.Chunk.NamedIdea (NamedIdea(term), Idea(getA))
 import Language.Drasil.Sentence (Sentence(..))
-import Language.Drasil.Classes (NamedIdea(term), Idea(getA),
-  Definition(defn), HasUnitSymbol(usymb), IsUnit(udefn, getUnits))
+import Language.Drasil.Classes (Definition(defn), HasUnitSymbol(usymb),
+  IsUnit(udefn, getUnits))
 import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
 import Language.Drasil.Symbol (Symbol)
 import Language.Drasil.UnitLang (USymb(US), UDefn(UScale, USynonym, UShift),

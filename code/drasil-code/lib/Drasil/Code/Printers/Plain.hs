@@ -17,7 +17,7 @@ import Text.PrettyPrint.HughesPJ (Doc, (<>), (<+>), comma, double,
   vcat, render)
 
 import Drasil.Code.CodeExpr.Lang (CodeExpr)
-import Language.Drasil (Symbol, USymb(..), codeSymb)
+import Language.Drasil (Symbol, USymb(..), codeSymb, Stage)
 import qualified Language.Drasil as L (HasSymbol(..), Sentence, Expr)
 import Drasil.Document.Layout.Internal (Expr(..), Spec(..), Ops(..), Fence(..),
   OverSymb(..), Fonts(..), Spacing(..), LinkType(..), Special(..))
@@ -30,7 +30,7 @@ import Drasil.Document.Printers.Common
 data SingleLine = OneLine | MultiLine
 
 -- | Render a symbol to a 'String' on one line.
-oneLineCodeSymbolDoc :: L.HasSymbol x => x -> String
+oneLineCodeSymbolDoc :: L.HasSymbol x Stage => x -> String
 oneLineCodeSymbolDoc = render . pExprDoc OneLine . symbol . codeSymb
 
 -- | Creates a 'OneLine' 'Implementation'-stage 'sentenceDoc'.

@@ -3,7 +3,6 @@
 module Drasil.Data.Formats.HTML.Render
   ( renderHTML,
     renderHTMLFragment,
-    escapeHTMLText,
     HTMLRenderOptions (..),
     HTMLLayout (..),
     defaultHTMLRO,

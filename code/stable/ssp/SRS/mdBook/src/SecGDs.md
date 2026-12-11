@@ -236,7 +236,7 @@ The base hydrostatic force and slice weight both act in the direction of the poi
 |Units      |\\({\text{N}}\\)                                                                                                                                                                            |
 |Equation   |\\[W=V\\,γ\\]                                                                                                                                                                               |
 |Description|<ul><li>\\(W\\) is the weight (\\({\text{N}}\\))</li><li>\\(V\\) is the volume (\\({\text{m}^{3}}\\))</li><li>\\(γ\\) is the specific weight (\\(\frac{\text{N}}{\text{m}^{3}}\\))</li></ul>|
-|Source     |[Definition of Weight](https://en.wikipedia.org/wiki/Weight)                                                                                                                                |
+|Source     |[weightWiki](./SecReferences.md#weightWiki)                                                                                                                                                 |
 |RefBy      |[GD:sliceWght](./SecGDs.md#GD:sliceWght) and [GD:momentEql](./SecGDs.md#GD:momentEql)                                                                                                       |
 
 #### Detailed derivation of weight: {#GD:weightDeriv}

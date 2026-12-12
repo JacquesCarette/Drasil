@@ -108,7 +108,7 @@ module Language.Drasil (
 
   -- Language.Drasil.Nugget.Date
   , Month(..)
-  -- Language.Drasil.People
+  -- Language.Drasil.Nugget.People
   , People, Person, person, HasName, fullName, person', personWM
   , personWM', mononym, nameStr, rendPersLFM, rendPersLFM', rendPersLFM''
   , comparePeople
@@ -225,7 +225,7 @@ import Language.Drasil.Nugget.Symbol.Constructors (eqSymb, codeSymb, codeOnly, h
   autoStage, hat, prime, circle, staged, sub, subStr, sup, unicodeConv, upperLeft, vec,
   magOf, deltaOf, smash, numeral, label, variable, sortBySymbol, sortBySymbolTuple)
 import Language.Drasil.Nugget.Stages (Stage(..))
-import Language.Drasil.People (People, Person, person, HasName(..),
+import Language.Drasil.Nugget.People (People, Person, person, HasName(..),
   person', personWM, personWM', mononym, fullName, nameStr, rendPersLFM,
   rendPersLFM', rendPersLFM'', comparePeople)
 

@@ -26,7 +26,7 @@ import Control.Lens (Lens', (^.))
 
 import Drasil.Database (HasChunkRefs(chunkRefs))
 
-import Language.Drasil.People (People, comparePeople)
+import Language.Drasil.Nugget.People (People, comparePeople)
 import Language.Drasil.Nugget.Date (Month(..))
 
 -- | Fields used in citations.

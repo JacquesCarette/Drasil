@@ -2,7 +2,7 @@
 
 <div id="abbasi2015"></div>
 
-[1]: Abbasi, Nasser M. *A differential equation view of closed loop control systems*. November, 2020. <https://www.12000.org/my_notes/connecting_systems/report.htm>.
+[1]: Abbasi, Nasser M. *[A differential equation view of closed loop control systems](https://www.12000.org/my_notes/connecting_systems/report.htm)*. November, 2020.
 
 <div id="johnson2008"></div>
 
@@ -14,11 +14,11 @@
 
 <div id="pdControllerOriginal"></div>
 
-[4]: Muralidharan, Naveen Ganesh. *Software Requirements Specification for PD Controller: Simulation of a PID control loop*. <https://github.com/muralidn/CAS741-Fall20/tree/master>.
+[4]: Muralidharan, Naveen Ganesh. *[Software Requirements Specification for PD Controller: Simulation of a PID control loop](https://github.com/muralidn/CAS741-Fall20/tree/master)*.
 
 <div id="smithKoothoor2016"></div>
 
-[5]: Smith, W. Spencer and Koothoor, Nirmitha. "A Document-Driven Method for Certifying Scientific Computing Software for Use in Nuclear Safety Analysis." *Nuclear Engineering and Technology*, vol. 48, no. 2, April, 2016. <http://www.sciencedirect.com/science/article/pii/S1738573315002582>. pp. 404&ndash;418.
+[5]: Smith, W. Spencer and Koothoor, Nirmitha. "[A Document-Driven Method for Certifying Scientific Computing Software for Use in Nuclear Safety Analysis](http://www.sciencedirect.com/science/article/pii/S1738573315002582)." *Nuclear Engineering and Technology*, vol. 48, no. 2, April, 2016. pp. 404&ndash;418.
 
 <div id="smithLai2005"></div>
 
@@ -26,12 +26,12 @@
 
 <div id="smithEtAl2007"></div>
 
-[7]: Smith, W. Spencer, Lai, Lei, and Khedri, Ridha. "Requirements Analysis for Engineering Computation: A Systematic Approach for Improving Software Reliability." *Reliable Computing, Special Issue on Reliable Engineering Computation*, vol. 13, no. 1, February, 2007. <https://doi.org/10.1007/s11155-006-9020-7>. pp. 83&ndash;107.
+[7]: Smith, W. Spencer, Lai, Lei, and Khedri, Ridha. "[Requirements Analysis for Engineering Computation: A Systematic Approach for Improving Software Reliability](https://doi.org/10.1007/s11155-006-9020-7)." *Reliable Computing, Special Issue on Reliable Engineering Computation*, vol. 13, no. 1, February, 2007. pp. 83&ndash;107.
 
 <div id="laplaceWiki"></div>
 
-[8]: Wikipedia Contributors. *Laplace transform*. November, 2020. <https://en.wikipedia.org/wiki/Laplace_transform>.
+[8]: Wikipedia Contributors. *[Laplace transform](https://en.wikipedia.org/wiki/Laplace_transform)*. November, 2020.
 
 <div id="pidWiki"></div>
 
-[9]: Wikipedia Contributors. *PID controller*. October, 2020. <https://en.wikipedia.org/wiki/PID_controller>.
+[9]: Wikipedia Contributors. *[PID controller](https://en.wikipedia.org/wiki/PID_controller)*. October, 2020.

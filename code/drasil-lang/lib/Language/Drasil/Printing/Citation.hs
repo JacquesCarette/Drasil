@@ -1,6 +1,7 @@
 module Language.Drasil.Printing.Citation (layCite) where
 
 import Control.Lens ((^.))
+import Data.Maybe (mapMaybe)
 
 import Drasil.Database (showUID)
 import qualified Language.Drasil.Data.Date as L (Month(..))
@@ -9,75 +10,93 @@ import qualified Language.Drasil.People as L (Person, fullName,
 import Language.Drasil.Document.Citation.Core (Citation, citeKind)
 import qualified Language.Drasil.Document.Citation.Components as L (CitationKind(..))
 import Language.Drasil.Document.Citation.Components (CiteField(..), HasFields(..), HP(..))
+import qualified Drasil.Document.Layout.Internal as DL
 
-import qualified Drasil.Document.Layout.Internal as P
+import Language.Drasil.Printing.PrintingInformation (BibURLStyle(..))
 
 -- | For importing a bibliography.
-layCite :: Citation -> P.Citation
-layCite c = P.Cite (showUID c) (layKind $ c ^. citeKind) (layField <$> (c ^. getFields))
+layCite :: BibURLStyle -> Citation -> DL.Citation
+layCite bus c =
+  DL.Cite (showUID c) (layKind $ c ^. citeKind) (layFields bus $ c ^. getFields)
 
--- | Helper for translating 'Citefield's into a printable representation of 'P.CiteField's
-layField :: CiteField -> P.CiteField
-layField (Address      s)        = P.Address      $ P.S s
-layField (Author       p)        = P.Author       $ layPerson <$> p
-layField (BookTitle    b)        = P.BookTitle    $ P.S b
-layField (Chapter      c)        = P.Chapter      c
-layField (Edition      e)        = P.Edition      e
-layField (Editor       e)        = P.Editor       $ layPerson <$> e
-layField (Institution  i)        = P.Institution  $ P.S i
-layField (Journal      j)        = P.Journal      $ P.S j
-layField (Month        m)        = P.Month        $ layMonth m
-layField (Note         n)        = P.Note         $ P.S n
-layField (Number       n)        = P.Number       n
-layField (Organization o)        = P.Organization $ P.S o
-layField (Pages        p)        = P.Pages        p
-layField (Publisher    p)        = P.Publisher    $ P.S p
-layField (School       s)        = P.School       $ P.S s
-layField (Series       s)        = P.Series       $ P.S s
-layField (Title        t)        = P.Title        $ P.S t
-layField (Type         t)        = P.Type         $ P.S t
-layField (Volume       v)        = P.Volume       v
-layField (Year         y)        = P.Year         y
-layField (HowPublished (URL  u)) = P.HowPublished (P.URL  $ P.S u)
-layField (HowPublished (Verb v)) = P.HowPublished (P.Verb $ P.S v)
+-- | Translates 'CiteField's. Unless the style is 'ExplicitURLs', an entry with
+-- a URL and a title has its title linked to the URL.
+layFields :: BibURLStyle -> [CiteField] -> [DL.CiteField]
+layFields ExplicitURLs fs = layField <$> fs
+layFields bus fs  -- FIXME: Avoid 3 passes over the list.
+  | [url] <- [u | HowPublished (URL u) <- fs]
+  , [_]   <- [t | Title t <- fs]
+  = mapMaybe (hyperlinkTitle bus url) fs
+  | otherwise = layField <$> fs
+
+-- | Links a title to the URL. 'HyperlinkedTitles' also drops the URL field.
+hyperlinkTitle :: BibURLStyle -> String -> CiteField -> Maybe DL.CiteField
+hyperlinkTitle _ url (Title t) = Just $ DL.Title $ DL.Ref DL.External url (DL.S t)
+hyperlinkTitle HyperlinkedTitles _ (HowPublished (URL _)) = Nothing
+hyperlinkTitle _ _ f = Just $ layField f
+
+-- | Helper for translating 'Citefield's into a printable representation of 'DL.CiteField's
+layField :: CiteField -> DL.CiteField
+layField (Address      s)        = DL.Address      $ DL.S s
+layField (Author       p)        = DL.Author       $ layPerson <$> p
+layField (BookTitle    b)        = DL.BookTitle    $ DL.S b
+layField (Chapter      c)        = DL.Chapter      c
+layField (Edition      e)        = DL.Edition      e
+layField (Editor       e)        = DL.Editor       $ layPerson <$> e
+layField (Institution  i)        = DL.Institution  $ DL.S i
+layField (Journal      j)        = DL.Journal      $ DL.S j
+layField (Month        m)        = DL.Month        $ layMonth m
+layField (Note         n)        = DL.Note         $ DL.S n
+layField (Number       n)        = DL.Number       n
+layField (Organization o)        = DL.Organization $ DL.S o
+layField (Pages        p)        = DL.Pages        p
+layField (Publisher    p)        = DL.Publisher    $ DL.S p
+layField (School       s)        = DL.School       $ DL.S s
+layField (Series       s)        = DL.Series       $ DL.S s
+layField (Title        t)        = DL.Title        $ DL.S t
+layField (Type         t)        = DL.Type         $ DL.S t
+layField (Volume       v)        = DL.Volume       v
+layField (Year         y)        = DL.Year         y
+layField (HowPublished (URL  u)) = DL.HowPublished (DL.URL  $ DL.S u)
+layField (HowPublished (Verb v)) = DL.HowPublished (DL.Verb $ DL.S v)
 
 -- | Helper for translating a 'L.CitationKind' into the layout language's.
-layKind :: L.CitationKind -> P.CitationKind
-layKind L.Article       = P.Article
-layKind L.Book          = P.Book
-layKind L.Booklet       = P.Booklet
-layKind L.InBook        = P.InBook
-layKind L.InCollection  = P.InCollection
-layKind L.InProceedings = P.InProceedings
-layKind L.Manual        = P.Manual
-layKind L.MThesis       = P.MThesis
-layKind L.Misc          = P.Misc
-layKind L.PhDThesis     = P.PhDThesis
-layKind L.Proceedings   = P.Proceedings
-layKind L.TechReport    = P.TechReport
-layKind L.Unpublished   = P.Unpublished
+layKind :: L.CitationKind -> DL.CitationKind
+layKind L.Article       = DL.Article
+layKind L.Book          = DL.Book
+layKind L.Booklet       = DL.Booklet
+layKind L.InBook        = DL.InBook
+layKind L.InCollection  = DL.InCollection
+layKind L.InProceedings = DL.InProceedings
+layKind L.Manual        = DL.Manual
+layKind L.MThesis       = DL.MThesis
+layKind L.Misc          = DL.Misc
+layKind L.PhDThesis     = DL.PhDThesis
+layKind L.Proceedings   = DL.Proceedings
+layKind L.TechReport    = DL.TechReport
+layKind L.Unpublished   = DL.Unpublished
 
 -- | Helper for translating a 'L.Month' into the layout language's.
-layMonth :: L.Month -> P.Month
-layMonth L.Jan = P.Jan
-layMonth L.Feb = P.Feb
-layMonth L.Mar = P.Mar
-layMonth L.Apr = P.Apr
-layMonth L.May = P.May
-layMonth L.Jun = P.Jun
-layMonth L.Jul = P.Jul
-layMonth L.Aug = P.Aug
-layMonth L.Sep = P.Sep
-layMonth L.Oct = P.Oct
-layMonth L.Nov = P.Nov
-layMonth L.Dec = P.Dec
+layMonth :: L.Month -> DL.Month
+layMonth L.Jan = DL.Jan
+layMonth L.Feb = DL.Feb
+layMonth L.Mar = DL.Mar
+layMonth L.Apr = DL.Apr
+layMonth L.May = DL.May
+layMonth L.Jun = DL.Jun
+layMonth L.Jul = DL.Jul
+layMonth L.Aug = DL.Aug
+layMonth L.Sep = DL.Sep
+layMonth L.Oct = DL.Oct
+layMonth L.Nov = DL.Nov
+layMonth L.Dec = DL.Dec
 
 -- | Helper for translating a 'L.Person' into the layout language's, which
 -- holds their name in each form that citations use.
-layPerson :: L.Person -> P.Person
-layPerson p = P.Person {
-    P.fullName      = L.fullName p
-  , P.rendPersLFM   = L.rendPersLFM p
-  , P.rendPersLFM'  = L.rendPersLFM' p
-  , P.rendPersLFM'' = L.rendPersLFM'' p
+layPerson :: L.Person -> DL.Person
+layPerson p = DL.Person {
+    DL.fullName      = L.fullName p
+  , DL.rendPersLFM   = L.rendPersLFM p
+  , DL.rendPersLFM'  = L.rendPersLFM' p
+  , DL.rendPersLFM'' = L.rendPersLFM'' p
   }

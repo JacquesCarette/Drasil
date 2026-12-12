@@ -128,7 +128,7 @@ fragmentVerticalHTMLTest = fragmentHTMLTest <>
       [ LItem [] [RawText "Short item"],
         LItem []
           [ RawText "This item is too long to fit on one line with its tags, ",
-            RawText "so it moves to its own line."
+            RawText "because it is longer than eighty columns."
           ]
       ]
   ]
@@ -257,7 +257,7 @@ issue1172HTML =
 
       Comment "6. Ordered nested in Unordered",
       List Unordered []
-        [ LItem [] [RawText "This unordered list item is far longer than eighty characters yet never wraps onto its own line."],
+        [ LItem [] [RawText "This unordered list item is far longer than eighty characters, so it cannot fit on one line with its tags."],
           LItem [] [List Ordered [] [LItem [] [RawText "Sub"]]]
         ],
 

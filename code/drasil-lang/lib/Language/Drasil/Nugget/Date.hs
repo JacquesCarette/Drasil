@@ -7,8 +7,6 @@ module Language.Drasil.Nugget.Date
     Month(..)
   ) where
 
-import Drasil.Database (declareHasChunkRefs, Generically(..))
-
 -- | Custom type for months (abbreviated).
 data Month = Jan
            | Feb
@@ -23,7 +21,6 @@ data Month = Jan
            | Nov
            | Dec deriving (Eq, Ord)
 
-declareHasChunkRefs ''Month
 instance Show Month where
   show Jan = "January"
   show Feb = "February"

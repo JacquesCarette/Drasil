@@ -55,7 +55,7 @@ instance ToFiles LessonPlan JupyterGenOptions where
       nb = Notebook nm as $ mkSections (plan ^. systemdb) lsnDesc
 
       -- 2. Transform SDL into TDL (Typesetting Document Language).
-      printSetting = piSys (plan ^. systemdb) Equational Engineering
+      printSetting = piSys (plan ^. systemdb) Equational Engineering HyperlinkedTitles
       pd = makeDocument printSetting nb
 
       -- 3. Transform TDL into a Jupyter notebook.

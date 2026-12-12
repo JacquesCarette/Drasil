@@ -17,7 +17,8 @@ import Drasil.FileHandling (file, ps)
 import Drasil.System (HasProjectName (..), HasSystemMeta (..), SystemMeta, ToFiles (..))
 import Language.Drasil (Stage (Equational))
 import Language.Drasil.Document (Document)
-import Language.Drasil.Printers (Notation (Engineering), piSys, makeDocument)
+import Language.Drasil.Printers (Notation (Engineering), piSys, makeDocument,
+  BibURLStyle (HyperlinkedTitles))
 import Drasil.Document.Printers (defaultHTMLGO, genHTML, genericCSS)
 
 data DrasilWebsite = DW
@@ -56,7 +57,7 @@ instance ToFiles DrasilWebsite DrasilWebsiteGenOptions where
 
       -- 1. Transform the Semantic-Document-Language-encoded website to the
       -- Typesetting Document Language (TDL).
-      printSetting = piSys (dw ^. systemdb) Equational Engineering
+      printSetting = piSys (dw ^. systemdb) Equational Engineering HyperlinkedTitles
       pd = makeDocument printSetting $ dw ^. indexDoc
 
       -- 2. Transform the TDL into HTML.

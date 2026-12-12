@@ -20,7 +20,7 @@ import Language.Drasil.Printing.ModelExpr (modelExpr)
 import Language.Drasil.Printing.Sentence (spec)
 import Drasil.Document.Layout (mkProject)
 import qualified Drasil.Document.Layout.Internal as P
-import Language.Drasil.Printing.PrintingInformation (PrintingInformation)
+import Language.Drasil.Printing.PrintingInformation (PrintingInformation, bibURLStyle)
 
 -- * Main Function
 
@@ -129,7 +129,7 @@ layUnlabelled sm (Graph ps w h t) = P.Graph (bimap (spec sm) (spec sm) <$> ps)
 layUnlabelled sm (Defini pairs)  = P.Definition (layPairs pairs) (P.S "nolabel7")
   where layPairs = fmap (second (fmap temp))
         temp  y   = layUnlabelled sm (y ^. accessContents)
-layUnlabelled  _ (Bib bib)              = P.Bib $ layCite <$> bib
+layUnlabelled sm (Bib bib)              = P.Bib $ layCite (sm ^. bibURLStyle) <$> bib
 -- FIXME: `CodeBlock` should accept rendered `Doc`s rather than raw `Expr`s.
 layUnlabelled sm (CodeBlock c)     = P.CodeBlock (P.E (expr c sm))
 

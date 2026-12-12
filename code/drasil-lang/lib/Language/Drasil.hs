@@ -230,7 +230,8 @@ import Language.Drasil.Nugget.People (People, Person, person, HasName(..),
   rendPersLFM', rendPersLFM'', comparePeople)
 
 import Language.Drasil.UnitLang (USymb(US), UnitSymbol(..))
-import Language.Drasil.Uncertainty
+import Language.Drasil.Nugget.Uncertainty (Uncertainty, uncty, HasUncertainty(..),
+  defaultUncrt, uncVal, uncPrec, exact)
 
 import Language.Drasil.Development.Sentence -- are these really development?
 import Language.Drasil.Chunk.UnitDefn (UnitDefn(..)

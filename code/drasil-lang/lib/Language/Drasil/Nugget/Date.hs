@@ -2,7 +2,7 @@
 -- | Custom type for dates, in this case Month.
 -- This should, in time, be switched out in favour of a proper package
 -- designed to handle all the complexities of dates.
-module Language.Drasil.Data.Date
+module Language.Drasil.Nugget.Date
   ( -- * Type
     Month(..)
   ) where

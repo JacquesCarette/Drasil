@@ -106,7 +106,7 @@ module Language.Drasil (
   , Uncertainty, uncty, HasUncertainty(..)
   , defaultUncrt, uncVal, uncPrec, exact
 
-  -- Language.Drasil.Data.Date
+  -- Language.Drasil.Nugget.Date
   , Month(..)
   -- Language.Drasil.People
   , People, Person, person, HasName, fullName, person', personWM
@@ -199,7 +199,7 @@ import Language.Drasil.Nugget.Symbol (HasSymbol(symbol), Symbol)
 import Language.Drasil.Classes (Definition(defn), Concept, HasUnitSymbol(usymb),
   IsUnit(getUnits), CommonIdea(abrv), HasAdditionalNotes(getNotes), Constrained(constraints),
   HasReasVal(reasVal), DefiningExpr(defnExpr), Quantity)
-import Language.Drasil.Data.Date (Month(..))
+import Language.Drasil.Nugget.Date (Month(..))
 import Language.Drasil.Chunk.CommonIdea
 import Language.Drasil.Chunk.Concept
 import Language.Drasil.Chunk.Concept.Core (ConceptDomain(cdom))

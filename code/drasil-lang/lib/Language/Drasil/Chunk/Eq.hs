@@ -30,9 +30,9 @@ import Language.Drasil.ModelExpr.Class (ModelExprC(defines))
 import qualified Language.Drasil.ModelExpr.Lang as M (ModelExpr(C))
 import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
 import Language.Drasil.Nugget.Symbol (HasSymbol(symbol), Symbol)
+import Language.Drasil.Nugget.Stages (Stage)
 import Language.Drasil.Space (Space(..), HasSpace(..))
 import Language.Drasil.Sentence (Sentence(EmptyS))
-import Language.Drasil.Stages (Stage)
 import Language.Drasil.WellTyped (RequiresChecking(..))
 
 -- | A 'QDefinition' is a representation of a formula relating a 'DefinedQuantityDict'

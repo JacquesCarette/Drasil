@@ -27,10 +27,10 @@ import Language.Drasil.ExprClasses (Express(express))
 import Language.Drasil.ModelExpr.Lang (ModelExpr)
 import Language.Drasil.ModelExpr.Extract (meDep)
 import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
+import Language.Drasil.Nugget.Stages (Stage)
+import Language.Drasil.Nugget.Symbol (HasSymbol, Symbol)
 import Language.Drasil.UnitLang (USymb)
 import Language.Drasil.Space (HasSpace)
-import Language.Drasil.Stages (Stage)
-import Language.Drasil.Nugget.Symbol (HasSymbol, Symbol)
 
 import qualified Data.Set as Set
 import Data.String (IsString (..))

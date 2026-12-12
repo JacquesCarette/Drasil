@@ -1,5 +1,5 @@
 -- | Routines to help with Symbols and Stages.
-module Language.Drasil.Symbol.Helpers(eqSymb, codeSymb, codeOnly, hasStageSymbol,
+module Language.Drasil.Nugget.Symbol.Constructors(eqSymb, codeSymb, codeOnly, hasStageSymbol,
   autoStage, hat, prime, staged, sub, subStr, sup, unicodeConv, upperLeft,
   vec, label, magOf, deltaOf, circle, variable, sortBySymbol, sortBySymbolTuple,
   smash, numeral, compareBySymbol) where
@@ -11,7 +11,7 @@ import Data.List (sortBy)
 import Data.List.Split (splitOn)
 
 import Language.Drasil.Nugget.Symbol (HasSymbol(symbol), Symbol(..), Decoration(..), compsy)
-import Language.Drasil.Stages (Stage(Equational,Implementation))
+import Language.Drasil.Nugget.Stages (Stage(Equational,Implementation))
 
 -- | Helper for creating smart constructors for 'Symbol's.
 neSymb :: (String -> Symbol) -> String -> String -> Symbol

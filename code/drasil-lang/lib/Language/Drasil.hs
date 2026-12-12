@@ -155,13 +155,13 @@ module Language.Drasil (
   , DomainDesc(..), RTopology(..), ContinuousDomainDesc, DiscreteDomainDesc
   , getActorName, getInnerSpace
   , mkFunction, Primitive
-  -- Language.Drasil.Symbol
+  -- Language.Drasil.Nugget.Symbol
   , Symbol
   -- Language.Drasil.UnitLang
   , USymb(US)
-  -- Language.Drasil.Stages
+  -- Language.Drasil.Nugget.Stages
   , Stage(Equational,Implementation)
-  -- Language.Drasil.Symbol.Helpers
+  -- Language.Drasil.Nugget.Symbol.Constructors
   , eqSymb, codeSymb, codeOnly, hasStageSymbol
   , sortBySymbol, sortBySymbolTuple
   , autoStage, hat, prime, circle, staged, sub, subStr, sup , unicodeConv, upperLeft, vec
@@ -221,10 +221,10 @@ import Language.Drasil.Sentence (Sentence(..), SentenceStyle(..), TermCapitaliza
   (+:+.), (+:), (!.), capSent, ch, eS, eS', sC, sDash, sParen)
 import Language.Drasil.Sentence.Fold
 import Language.Drasil.Sentence.Generators (fterms, getTandS)
-import Language.Drasil.Symbol.Helpers (eqSymb, codeSymb, codeOnly, hasStageSymbol,
+import Language.Drasil.Nugget.Symbol.Constructors (eqSymb, codeSymb, codeOnly, hasStageSymbol,
   autoStage, hat, prime, circle, staged, sub, subStr, sup, unicodeConv, upperLeft, vec,
   magOf, deltaOf, smash, numeral, label, variable, sortBySymbol, sortBySymbolTuple)
-import Language.Drasil.Stages (Stage(..))
+import Language.Drasil.Nugget.Stages (Stage(..))
 import Language.Drasil.People (People, Person, person, HasName(..),
   person', personWM, personWM', mononym, fullName, nameStr, rendPersLFM,
   rendPersLFM', rendPersLFM'', comparePeople)

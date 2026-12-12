@@ -1,5 +1,5 @@
 -- | Stages of the development process.
-module Language.Drasil.Stages(
+module Language.Drasil.Nugget.Stages(
    -- * Type
    Stage(..)
 ) where

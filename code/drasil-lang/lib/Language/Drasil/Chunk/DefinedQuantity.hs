@@ -23,8 +23,8 @@ import Language.Drasil.Expr.Class (sy)
 import Language.Drasil.ExprClasses (Express(..))
 import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
 import Language.Drasil.Nugget.Symbol (HasSymbol(symbol), Symbol)
+import Language.Drasil.Nugget.Stages (Stage)
 import Language.Drasil.Space (Space, HasSpace(..))
-import Language.Drasil.Stages (Stage)
 import Language.Drasil.Sentence (Sentence(..))
 
 -- | DefinedQuantityDict is a representation of a future value with information about its type ('Space'),

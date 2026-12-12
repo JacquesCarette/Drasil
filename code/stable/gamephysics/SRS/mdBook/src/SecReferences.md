@@ -2,7 +2,7 @@
 
 <div id="gamePhysicsOriginal"></div>
 
-[1]: Halliwushka, Alex, Mawarid, Luthfi, and Owojaiye, Olu. *Software Requirements Specification for TamiasMini2D*. <https://github.com/smiths/caseStudies/blob/master/CaseStudies/gamephys>.
+[1]: Halliwushka, Alex, Mawarid, Luthfi, and Owojaiye, Olu. *[Software Requirements Specification for TamiasMini2D](https://github.com/smiths/caseStudies/blob/master/CaseStudies/gamephys)*.
 
 <div id="hibbeler2004"></div>
 
@@ -18,11 +18,11 @@
 
 <div id="pointSource"></div>
 
-[5]: Pierce, Rod. *Point*. May, 2017. <https://www.mathsisfun.com/geometry/point.html>.
+[5]: Pierce, Rod. *[Point](https://www.mathsisfun.com/geometry/point.html)*. May, 2017.
 
 <div id="smithKoothoor2016"></div>
 
-[6]: Smith, W. Spencer and Koothoor, Nirmitha. "A Document-Driven Method for Certifying Scientific Computing Software for Use in Nuclear Safety Analysis." *Nuclear Engineering and Technology*, vol. 48, no. 2, April, 2016. <http://www.sciencedirect.com/science/article/pii/S1738573315002582>. pp. 404&ndash;418.
+[6]: Smith, W. Spencer and Koothoor, Nirmitha. "[A Document-Driven Method for Certifying Scientific Computing Software for Use in Nuclear Safety Analysis](http://www.sciencedirect.com/science/article/pii/S1738573315002582)." *Nuclear Engineering and Technology*, vol. 48, no. 2, April, 2016. pp. 404&ndash;418.
 
 <div id="smithLai2005"></div>
 
@@ -30,20 +30,20 @@
 
 <div id="smithEtAl2007"></div>
 
-[8]: Smith, W. Spencer, Lai, Lei, and Khedri, Ridha. "Requirements Analysis for Engineering Computation: A Systematic Approach for Improving Software Reliability." *Reliable Computing, Special Issue on Reliable Engineering Computation*, vol. 13, no. 1, February, 2007. <https://doi.org/10.1007/s11155-006-9020-7>. pp. 83&ndash;107.
+[8]: Smith, W. Spencer, Lai, Lei, and Khedri, Ridha. "[Requirements Analysis for Engineering Computation: A Systematic Approach for Improving Software Reliability](https://doi.org/10.1007/s11155-006-9020-7)." *Reliable Computing, Special Issue on Reliable Engineering Computation*, vol. 13, no. 1, February, 2007. pp. 83&ndash;107.
 
 <div id="lineSource"></div>
 
-[9]: The Editors of Encyclopaedia Britannica. *Line*. June, 2019. <https://www.britannica.com/science/line-mathematics>.
+[9]: The Editors of Encyclopaedia Britannica. *[Line](https://www.britannica.com/science/line-mathematics)*. June, 2019.
 
 <div id="chaslesWiki"></div>
 
-[10]: Wikipedia Contributors. *Chasles' theorem (kinematics)*. November, 2018. <https://en.wikipedia.org/wiki/Chasles'_theorem_(kinematics)>.
+[10]: Wikipedia Contributors. *[Chasles' theorem (kinematics)](https://en.wikipedia.org/wiki/Chasles'_theorem_(kinematics))*. November, 2018.
 
 <div id="cartesianWiki"></div>
 
-[11]: Wikipedia Contributors. *Cartesian coordinate system*. June, 2019. <https://en.wikipedia.org/wiki/Cartesian_coordinate_system>.
+[11]: Wikipedia Contributors. *[Cartesian coordinate system](https://en.wikipedia.org/wiki/Cartesian_coordinate_system)*. June, 2019.
 
 <div id="dampingSource"></div>
 
-[12]: Wikipedia Contributors. *Damping*. July, 2019. <https://en.wikipedia.org/wiki/Damping_ratio>.
+[12]: Wikipedia Contributors. *[Damping](https://en.wikipedia.org/wiki/Damping_ratio)*. July, 2019.

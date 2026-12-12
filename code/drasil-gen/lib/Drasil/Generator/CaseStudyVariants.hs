@@ -16,6 +16,7 @@ import Drasil.FileHandling (FileLayout, OverwritePolicy(..), directory, localPat
   writeFiles)
 import Drasil.SRS (SRSDecl, SmithEtAlSRS, genSmithEtAlSrs, typeCheckSI)
 import Language.Drasil.Code (Choices)
+import Language.Drasil.Printers (BibURLStyle(HyperlinkedTitles))
 
 import Drasil.Generator.Code (genCode, genCodeZoo)
 import Drasil.Generator.WriteSystem (setSystemLocale)
@@ -26,7 +27,7 @@ import Drasil.System (HasProjectName(..))
 writeSmithEtAlSrs :: SmithEtAlSRS -> SRSDecl -> String -> IO [FileLayout]
 writeSmithEtAlSrs syst srsDecl srsFileName = do
   typeCheckSI syst -- FIXME: This should be done on `System` creation *or* chunk creation!
-  pure $ genSmithEtAlSrs syst srsDecl srsFileName
+  pure $ genSmithEtAlSrs HyperlinkedTitles syst srsDecl srsFileName
 
 -- | A case study that only outputs an SRS in each of our supported variants.
 caseStudyMainSRS :: SmithEtAlSRS -> SRSDecl -> String -> IO ()

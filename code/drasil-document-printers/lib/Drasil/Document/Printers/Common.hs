@@ -21,7 +21,8 @@ import Data.Text qualified as T
 import Prettyprinter qualified as PNew
 import Text.PrettyPrint qualified as PLegacy
 
-import Drasil.Document.Layout.Internal (CiteField(HowPublished), HP (..))
+import Drasil.Document.Layout.Internal (CiteField(HowPublished, Title), HP (..),
+  Spec(Ref), LinkType(External))
 
 class CanCarryText t where
   holdText :: Text -> t
@@ -139,4 +140,5 @@ sufxPrint :: [CiteField] -> String
 sufxPrint fields = if any isUrl fields then "" else " Print."
   where
     isUrl (HowPublished (URL _)) = True
+    isUrl (Title (Ref External _ _)) = True -- A title linked to its URL.
     isUrl _ = False

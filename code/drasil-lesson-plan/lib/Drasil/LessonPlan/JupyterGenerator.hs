@@ -23,7 +23,8 @@ import Drasil.LessonPlan.Core (LessonPlan)
 import Drasil.LessonPlan.Document (LsnDesc, LsnChapter(..))
 import Drasil.LessonPlan.ExtractBib (extractBib)
 import qualified Language.Drasil.Layout.Hacky as Hack
-import Language.Drasil.Printers (makeDocument, Notation(..))
+import Language.Drasil.Printers (makeDocument, Notation(..),
+  BibURLStyle(HyperlinkedTitles))
 import Drasil.Document.Printers (CellLayout(CellPerObject), genJupyter)
 
 -- | Single-file-generating Jupyter notebook rendering options.
@@ -56,7 +57,7 @@ instance ToFiles LessonPlan JupyterGenOptions where
       nb = Notebook nm as $ mkSections (plan ^. systemdb) lsnDesc
 
       -- 2. Transform SDL into TDL (Typesetting Document Language).
-      printSetting = Hack.piSys (plan ^. systemdb) Equational Engineering
+      printSetting = Hack.piSys (plan ^. systemdb) Equational Engineering HyperlinkedTitles
       pd = makeDocument printSetting nb
 
       -- 3. Transform TDL into a Jupyter notebook.

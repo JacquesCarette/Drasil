@@ -7,7 +7,7 @@ import Drasil.Data.Formats.HTML (
     Row(..), Cell(..), LItem(..), DItem(..), ListType(..), Attr(..), renderHTML,
     bold, emphasis, subscript, superscript, figureImage, customTag,
     HTMLRenderOptions(..), defaultHTMLRO, HTMLLayout(..), renderHTMLFragment,
-    ElementLayout(..), defaultElementLayouts
+    InnerHTMLPlacement(..), defaultInnerHTMLPlacements
   )
 
 import qualified Drasil.Data.Formats.HTML as HTML (span)
@@ -165,7 +165,7 @@ renderHTMLTests =
             renderHTMLFragment
               (defaultHTMLRO {htmlLayout = VerticalLayout 2 $
                 M.fromList [(tag, SameLineIfFits) | tag <- ["p", "li", "dd"]]
-                  `M.union` defaultElementLayouts})
+                  `M.union` defaultInnerHTMLPlacements})
               fragmentVerticalHTMLTest,
 
         goldenTest "fragmentVerticalOwnLinesHTMLTest" $
@@ -202,7 +202,7 @@ issue1172RO = defaultHTMLRO
       M.fromList [(tag, SameLineIfFits) | tag <-
         [ "p", "li", "dd", "dt", "td", "th", "h1", "h2", "h3", "h4",
           "h5", "h6", "div", "section"
-        ]] `M.union` defaultElementLayouts
+        ]] `M.union` defaultInnerHTMLPlacements
   }
 
 issue1172HTML :: HTML

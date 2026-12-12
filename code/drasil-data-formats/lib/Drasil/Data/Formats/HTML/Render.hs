@@ -5,8 +5,8 @@ module Drasil.Data.Formats.HTML.Render
     renderHTMLFragment,
     HTMLRenderOptions (..),
     HTMLLayout (..),
-    ElementLayout (..),
-    defaultElementLayouts,
+    InnerHTMLPlacement (..),
+    defaultInnerHTMLPlacements,
     defaultHTMLRO,
   )
 where
@@ -54,15 +54,15 @@ data HTMLLayout
     -- ^ Lay out elements according to their tag names.
     Int
     -- ^ The number of spaces to use for each level of indentation.
-    (M.Map Text ElementLayout)
-    -- ^ Per-tag layouts; missing tags use 'OwnLines'.
+    (M.Map Text InnerHTMLPlacement)
+    -- ^ Inner HTML placement by tag. Missing tags use 'OwnLines'.
   | InlineLayout
     -- ^ Add no layout whitespace within elements or between fragment nodes.
     -- Preserve whitespace already present in the content.
     -- A @script@ body still goes on its own lines.
 
 -- | Where vertical layout puts an element's children.
-data ElementLayout
+data InnerHTMLPlacement
   = SameLine
     -- ^ Concatenate the tags and inline children without added breaks.
     -- If any child is a block node, lay out the element as 'OwnLines'.
@@ -74,9 +74,9 @@ data ElementLayout
     -- The page width comes from the layout options used when the 'Doc' is
     -- laid out; this renderer does not set it.
 
--- | Default per-tag layouts; unlisted tags use 'OwnLines'.
-defaultElementLayouts :: M.Map Text ElementLayout
-defaultElementLayouts = M.fromList
+-- | Default inner HTML placement by tag. Unlisted tags use 'OwnLines'.
+defaultInnerHTMLPlacements :: M.Map Text InnerHTMLPlacement
+defaultInnerHTMLPlacements = M.fromList
   [(tag, SameLine) | tag <-
     [ "li", "dt", "th", "td", "figcaption", "b", "em", "sub", "sup",
       "span", "a", "h1", "h2", "h3", "h4", "h5", "h6"
@@ -91,7 +91,7 @@ data HTMLRenderOptions = HTMLRO
 
 -- | Default 'HTMLRenderOptions' with standard indentation and no custom tags.
 defaultHTMLRO :: HTMLRenderOptions
-defaultHTMLRO = HTMLRO M.empty (VerticalLayout 2 defaultElementLayouts)
+defaultHTMLRO = HTMLRO M.empty (VerticalLayout 2 defaultInnerHTMLPlacements)
 
 -- | Internal: A 'Doc' built by reading the 'HTMLRenderOptions'.
 type HTMLDoc ann = Reader HTMLRenderOptions (Doc ann)
@@ -213,7 +213,7 @@ headTag H4 = "h4"
 headTag H5 = "h5"
 headTag H6 = "h6"
 
--- | Internal: Render an element using its configured per-tag layout.
+-- | Internal: Render an element using its inner HTML placement.
 renderElement :: Text -> [Attr] -> [HTMLBody] -> HTMLDoc ann
 renderElement tag attrs ch = do
   docs <- traverse renderBody ch

@@ -20,7 +20,6 @@ import Control.Arrow (second)
 
 import Drasil.Database (HasChunkRefs(..), UID, HasUID(..), mkUid, nsUid)
 
-import Language.Drasil.Chunk.Concept (ConceptChunk, cncpt''')
 import Language.Drasil.Chunk.NamedIdea (NamedIdea(term), Idea(getA))
 import Language.Drasil.Sentence (Sentence(..))
 import Language.Drasil.Classes (Definition(defn), HasUnitSymbol(usymb),
@@ -31,32 +30,34 @@ import Language.Drasil.UnitLang (USymb(US), UDefn(UScale, USynonym, UShift),
   compUSymb, fromUDefn, getUSymb, getDefn, UnitSymbol(BaseSI, DerivedSI, Defined))
 
 -- | For defining units.
--- It has a 'ConceptChunk' (that defines what kind of unit it is),
--- a unit symbol, maybe another (when it is a synonym),
--- perhaps a definition, and a list of 'UID' of the units that make up
--- the definition.
+-- It has a 'UID', a term ('NP') and a definition ('Sentence') that say what
+-- kind of unit it is, a unit symbol (the only short form a unit has), and a
+-- list of 'UID' of the units that make up the definition.
 --
 -- Ex. Meter is a unit of length defined by the symbol (m).
-data UnitDefn = UD { _vc :: ConceptChunk
-                   , _cas :: UnitSymbol
-                   , _cu :: [UID] }
+data UnitDefn = UD { _uUid  :: UID
+                   , _uName :: NP
+                   , _uDefn :: Sentence
+                   , _cas   :: UnitSymbol
+                   , _cu    :: [UID] }
 makeLenses ''UnitDefn
 
+-- | The chunks referenced by a 'UnitDefn': those in its definition and unit symbol.
 instance HasChunkRefs UnitDefn where
-  chunkRefs ud = chunkRefs (ud ^. vc)
+  chunkRefs (UD _ _ dsc sym _) = chunkRefs dsc <> chunkRefs sym
   {-# INLINABLE chunkRefs #-}
 
--- | Finds 'UID' of the 'ConceptChunk' used to make the 'UnitDefn'.
-instance HasUID        UnitDefn where uid = vc . uid
--- | Finds term ('NP') of the 'ConceptChunk' used to make the 'UnitDefn'.
-instance NamedIdea     UnitDefn where term   = vc . term
--- | Finds the idea contained in the 'ConceptChunk' used to make the 'UnitDefn'.
-instance Idea          UnitDefn where getA c = getA (c ^. vc)
--- | Finds definition of the 'ConceptChunk' used to make the 'UnitDefn'.
-instance Definition    UnitDefn where defn = vc . defn
+-- | Finds the 'UID' of the 'UnitDefn'.
+instance HasUID        UnitDefn where uid = uUid
+-- | Finds the term ('NP') of the 'UnitDefn'.
+instance NamedIdea     UnitDefn where term   = uName
+-- | A unit has no abbreviation: its unit symbol is its only short form.
+instance Idea          UnitDefn where getA _ = Nothing
+-- | Finds the definition of the 'UnitDefn'.
+instance Definition    UnitDefn where defn = uDefn
 -- | Equal if 'Symbol's are equal.
 instance Eq            UnitDefn where a == b = usymb a == usymb b
--- | Finds unit symbol of the 'ConceptChunk' used to make the 'UnitDefn'.
+-- | Finds the unit symbol of the 'UnitDefn'.
 instance HasUnitSymbol UnitDefn where usymb = getUSymb . view cas
 -- | Gets the UnitDefn and contributing units.
 instance IsUnit        UnitDefn where
@@ -82,14 +83,14 @@ unitSymbol = (^. cas)
 -- from a 'UID' string, term, definition, and its symbol.
 baseUnit :: String -> NP -> String -> Symbol -> UnitDefn
 baseUnit idStr trm dsc sym =
-  UD (cncpt''' (unitUid idStr) trm (S dsc)) (BaseSI $ US [(sym, 1)]) []
+  UD (unitUid idStr) trm (S dsc) (BaseSI $ US [(sym, 1)]) []
 
 -- | Create a derived unit (a combination of other units that has its own
 -- special symbol, e.g. N) from a 'UID' string, term, definition, its symbol,
 -- and the unit equation it is defined by.
 derivedUnit :: String -> NP -> String -> Symbol -> UnitEquation -> UnitDefn
 derivedUnit idStr trm dsc sym ueq =
-  UD (cncpt''' (unitUid idStr) trm (S dsc))
+  UD (unitUid idStr) trm (S dsc)
      (DerivedSI (US [(sym,1)]) (usymb ueq) (USynonym $ usymb ueq))
      (ueq ^. contributingUnit)
 
@@ -98,7 +99,7 @@ derivedUnit idStr trm dsc sym ueq =
 -- and the unit being scaled.
 derivedUnitScale :: String -> NP -> String -> Symbol -> Double -> UnitDefn -> UnitDefn
 derivedUnitScale idStr trm dsc sym factor base =
-  UD (cncpt''' (unitUid idStr) trm (S dsc))
+  UD (unitUid idStr) trm (S dsc)
      (DerivedSI (US [(sym, 1)]) (usymb base) (UScale factor (usymb base)))
      [base ^. uid]
 
@@ -107,7 +108,7 @@ derivedUnitScale idStr trm dsc sym factor base =
 -- its symbol, the shift factor, and the unit being shifted.
 derivedUnitShift :: String -> NP -> String -> Symbol -> Double -> UnitDefn -> UnitDefn
 derivedUnitShift idStr trm dsc sym factor base =
-  UD (cncpt''' (unitUid idStr) trm (S dsc))
+  UD (unitUid idStr) trm (S dsc)
      (DerivedSI (US [(sym, 1)]) (usymb base) (UShift factor (usymb base)))
      [base ^. uid]
 
@@ -116,7 +117,7 @@ derivedUnitShift idStr trm dsc sym factor base =
 -- unit equation it is defined by.
 compoundUnit :: String -> NP -> String -> UnitEquation -> UnitDefn
 compoundUnit idStr trm dsc ueq =
-  UD (cncpt''' (unitUid idStr) trm (S dsc))
+  UD (unitUid idStr) trm (S dsc)
      (Defined (usymb ueq) (USynonym $ usymb ueq))
      (ueq ^. contributingUnit)
 
@@ -125,7 +126,7 @@ compoundUnit idStr trm dsc ueq =
 -- its symbol, the scaling factor, and the unit being scaled.
 compoundUnitScale :: String -> NP -> String -> Symbol -> Double -> UnitDefn -> UnitDefn
 compoundUnitScale idStr trm dsc sym factor base =
-  UD (cncpt''' (unitUid idStr) trm (S dsc))
+  UD (unitUid idStr) trm (S dsc)
      (Defined (US [(sym, 1)]) (UScale factor (usymb base)))
      [base ^. uid]
 
@@ -134,7 +135,7 @@ compoundUnitScale idStr trm dsc sym factor base =
 -- and the unit being shifted.
 compoundUnitShift :: String -> NP -> String -> Symbol -> Double -> UnitDefn -> UnitDefn
 compoundUnitShift idStr trm dsc sym factor base =
-  UD (cncpt''' (unitUid idStr) trm (S dsc))
+  UD (unitUid idStr) trm (S dsc)
      (Defined (US [(sym, 1)]) (UShift factor (usymb base)))
      [base ^. uid]
 

@@ -5,7 +5,7 @@ import Data.Bifunctor (second)
 import Data.List (partition)
 
 import Language.Drasil.ShortHands (cDelta)
-import Language.Drasil.Symbol (Decoration(..), Symbol(..))
+import Language.Drasil.Nugget.Symbol (Decoration(..), Symbol(..))
 import Language.Drasil.UnitLang (USymb(..))
 import qualified Drasil.Document.Layout.Internal as P
 

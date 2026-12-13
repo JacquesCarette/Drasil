@@ -8,8 +8,7 @@ import Drasil.Database (UID)
 import Language.Drasil.Space (RealInterval(..),
   DomainDesc(..), DiscreteDomainDesc, Inclusive(..), RTopology(..))
 import Language.Drasil.Literal.Class (LiteralC(int))
-import qualified Language.Drasil.Symbol as S (Symbol(..))
-import Language.Drasil.Symbol (Symbol)
+import qualified Language.Drasil.Nugget.Symbol as S (Symbol(..))
 import Language.Drasil.Expr.Lang (Expr, ArithBinOp(..), AssocArithOper(..),
   AssocBoolOper(..), Completeness(..), EqBinOp(..),
   ExprF(..), LABinOp(..), OrdBinOp(..), UFunc(..),
@@ -211,7 +210,7 @@ bigOp Mul (BoundedDD _ Continuous _ _) _ =
   error "Printing/Import.hs Product-Integral not implemented."
 
 -- | Print a 'RealInterval'.
-renderRealInt :: Symbol -> RealInterval PSub PSub -> P.Expr
+renderRealInt :: S.Symbol -> RealInterval PSub PSub -> P.Expr
 renderRealInt s (Bounded (Inc,a) (Inc,b)) =
   P.Row [snd a, P.MO P.LEq, symbol s, P.MO P.LEq, snd b]
 renderRealInt s (Bounded (Inc,a) (Exc,b)) =

@@ -21,9 +21,10 @@ import           Data.Traversable          (fmapDefault, foldMapDefault)
 import           Data.Bifoldable           (Bifoldable(..))
 import           Data.Bifunctor            (Bifunctor(..))
 import           Data.Bitraversable        (Bitraversable(..), bimapDefault, bifoldMapDefault)
-import           Language.Drasil.Symbol    (Symbol)
-import           Drasil.Database           (HasChunkRefs(..))
 import qualified Data.Set                  as S (union)
+
+import Language.Drasil.Nugget.Symbol    (Symbol)
+import Drasil.Database                  (HasChunkRefs(..))
 
 -- FIXME: These need to be spaces and not just types.
 

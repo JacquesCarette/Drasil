@@ -20,7 +20,8 @@ import qualified Drasil.Document.Layout.Internal as P
 import Language.Drasil.Printing.PrintingInformation (PrintingInformation, sysdb)
 import Language.Drasil.Printing.ExprCommon (lookupSymb)
 import Language.Drasil.Printing.ModelExpr (modelExpr)
-import Language.Drasil.Printing.Symbol (symbol, pUnit)
+import Language.Drasil.Printing.Symbol (symbol)
+import Language.Drasil.Printing.Units (pUnit)
 
 -- * Main Function
 

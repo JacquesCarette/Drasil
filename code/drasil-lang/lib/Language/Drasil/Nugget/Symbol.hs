@@ -1,5 +1,5 @@
 -- | Drasil uses symbols in expressions and sentences.
-module Language.Drasil.Symbol (
+module Language.Drasil.Nugget.Symbol (
   -- * Types
   Decoration(..), Symbol(..),
   -- * Classes
@@ -7,8 +7,6 @@ module Language.Drasil.Symbol (
   -- * Ordering Function
   compsy
 ) where
-
-import Drasil.Database (HasChunkRefs(..))
 
 import Data.Char (toLower)
 
@@ -59,9 +57,6 @@ data Symbol =
   | Concat   [Symbol] -- ^ Concatentation of two symbols: @[s1, s2] -> s1s2@
   | Empty -- ^ Placeholder for when a symbol is not needed.
   deriving Eq
-
-instance HasChunkRefs Symbol where
-  chunkRefs _ = mempty
 
 -- | A HasSymbol is anything which has a 'Symbol' indexed by an (abstract) stage
 class HasSymbol c s where

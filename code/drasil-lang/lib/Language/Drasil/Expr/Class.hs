@@ -16,15 +16,15 @@ import Control.Lens ((^.))
 import Drasil.Database (HasUID(..), IsChunk, UID)
 import Data.List.Extras (toColumn)
 
-import Language.Drasil.Symbol
-import Language.Drasil.Expr.Lang
-import Language.Drasil.Literal.Lang
 import Language.Drasil.Domains (RTopology(..), DomainDesc(..))
+import Language.Drasil.Expr.Lang
 import Language.Drasil.Intervals (RealInterval)
-import Language.Drasil.Space (Space)
-import Language.Drasil.Stages (Stage)
-import qualified Language.Drasil.ModelExpr.Lang as M
 import Language.Drasil.Literal.Class (LiteralC(..))
+import Language.Drasil.Literal.Lang
+import Language.Drasil.Nugget.Stages (Stage)
+import Language.Drasil.Nugget.Symbol (Symbol, HasSymbol)
+import Language.Drasil.Space (Space)
+import qualified Language.Drasil.ModelExpr.Lang as M
 
 -- | Variable expression from a bare 'UID'.
 syUID :: UID -> Expr

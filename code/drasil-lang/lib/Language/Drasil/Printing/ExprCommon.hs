@@ -1,8 +1,6 @@
 {-# OPTIONS_GHC -Wno-redundant-constraints #-}
 -- | Printing helpers.
 module Language.Drasil.Printing.ExprCommon (
-  -- * Builders
-  parens,
   -- * Symbol and Term Resolution
   lookupC, lookupC', lookupSymb
 ) where
@@ -10,19 +8,14 @@ module Language.Drasil.Printing.ExprCommon (
 import Control.Lens ((^.))
 
 import Drasil.Database (UID, ChunkDB, findOrErr, UIDRef, IsChunk, raw)
-import Language.Drasil.Stages (Stage(..))
-import Language.Drasil.Symbol(Symbol, HasSymbol)
-import Language.Drasil.Symbol.Helpers(codeSymb, eqSymb)
+
 import Language.Drasil.Chunk.DefinedQuantity (DefinedQuantityDict)
+import Language.Drasil.Nugget.Stages (Stage(..))
+import Language.Drasil.Nugget.Symbol (Symbol, HasSymbol)
+import Language.Drasil.Nugget.Symbol.Constructors (codeSymb, eqSymb)
 
 import qualified Drasil.Document.Layout.Internal as P
 import Language.Drasil.Printing.PrintingInformation (PrintingInformation, stg, sysdb)
-
--- * Builders
-
--- | Surround an expression with parentheses.
-parens :: P.Expr -> P.Expr
-parens = P.Fenced P.Paren P.Paren
 
 -- * Lookup/Term Resolution Functions
 

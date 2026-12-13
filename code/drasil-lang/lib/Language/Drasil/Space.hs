@@ -13,8 +13,10 @@ module Language.Drasil.Space (
 ) where
 
 import qualified Data.List.NonEmpty        as NE
-
 import           Control.Lens              (Getter)
+
+import Language.Drasil.Nugget.Symbol    (Symbol)
+import Drasil.Database                  (HasChunkRefs(..))
 
 -- FIXME: These need to be spaces and not just types.
 

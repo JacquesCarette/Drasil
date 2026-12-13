@@ -1,4 +1,3 @@
-{-# Language TemplateHaskell #-}
 -- | Contains all necessary types and constructors for citing sources in Drasil.
 module Language.Drasil.Document.Citation.Components (
   -- * Types
@@ -24,10 +23,10 @@ module Language.Drasil.Document.Citation.Components (
 
 import Control.Lens (Lens', (^.))
 
-import Drasil.Database (declareHasChunkRefs, Generically(..))
+import Drasil.Database (HasChunkRefs(chunkRefs))
 
-import Language.Drasil.People (People, comparePeople)
-import Language.Drasil.Data.Date (Month(..))
+import Language.Drasil.Nugget.People (People, comparePeople)
+import Language.Drasil.Nugget.Date (Month(..))
 
 -- | Fields used in citations.
 data CiteField = Address      String
@@ -77,9 +76,10 @@ data CitationKind = Article
                   | TechReport
                   | Unpublished
 
-declareHasChunkRefs ''HP
-declareHasChunkRefs ''CiteField
-declareHasChunkRefs ''CitationKind
+-- write these 'by hand' because we do not want the TH to recurse
+instance HasChunkRefs CiteField    where chunkRefs _ = mempty
+instance HasChunkRefs HP           where chunkRefs _ = mempty
+instance HasChunkRefs CitationKind where chunkRefs _ = mempty
 
 -- | Smart field constructor for a 'CiteField'.
 author, editor :: People -> CiteField

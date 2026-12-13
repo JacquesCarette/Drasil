@@ -1,4 +1,3 @@
-{-# Language TemplateHaskell #-}
 -- | Contains all necessary types and constructors for citing sources in Drasil.
 module Language.Drasil.Document.Citation.Components (
   -- * Types

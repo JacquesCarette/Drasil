@@ -12,7 +12,9 @@ import Language.Drasil.Expr.Lang (ArithBinOp, AssocArithOper, AssocConcatOper,
 import Language.Drasil.Literal.Lang (Literal)
 import Language.Drasil.ModelExpr.Lang (ModelExpr(..), AssocBoolOper, DerivType,
   SpaceBinOp, StatBinOp)
-import Language.Drasil.Space (DomainDesc, RealInterval(..), Space)
+import Language.Drasil.Domains (DomainDesc)
+import Language.Drasil.Intervals (RealInterval(..))
+import Language.Drasil.Space (Space)
 
 -- | A child expression paired with the result of folding it.
 type Sub r = (ModelExpr, r)

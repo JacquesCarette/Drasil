@@ -19,7 +19,9 @@ import Data.List.Extras (toColumn)
 import Language.Drasil.Symbol
 import Language.Drasil.Expr.Lang
 import Language.Drasil.Literal.Lang
-import Language.Drasil.Space (DomainDesc(..), RTopology(..), RealInterval, Space)
+import Language.Drasil.Domains (RTopology(..), DomainDesc(..))
+import Language.Drasil.Intervals (RealInterval)
+import Language.Drasil.Space (Space)
 import Language.Drasil.Stages (Stage)
 import qualified Language.Drasil.ModelExpr.Lang as M
 import Language.Drasil.Literal.Class (LiteralC(..))

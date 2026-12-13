@@ -9,7 +9,8 @@ import Drasil.Database (HasUID(..), IsChunk)
 import Language.Drasil.Expr.Lang (AssocArithOper(..))
 import Language.Drasil.ModelExpr.Lang (ModelExpr(..), DerivType(..),
   SpaceBinOp(..), StatBinOp(..), AssocBoolOper(..))
-import Language.Drasil.Space (DomainDesc(..), RTopology(..), Space)
+import Language.Drasil.Domains (RTopology(..), DomainDesc(..))
+import Language.Drasil.Space (Space)
 import Language.Drasil.Stages (Stage)
 import Language.Drasil.Symbol (Symbol, HasSymbol)
 

@@ -5,8 +5,9 @@ module Language.Drasil.Expr.Fold (Sub, ExprAlg(..), paraExprF) where
 
 import Language.Drasil.Expr.Lang
 import Language.Drasil.Literal.Lang (Literal)
-import Language.Drasil.Space (DiscreteDomainDesc, DomainDesc(BoundedDD),
-  RealInterval(..), Space)
+import Language.Drasil.Domains (DiscreteDomainDesc, DomainDesc(BoundedDD))
+import Language.Drasil.Intervals (RealInterval(..))
+import Language.Drasil.Space (Space)
 
 -- | A child expression paired with the result of folding it.
 type Sub a r = (ExprF a, r)

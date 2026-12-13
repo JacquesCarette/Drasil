@@ -2,8 +2,6 @@
 module Language.Drasil.Space (
   -- * Types
   Space(..), Primitive,
-  RealInterval(..), Inclusive(..),
-  DomainDesc(..), RTopology(..), DiscreteDomainDesc, ContinuousDomainDesc,
   -- * Class
   HasSpace(..),
   -- * Functions
@@ -17,13 +15,6 @@ module Language.Drasil.Space (
 import qualified Data.List.NonEmpty        as NE
 
 import           Control.Lens              (Getter)
-import           Data.Traversable          (fmapDefault, foldMapDefault)
-import           Data.Bifoldable           (Bifoldable(..))
-import           Data.Bifunctor            (Bifunctor(..))
-import           Data.Bitraversable        (Bitraversable(..), bimapDefault, bifoldMapDefault)
-import           Language.Drasil.Symbol    (Symbol)
-import           Drasil.Database           (HasChunkRefs(..))
-import qualified Data.Set                  as S (union)
 
 -- FIXME: These need to be spaces and not just types.
 
@@ -59,85 +50,6 @@ type Primitive = Space
 mkFunction :: [Primitive] -> Primitive -> Space
 mkFunction []  = error "Function space creation requires at least 1 input Space"
 mkFunction ins = Function (NE.fromList ins)
-
--- The 'spaces' below are all good.
-
--- | Topology of a subset of reals.
-data RTopology = Continuous | Discrete
-
--- | Describes the domain of a 'Symbol' given a topology. Can be bounded or encase all of the domain.
-data DomainDesc (tplgy :: RTopology) a b where
-  BoundedDD :: Symbol -> RTopology -> a -> b -> DomainDesc 'Discrete a b
-  AllDD     :: Symbol -> RTopology -> DomainDesc 'Continuous a b
-
-type DiscreteDomainDesc a b = DomainDesc 'Discrete a b
-type ContinuousDomainDesc a b = DomainDesc 'Continuous a b
-
--- | Inclusive or exclusive bounds.
-data Inclusive = Inc | Exc
-
--- | A RealInterval is a subset of 'Real' (as a 'Space').
--- These come in different flavours.
--- For now, we embed 'Expr' for the bounds, but that will change as well.
-data RealInterval a b where
-  Bounded :: (Inclusive, a) -> (Inclusive, b) -> RealInterval a b -- ^ Interval from (x .. y).
-  UpTo    :: (Inclusive, a) -> RealInterval a b                   -- ^ Interval from (-infinity .. x).
-  UpFrom  :: (Inclusive, b) -> RealInterval a b                   -- ^ Interval from (x .. infinity).
-
--- | An interval refers to whatever its bounds refer to. Whether a bound is
--- inclusive or exclusive is only a marker, not a reference.
-instance (HasChunkRefs a, HasChunkRefs b) => HasChunkRefs (RealInterval a b) where
-  chunkRefs (Bounded (_, lo) (_, hi)) = chunkRefs lo `S.union` chunkRefs hi
-  chunkRefs (UpTo (_, hi))            = chunkRefs hi
-  chunkRefs (UpFrom (_, lo))          = chunkRefs lo
-  {-# INLINABLE chunkRefs #-}
-
--- | One-sided view: map, fold or traverse only the upper side (the second
--- type argument). The lower side is left alone.
-instance Functor (RealInterval a) where
-  fmap = fmapDefault
-
-instance Foldable (RealInterval a) where
-  foldMap = foldMapDefault
-
-instance Traversable (RealInterval a) where
-  traverse = bitraverse pure
-
--- | A 'RealInterval' holds one thing on its lower side and one on its upper
--- side. These instances let us map over, fold, or traverse both sides.
-instance Bifunctor RealInterval where
-  bimap = bimapDefault
-
-instance Bifoldable RealInterval where
-  bifoldMap = bifoldMapDefault
-
-instance Bitraversable RealInterval where
-  bitraverse onLo onHi (Bounded (incL, lo) (incH, hi)) =
-    Bounded <$> fmap (incL,) (onLo lo) <*> fmap (incH,) (onHi hi)
-  bitraverse onLo _ (UpTo (inc, lo)) = UpTo . (,) inc <$> onLo lo
-  bitraverse _ onHi (UpFrom (inc, hi)) = UpFrom . (,) inc <$> onHi hi
-
-instance Functor (DomainDesc t a) where
-  fmap = fmapDefault
-
-instance Foldable (DomainDesc t a) where
-  foldMap = foldMapDefault
-
-instance Traversable (DomainDesc t a) where
-  traverse = bitraverse pure
-
--- | Same idea for a domain description: the two bounds are the two sides.
--- The symbol and topology are kept as they are.
-instance Bifunctor (DomainDesc t) where
-  bimap = bimapDefault
-
-instance Bifoldable (DomainDesc t) where
-  bifoldMap = bifoldMapDefault
-
-instance Bitraversable (DomainDesc t) where
-  bitraverse onLo onHi (BoundedDD s top lo hi) =
-    BoundedDD s top <$> onLo lo <*> onHi hi
-  bitraverse _ _ (AllDD s top) = pure (AllDD s top)
 
 -- | Gets the name of an 'Actor'.
 getActorName :: Space -> String

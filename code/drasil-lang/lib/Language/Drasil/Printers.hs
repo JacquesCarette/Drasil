@@ -9,11 +9,11 @@ module Language.Drasil.Printers (
   , parens, lookupC'
 ) where
 
+import Language.Drasil.Nugget.Notation (Notation(..))
 import Language.Drasil.Printing.Document (makeDocument, makeProject)
 import Language.Drasil.Printing.Expr (expr)
 import Language.Drasil.Printing.ExprCommon (parens, lookupC')
 import Language.Drasil.Printing.Literal (literal)
 import Language.Drasil.Printing.Sentence (spec)
 import Language.Drasil.Printing.Symbol (symbol)
-import Language.Drasil.Printing.PrintingInformation (PrintingInformation,
-  Notation(..), piSys, notation)
+import Language.Drasil.Printing.PrintingInformation (PrintingInformation, piSys, notation)

@@ -6,7 +6,7 @@ import Language.Drasil.Literal.Class (LiteralC(dbl))
 import Language.Drasil.Literal.Lang (Literal(..))
 
 import qualified Drasil.Document.Layout.Internal as P
-import Language.Drasil.Printing.PrintingInformation (Notation(..))
+import Language.Drasil.Nugget.Notation (Notation(..))
 
 literal :: Literal -> Notation -> P.Expr
 literal (Dbl d)      Engineering =

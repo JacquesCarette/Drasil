@@ -21,16 +21,9 @@ import Language.Drasil.Literal.Lang (Literal(..))
 
 import qualified Drasil.Document.Layout.Internal as P
 import Language.Drasil.Printing.PrintingInformation (PrintingInformation, notation)
-import Language.Drasil.Printing.ExprCommon (lookupC', parens)
+import Language.Drasil.Printing.ExprCommon (lookupC')
 import Language.Drasil.Printing.Literal (literal)
 import Language.Drasil.Printing.Symbol (symbol)
-
--- | Add the plus sign only when the next term is not a negation.
-addExprFilter :: [P.Expr] -> [P.Expr]
-addExprFilter [] = []
-addExprFilter [x] = [x]
-addExprFilter (x1:P.Row[P.MO P.Neg, x2]:xs) = x1 : addExprFilter (P.Row[P.MO P.Neg, x2] : xs)
-addExprFilter (x:xs) = x : P.MO P.Add : addExprFilter xs
 
 -- | A child expression with its already printed form.
 type PSub = Sub UID P.Expr
@@ -86,7 +79,7 @@ boolOp Or  = P.Or
 
 -- | Wrap a printed child in parentheses when its precedence is below the given one.
 fence :: Int -> PSub -> P.Expr
-fence p (e, r) = if eprec e < p then parens r else r
+fence p (e, r) = if eprec e < p then P.parens r else r
 
 -- | Binary operator row.
 bop :: P.Ops -> PSub -> PSub -> P.Expr
@@ -94,7 +87,7 @@ bop o a b = P.Row [snd a, P.MO o, snd b]
 
 -- | Operator applied to one argument in brackets.
 mkCall :: P.Ops -> PSub -> P.Expr
-mkCall o u = P.Row [P.MO o, parens (snd u)]
+mkCall o u = P.Row [P.MO o, P.parens (snd u)]
 
 -- | Common method of converting associative operations into printable layout AST.
 assoc :: P.Ops -> Int -> [PSub] -> P.Expr
@@ -102,7 +95,7 @@ assoc op p xs = P.Row $ intersperse (P.MO op) $ fence p <$> xs
 
 assocArith :: PrintingInformation -> AssocArithOper -> [PSub] -> P.Expr
 assocArith sm o xs = case o of
-  Add -> P.Row $ addExprFilter (fence (precA o) <$> xs)
+  Add -> P.Row $ P.addExprFilter (fence (precA o) <$> xs)
   Mul -> P.Row $ mulRow sm (precA o) xs
 
 -- | Multiplication uses a dot when the next factor is a number.
@@ -119,9 +112,9 @@ mulRow sm p [] = [fence p (one, expr one sm)]
   where one = int 1 :: Expr
 
 call :: PrintingInformation -> UID -> [PSub] -> P.Expr
-call sm f [x] = P.Row [symbol $ lookupC' sm f, parens $ snd x]
+call sm f [x] = P.Row [symbol $ lookupC' sm f, P.parens $ snd x]
 call sm f ps  = P.Row [symbol $ lookupC' sm f,
-  parens $ P.Row $ intersperse (P.MO P.Comma) (snd <$> ps)]
+  P.parens $ P.Row $ intersperse (P.MO P.Comma) (snd <$> ps)]
 
 caseRow :: Completeness -> [(PSub, PSub)] -> P.Expr
 caseRow _ ps
@@ -171,7 +164,7 @@ neg' _                      = False
 
 -- | Render negated expressions.
 neg :: PSub -> P.Expr
-neg (a, ra) = P.Row [P.MO P.Neg, (if neg' a then id else parens) ra]
+neg (a, ra) = P.Row [P.MO P.Neg, (if neg' a then id else P.parens) ra]
 
 -- | Helper for properly rendering exponents.
 pow :: PSub -> PSub -> P.Expr
@@ -182,7 +175,7 @@ pow (a, ra) (_, rb) = case a of
   ArithBinaryOp Frac _ _ -> inParens
   ArithBinaryOp Pow _ _  -> inParens
   _                   -> P.Row [ra, P.Sup rb]
-  where inParens = P.Row [parens ra, P.Sup rb]
+  where inParens = P.Row [P.parens ra, P.Sup rb]
 
 -- | For printing indexes.
 indx :: PrintingInformation -> PSub -> PSub -> P.Expr

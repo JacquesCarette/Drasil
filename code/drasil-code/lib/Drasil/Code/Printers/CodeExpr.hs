@@ -20,7 +20,7 @@ import Language.Drasil.Literal.Development (Literal(..))
 
 import qualified Drasil.Document.Layout.Internal as P
 import Language.Drasil.Printers (PrintingInformation, notation, lookupC',
-  parens, literal, symbol)
+  literal, symbol)
 
 -- | A child expression with its already printed form.
 type PSub = Sub P.Expr
@@ -38,7 +38,7 @@ codeAlg sm = CodeExprAlg
   , onAssocC    = \_ xs -> P.Row $ mulRow sm (precA Mul) xs
   , onC         = symbol . lookupC' sm
   , onFCall     = \f ps ns -> case (ps, ns) of
-      ([x], []) -> P.Row [symbol $ lookupC' sm f, parens $ snd x]
+      ([x], []) -> P.Row [symbol $ lookupC' sm f, P.parens $ snd x]
       _         -> call sm f ps ns
   , onNew       = call sm
   , onMessage   = \a m ps ns ->
@@ -83,7 +83,7 @@ boolOp Or  = P.Or
 
 -- | Wrap a printed child in parentheses when its precedence is below the given one.
 fence :: Int -> PSub -> P.Expr
-fence p (e, r) = if eprec e < p then parens r else r
+fence p (e, r) = if eprec e < p then P.parens r else r
 
 -- | Binary operator row.
 bop :: P.Ops -> PSub -> PSub -> P.Expr
@@ -91,7 +91,7 @@ bop o a b = P.Row [snd a, P.MO o, snd b]
 
 -- | Operator applied to one argument in brackets.
 mkCall :: P.Ops -> PSub -> P.Expr
-mkCall o u = P.Row [P.MO o, parens (snd u)]
+mkCall o u = P.Row [P.MO o, P.parens (snd u)]
 
 -- | Common method of converting associative operations into printable layout AST.
 assoc :: P.Ops -> Int -> [PSub] -> P.Expr
@@ -125,7 +125,7 @@ mulRow sm p [] = [fence p (one, codeExpr sm one)]
 -- | For printing expressions that call something.
 call :: PrintingInformation -> UID -> [PSub] -> [(UID, PSub)] -> P.Expr
 call sm f ps ns = P.Row [symbol $ lookupC' sm f,
-  parens $ P.Row $ intersperse (P.MO P.Comma) $ fmap snd ps <>
+  P.parens $ P.Row $ intersperse (P.MO P.Comma) $ fmap snd ps <>
   zipWith (\n a -> P.Row [symbol $ lookupC' sm n,
   P.MO P.Eq, snd a]) (fst <$> ns) (snd <$> ns)]
 
@@ -177,7 +177,7 @@ neg' _                      = False
 
 -- | Render negated expressions.
 neg :: PSub -> P.Expr
-neg (a, ra) = P.Row [P.MO P.Neg, (if neg' a then id else parens) ra]
+neg (a, ra) = P.Row [P.MO P.Neg, (if neg' a then id else P.parens) ra]
 
 -- | Helper for properly rendering exponents.
 pow :: PSub -> PSub -> P.Expr
@@ -188,7 +188,7 @@ pow (a, ra) (_, rb) = case a of
   ArithBinaryOp Frac _ _ -> inParens
   ArithBinaryOp Pow _ _  -> inParens
   _                      -> P.Row [ra, P.Sup rb]
-  where inParens = P.Row [parens ra, P.Sup rb]
+  where inParens = P.Row [P.parens ra, P.Sup rb]
 
 -- | For printing indexes.
 indx :: PrintingInformation -> PSub -> PSub -> P.Expr

@@ -15,9 +15,6 @@ module Language.Drasil.Space (
 import qualified Data.List.NonEmpty        as NE
 import           Control.Lens              (Getter)
 
-import Language.Drasil.Nugget.Symbol    (Symbol)
-import Drasil.Database                  (HasChunkRefs(..))
-
 -- FIXME: These need to be spaces and not just types.
 
 -- | The difference kinds of spaces that may exist. This type holds

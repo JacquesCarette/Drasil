@@ -8,7 +8,7 @@ import Data.Traversable          (fmapDefault, foldMapDefault)
 import Data.Bifoldable           (Bifoldable(..))
 import Data.Bifunctor            (Bifunctor(..))
 import Data.Bitraversable        (Bitraversable(..), bimapDefault, bifoldMapDefault)
-import Language.Drasil.Symbol    (Symbol)
+import Language.Drasil.Nugget.Symbol (Symbol)
 
 -- | Topology of a subset of reals.
 data RTopology = Continuous | Discrete

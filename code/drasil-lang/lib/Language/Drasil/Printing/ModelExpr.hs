@@ -20,9 +20,6 @@ import Language.Drasil.ModelExpr.Fold (ModelExprAlg(..), Sub, paraModelExpr)
 import Language.Drasil.ModelExpr.Lang (ModelExpr(..), SpaceBinOp(..),
   StatBinOp(..), AssocBoolOper(..), DerivType(..))
 import Language.Drasil.ModelExpr.Precedence (mePrec, precB)
-import Language.Drasil.Space (DomainDesc(..), RealInterval(..), Inclusive(..),
-  RTopology(..))
-import qualified Language.Drasil.Symbol as S (Symbol(..))
 
 import qualified Drasil.Document.Layout.Internal as P
 

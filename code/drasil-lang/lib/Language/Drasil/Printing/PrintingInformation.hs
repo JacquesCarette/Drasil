@@ -11,7 +11,7 @@ import Control.Lens (makeLenses)
 
 import Drasil.Database (ChunkDB)
 import Language.Drasil.Nugget.Notation (Notation)
-import Language.Drasil.Stages (Stage)
+import Language.Drasil.Nugget.Stages (Stage)
 
 -- | Printing information contains a database, a stage, and a printing configuration.
 data PrintingInformation =

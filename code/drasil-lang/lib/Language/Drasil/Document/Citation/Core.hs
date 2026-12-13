@@ -19,7 +19,7 @@ import Control.Lens (makeLenses, Lens')
 import Drasil.Database (HasUID(..), UID, showUID, mkUid, declareHasChunkRefs,
   Generically(..))
 
-import Language.Drasil.People (People)
+import Language.Drasil.Nugget.People (People)
 import Language.Drasil.Document.ShortName (HasShortName(..), ShortName, shortname')
 import Language.Drasil.Document.Citation.Components (HasFields(..), CitationKind(..), CiteField,
   author, chapter, pages, editor, bookTitle, title,

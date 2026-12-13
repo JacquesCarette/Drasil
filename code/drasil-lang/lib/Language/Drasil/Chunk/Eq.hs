@@ -17,7 +17,6 @@ import Drasil.Database (UID, HasUID(..), HasChunkRefs(..), IsChunk, mkUid, nsUid
 import qualified Data.Set as Set
 
 import Language.Drasil.Chunk.UnitDefn (MayHaveUnit(getUnit), UnitDefn)
-import Language.Drasil.Symbol (HasSymbol(symbol), Symbol)
 import Language.Drasil.Chunk.NamedIdea (NamedIdea(term), Idea(getA))
 import Language.Drasil.Classes (DefiningExpr(defnExpr), Definition(defn),
   Quantity, Concept)
@@ -30,9 +29,10 @@ import Language.Drasil.Literal.Lang (Literal)
 import Language.Drasil.ModelExpr.Class (ModelExprC(defines))
 import qualified Language.Drasil.ModelExpr.Lang as M (ModelExpr(C))
 import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
+import Language.Drasil.Nugget.Symbol (HasSymbol(symbol), Symbol)
+import Language.Drasil.Nugget.Stages (Stage)
 import Language.Drasil.Space (Space(..), HasSpace(..))
 import Language.Drasil.Sentence (Sentence(EmptyS))
-import Language.Drasil.Stages (Stage)
 import Language.Drasil.WellTyped (RequiresChecking(..))
 
 -- | A 'QDefinition' is a representation of a formula relating a 'DefinedQuantityDict'

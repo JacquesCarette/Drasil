@@ -27,10 +27,10 @@ import Language.Drasil.ExprClasses (Express(express))
 import Language.Drasil.ModelExpr.Lang (ModelExpr)
 import Language.Drasil.ModelExpr.Extract (meDep)
 import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
+import Language.Drasil.Nugget.Stages (Stage)
+import Language.Drasil.Nugget.Symbol (HasSymbol, Symbol)
 import Language.Drasil.UnitLang (USymb)
 import Language.Drasil.Space (HasSpace)
-import Language.Drasil.Stages (Stage)
-import Language.Drasil.Symbol (HasSymbol, Symbol)
 
 import qualified Data.Set as Set
 import Data.String (IsString (..))
@@ -252,7 +252,7 @@ instance HasChunkRefs Sentence where
   chunkRefs (Sy s)        = chunkRefs s
   chunkRefs NP {}         = mempty
   chunkRefs S {}          = mempty
-  chunkRefs (P s)         = chunkRefs s
+  chunkRefs (P _)         = mempty
   chunkRefs (E e)         = chunkRefs e
   chunkRefs (Ref u dn ri) = Set.insert (raw u) (chunkRefs dn `Set.union` chunkRefs ri)
   chunkRefs (Quote s)     = chunkRefs s

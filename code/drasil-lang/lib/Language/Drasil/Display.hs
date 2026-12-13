@@ -4,4 +4,4 @@ module Language.Drasil.Display (
     Symbol(..)
     ) where
 
-import Language.Drasil.Symbol (Symbol(..))
+import Language.Drasil.Nugget.Symbol (Symbol(..))

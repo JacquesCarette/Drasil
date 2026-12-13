@@ -6,7 +6,7 @@ module Language.Drasil.UnitLang (
   , fromUDefn, compUSymb, getUSymb, getDefn
   ) where
 
-import Language.Drasil.Symbol (Symbol, compsy)
+import Language.Drasil.Nugget.Symbol (Symbol, compsy)
 import Drasil.Database (HasChunkRefs(..))
 
 -- UName for the base cases, otherwise build up.

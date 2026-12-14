@@ -9,7 +9,7 @@ module Drasil.Document.Layout.LayoutObj (
   extractRefs
 ) where
 
-import Drasil.Document.Layout.Citation (BibRef, Citation (Cite))
+import Drasil.Document.Layout.Citation (BibRef, BibURLStyle, Citation (Cite))
 import Drasil.Document.Layout.Spec (Spec (S), Title, Label)
 
 -- | Contents are just a sentence ('Spec').
@@ -45,7 +45,7 @@ data LayoutObj
   | HDiv Tags [LayoutObj] Label                                     -- ^ Holds tags, more contents, and a label.
   | Cell [LayoutObj]
   -- this shouldn't be here, it should have been expanded.
-  | Bib BibRef                                                      -- ^ Bibliography section.
+  | Bib BibURLStyle BibRef                                          -- ^ Bibliography section.
 
 -- | Different types of lists that contain an 'ItemType' and may contain a label and a title.
 -- May be ordered, unordered, simple, descriptive, or for definitions. More suitable to printing.
@@ -84,7 +84,7 @@ extractRefs (Graph _ _ _ _ l)   = label2Strs l
 extractRefs CodeBlock{}         = []
 extractRefs (HDiv _ los l)      = label2Strs l <> concatMap extractRefs los
 extractRefs (Cell los)          = concatMap extractRefs los
-extractRefs (Bib ls)            = (\(Cite l _ _) -> l) <$> ls
+extractRefs (Bib _ ls)          = (\(Cite l _ _) -> l) <$> ls
 {-# DEPRECATED extractRefs
   "Knowledge of where reference anchors are placed should be gathered while laying them rather than retroactively finding them." #-}
 

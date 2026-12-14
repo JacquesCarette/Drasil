@@ -28,6 +28,10 @@
   \adjustbox{max width=\linewidth}{$#1$}
 }
 \bibliography{bibfile}
+\ExecuteBibliographyOptions{url=false}
+\newbibmacro{linktitle}[1]{\iffieldundef{url}{#1}{\href{\thefield{url}}{#1}}}
+\DeclareFieldFormat{title}{\usebibmacro{linktitle}{\mkbibemph{#1}}}
+\DeclareFieldFormat[article,inbook,incollection,inproceedings,patent,thesis,unpublished]{title}{\usebibmacro{linktitle}{\mkbibquote{#1\isdot}}}
 \title{Software Requirements Specification for Projectile}
 \author{Samuel J. Crawford, Brooks MacLachlan, and W. Spencer Smith}
 \begin{document}
@@ -1234,7 +1238,8 @@ $π$ & ratio of circumference to diameter for any circle & $3.14159265$ & --
 \begin{filecontents*}{bibfile.bib}
 @misc{projectileOriginal,
 author={Crawford, Samuel J. and MacLachlan, Brooks and Smith, W. Spencer},
-title={\hyperref{https://github.com/smiths/caseStudies/tree/master/CaseStudies/projectile}{}{}{Software Requirements Specification for Projectile}}}
+title={Software Requirements Specification for Projectile},
+url={https://github.com/smiths/caseStudies/tree/master/CaseStudies/projectile}}
 @book{hibbeler2004,
 author={Hibbeler, R. C.},
 title={Engineering Mechanics: Dynamics},
@@ -1258,13 +1263,14 @@ pages={251--257},
 address={Washington, USA}}
 @article{smithKoothoor2016,
 author={Smith, W. Spencer and Koothoor, Nirmitha},
-title={\hyperref{http://www.sciencedirect.com/science/article/pii/S1738573315002582}{}{}{A Document-Driven Method for Certifying Scientific Computing Software for Use in Nuclear Safety Analysis}},
+title={A Document-Driven Method for Certifying Scientific Computing Software for Use in Nuclear Safety Analysis},
 journal={Nuclear Engineering and Technology},
 year={2016},
 month=apr,
 volume={48},
 number={2},
-pages={404--418}}
+pages={404--418},
+url={http://www.sciencedirect.com/science/article/pii/S1738573315002582}}
 @inproceedings{smithLai2005,
 author={Smith, W. Spencer and Lai, Lei},
 title={A new requirements template for scientific computing},
@@ -1276,26 +1282,30 @@ pages={107--121},
 note={In conjunction with 13th IEEE International Requirements Engineering Conference,}}
 @article{smithEtAl2007,
 author={Smith, W. Spencer and Lai, Lei and Khedri, Ridha},
-title={\hyperref{https://doi.org/10.1007/s11155-006-9020-7}{}{}{Requirements Analysis for Engineering Computation: A Systematic Approach for Improving Software Reliability}},
+title={Requirements Analysis for Engineering Computation: A Systematic Approach for Improving Software Reliability},
 journal={Reliable Computing, Special Issue on Reliable Engineering Computation},
 year={2007},
 month=feb,
 volume={13},
 number={1},
-pages={83--107}}
+pages={83--107},
+url={https://doi.org/10.1007/s11155-006-9020-7}}
 @misc{accelerationWiki,
 author={Wikipedia Contributors},
-title={\hyperref{https://en.wikipedia.org/wiki/Acceleration}{}{}{Acceleration}},
+title={Acceleration},
+url={https://en.wikipedia.org/wiki/Acceleration},
 month=jun,
 year={2019}}
 @misc{cartesianWiki,
 author={Wikipedia Contributors},
-title={\hyperref{https://en.wikipedia.org/wiki/Cartesian_coordinate_system}{}{}{Cartesian coordinate system}},
+title={Cartesian coordinate system},
+url={https://en.wikipedia.org/wiki/Cartesian_coordinate_system},
 month=jun,
 year={2019}}
 @misc{velocityWiki,
 author={Wikipedia Contributors},
-title={\hyperref{https://en.wikipedia.org/wiki/Velocity}{}{}{Velocity}},
+title={Velocity},
+url={https://en.wikipedia.org/wiki/Velocity},
 month=jun,
 year={2019}}
 \end{filecontents*}

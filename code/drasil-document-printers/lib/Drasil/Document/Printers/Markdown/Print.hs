@@ -139,7 +139,7 @@ printLO rm (Table _ rows r b t)  = makeTable rm rows (pSpec rm r) b (pSpec rm t)
 printLO rm (Definition ssPs l)   = makeDefn rm ssPs (pSpec rm l)
 printLO rm (List t)              = makeList rm t 0
 printLO rm (Figure r c f _)      = makeFigure (pSpec rm r) (pSpec rm <$> c) (text f)
-printLO rm (Bib bib)             = makeBib rm bib
+printLO rm (Bib bus bib)         = makeBib rm $ styleBibURLs bus bib
 printLO _ Graph {}               = empty
 printLO _ CodeBlock {}           = empty
 

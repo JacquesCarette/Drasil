@@ -1,7 +1,6 @@
 module Language.Drasil.Printing.Citation (layCite) where
 
 import Control.Lens ((^.))
-import Data.Maybe (mapMaybe)
 
 import Drasil.Database (showUID)
 import qualified Language.Drasil.Nugget.Date as L (Month(..))
@@ -12,28 +11,9 @@ import qualified Language.Drasil.Document.Citation.Components as L (CitationKind
 import Language.Drasil.Document.Citation.Components (CiteField(..), HasFields(..), HP(..))
 import qualified Drasil.Document.Layout.Internal as DL
 
-import Language.Drasil.Printing.PrintingInformation (BibURLStyle(..))
-
 -- | For importing a bibliography.
-layCite :: BibURLStyle -> Citation -> DL.Citation
-layCite bus c =
-  DL.Cite (showUID c) (layKind $ c ^. citeKind) (layFields bus $ c ^. getFields)
-
--- | Translates 'CiteField's. Unless the style is 'ExplicitURLs', an entry with
--- a URL and a title has its title linked to the URL.
-layFields :: BibURLStyle -> [CiteField] -> [DL.CiteField]
-layFields ExplicitURLs fs = layField <$> fs
-layFields bus fs  -- FIXME: Avoid 3 passes over the list.
-  | [url] <- [u | HowPublished (URL u) <- fs]
-  , [_]   <- [t | Title t <- fs]
-  = mapMaybe (hyperlinkTitle bus url) fs
-  | otherwise = layField <$> fs
-
--- | Links a title to the URL. 'HyperlinkedTitles' also drops the URL field.
-hyperlinkTitle :: BibURLStyle -> String -> CiteField -> Maybe DL.CiteField
-hyperlinkTitle _ url (Title t) = Just $ DL.Title $ DL.Ref DL.External url (DL.S t)
-hyperlinkTitle HyperlinkedTitles _ (HowPublished (URL _)) = Nothing
-hyperlinkTitle _ _ f = Just $ layField f
+layCite :: Citation -> DL.Citation
+layCite c = DL.Cite (showUID c) (layKind $ c ^. citeKind) (layField <$> (c ^. getFields))
 
 -- | Helper for translating 'Citefield's into a printable representation of 'DL.CiteField's
 layField :: CiteField -> DL.CiteField

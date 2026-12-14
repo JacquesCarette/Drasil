@@ -129,7 +129,7 @@ layUnlabelled sm (Graph ps w h t) = P.Graph (bimap (spec sm) (spec sm) <$> ps)
 layUnlabelled sm (Defini pairs)  = P.Definition (layPairs pairs) (P.S "nolabel7")
   where layPairs = fmap (second (fmap temp))
         temp  y   = layUnlabelled sm (y ^. accessContents)
-layUnlabelled sm (Bib bib)              = P.Bib $ layCite (sm ^. bibURLStyle) <$> bib
+layUnlabelled sm (Bib bib)              = P.Bib (sm ^. bibURLStyle) $ layCite <$> bib
 -- FIXME: `CodeBlock` should accept rendered `Doc`s rather than raw `Expr`s.
 layUnlabelled sm (CodeBlock c)     = P.CodeBlock (P.E (expr c sm))
 

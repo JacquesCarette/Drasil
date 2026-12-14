@@ -20,7 +20,7 @@ import Control.Arrow (second)
 
 import Drasil.Database (HasChunkRefs(..), UID, HasUID(..), mkUid, nsUid)
 
-import Language.Drasil.Chunk.NamedIdea (NamedIdea(term), Idea(getA))
+import Language.Drasil.Chunk.NamedIdea (NamedIdea(term))
 import Language.Drasil.Sentence (Sentence(..))
 import Language.Drasil.Classes (Definition(defn), HasUnitSymbol(usymb),
   IsUnit(udefn, getUnits))
@@ -51,8 +51,6 @@ instance HasChunkRefs UnitDefn where
 instance HasUID        UnitDefn where uid = uUid
 -- | Finds the term ('NP') of the 'UnitDefn'.
 instance NamedIdea     UnitDefn where term   = uName
--- | A unit has no abbreviation: its unit symbol is its only short form.
-instance Idea          UnitDefn where getA _ = Nothing
 -- | Finds the definition of the 'UnitDefn'.
 instance Definition    UnitDefn where defn = uDefn
 -- | Equal if 'Symbol's are equal.

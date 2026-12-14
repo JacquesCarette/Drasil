@@ -6,7 +6,7 @@ import qualified Data.List.NonEmpty as NE
 import Language.Drasil.Expr.Lang (Expr)
 import Language.Drasil.ModelExpr.Lang (ModelExpr(Lit))
 import Language.Drasil.ModelExpr.Convert (expr)
-import Language.Drasil.Literal.Lang (Literal)
+import Language.Drasil.Expr.Literal (Literal)
 import Language.Drasil.Expr.Class (($&&))
 
 -- | Express something axiomatically.

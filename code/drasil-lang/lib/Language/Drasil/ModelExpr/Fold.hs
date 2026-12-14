@@ -9,7 +9,7 @@ import Drasil.Database (UID)
 import Language.Drasil.Expr.Lang (ArithBinOp, AssocArithOper, AssocConcatOper,
   Completeness, ESBBinOp, ESSBinOp, EqBinOp, LABinOp, NVVBinOp, OrdBinOp,
   UFunc, UFuncB, UFuncVN, UFuncVV, VVNBinOp, VVVBinOp)
-import Language.Drasil.Literal.Lang (Literal)
+import Language.Drasil.Expr.Literal (Literal)
 import Language.Drasil.ModelExpr.Lang (ModelExpr(..), AssocBoolOper, DerivType,
   SpaceBinOp, StatBinOp)
 import Language.Drasil.Domains (DomainDesc)

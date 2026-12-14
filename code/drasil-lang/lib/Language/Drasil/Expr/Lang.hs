@@ -16,8 +16,8 @@ import Data.Traversable (fmapDefault, foldMapDefault)
 
 import Drasil.Database (UID, HasChunkRefs(..))
 
-import Language.Drasil.Literal.Class (LiteralC (..))
-import Language.Drasil.Literal.Lang (Literal (..))
+import Language.Drasil.Expr.Literal.Class (LiteralC (..))
+import Language.Drasil.Expr.Literal (Literal (..))
 import Language.Drasil.Domains (DiscreteDomainDesc, DomainDesc(BoundedDD))
 import Language.Drasil.Intervals (RealInterval(..))
 import Language.Drasil.Nugget.Space (Space,

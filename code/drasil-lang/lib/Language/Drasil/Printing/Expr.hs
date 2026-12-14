@@ -7,7 +7,7 @@ import Data.List (intersperse)
 import Drasil.Database (UID)
 import Language.Drasil.Intervals (RealInterval(..), Inclusive(..))
 import Language.Drasil.Domains (DomainDesc(..), DiscreteDomainDesc, RTopology(..))
-import Language.Drasil.Literal.Class (LiteralC(int))
+import Language.Drasil.Expr.Literal.Class (LiteralC(int))
 import qualified Language.Drasil.Nugget.Symbol as S (Symbol(..))
 import Language.Drasil.Expr.Lang (Expr, ArithBinOp(..), AssocArithOper(..),
   AssocBoolOper(..), Completeness(..), EqBinOp(..),
@@ -16,7 +16,7 @@ import Language.Drasil.Expr.Lang (Expr, ArithBinOp(..), AssocArithOper(..),
   NVVBinOp(..), ESSBinOp(..), ESBBinOp(..))
 import Language.Drasil.Expr.Precedence (eprec, precA, precB, precC)
 import Language.Drasil.Expr.Fold (ExprAlg(..), paraExprF, Sub)
-import Language.Drasil.Literal.Lang (Literal(..))
+import Language.Drasil.Expr.Literal (Literal(..))
 
 import qualified Drasil.Document.Layout.Internal as P
 import Language.Drasil.Printing.PrintingInformation (PrintingInformation, notation)

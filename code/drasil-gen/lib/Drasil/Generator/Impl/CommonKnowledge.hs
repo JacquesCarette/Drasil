@@ -1,4 +1,4 @@
-module Drasil.Generator.CommonKnowledge (
+module Drasil.Generator.Impl.CommonKnowledge (
   -- * Common Background Knowledge for Drasil's Science-focused Case Studies
   withCommonKnowledge
 ) where

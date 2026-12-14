@@ -43,6 +43,7 @@ library:
   source-dirs: lib
   exposed-modules:
   - Drasil.Generator
+  - Drasil.Generator.Impl
   when:
   - condition: false
     other-modules: Paths_drasil_gen

@@ -3,7 +3,7 @@ module Drasil.Projectile.Lesson.Body (si, nbDecl) where
 import Language.Drasil
 import Language.Drasil.Document
 import Drasil.Database (ChunkDB)
-import Drasil.Generator (withCommonKnowledge)
+import Drasil.Generator.Impl (withCommonKnowledge)
 import Drasil.LessonPlan (LessonPlan, mkLessonPlan, LsnDesc, LsnChapter(..))
 import Drasil.System (mkSystemMeta)
 

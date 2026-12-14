@@ -214,9 +214,10 @@ import Language.Drasil.Chunk.NamedIdea
 import Language.Drasil.Chunk.UncertainQuantity
 import Language.Drasil.NaturalLanguage.English.NounPhrase
 import Language.Drasil.ReasonableValue (ReasonableValue, rationale, reasV, reasonableValue)
-import Language.Drasil.Space (Space(..), RealInterval(..), Inclusive(..),
-  RTopology(..), DomainDesc(..), ContinuousDomainDesc, DiscreteDomainDesc,
+import Language.Drasil.Space (Space(..),
   getActorName, getInnerSpace, HasSpace(..), mkFunction, Primitive)
+import Language.Drasil.Intervals (RealInterval(..), Inclusive(..))
+import Language.Drasil.Domains (RTopology(..), DomainDesc(..), ContinuousDomainDesc, DiscreteDomainDesc)
 import Language.Drasil.Sentence (Sentence(..), SentenceStyle(..), TermCapitalization(..), RefInfo(..), (+:+),
   (+:+.), (+:), (!.), capSent, ch, eS, eS', sC, sDash, sParen)
 import Language.Drasil.Sentence.Fold

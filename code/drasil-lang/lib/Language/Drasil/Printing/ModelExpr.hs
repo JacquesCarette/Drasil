@@ -6,11 +6,13 @@ import Data.List (intersperse)
 
 import Drasil.Database (UID)
 
+import Language.Drasil.Domains (DomainDesc(..), RTopology(..))
 import Language.Drasil.Expr.Lang (UFunc(..), UFuncB(..), UFuncVV(..), UFuncVN(..)
   , ArithBinOp(..), EqBinOp(..), LABinOp(..), OrdBinOp(..)
   , VVVBinOp(..), VVNBinOp(..), NVVBinOp(..), ESSBinOp(..), ESBBinOp(..)
   , AssocArithOper(..), Completeness)
 import Language.Drasil.Expr.Precedence (precA, precC)
+import Language.Drasil.Intervals (RealInterval(..), Inclusive(..))
 import Language.Drasil.Literal.Class (LiteralC(int))
 import Language.Drasil.Literal.Lang (Literal(..))
 import qualified Language.Drasil.Nugget.Symbol as S (Symbol(..))
@@ -18,8 +20,6 @@ import Language.Drasil.ModelExpr.Fold (ModelExprAlg(..), Sub, paraModelExpr)
 import Language.Drasil.ModelExpr.Lang (ModelExpr(..), SpaceBinOp(..),
   StatBinOp(..), AssocBoolOper(..), DerivType(..))
 import Language.Drasil.ModelExpr.Precedence (mePrec, precB)
-import Language.Drasil.Space (DomainDesc(..), RealInterval(..), Inclusive(..),
-  RTopology(..))
 
 import qualified Drasil.Document.Layout.Internal as P
 

@@ -6,12 +6,13 @@ import Control.Lens ((^.))
 
 import Drasil.Database (HasUID(..), IsChunk)
 
+import Language.Drasil.Domains (RTopology(..), DomainDesc(..))
 import Language.Drasil.Expr.Lang (AssocArithOper(..))
 import Language.Drasil.ModelExpr.Lang (ModelExpr(..), DerivType(..),
   SpaceBinOp(..), StatBinOp(..), AssocBoolOper(..))
-import Language.Drasil.Space (DomainDesc(..), RTopology(..), Space)
 import Language.Drasil.Nugget.Stages (Stage)
 import Language.Drasil.Nugget.Symbol (Symbol, HasSymbol)
+import Language.Drasil.Space (Space)
 
 -- | Helper for creating new smart constructors for Associative Binary
 -- operations that require at least 1 expression.

@@ -4,7 +4,7 @@
 module Language.Drasil.Expr.Fold (Sub, ExprAlg(..), paraExprF) where
 
 import Language.Drasil.Expr.Lang
-import Language.Drasil.Literal.Lang (Literal)
+import Language.Drasil.Expr.Literal (Literal)
 import Language.Drasil.Domains (DiscreteDomainDesc, DomainDesc(BoundedDD))
 import Language.Drasil.Intervals (RealInterval(..))
 import Language.Drasil.Nugget.Space (Space)

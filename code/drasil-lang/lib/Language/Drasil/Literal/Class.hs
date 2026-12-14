@@ -1,6 +1,6 @@
 module Language.Drasil.Literal.Class (LiteralC(..)) where
 
-import Language.Drasil.Literal.Lang (Literal(..))
+import Language.Drasil.Expr.Literal (Literal(..))
 
 class LiteralC r where
     int      :: Integer -> r

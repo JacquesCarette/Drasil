@@ -15,7 +15,7 @@ import Language.Drasil.Expr.Lang
    VVVBinOp, VVNBinOp, NVVBinOp, ESSBinOp, ESBBinOp, AssocArithOper,
    AssocConcatOper,
    UFunc, UFuncB, UFuncVV, UFuncVN)
-import Language.Drasil.Literal.Lang (Literal(..))
+import Language.Drasil.Expr.Literal (Literal(..))
 import Language.Drasil.Domains (DomainDesc(..))
 import Language.Drasil.Intervals (RealInterval(..))
 import Language.Drasil.Literal.Class (LiteralC(..))

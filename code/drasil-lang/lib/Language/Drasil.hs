@@ -191,7 +191,7 @@ import Language.Drasil.Expr.Class (ExprC(..),
 import Language.Drasil.Expr.Extract (matrixRows)
 import Language.Drasil.Expr.Lang (Expr, Completeness, Relation)
 import Language.Drasil.ExprClasses (Express(..))
-import Language.Drasil.Literal.Class (LiteralC(..))
+import Language.Drasil.Expr.Literal.Class (LiteralC(..))
 import Language.Drasil.Expr.Literal (Literal)
 import Language.Drasil.ModelExpr.Class (ModelExprC(..))
 import Language.Drasil.ModelExpr.Lang (ModelExpr, DerivType, ModelExpr(Spc))

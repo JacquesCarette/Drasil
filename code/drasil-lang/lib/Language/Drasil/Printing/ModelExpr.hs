@@ -13,7 +13,7 @@ import Language.Drasil.Expr.Lang (UFunc(..), UFuncB(..), UFuncVV(..), UFuncVN(..
   , AssocArithOper(..), Completeness)
 import Language.Drasil.Expr.Precedence (precA, precC)
 import Language.Drasil.Intervals (RealInterval(..), Inclusive(..))
-import Language.Drasil.Literal.Class (LiteralC(int))
+import Language.Drasil.Expr.Literal.Class (LiteralC(int))
 import Language.Drasil.Expr.Literal (Literal(..))
 import qualified Language.Drasil.Nugget.Symbol as S (Symbol(..))
 import Language.Drasil.ModelExpr.Fold (ModelExprAlg(..), Sub, paraModelExpr)

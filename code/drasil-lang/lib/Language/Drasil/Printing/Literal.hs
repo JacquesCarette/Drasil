@@ -2,7 +2,7 @@ module Language.Drasil.Printing.Literal (literal) where
 
 import Numeric (floatToDigits)
 
-import Language.Drasil.Literal.Class (LiteralC(dbl))
+import Language.Drasil.Expr.Literal.Class (LiteralC(dbl))
 import Language.Drasil.Expr.Literal (Literal(..))
 
 import qualified Drasil.Document.Layout.Internal as P

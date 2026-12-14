@@ -15,6 +15,7 @@ import Drasil.TestingKit.Golden (file, goldenTest, goldenTestingGroup, ps)
 import System.OsPath (osp)
 import Test.Tasty (TestTree, testGroup)
 import qualified Data.Map as M
+import Data.Text (Text)
 
 htmlTests :: TestTree
 htmlTests =
@@ -133,6 +134,14 @@ fragmentVerticalHTMLTest = fragmentHTMLTest <>
       ]
   ]
 
+-- | Put a comment naming the layout at the top of a fragment.
+labelFragment :: Text -> [HTMLBody] -> [HTMLBody]
+labelFragment layout body = Comment ("Layout: " <> layout) : body
+
+-- | Put a comment naming the layout at the top of a document body.
+labelHTML :: Text -> HTML -> HTML
+labelHTML layout (HTML hd body) = HTML hd (labelFragment layout body)
+
 renderHTMLTests :: TestTree
 renderHTMLTests =
   testGroup
@@ -145,20 +154,22 @@ renderHTMLTests =
           file [ps|empty.html|] $ renderHTML defaultHTMLRO emptyHTML,
 
         goldenTest "tagsHTMLTest" $
-          file [ps|tags.html|] $ renderHTML testRenderOptions tagsHTMLTest,
+          file [ps|tags.html|] $
+            renderHTML testRenderOptions (labelHTML "default" tagsHTMLTest),
 
         goldenTest "tagsInlineHTMLTest" $
           file [ps|tags-inline.html|] $
             renderHTML (testRenderOptions {htmlLayout = InlineLayout})
-              tagsHTMLTest,
+              (labelHTML "InlineLayout" tagsHTMLTest),
 
         goldenTest "multiLineInlineHTMLTest" $
           file [ps|multi-line-inline.html|] $
             renderHTML (defaultHTMLRO {htmlLayout = InlineLayout})
-              multiLineHTMLTest,
+              (labelHTML "InlineLayout" multiLineHTMLTest),
 
         goldenTest "escapingHTMLTest" $
-          file [ps|escaping.html|] $ renderHTML testRenderOptions  escapingHTMLTest,
+          file [ps|escaping.html|] $
+            renderHTML testRenderOptions (labelHTML "default" escapingHTMLTest),
 
         goldenTest "fragmentVerticalHTMLTest" $
           file [ps|fragment-vertical.html|] $
@@ -166,29 +177,34 @@ renderHTMLTests =
               (defaultHTMLRO {htmlLayout = VerticalLayout 2 $
                 M.fromList [(tag, SameLineIfFits) | tag <- ["p", "li", "dd"]]
                   `M.union` defaultInnerHTMLPlacements})
-              fragmentVerticalHTMLTest,
+              (labelFragment "default, with p, li and dd as SameLineIfFits"
+                fragmentVerticalHTMLTest),
 
         goldenTest "fragmentVerticalOwnLinesHTMLTest" $
           file [ps|fragment-vertical-own-lines.html|] $
             renderHTMLFragment
               defaultHTMLRO
-              fragmentVerticalHTMLTest,
+              (labelFragment "default" fragmentVerticalHTMLTest),
 
         goldenTest "fragmentInlineHTMLTest" $
           file [ps|fragment-inline.html|] $
             renderHTMLFragment (defaultHTMLRO {htmlLayout = InlineLayout})
-              fragmentHTMLTest,
+              (labelFragment "InlineLayout" fragmentHTMLTest),
 
         goldenTest "Issue #1172 Regression Test" $
           file [ps|issue1172.html|] $
-            renderHTML issue1172RO issue1172HTML,
+            renderHTML issue1172RO
+              (labelHTML
+                ("default, with p, li, dd, dt, td, th, h1-h6, div and section "
+                  <> "as SameLineIfFits")
+                issue1172HTML),
 
         goldenTest "Issue #1172 default layout" $
           file [ps|issue1172-default.html|] $
             renderHTML
               (defaultHTMLRO
                 {customElementTagTypes = customElementTagTypes issue1172RO})
-              issue1172HTML
+              (labelHTML "default" issue1172HTML)
       ]
     ]
 

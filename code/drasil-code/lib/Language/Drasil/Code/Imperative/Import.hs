@@ -1,4 +1,3 @@
-{-# OPTIONS_GHC -Wno-redundant-constraints #-}
 module Language.Drasil.Code.Imperative.Import (codeType, spaceCodeType,
   publicFunc, publicFuncProc, privateMethod, privateFuncProc, publicInOutFunc,
   publicInOutFuncProc, privateInOutMethod, privateInOutFuncProc, genConstructor,
@@ -60,7 +59,7 @@ import Drasil.GOOL (Label, CSStateVar, NamedArgs, Initializers, OOProg, CS, FS,
   ReadFile(..), StringStatement(..), ControlStatement(..), ifNoElse,
   VisibilitySym(..), ParameterSym(..), MethodSym(..), OOMethodSym(..), pubDVar,
   privDVar, nonInitConstructor, convType, convTypeOO, VisibilityTag(..),
-  CodeType(..), onStateValue, TypeElim, OODeclStatement, MathConstant, Argument,
+  CodeType(..), onStateValue, TypeElim, MathConstant, Argument,
   PrintFile, BodySym, InternalValueExp)
 import qualified Drasil.GOOL as OO (CodeType(List, Array), Set(..), Literal)
 import Drasil.GProc (ProcProg, NativeVector(..))
@@ -669,7 +668,7 @@ unopVN Dim = listSize
 unopVN Norm = error "unop: Norm not implemented" -- TODO
 
 -- | Similar to 'unop', but for vectors.
-unopVV :: (ValueSym r val typ) => UFuncVV -> (VS (r val) -> VS (r val))
+unopVV :: UFuncVV -> (VS (r val) -> VS (r val))
 unopVV NegV = error "unop: Negation on Vectors not implemented" -- TODO
 
 -- Maps an 'ArithBinOp' to it's corresponding GOOL binary function.
@@ -970,7 +969,6 @@ readData
     , OO.Set r val
     , ScopeSym r scope
     , DeclStatement r bod stmt var scope val
-    , OODeclStatement r stmt var scope val
     , ControlStatement r bod stmt var val
     , StringStatement r stmt var val
     , FileHandling r stmt var val
@@ -1003,9 +1001,7 @@ readData ddef = do
             , VariableValue r var val
             , List r val
             , ListStatement r stmt val
-            , ScopeSym r scope
             , DeclStatement r bod stmt var scope val
-            , OODeclStatement r stmt var scope val
             , ControlStatement r bod stmt var val
             , StringStatement r stmt var val
             , ReadFile r stmt var val
@@ -1039,13 +1035,11 @@ readData ddef = do
             ( SelfSym r var
             , TypeSym r typ
             , OOTypeSym r typ
-            , ScopeSym r scope
             , VariableSym r var typ
             , OOVariableSym r var val typ
             , VariableValue r var val
             , ListStatement r stmt val
             , DeclStatement r bod stmt var scope val
-            , OODeclStatement r stmt var scope val
             , StringStatement r stmt var val
             , VariableElim r var typ
             )
@@ -1062,10 +1056,8 @@ readData ddef = do
           ::
             ( TypeSym r typ
             , OOTypeSym r typ
-            , ScopeSym r scope
             , VariableSym r var typ
             , DeclStatement r bod stmt var scope val
-            , OODeclStatement r stmt var scope val
             )
           => Maybe String -> [DataItem] -> r scope -> [GenState (MS (r stmt))]
         clearTemps Nothing    _  _   = []
@@ -1075,10 +1067,8 @@ readData ddef = do
           ::
             ( TypeSym r typ
             , OOTypeSym r typ
-            , ScopeSym r scope
             , VariableSym r var typ
             , DeclStatement r bod stmt var scope val
-            , OODeclStatement r stmt var scope val
             )
           => String -> DataItem -> r scope -> GenState (MS (r stmt))
         clearTemp sfx v scp = (\t -> listDecDef (var (codeName v <> sfx)
@@ -1193,8 +1183,7 @@ variableProc s t = do
 -- If 'Bundled' inputs, throw an error, since procedural renderers
 -- don't support 'Bundled' inputs yet.
 inputVariableProc
-  :: (VariableSym r var typ)
-  => Structure -> ConstantRepr -> VS (r var) -> GenState (VS (r var))
+  :: Structure -> ConstantRepr -> VS (r var) -> GenState (VS (r var))
 inputVariableProc Unbundled _ v = pure v
 inputVariableProc Bundled _ _ = error "inputVariableProc: Procedural renderers do not support bundled inputs"
 
@@ -1205,8 +1194,7 @@ inputVariableProc Bundled _ _ = error "inputVariableProc: Procedural renderers d
 -- If constants are 'Inline'd, the generator should not be attempting to make a
 -- variable for one of the constants.
 constVariableProc
-  :: (VariableSym r var typ)
-  => ConstantStructure
+  :: ConstantStructure
   -> ConstantRepr
   -> VS (r var)
   -> GenState (VS (r var))
@@ -1259,26 +1247,7 @@ mkVarProc v = do
 genModDefProc
   ::
     ( NativeVector r val typ
-    , MathConstant r val
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , ValueExpression r var val binder typ
-    , VariableValue r var val
-    , DeclStatement r bod stmt var scope val
-    , AssignStatement r stmt var val
-    , ControlStatement r bod stmt var val
-    , StringStatement r stmt var val
-    , FileHandling r stmt var val
-    , ReadFile r stmt var val
-    , PrintFile r stmt val
-    , Argument r val
-    , Array r var val
-    , List r val
-    , Reference r val
-    , OO.Set r val
     , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
-    , TypeElim r typ
     )
   => Mod -> GenState (FS (r file))
 genModDefProc (Mod n desc is cs fs) = case cs of
@@ -1541,8 +1510,6 @@ readDataProc ddef = do
             , OO.Literal r val typ
             , VariableSym r var typ
             , VariableValue r var val
-            , ScopeSym r scope
-            , NativeVector r val typ
             , List r val
             , ListStatement r stmt val
             , DeclStatement r bod stmt var scope val
@@ -1578,8 +1545,6 @@ readDataProc ddef = do
             ( TypeSym r typ
             , VariableSym r var typ
             , VariableValue r var val
-            , NativeVector r val typ
-            , ScopeSym r scope
             , ListStatement r stmt val
             , DeclStatement r bod stmt var scope val
             , StringStatement r stmt var val
@@ -1597,7 +1562,6 @@ readDataProc ddef = do
           ::
             ( TypeSym r typ
             , VariableSym r var typ
-            , ScopeSym r scope
             , DeclStatement r bod stmt var scope val
             )
           => Maybe String -> [DataItem] -> r scope -> [GenState (MS (r stmt))]
@@ -1608,7 +1572,6 @@ readDataProc ddef = do
           ::
             ( TypeSym r typ
             , VariableSym r var typ
-            , ScopeSym r scope
             , DeclStatement r bod stmt var scope val
             )
           => String -> DataItem -> r scope -> GenState (MS (r stmt))

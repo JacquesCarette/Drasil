@@ -16,6 +16,7 @@ import System.OsPath (osp)
 import Test.Tasty (TestTree, testGroup)
 import qualified Data.Map as M
 import Data.Text (Text)
+import qualified Data.Text as T
 
 htmlTests :: TestTree
 htmlTests =
@@ -34,6 +35,21 @@ testRenderOptions = defaultHTMLRO
     (blockquoteTag, Standard),
     (inputTag, Void)
   ]}
+
+-- | Render the custom tags test inline.
+inlineTestRenderOptions :: HTMLRenderOptions
+inlineTestRenderOptions = testRenderOptions {htmlLayout = InlineLayout}
+
+-- | Render the multi-line document and fragment inline.
+inlineRO :: HTMLRenderOptions
+inlineRO = defaultHTMLRO {htmlLayout = InlineLayout}
+
+-- | Keep paragraphs, list items and description details on one line
+-- when they fit.
+fragmentVerticalRO :: HTMLRenderOptions
+fragmentVerticalRO = defaultHTMLRO {htmlLayout = VerticalLayout 2 $
+  M.fromList [(tag, SameLineIfFits) | tag <- ["p", "li", "dd"]]
+    `M.union` defaultInnerHTMLPlacements}
 
 emptyHTML :: HTML
 emptyHTML = HTML [] []
@@ -134,13 +150,34 @@ fragmentVerticalHTMLTest = fragmentHTMLTest <>
       ]
   ]
 
--- | Put a comment naming the layout at the top of a fragment.
-labelFragment :: Text -> [HTMLBody] -> [HTMLBody]
-labelFragment layout body = Comment ("Layout: " <> layout) : body
+-- | Name of a placement, for the layout label.
+placementName :: InnerHTMLPlacement -> Text
+placementName SameLine = "SameLine"
+placementName OwnLines = "OwnLines"
+placementName SameLineIfFits = "SameLineIfFits"
 
--- | Put a comment naming the layout at the top of a document body.
-labelHTML :: Text -> HTML -> HTML
-labelHTML layout (HTML hd body) = HTML hd (labelFragment layout body)
+-- | Describe a layout using its own values.
+describeLayout :: HTMLLayout -> Text
+describeLayout InlineLayout = "InlineLayout"
+describeLayout (VerticalLayout indentation placements) =
+  T.intercalate "; " $
+    ["VerticalLayout, indent " <> T.pack (show indentation)]
+      <> [ name <> ": " <> T.intercalate ", " tags
+         | name <- ["SameLine", "SameLineIfFits", "OwnLines"],
+           let tags =
+                 M.keys (M.filter ((== name) . placementName) placements),
+           not (null tags)
+         ]
+      <> ["other tags: OwnLines"]
+
+-- | Put a comment describing the layout at the top of a fragment.
+labelFragment :: HTMLRenderOptions -> [HTMLBody] -> [HTMLBody]
+labelFragment ro body =
+  Comment ("Layout: " <> describeLayout (htmlLayout ro)) : body
+
+-- | Put a comment describing the layout at the top of a document body.
+labelHTML :: HTMLRenderOptions -> HTML -> HTML
+labelHTML ro (HTML hd body) = HTML hd (labelFragment ro body)
 
 renderHTMLTests :: TestTree
 renderHTMLTests =
@@ -155,56 +192,51 @@ renderHTMLTests =
 
         goldenTest "tagsHTMLTest" $
           file [ps|tags.html|] $
-            renderHTML testRenderOptions (labelHTML "default" tagsHTMLTest),
+            renderHTML testRenderOptions
+              (labelHTML testRenderOptions tagsHTMLTest),
 
         goldenTest "tagsInlineHTMLTest" $
           file [ps|tags-inline.html|] $
-            renderHTML (testRenderOptions {htmlLayout = InlineLayout})
-              (labelHTML "InlineLayout" tagsHTMLTest),
+            renderHTML inlineTestRenderOptions
+              (labelHTML inlineTestRenderOptions tagsHTMLTest),
 
         goldenTest "multiLineInlineHTMLTest" $
           file [ps|multi-line-inline.html|] $
-            renderHTML (defaultHTMLRO {htmlLayout = InlineLayout})
-              (labelHTML "InlineLayout" multiLineHTMLTest),
+            renderHTML inlineRO
+              (labelHTML inlineRO multiLineHTMLTest),
 
         goldenTest "escapingHTMLTest" $
           file [ps|escaping.html|] $
-            renderHTML testRenderOptions (labelHTML "default" escapingHTMLTest),
+            renderHTML testRenderOptions
+              (labelHTML testRenderOptions escapingHTMLTest),
 
         goldenTest "fragmentVerticalHTMLTest" $
           file [ps|fragment-vertical.html|] $
             renderHTMLFragment
-              (defaultHTMLRO {htmlLayout = VerticalLayout 2 $
-                M.fromList [(tag, SameLineIfFits) | tag <- ["p", "li", "dd"]]
-                  `M.union` defaultInnerHTMLPlacements})
-              (labelFragment "default, with p, li and dd as SameLineIfFits"
-                fragmentVerticalHTMLTest),
+              fragmentVerticalRO
+              (labelFragment fragmentVerticalRO fragmentVerticalHTMLTest),
 
         goldenTest "fragmentVerticalOwnLinesHTMLTest" $
           file [ps|fragment-vertical-own-lines.html|] $
             renderHTMLFragment
               defaultHTMLRO
-              (labelFragment "default" fragmentVerticalHTMLTest),
+              (labelFragment defaultHTMLRO fragmentVerticalHTMLTest),
 
         goldenTest "fragmentInlineHTMLTest" $
           file [ps|fragment-inline.html|] $
-            renderHTMLFragment (defaultHTMLRO {htmlLayout = InlineLayout})
-              (labelFragment "InlineLayout" fragmentHTMLTest),
+            renderHTMLFragment inlineRO
+              (labelFragment inlineRO fragmentHTMLTest),
 
         goldenTest "Issue #1172 Regression Test" $
           file [ps|issue1172.html|] $
             renderHTML issue1172RO
-              (labelHTML
-                ("default, with p, li, dd, dt, td, th, h1-h6, div and section "
-                  <> "as SameLineIfFits")
-                issue1172HTML),
+              (labelHTML issue1172RO issue1172HTML),
 
         goldenTest "Issue #1172 default layout" $
           file [ps|issue1172-default.html|] $
             renderHTML
-              (defaultHTMLRO
-                {customElementTagTypes = customElementTagTypes issue1172RO})
-              (labelHTML "default" issue1172HTML)
+              issue1172DefaultRO
+              (labelHTML issue1172DefaultRO issue1172HTML)
       ]
     ]
 
@@ -220,6 +252,11 @@ issue1172RO = defaultHTMLRO
           "h5", "h6", "div", "section"
         ]] `M.union` defaultInnerHTMLPlacements
   }
+
+-- | Render the issue #1172 custom tags with the default layout.
+issue1172DefaultRO :: HTMLRenderOptions
+issue1172DefaultRO = defaultHTMLRO
+  {customElementTagTypes = customElementTagTypes issue1172RO}
 
 issue1172HTML :: HTML
 issue1172HTML =

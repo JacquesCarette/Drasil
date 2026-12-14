@@ -17,6 +17,7 @@ module Language.Drasil.Chunk.UnitDefn (
 
 import Control.Lens ((^.), makeLenses, view)
 import Control.Arrow (second)
+import qualified Data.Set as Set
 
 import Drasil.Database (HasChunkRefs(..), UID, HasUID(..), mkUid, nsUid)
 
@@ -42,9 +43,10 @@ data UnitDefn = UD { _uUid  :: UID
                    , _cu    :: [UID] }
 makeLenses ''UnitDefn
 
--- | The chunks referenced by a 'UnitDefn': those in its definition and unit symbol.
+-- | The chunks referenced by a 'UnitDefn': those in its definition, and the
+-- units that make it up.
 instance HasChunkRefs UnitDefn where
-  chunkRefs (UD _ _ dsc sym _) = chunkRefs dsc <> chunkRefs sym
+  chunkRefs (UD _ _ dsc _ contribs) = chunkRefs dsc <> Set.fromList contribs
   {-# INLINABLE chunkRefs #-}
 
 -- | Finds the 'UID' of the 'UnitDefn'.

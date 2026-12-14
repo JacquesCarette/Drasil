@@ -4,7 +4,7 @@
     <script src="app.js" defer></script>
   </head>
   <body>
-    <!-- 0. Empty external <script> in <head> above wastes 3 vertical lines -->
+    <!-- 0. Empty external <script> in <head> above stays on one line -->
     <!-- 1. Specific Issue #1172 example at GlassBR SRS nesting depth -->
     <section>
       <section>
@@ -23,7 +23,7 @@
         This section records information for easy reference.
       </p>
     </section>
-    <!-- 3. Depth sensitive: fits at depth 0, breaks when appropriate -->
+    <!-- 3. Similar sentences at depth 0 and nested three levels deep -->
     <p>
       A moderately long sentence that fits at 0 depth, is okay here.
     </p>
@@ -67,7 +67,7 @@
     </ol>
     <!-- 6. Ordered nested in Unordered -->
     <ul>
-      <li>This unordered list item is far longer than eighty characters, so it cannot fit on one line with its tags.</li>
+      <li>This unordered list item is deliberately far longer than eighty characters, to show what each layout does.</li>
       <li>
         <ol>
           <li>Sub</li>

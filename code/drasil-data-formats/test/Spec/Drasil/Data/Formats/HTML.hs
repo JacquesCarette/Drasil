@@ -127,8 +127,8 @@ fragmentVerticalHTMLTest = fragmentHTMLTest <>
     List Ordered []
       [ LItem [] [RawText "Short item"],
         LItem []
-          [ RawText "This item is too long to fit on one line with its tags, ",
-            RawText "because it is longer than eighty columns."
+          [ RawText "This item is deliberately longer than eighty columns, ",
+            RawText "to show what each layout does with long content."
           ]
       ]
   ]
@@ -210,7 +210,7 @@ issue1172HTML =
   HTML
     [ Script [Attr "src" "app.js", Attr "defer" ""] ""
     ]
-    [ Comment "0. Empty external <script> in <head> above wastes 3 vertical lines",
+    [ Comment "0. Empty external <script> in <head> above stays on one line",
 
       Comment "1. Specific Issue #1172 example at GlassBR SRS nesting depth",
       Section [] [Section [] [Section [] [Div [Attr "class" "list"]
@@ -226,7 +226,7 @@ issue1172HTML =
             [RawText "This section records information for easy reference."]
         ],
 
-      Comment "3. Depth sensitive: fits at depth 0, breaks when appropriate",
+      Comment "3. Similar sentences at depth 0 and nested three levels deep",
       Paragraph []
         [ RawText "A moderately long sentence that fits at 0 depth, is okay here." ],
       Div [] [Div [] [Div []
@@ -257,7 +257,7 @@ issue1172HTML =
 
       Comment "6. Ordered nested in Unordered",
       List Unordered []
-        [ LItem [] [RawText "This unordered list item is far longer than eighty characters, so it cannot fit on one line with its tags."],
+        [ LItem [] [RawText "This unordered list item is deliberately far longer than eighty characters, to show what each layout does."],
           LItem [] [List Ordered [] [LItem [] [RawText "Sub"]]]
         ],
 

@@ -10,7 +10,7 @@ import Language.Drasil.Document (fig, llccFig, ulcc, Contents(..),
   foldlSPCol, bulletNested, bulletFlat, ConceptInstance)
 import qualified Language.Drasil.Development as D
 import Drasil.SRS
-import Drasil.Generator (withCommonKnowledge)
+import Drasil.Generator.Impl (withCommonKnowledge)
 import qualified Drasil.SRS.Concepts as SRS (assumpt,
   genDefn, dataDefn, datCon)
 import Drasil.System (projAbrvS, ProjectName)

@@ -1,6 +1,6 @@
 module Main (main) where
 
-import Drasil.Generator (caseStudyMainSRSWCode)
+import Drasil.Generator.Impl (caseStudyMainSRSWCode)
 
 import Drasil.BinaryStar.Body (mkSRS, si)
 import Drasil.BinaryStar.Choices (choices)

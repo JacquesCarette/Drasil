@@ -3,7 +3,7 @@
 --
 -- Each case study is expected to generate files in a specific pattern that the
 -- main `code/Makefile` expects for (a) testing and (b) website deployment.
-module Drasil.Generator.CaseStudyVariants
+module Drasil.Generator.Impl.CaseStudyVariants
   ( caseStudyMainSRS,
     caseStudyMainSRSWCode,
     caseStudyMainSRSWCodeZoo,
@@ -16,10 +16,10 @@ import Drasil.FileHandling (FileLayout, OverwritePolicy(..), directory, localPat
   writeFiles)
 import Drasil.SRS (SRSDecl, SmithEtAlSRS, genSmithEtAlSrs, typeCheckSI)
 import Language.Drasil.Code (Choices)
-
-import Drasil.Generator.Code (genCode, genCodeZoo)
 import Drasil.Generator.WriteSystem (setSystemLocale)
 import Drasil.System (HasProjectName(..))
+
+import Drasil.Generator.Impl.Code (genCode, genCodeZoo)
 
 -- | Internal: Generate documents and construct the SRS directory layout
 -- structure (and debug data) for an example.

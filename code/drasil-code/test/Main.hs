@@ -14,7 +14,8 @@ import Drasil.GOOL (OOProg, Literal, Comparison, GetSet, StrategyPattern,
   unCSC, csProg, unCPPC, unSC, swiftProg, initialState, ProgData(..), headers,
   sources, mainMod, GOOLState)
 import qualified Drasil.GOOL as OO (unCI, GSProgram)
-import Drasil.GProc (ProcProg, NativeVectorType, NativeVector, unJLC, unMLC)
+import Drasil.GProc (ProcProg, NativeVectorType, NativeVector, unJLC, jlProg,
+  unMLC)
 import qualified Drasil.GProc as Proc (GSProgram)
 import Drasil.TestingKit (testMain)
 import Drasil.TestingKit.Golden (goldenTestingGroup, goldenTest)
@@ -94,7 +95,7 @@ gProcTestGroup n p =
     ([osp|test/build|] </> [ps|{n}|])
     ([osp|test/golden|] </> [ps|{n}|])
     n
-    [ goldenTest "julia" $ directory [ps|julia|] $ genCodeProc Julia unJLC p,
+    [ goldenTest "julia" $ directory [ps|julia|] $ genCodeProc Julia (jlProg . unJLC) p,
       goldenTest "matlab" $ directory [ps|matlab|] $ genCodeProc Matlab unMLC p
     ]
 
@@ -116,7 +117,7 @@ gProcVectorTestGroup n p =
     ([osp|test/build|] </> [ps|{n}|])
     ([osp|test/golden|] </> [ps|{n}|])
     n
-    [ goldenTest "julia" $ directory [ps|julia|] $ genCodeProcNoMake unJLC p,
+    [ goldenTest "julia" $ directory [ps|julia|] $ genCodeProcNoMake (jlProg . unJLC) p,
       goldenTest "matlab" $ directory [ps|matlab|] $ genCodeProcNoMake unMLC p
     ]
 
@@ -124,9 +125,9 @@ genCodeProcNoMake
   ::
     ( NativeVectorType r typ
     , NativeVector r val typ
-    , ProcProg r ProgData file mod mthd vis param bod block stmt var scope val binder typ
+    , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
     )
-  => (r ProgData -> ProgData)
+  => (r prg -> ProgData)
   ->
     ( forall s prg' file' mod' mthd' vis' param' bod' block' stmt' var' scope' val' binder' typ'.
       ( Comparison s val'
@@ -167,9 +168,9 @@ genCodeGOOL l unRepr p =
   in genCode' l (unRepr p') gs'
 
 genCodeProc
-  :: (ProcProg r ProgData file mod mthd vis param bod block stmt var scope val binder typ)
+  :: (ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ)
   => Lang
-  -> (r ProgData -> ProgData)
+  -> (r prg -> ProgData)
   -> ( forall s prg' file' mod' mthd' vis' param' bod' block' stmt' scope' typ' val' var' binder'.
        ( ProcProg s prg' file' mod' mthd' vis' param' bod' block' stmt' scope' typ' val' var' binder'
        ) => Proc.GSProgram s prg'

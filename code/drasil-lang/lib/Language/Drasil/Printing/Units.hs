@@ -4,7 +4,7 @@ module Language.Drasil.Printing.Units (symbol, pUnit) where
 import Data.Bifunctor (second)
 import Data.List (partition)
 
-import Language.Drasil.Symbol (Symbol(..))
+import Language.Drasil.Nugget.Symbol (Symbol(..))
 import Language.Drasil.UnitLang (USymb(..))
 import Language.Drasil.Printing.Symbol (symbol)
 import qualified Drasil.Document.Layout.Internal as P

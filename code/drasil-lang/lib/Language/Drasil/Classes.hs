@@ -83,9 +83,9 @@ class HasUnitSymbol u where
   -- | Provides the ability to hold a unit symbol ('USymb').
   usymb :: u -> USymb
 
--- | Units are 'Idea's with a 'Definition' which store a unit symbol.
+-- | Units are 'NamedIdea's with a 'Definition' which store a unit symbol.
 -- They must also be explicitly declared to be instances of IsUnit.
-class (Idea u, Definition u, HasUnitSymbol u) => IsUnit u where
+class (NamedIdea u, Definition u, HasUnitSymbol u) => IsUnit u where
   -- | May have a unit definition.
   udefn :: u -> Maybe UDefn
   -- | Holds units as a list of 'UID'.

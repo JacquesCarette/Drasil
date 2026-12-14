@@ -18,7 +18,7 @@ import Language.Drasil.Document.Labels (IRefProg(..), LblType(..), HasRefAddress
 import Language.Drasil.Document.ShortName ( ShortName, getSentSN, HasShortName(..))
 import qualified Drasil.Document.Layout.Internal as P
 import Language.Drasil.Printing.PrintingInformation (PrintingInformation, sysdb)
-import Language.Drasil.Printing.ExprCommon (lookupSymb)
+import Language.Drasil.Printing.ExprCommon (lookupC')
 import Language.Drasil.Printing.ModelExpr (modelExpr)
 import Language.Drasil.Printing.Symbol (symbol)
 import Language.Drasil.Printing.Units (pUnit)
@@ -37,7 +37,7 @@ spec _  (Sy s)                  = P.E $ pUnit s
 spec sm (NP np)                 = spec sm (toSent $ phraseNP np)
 spec _  Percent                 = P.E $ P.MO P.Perc
 spec _  (P s)                   = P.E $ symbol s
-spec sm (SyCh s)                = P.E $ symbol $ lookupSymb sm s
+spec sm (SyCh s)                = P.E $ symbol $ lookupC' sm (raw s)
 
 -- First term is the tooltip, second term is the rendered short form
 spec sm (Ch ShortStyle caps s)  =

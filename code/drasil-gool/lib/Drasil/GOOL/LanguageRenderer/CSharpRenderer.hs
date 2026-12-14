@@ -191,7 +191,7 @@ instance BodyElim CSharpCode CSharpBody where
   body = csBody . unCSC
 
 instance BlockSym CSharpCode CSharpBlock CSharpStatement where
-  block = fmap (fmap $ fmap CSBlock) G.block
+  block = fmap (fmap CSBlock) . G.block
 
 instance RenderBlock CSharpCode CSharpBlock where
   multiBlock = fmap (fmap CSBlock) . G.multiBlock
@@ -437,7 +437,7 @@ instance InternalListFunc CSharpCode CSharpVal CSharpType where
   listAccessFunc = CS.listAccessFunc
 
 instance BinderSym CSharpCode CSharpBinder CSharpType where
-  binder nm tp = onCodeValue (CSBind . bindFormD nm) <$> (fmap $ fmap csType) tp
+  binder nm tp = onCodeValue (CSBind . bindFormD nm) <$> fmap (fmap csType) tp
 
 instance BinderElim CSharpCode CSharpBinder CSharpType where
   binderName = bindName . csBind . unCSC

@@ -15,7 +15,7 @@ import Data.Time.Calendar (showGregorian)
 
 import Drasil.FileHandling (FileLayout, directory, ps)
 import Drasil.GOOL (unJC, javaProg, unPC, pyProg, unCSC, csProg, unCPPC, unSC,
-  CodeType(..), ProgData, OOProg, LoggingFor (unLC))
+  swiftProg, CodeType(..), ProgData, OOProg, LoggingFor (unLC))
 import Drasil.GProc (unJLC, unMLC, ProcProg, NativeVector)
 import Language.Drasil (Space(..), Expr)
 import Language.Drasil.Code (getSampleData, generateCode, generateCodeProc,
@@ -38,7 +38,7 @@ genLangCode Java = genCall Java (javaProg . unJC)
 genLangCode Python = genCall Python (pyProg . unPC)
 genLangCode CSharp = genCall CSharp (csProg . unCSC)
 genLangCode Cpp = genCall Cpp unCPPC
-genLangCode Swift = genCall Swift unSC
+genLangCode Swift = genCall Swift (swiftProg . unSC)
 genLangCode Julia = genCallProc Julia unJLC
 genLangCode Matlab = genCallProc Matlab unMLC
 

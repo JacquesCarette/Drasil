@@ -193,7 +193,7 @@ instance BodyElim JavaCode JavaBody where
   body = javaBody . unJC
 
 instance BlockSym JavaCode JavaBlock JavaStatement where
-  block = fmap (fmap $ fmap JBlock) G.block
+  block = fmap (fmap JBlock) . G.block
 
 instance RenderBlock JavaCode JavaBlock where
   multiBlock = fmap (fmap JBlock) . G.multiBlock

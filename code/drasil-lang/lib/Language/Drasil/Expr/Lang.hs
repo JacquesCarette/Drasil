@@ -20,11 +20,11 @@ import Language.Drasil.Literal.Class (LiteralC (..))
 import Language.Drasil.Literal.Lang (Literal (..))
 import Language.Drasil.Domains (DiscreteDomainDesc, DomainDesc(BoundedDD))
 import Language.Drasil.Intervals (RealInterval(..))
-import Language.Drasil.Space (Space,
+import Language.Drasil.Nugget.Space (Space,
   assertVector, assertNumericVector, assertNumeric, assertFunction,
   assertNonNatNumVector, assertRealVector, assertEquivNumeric, assertNonNatNumeric,
   assertIndexLike, assertSet, assertReal, assertBoolean)
-import qualified Language.Drasil.Space as S
+import qualified Language.Drasil.Nugget.Space as S
 import Language.Drasil.WellTyped
 
 -- * Expression Types

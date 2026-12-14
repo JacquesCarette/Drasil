@@ -7,7 +7,7 @@ import Language.Drasil.Expr.Lang
 import Language.Drasil.Literal.Lang (Literal)
 import Language.Drasil.Domains (DiscreteDomainDesc, DomainDesc(BoundedDD))
 import Language.Drasil.Intervals (RealInterval(..))
-import Language.Drasil.Space (Space)
+import Language.Drasil.Nugget.Space (Space)
 
 -- | A child expression paired with the result of folding it.
 type Sub a r = (ExprF a, r)

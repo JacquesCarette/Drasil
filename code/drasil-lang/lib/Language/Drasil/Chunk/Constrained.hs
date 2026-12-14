@@ -21,11 +21,11 @@ import Language.Drasil.ExprClasses (Express(express))
 import Language.Drasil.Expr.Lang (Expr)
 import Language.Drasil.Expr.Class (sy)
 import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
+import Language.Drasil.Nugget.Space (Space, HasSpace(..))
 import Language.Drasil.Nugget.Stages (Stage)
 import Language.Drasil.Nugget.Symbol (HasSymbol(..), Symbol)
 import Language.Drasil.ReasonableValue (ReasonableValue, reasonableValue)
 import Language.Drasil.Sentence (Sentence)
-import Language.Drasil.Space (Space, HasSpace(..))
 
 -- | ConstrConcepts are conceptual symbolic quantities ('DefinedQuantityDict')
 -- with 'Constraint's and maybe a reasonable value.

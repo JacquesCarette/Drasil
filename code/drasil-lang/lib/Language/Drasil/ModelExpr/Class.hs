@@ -12,7 +12,7 @@ import Language.Drasil.ModelExpr.Lang (ModelExpr(..), DerivType(..),
   SpaceBinOp(..), StatBinOp(..), AssocBoolOper(..))
 import Language.Drasil.Nugget.Stages (Stage)
 import Language.Drasil.Nugget.Symbol (Symbol, HasSymbol)
-import Language.Drasil.Space (Space)
+import Language.Drasil.Nugget.Space (Space)
 
 -- | Helper for creating new smart constructors for Associative Binary
 -- operations that require at least 1 expression.

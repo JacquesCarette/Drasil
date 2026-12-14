@@ -14,7 +14,7 @@ import Language.Drasil.ModelExpr.Lang (ModelExpr(..), AssocBoolOper, DerivType,
   SpaceBinOp, StatBinOp)
 import Language.Drasil.Domains (DomainDesc)
 import Language.Drasil.Intervals (RealInterval(..))
-import Language.Drasil.Space (Space)
+import Language.Drasil.Nugget.Space (Space)
 
 -- | A child expression paired with the result of folding it.
 type Sub r = (ModelExpr, r)

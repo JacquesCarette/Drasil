@@ -18,8 +18,8 @@ import Language.Drasil.Expr.Lang
 import Language.Drasil.Literal.Lang (Literal(..))
 import Language.Drasil.Domains (DomainDesc(..))
 import Language.Drasil.Intervals (RealInterval(..))
-import Language.Drasil.Space (Space)
 import Language.Drasil.Literal.Class (LiteralC(..))
+import Language.Drasil.Nugget.Space (Space)
 
 -- Binary functions
 

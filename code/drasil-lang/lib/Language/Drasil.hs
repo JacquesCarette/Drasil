@@ -149,7 +149,7 @@ module Language.Drasil (
   -- * Symbols, Stages, Spaces
   -- | Used for rendering mathematical symbols in Drasil.
 
-  -- Language.Drasil.Space
+  -- Language.Drasil.Nugget.Space
   , Space(..)
   , RealInterval(..), Inclusive(..)
   , DomainDesc(..), RTopology(..), ContinuousDomainDesc, DiscreteDomainDesc
@@ -214,7 +214,7 @@ import Language.Drasil.Chunk.NamedIdea
 import Language.Drasil.Chunk.UncertainQuantity
 import Language.Drasil.NaturalLanguage.English.NounPhrase
 import Language.Drasil.ReasonableValue (ReasonableValue, rationale, reasV, reasonableValue)
-import Language.Drasil.Space (Space(..),
+import Language.Drasil.Nugget.Space (Space(..),
   getActorName, getInnerSpace, HasSpace(..), mkFunction, Primitive)
 import Language.Drasil.Intervals (RealInterval(..), Inclusive(..))
 import Language.Drasil.Domains (RTopology(..), DomainDesc(..), ContinuousDomainDesc, DiscreteDomainDesc)

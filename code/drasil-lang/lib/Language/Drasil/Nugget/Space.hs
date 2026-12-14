@@ -1,5 +1,5 @@
 -- | Number space types and functions.
-module Language.Drasil.Space (
+module Language.Drasil.Nugget.Space (
   -- * Types
   Space(..), Primitive,
   -- * Class

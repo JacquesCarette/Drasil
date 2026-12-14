@@ -23,7 +23,7 @@ import Language.Drasil.Literal.Class (LiteralC(..))
 import Language.Drasil.Literal.Lang
 import Language.Drasil.Nugget.Stages (Stage)
 import Language.Drasil.Nugget.Symbol (Symbol, HasSymbol)
-import Language.Drasil.Space (Space)
+import Language.Drasil.Nugget.Space (Space)
 import qualified Language.Drasil.ModelExpr.Lang as M
 
 -- | Variable expression from a bare 'UID'.

@@ -1,7 +1,7 @@
 module Language.Drasil.Literal.Lang (Literal(..)) where
 
 import Drasil.Database (HasChunkRefs(..))
-import Language.Drasil.Space (Space (..))
+import Language.Drasil.Nugget.Space (Space (Integer, String, Real))
 import Language.Drasil.WellTyped (Typed(..), TypingContext, TypeError,
   typeCheckByInfer)
 

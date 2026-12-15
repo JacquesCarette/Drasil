@@ -8,7 +8,7 @@ import Data.Text (Text)
 import Drasil.Data.Formats.HTML qualified as HTML
 import Drasil.Data.Formats.Markdown.CommonMark
   ( Block (..), HeadingLevel (..), Inline (..), ListItem (..),
-    mkPlain, mkCommonMark, mkHeading )
+    mkPlain, mkParagraph, mkCommonMark, mkHeading )
 import Test.Tasty (TestTree, testGroup)
 import Test.Tasty.HUnit (assertBool, testCase, (@?=))
 
@@ -23,10 +23,12 @@ commonMarkTests = testGroup "Drasil.Data.Formats.Markdown.CommonMark"
     testCase "accept empty plain text" $
       assertBool "expected Right" $ isRight $ mkPlain "",
     testCase "keep the block quote around a paragraph" $
-      let paragraph = Paragraph [plain "ab"]
+      let paragraph = valid (mkParagraph [plain "ab"])
       in assertBool "quote was lost" $
         mkCommonMark [BlockQuote [paragraph]] /= mkCommonMark [paragraph],
     listTests,
+    paragraphTests,
+    paragraphSpaceTests,
     headingValidationTests
   ]
 
@@ -83,3 +85,31 @@ valid = either error id
 
 plain :: Text -> Inline
 plain = valid . mkPlain
+
+paragraphTests :: TestTree
+paragraphTests = testGroup "Paragraph contents"
+  [ testCase "ordinary text" $
+      assertBool "expected Right" $ isRight $ mkParagraph [plain "x"],
+    testCase "reject a leading soft break" $
+      mkParagraph [SoftBreak, plain "x"]
+        @?= Left "Paragraphs cannot start with a soft break.",
+    testCase "empty text cannot hide a leading soft break" $
+      mkParagraph [plain "", SoftBreak, plain "x"]
+        @?= Left "Paragraphs cannot start with a soft break.",
+    testCase "accept a leading hard break" $
+      assertBool "expected Right" $ isRight $
+        mkParagraph [HardBreak, plain "x"],
+    testCase "accept repeated hard breaks" $
+      assertBool "expected Right" $ isRight $
+        mkParagraph [plain "x", HardBreak, HardBreak, plain "y"]
+  ]
+
+paragraphSpaceTests :: TestTree
+paragraphSpaceTests = testGroup "Paragraph whitespace"
+  [ testGroup "leading whitespace"
+      [ testCase (show text) $ mkParagraph [plain "", plain text]
+          @?= Left "Paragraphs cannot start with whitespace."
+      | text <- ["    x", "\tx", "\x00a0x"] ],
+    testCase "interior and trailing whitespace" $
+      assertBool "expected Right" $ isRight $ mkParagraph [plain "a b\tc "]
+  ]

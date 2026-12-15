@@ -10,11 +10,13 @@ module Drasil.Data.Formats.Markdown.CommonMark.Core
     Source,
     -- * Smart constructors
     mkPlain,
+    mkParagraph,
     mkCommonMark,
     mkHeading,
   )
 where
 
+import Data.Char (isSpace)
 import Data.List.NonEmpty (NonEmpty)
 import Data.Text (Text)
 import Data.Text qualified as T
@@ -34,7 +36,7 @@ data Block
     Heading
       HeadingLevel -- ^ Heading level.
       [Inline] -- ^ Heading contents.
-  | -- | A paragraph. Ordinary edge whitespace follows CommonMark rules.
+  | -- | A paragraph. Use 'mkParagraph' to validate its contents.
     Paragraph
       [Inline] -- ^ Paragraph contents.
   | -- | A block quote.
@@ -103,6 +105,30 @@ mkPlain text
   | isSingleLine text = Right (Plain text)
   | otherwise = Left ("Plain text cannot contain CR or LF; use SoftBreak, " <>
       "HardBreak or separate Paragraphs.")
+
+-- | Reject leading whitespace, which can become code or disappear.
+-- Empty plain-text nodes do not hide these boundaries.
+mkParagraph :: [Inline] -- ^ Paragraph contents.
+            -> Either String Block
+mkParagraph contents
+  | first : _ <- nodes, startsWithSpace first =
+      Left "Paragraphs cannot start with whitespace."
+  -- A blank first line can turn nested list markers into a thematic break.
+  | SoftBreak : _ <- nodes =
+      Left "Paragraphs cannot start with a soft break."
+  | otherwise = Right (Paragraph contents)
+  where
+    nodes = nonemptyInlines contents
+
+nonemptyInlines :: [Inline] -> [Inline]
+nonemptyInlines = filter isNonempty
+  where
+    isNonempty (Plain text) = not (T.null text)
+    isNonempty _ = True
+
+startsWithSpace :: Inline -> Bool
+startsWithSpace (Plain text) = T.any isSpace (T.take 1 text)
+startsWithSpace _ = False
 
 -- | Build a document from blocks validated at construction.
 mkCommonMark :: [Block] -- ^ Top-level blocks in source order.

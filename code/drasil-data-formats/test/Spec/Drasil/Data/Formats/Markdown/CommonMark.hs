@@ -88,7 +88,12 @@ plain = valid . mkPlain
 
 paragraphTests :: TestTree
 paragraphTests = testGroup "Paragraph contents"
-  [ testGroup "trailing breaks"
+  [ testGroup "only whitespace"
+      [ testCase (show contents) $ mkParagraph contents
+          @?= Left "Paragraphs cannot contain only whitespace."
+      | contents <- [[], [plain ""], [plain " "], [plain "\t"],
+                     [plain "\x00a0"]] ],
+    testGroup "trailing breaks"
       [ testCase (show contents) $ mkParagraph contents
           @?= Left "Paragraphs cannot end with a line break."
       | br <- [SoftBreak, HardBreak],

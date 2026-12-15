@@ -116,13 +116,14 @@ endsWithBreak [] = False
 endsWithBreak [node] = isBreak node
 endsWithBreak (_ : rest) = endsWithBreak rest
 
--- | Reject leading whitespace, which can become code or disappear.
--- Whitespace beside a break can disappear or change its kind.
--- A trailing hard break prints a literal backslash.
--- Empty plain-text nodes do not hide these boundaries.
-mkParagraph :: [Inline] -- ^ Paragraph contents.
+-- | Create a nonempty paragraph. Leading whitespace can start a code
+-- block, and a trailing hard break would print a literal backslash.
+-- A paragraph containing only whitespace can end a list item early.
+mkParagraph :: [Inline] -- ^ No leading whitespace or trailing break.
             -> Either String Block
 mkParagraph contents
+  | all isOnlyWhitespace nodes =
+      Left "Paragraphs cannot contain only whitespace."
   | endsWithBreak nodes =
       Left "Paragraphs cannot end with a line break."
   | first : _ <- nodes, startsWithSpace first =
@@ -133,6 +134,8 @@ mkParagraph contents
   | otherwise = Paragraph <$> checkInlines contents
   where
     nodes = nonemptyInlines contents
+    isOnlyWhitespace (Plain text) = T.all isSpace text
+    isOnlyWhitespace _ = False
 
 nonemptyInlines :: [Inline] -> [Inline]
 nonemptyInlines = filter isNonempty

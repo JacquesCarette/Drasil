@@ -9,6 +9,7 @@ module Drasil.Data.Formats.Markdown.CommonMark.Core
     URL,
     Source,
     -- * Smart constructors
+    mkPlain,
     mkCommonMark,
     mkHeading,
   )
@@ -64,7 +65,7 @@ newtype ListItem
 
 -- | An inline CommonMark node.
 data Inline
-  = -- | Plain text without CR or LF. Use explicit break nodes for newlines.
+  = -- | Plain text without CR or LF. Use 'mkPlain' to validate it.
     Plain
       Text -- ^ Single-line text to escape when rendered.
   | -- | Emphasized contents.
@@ -93,77 +94,50 @@ data Inline
       HTML.HTMLBody -- ^ HTML body node placed inline.
   deriving (Eq, Show)
 
--- | Build a document, rejecting CR and LF in every 'Plain' node.
--- Use 'SoftBreak', 'HardBreak' or separate paragraphs instead.
--- Code, HTML and link destinations keep their existing newline rules.
-mkCommonMark :: [Block] -> Either String CommonMark
-mkCommonMark blocks
-  | any blockHasPlainLineBreak blocks =
-      Left "Plain text cannot contain CR or LF; use SoftBreak, HardBreak or separate Paragraphs."
-  | otherwise = Right (CommonMark blocks)
-  where
-    blockHasPlainLineBreak (Heading _ contents) = any inlineHasPlainLineBreak contents
-    blockHasPlainLineBreak (Paragraph contents) = any inlineHasPlainLineBreak contents
-    blockHasPlainLineBreak (BlockQuote contents) = any blockHasPlainLineBreak contents
-    blockHasPlainLineBreak (OrderedList items) = any itemHasPlainLineBreak items
-    blockHasPlainLineBreak (UnorderedList items) = any itemHasPlainLineBreak items
-    blockHasPlainLineBreak (CodeBlock _ _) = False
-    blockHasPlainLineBreak ThematicBreak = False
-    blockHasPlainLineBreak (HTMLBlock _) = False
+-- | Create plain text without CR or LF. Use 'SoftBreak', 'HardBreak'
+-- or separate paragraphs for line breaks.
+mkPlain :: Text -- ^ Single-line text, which may be empty.
+        -> Either String Inline
+mkPlain text
+  | isSingleLine text = Right (Plain text)
+  | otherwise = Left ("Plain text cannot contain CR or LF; use SoftBreak, " <>
+      "HardBreak or separate Paragraphs.")
 
-    itemHasPlainLineBreak (ListItem contents) = any blockHasPlainLineBreak contents
+-- | Build a document from blocks validated at construction.
+mkCommonMark :: [Block] -- ^ Top-level blocks in source order.
+             -> CommonMark
+mkCommonMark = CommonMark
 
-    inlineHasPlainLineBreak (Plain text) = not (isSingleLineText text)
-    inlineHasPlainLineBreak (Emphasis contents) = any inlineHasPlainLineBreak contents
-    inlineHasPlainLineBreak (Strong contents) = any inlineHasPlainLineBreak contents
-    inlineHasPlainLineBreak (Link _ contents) = any inlineHasPlainLineBreak contents
-    inlineHasPlainLineBreak (Image _ contents) = any inlineHasPlainLineBreak contents
-    inlineHasPlainLineBreak (CodeSpan _) = False
-    inlineHasPlainLineBreak (HTMLInline _) = False
-    inlineHasPlainLineBreak SoftBreak = False
-    inlineHasPlainLineBreak HardBreak = False
-
--- | Create a heading, rejecting CR, LF, 'SoftBreak' and 'HardBreak', including
--- breaks in nested inline contents. HTML block constructors and @br@ elements
--- are not accepted. Validation does not trim or replace the supplied text.
+-- | Create a heading, rejecting CR, LF, 'SoftBreak' and 'HardBreak' even
+-- in nested Markdown contents. HTML is accepted without inspection.
+-- Validation does not trim or replace the supplied text.
 mkHeading :: HeadingLevel -- ^ Heading level.
           -> [Inline] -- ^ Single-line heading contents.
           -> Either String Block
 mkHeading level contents
-  | all isSingleLineInline contents = Right (Heading level contents)
+  | all isSingleLine contents = Right (Heading level contents)
   | otherwise = Left "Headings require inline content without line breaks."
 
-isSingleLineInline :: Inline -> Bool
-isSingleLineInline (Plain text) = isSingleLineText text
-isSingleLineInline (Emphasis contents) = all isSingleLineInline contents
-isSingleLineInline (Strong contents) = all isSingleLineInline contents
-isSingleLineInline (CodeSpan text) = isSingleLineText text
-isSingleLineInline (Link url contents) = isSingleLineText url && all isSingleLineInline contents
-isSingleLineInline (Image source contents) = isSingleLineText source && all isSingleLineInline contents
-isSingleLineInline SoftBreak = False
-isSingleLineInline HardBreak = False
-isSingleLineInline (HTMLInline body) = isSingleLineHtml body
+-- | Values that can fit on one line of a CommonMark heading.
+class SingleLine a where
+  -- | Check for CR, LF and break nodes without inspecting HTML.
+  isSingleLine :: a -> Bool
 
-isSingleLineText :: Text -> Bool
-isSingleLineText = not . T.any (`elem` ['\r', '\n'])
+instance SingleLine Inline where
+  isSingleLine (Plain _) = True
+  isSingleLine (Emphasis contents) = all isSingleLine contents
+  isSingleLine (Strong contents) = all isSingleLine contents
+  isSingleLine (CodeSpan text) = isSingleLine text
+  isSingleLine (Link url contents) =
+    isSingleLine url && all isSingleLine contents
+  isSingleLine (Image source description) =
+    isSingleLine source && all isSingleLine description
+  isSingleLine SoftBreak = False
+  isSingleLine HardBreak = False
+  isSingleLine (HTMLInline _) = True
 
-isSingleLineHtml :: HTML.HTMLBody -> Bool
-isSingleLineHtml (HTML.RawText text) = isSingleLineText text
-isSingleLineHtml (HTML.TextFormat _ attrs contents) = isSingleLineElement attrs contents
-isSingleLineHtml (HTML.Anchor url attrs contents) =
-  isSingleLineText url && isSingleLineElement attrs contents
-isSingleLineHtml (HTML.Img source alt attrs) =
-  all isSingleLineText [source, alt] && all isSingleLineAttr attrs
-isSingleLineHtml (HTML.Custom (HTML.CT tag) attrs contents) =
-  isSingleLineText tag && T.toCaseFold tag /= T.pack "br" && isSingleLineElement attrs contents
-isSingleLineHtml (HTML.Comment text) = isSingleLineText text
-isSingleLineHtml _ = False
-
-isSingleLineElement :: [HTML.Attr] -> [HTML.HTMLBody] -> Bool
-isSingleLineElement attrs contents = all isSingleLineAttr attrs && all isSingleLineHtml contents
-
-isSingleLineAttr :: HTML.Attr -> Bool
-isSingleLineAttr (HTML.Attr key value) = all isSingleLineText [key, value]
+instance SingleLine Text where
+  isSingleLine = not . T.any (`elem` ['\r', '\n'])
 
 -- | Destination of a link.
 type URL = Text

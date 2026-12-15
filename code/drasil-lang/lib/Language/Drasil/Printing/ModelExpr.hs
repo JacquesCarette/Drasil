@@ -17,7 +17,7 @@ import Language.Drasil.Expr.Literal.Class (LiteralC(int))
 import Language.Drasil.Expr.Literal (Literal(..))
 import qualified Language.Drasil.Nugget.Symbol as S (Symbol(..))
 import Language.Drasil.ModelExpr.Fold (ModelExprAlg(..), Sub, paraModelExpr)
-import Language.Drasil.ModelExpr.Lang (ModelExpr(..), SpaceBinOp(..),
+import Language.Drasil.ModelExpr.Lang (ModelExpr, ModelExprF(..), SpaceBinOp(..),
   StatBinOp(..), AssocBoolOper(..), DerivType(..))
 import Language.Drasil.ModelExpr.Precedence (mePrec, precB)
 

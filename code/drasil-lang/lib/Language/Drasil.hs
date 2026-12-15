@@ -26,7 +26,7 @@ module Language.Drasil (
   -- | Defines display-related expression functions. Used in models.
 
   -- Language.Drasil.ModelExpr
-  , ModelExpr(Spc)
+  , ModelExpr, ModelExprF(Spc)
   , DerivType
   , ModelExprC(..)
 
@@ -194,7 +194,7 @@ import Language.Drasil.ExprClasses (Express(..))
 import Language.Drasil.Expr.Literal.Class (LiteralC(..))
 import Language.Drasil.Expr.Literal (Literal)
 import Language.Drasil.ModelExpr.Class (ModelExprC(..))
-import Language.Drasil.ModelExpr.Lang (ModelExpr, DerivType, ModelExpr(Spc))
+import Language.Drasil.ModelExpr.Lang (ModelExpr, ModelExprF(Spc), DerivType)
 import Language.Drasil.Nugget.Symbol (HasSymbol(symbol), Symbol)
 import Language.Drasil.Classes (Definition(defn), Concept, HasUnitSymbol(usymb),
   IsUnit(getUnits), CommonIdea(abrv), HasAdditionalNotes(getNotes), Constrained(constraints),

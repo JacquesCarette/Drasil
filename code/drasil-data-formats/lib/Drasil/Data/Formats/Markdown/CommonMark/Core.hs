@@ -10,6 +10,8 @@ module Drasil.Data.Formats.Markdown.CommonMark.Core
     Source,
     -- * Smart constructors
     mkPlain,
+    mkEmphasis,
+    mkStrong,
     mkParagraph,
     mkCommonMark,
     mkHeading,
@@ -71,10 +73,10 @@ data Inline
   = -- | Plain text without CR or LF. Use 'mkPlain' to validate it.
     Plain
       Text -- ^ Single-line text to escape when rendered.
-  | -- | Emphasized contents.
+  | -- | Emphasized contents. Use 'mkEmphasis' to validate them.
     Emphasis
       [Inline] -- ^ Inline contents to emphasize.
-  | -- | Strongly emphasized contents.
+  | -- | Strongly emphasized contents. Use 'mkStrong' to validate them.
     Strong
       [Inline] -- ^ Inline contents to strongly emphasize.
   | -- | Inline code. Empty contents are retained using an HTML fallback.
@@ -105,6 +107,28 @@ mkPlain text
   | isSingleLine text = Right (Plain text)
   | otherwise = Left ("Plain text cannot contain CR or LF; use SoftBreak, " <>
       "HardBreak or separate Paragraphs.")
+
+-- | Create emphasis. A break at either end prevents the markers from
+-- delimiting the text. Empty plain text cannot hide a break.
+mkEmphasis :: [Inline] -- ^ Contents may be empty or include interior breaks.
+           -> Either String Inline
+mkEmphasis contents
+  | hasEdgeBreak contents =
+      Left "Emphasis cannot start or end with a line break."
+  | otherwise = Emphasis <$> checkInlines contents
+
+-- | Create strong emphasis with the same boundary rules as 'mkEmphasis'.
+mkStrong :: [Inline] -- ^ Contents may be empty or include interior breaks.
+         -> Either String Inline
+mkStrong contents
+  | hasEdgeBreak contents =
+      Left "Strong emphasis cannot start or end with a line break."
+  | otherwise = Strong <$> checkInlines contents
+
+hasEdgeBreak :: [Inline] -> Bool
+hasEdgeBreak contents = case nonemptyInlines contents of
+  [] -> False
+  first : rest -> isBreak first || endsWithBreak rest
 
 isBreak :: Inline -> Bool
 isBreak SoftBreak = True

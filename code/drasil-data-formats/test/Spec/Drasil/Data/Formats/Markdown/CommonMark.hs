@@ -8,7 +8,8 @@ import Data.Text (Text)
 import Drasil.Data.Formats.HTML qualified as HTML
 import Drasil.Data.Formats.Markdown.CommonMark
   ( Block (..), HeadingLevel (..), Inline (..), ListItem (..),
-    mkPlain, mkParagraph, mkCommonMark, mkHeading )
+    mkPlain, mkEmphasis, mkStrong, mkParagraph, mkCommonMark,
+    mkHeading )
 import Test.Tasty (TestTree, testGroup)
 import Test.Tasty.HUnit (assertBool, testCase, (@?=))
 
@@ -27,8 +28,10 @@ commonMarkTests = testGroup "Drasil.Data.Formats.Markdown.CommonMark"
       in assertBool "quote was lost" $
         mkCommonMark [BlockQuote [paragraph]] /= mkCommonMark [paragraph],
     listTests,
+    emphasisTests,
     paragraphTests,
     paragraphSpaceTests,
+    inlineSpaceTests,
     headingValidationTests
   ]
 
@@ -48,7 +51,7 @@ headingValidationTests = testGroup "Heading validation"
            ("HTML text with LF", HTML.RawText "a\nb")] ],
     testCase "accept nested single-line formatting" $
       assertBool "expected Right" $ isRight $
-        mkHeading H2 [Strong [plain "Title"], plain " ",
+        mkHeading H2 [valid (mkStrong [plain "Title"]), plain " ",
           Link "/target" [CodeSpan "x"]]
   ]
 
@@ -58,13 +61,16 @@ invalidHeadingCases =
     ("hard break", [plain "a", HardBreak, plain "b"]),
     ("leading soft break", [SoftBreak, plain "a"]),
     ("trailing hard break", [plain "a", HardBreak]),
-    ("nested emphasis", [Emphasis [Strong [plain "a", SoftBreak, plain "b"]]]),
+    ("nested emphasis", [valid (mkEmphasis [strongWithBreak])]),
     ("code span newline", [CodeSpan "a\nb"]),
     ("link destination", [Link "/a\nb" [plain "link"]]),
     ("image description", [Image "image.png" [SoftBreak]]),
     ("image source", [Image "a\rb.png" [plain "image"]]),
-    ("link label", [Link "/target" [Emphasis [plain "a", HardBreak, plain "b"]]])
+    ("link label", [Link "/target" [labelWithBreak]])
   ]
+  where
+    strongWithBreak = valid (mkStrong [plain "a", SoftBreak, plain "b"])
+    labelWithBreak = valid (mkEmphasis [plain "a", HardBreak, plain "b"])
 
 listTests :: TestTree
 listTests = testGroup "Nonempty lists"
@@ -85,6 +91,30 @@ valid = either error id
 
 plain :: Text -> Inline
 plain = valid . mkPlain
+
+emphasisTests :: TestTree
+emphasisTests = testGroup "Emphasis boundaries"
+  [ testGroup name
+      [ testGroup "edge breaks"
+          [ testCase (show contents) $ constructor contents @?= Left message
+          | br <- [SoftBreak, HardBreak],
+            contents <- [[br], [br, plain "x"], [plain "x", br]] ],
+        testGroup "edge breaks beside empty nodes"
+          [ testCase (show contents) $ constructor contents @?= Left message
+          | br <- [SoftBreak, HardBreak],
+            contents <- [[plain "", br, plain "x"],
+                         [plain "x", br, plain ""]] ],
+        testCase "interior break" $ assertBool "expected Right" $ isRight $
+          constructor [plain "a", SoftBreak, plain "b"],
+        testCase "empty contents" $
+          assertBool "expected Right" $ isRight $ constructor []
+      ]
+  | (name, constructor, message) <-
+      [("emphasis", mkEmphasis,
+        "Emphasis cannot start or end with a line break."),
+       ("strong", mkStrong,
+        "Strong emphasis cannot start or end with a line break.")]
+  ]
 
 paragraphTests :: TestTree
 paragraphTests = testGroup "Paragraph contents"
@@ -132,6 +162,28 @@ paragraphSpaceTests = testGroup "Paragraph whitespace"
       | br <- [SoftBreak, HardBreak], space <- [" ", "\t", "\x00a0"],
         contents <- [[plain ("a" <> space), plain "", br, plain "b"],
                      [plain "a", br, plain "", plain (space <> "b")]] ],
+    testCase "whitespace inside emphasis stays separate from outer break" $
+      assertBool "expected Right" $ isRight $ mkParagraph
+        [valid (mkEmphasis [plain "a "]), SoftBreak, plain "b"],
     testCase "interior and trailing whitespace" $
       assertBool "expected Right" $ isRight $ mkParagraph [plain "a b\tc "]
+  ]
+
+inlineSpaceTests :: TestTree
+inlineSpaceTests = testGroup "Inline whitespace beside breaks"
+  [ testGroup name
+      [ testGroup "reject whitespace beside breaks"
+          [ testCase (show contents) $ constructor contents @?= Left
+              "Inline contents cannot have whitespace next to a line break."
+          | contents <- [[plain "a  ", SoftBreak, plain "b"],
+                         [plain "a", HardBreak, plain "  b"]] ],
+        testCase "reject a blank line" $
+          constructor [plain "a", SoftBreak, SoftBreak, plain "b"]
+            @?= Left "Inline contents cannot contain blank lines.",
+        testCase "accept break without adjacent whitespace" $
+          assertBool "expected Right" $ isRight $
+            constructor [plain "a", SoftBreak, plain "b"]
+      ]
+  | (name, constructor) <-
+      [("emphasis", mkEmphasis), ("strong", mkStrong)]
   ]

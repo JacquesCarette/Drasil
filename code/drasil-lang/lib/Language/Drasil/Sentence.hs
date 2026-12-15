@@ -1,4 +1,3 @@
-{-# OPTIONS_GHC -Wno-redundant-constraints #-}
 -- | Contains Sentences and helpers functions.
 module Language.Drasil.Sentence (
   -- * Types
@@ -77,7 +76,7 @@ data Sentence where
   -- This allows Sentences to hold plural forms of 'NamedIdea's.
   Ch    :: SentenceStyle t -> TermCapitalization -> UIDRef t -> Sentence
   -- | A branch of Ch dedicated to SymbolStyle only.
-  SyCh  :: (IsChunk t, Idea t, HasSpace t, HasSymbol t Stage) => UIDRef t -> Sentence
+  SyCh  :: (Idea t, HasSpace t, HasSymbol t Stage) => UIDRef t -> Sentence
   -- | Converts a unit symbol into a usable Sentence form.
   Sy    :: USymb -> Sentence
   -- | Directly embeds a 'NP'
@@ -130,7 +129,7 @@ eS' :: Express t => t -> Sentence
 eS' = E . express
 
 -- | Gets a symbol and places it in a 'Sentence'.
-ch :: (IsChunk t, Idea t, HasSpace t, HasSymbol t Stage) => t -> Sentence
+ch :: (Idea t, HasSpace t, HasSymbol t Stage) => t -> Sentence
 ch s = SyCh $ hide s
 
 -- | Smart constructors for turning a 'UIDRef' into a 'Sentence'.

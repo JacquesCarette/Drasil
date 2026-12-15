@@ -63,7 +63,6 @@ invalidHeadingCases =
     ("leading soft break", [SoftBreak, plain "a"]),
     ("trailing hard break", [plain "a", HardBreak]),
     ("nested emphasis", [valid (mkEmphasis [strongWithBreak])]),
-    ("code span newline", [valid (mkCodeSpan "a\nb")]),
     ("link destination", [Link "/a\nb" [plain "link"]]),
     ("image description", [Image "image.png" [SoftBreak]]),
     ("image source", [Image "a\rb.png" [plain "image"]]),
@@ -97,6 +96,10 @@ codeSpanTests :: TestTree
 codeSpanTests = testGroup "Code spans"
   [ testCase "empty code" $
       mkCodeSpan "" @?= Left "Code spans require nonempty text.",
+    testGroup "line endings"
+      [ testCase (show text) $
+          mkCodeSpan text @?= Left "Code spans cannot contain CR or LF."
+      | text <- ["a\nb", "a\rb"] ],
     testCase "literal code with spaces" $
       assertBool "expected Right" $ isRight $ mkCodeSpan " x "
   ]

@@ -109,11 +109,13 @@ mkPlain text
   | otherwise = Left ("Plain text cannot contain CR or LF; use SoftBreak, " <>
       "HardBreak or separate Paragraphs.")
 
--- | Markdown has no empty code span.
-mkCodeSpan :: Text -- ^ Nonempty code.
+-- | Markdown has no empty code span and turns line endings into spaces.
+mkCodeSpan :: Text -- ^ Nonempty single-line code.
            -> Either String Inline
 mkCodeSpan text
   | T.null text = Left "Code spans require nonempty text."
+  | not (isSingleLine text) =
+      Left "Code spans cannot contain CR or LF."
   | otherwise = Right (CodeSpan text)
 
 -- | Create emphasis. A break at either end prevents the markers from
@@ -230,7 +232,7 @@ instance SingleLine Inline where
   isSingleLine (Plain _) = True
   isSingleLine (Emphasis contents) = all isSingleLine contents
   isSingleLine (Strong contents) = all isSingleLine contents
-  isSingleLine (CodeSpan text) = isSingleLine text
+  isSingleLine (CodeSpan _) = True
   isSingleLine (Link url contents) =
     isSingleLine url && all isSingleLine contents
   isSingleLine (Image source description) =

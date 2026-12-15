@@ -73,9 +73,9 @@ listTests = testGroup "Nonempty lists"
         mkCommonMark [unordered] /= mkCommonMark [ordered, ThematicBreak]
   ]
   where
-    innerItem = ListItem [ThematicBreak]
+    innerItem = ListItem (ThematicBreak :| [])
     ordered = OrderedList (innerItem :| [])
-    outerItem = ListItem [ordered, ThematicBreak]
+    outerItem = ListItem (ordered :| [ThematicBreak])
     unordered = UnorderedList (outerItem :| [])
 
 valid :: Either String a -> a

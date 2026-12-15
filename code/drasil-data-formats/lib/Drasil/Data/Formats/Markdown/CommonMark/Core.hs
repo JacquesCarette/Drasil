@@ -57,11 +57,11 @@ data Block
       [HTML.HTMLBody] -- ^ HTML body nodes in source order.
   deriving (Eq, Show)
 
--- | A list item containing zero or more blocks.
+-- | A list item contains at least one block.
 newtype ListItem
-  = -- | Construct a list item from block contents.
+  = -- | Group blocks under one list marker.
     ListItem
-      [Block] -- ^ Blocks belonging to this item.
+      (NonEmpty Block) -- ^ Blocks in source order.
   deriving (Eq, Show)
 
 -- | An inline CommonMark node.

@@ -106,7 +106,13 @@ mkPlain text
   | otherwise = Left ("Plain text cannot contain CR or LF; use SoftBreak, " <>
       "HardBreak or separate Paragraphs.")
 
+isBreak :: Inline -> Bool
+isBreak SoftBreak = True
+isBreak HardBreak = True
+isBreak _ = False
+
 -- | Reject leading whitespace, which can become code or disappear.
+-- Whitespace beside a break can disappear or change its kind.
 -- Empty plain-text nodes do not hide these boundaries.
 mkParagraph :: [Inline] -- ^ Paragraph contents.
             -> Either String Block
@@ -116,7 +122,7 @@ mkParagraph contents
   -- A blank first line can turn nested list markers into a thematic break.
   | SoftBreak : _ <- nodes =
       Left "Paragraphs cannot start with a soft break."
-  | otherwise = Right (Paragraph contents)
+  | otherwise = Paragraph <$> checkInlines contents
   where
     nodes = nonemptyInlines contents
 
@@ -129,6 +135,33 @@ nonemptyInlines = filter isNonempty
 startsWithSpace :: Inline -> Bool
 startsWithSpace (Plain text) = T.any isSpace (T.take 1 text)
 startsWithSpace _ = False
+
+endsWithSpace :: Inline -> Bool
+endsWithSpace (Plain text) = T.any isSpace (T.takeEnd 1 text)
+endsWithSpace _ = False
+
+-- | Reject whitespace beside a break because it can disappear or turn
+-- a soft break into a hard break.
+-- Check only neighbours in the same list, ignoring empty plain text.
+-- Return the original contents on success.
+checkInlines :: [Inline] -- ^ Nodes to check.
+             -> Either String [Inline]
+checkInlines contents
+  | any isBlankLine neighbours =
+      Left "Inline contents cannot contain blank lines."
+  | any isSpaceByBreak neighbours =
+      Left "Inline contents cannot have whitespace next to a line break."
+  | otherwise = Right contents
+  where
+    nodes = nonemptyInlines contents
+    neighbours = zip nodes (drop 1 nodes)
+
+    isBlankLine (before, SoftBreak) = isBreak before
+    isBlankLine _ = False
+
+    isSpaceByBreak (before, after) =
+      (isBreak before && startsWithSpace after) ||
+      (endsWithSpace before && isBreak after)
 
 -- | Build a document from blocks validated at construction.
 mkCommonMark :: [Block] -- ^ Top-level blocks in source order.

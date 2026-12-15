@@ -110,6 +110,18 @@ paragraphSpaceTests = testGroup "Paragraph whitespace"
       [ testCase (show text) $ mkParagraph [plain "", plain text]
           @?= Left "Paragraphs cannot start with whitespace."
       | text <- ["    x", "\tx", "\x00a0x"] ],
+    testGroup "blank lines"
+      [ testCase (show contents) $ mkParagraph contents
+          @?= Left "Inline contents cannot contain blank lines."
+      | br <- [SoftBreak, HardBreak],
+        contents <- [[plain "a", br, SoftBreak, plain "b"],
+                     [plain "a", br, plain "", SoftBreak, plain "b"]] ],
+    testGroup "whitespace beside breaks"
+      [ testCase (show contents) $ mkParagraph contents @?= Left
+          "Inline contents cannot have whitespace next to a line break."
+      | br <- [SoftBreak, HardBreak], space <- [" ", "\t", "\x00a0"],
+        contents <- [[plain ("a" <> space), plain "", br, plain "b"],
+                     [plain "a", br, plain "", plain (space <> "b")]] ],
     testCase "interior and trailing whitespace" $
       assertBool "expected Right" $ isRight $ mkParagraph [plain "a b\tc "]
   ]

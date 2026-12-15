@@ -2,6 +2,10 @@
 --
 -- Use the smart constructors to validate each part, then pass the blocks
 -- to 'mkCommonMark'. Embedded HTML is accepted without inspection.
+--
+-- Inline text cannot have whitespace next to 'SoftBreak' or 'HardBreak'.
+-- A 'SoftBreak' after another break would create a blank line.
+-- Empty plain text is ignored when checking these boundaries.
 module Drasil.Data.Formats.Markdown.CommonMark
   ( -- * Document model
     CommonMark,

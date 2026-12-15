@@ -21,6 +21,7 @@ import Data.Drasil.SI_Units (siUnits)
 import Data.Drasil.Units.PhysicalProperties (physicalPropertyUnits)
 import Data.Drasil.Units.Physics (physicsUnits)
 import Data.Drasil.Units.Thermodynamics (thermoUnits)
+import Data.Drasil.Units.SolidMechanics (solidMechanicsUnits)
 import qualified Drasil.SRS.DummyChunks as SRS
 import Theory.Drasil (DataDefinition, InstanceModel, TheoryModel, GenDefn)
 import Language.Drasil.Code (codeDQDs)
@@ -63,7 +64,8 @@ basisTMs :: [TheoryModel]
 basisTMs = []
 
 basisUnits :: [UnitDefn]
-basisUnits = physicalPropertyUnits <> physicsUnits <> thermoUnits <> siUnits
+basisUnits = physicalPropertyUnits <> physicsUnits <> thermoUnits <>
+  solidMechanicsUnits <> siUnits
 
 basisSections :: [Section]
 basisSections = SRS.sections

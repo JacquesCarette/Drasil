@@ -76,26 +76,6 @@ instance HasChunkRefs UID where
   chunkRefs _ = S.empty
   {-# INLINABLE chunkRefs #-}
 
-instance HasChunkRefs Int where
-  chunkRefs _ = S.empty
-  {-# INLINABLE chunkRefs #-}
-
-instance HasChunkRefs Integer where
-  chunkRefs _ = S.empty
-  {-# INLINABLE chunkRefs #-}
-
-instance HasChunkRefs Double where
-  chunkRefs _ = S.empty
-  {-# INLINABLE chunkRefs #-}
-
-instance HasChunkRefs Bool where
-  chunkRefs _ = S.empty
-  {-# INLINABLE chunkRefs #-}
-
-instance HasChunkRefs Char where
-  chunkRefs _ = S.empty
-  {-# INLINABLE chunkRefs #-}
-
 -- NOTE: 'OVERLAPPING' instance here because [Char] is instantiated with
 -- `HasChunkRefs [a]`, but very inefficient. We already know the result will be
 -- empty.

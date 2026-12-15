@@ -78,7 +78,6 @@ data CitationKind = Article
 
 -- write these 'by hand' because we do not want the TH to recurse
 instance HasChunkRefs CiteField    where chunkRefs _ = mempty
-instance HasChunkRefs HP           where chunkRefs _ = mempty
 instance HasChunkRefs CitationKind where chunkRefs _ = mempty
 
 -- | Smart field constructor for a 'CiteField'.

@@ -15,6 +15,7 @@ module Drasil.Data.Formats.Markdown.CommonMark.Core
   )
 where
 
+import Data.List.NonEmpty (NonEmpty)
 import Data.Text (Text)
 import Data.Text qualified as T
 import Drasil.Data.Formats.HTML.Core (HeadingLevel(..))
@@ -45,10 +46,10 @@ data Block
       Text -- ^ Literal code contents.
   | -- | An ordered list.
     OrderedList
-      [ListItem] -- ^ Items in source order.
+      (NonEmpty ListItem) -- ^ Items in source order.
   | -- | An unordered list.
     UnorderedList
-      [ListItem] -- ^ Items in source order.
+      (NonEmpty ListItem) -- ^ Items in source order.
   | -- | A thematic break.
     ThematicBreak
   | -- | Structured HTML rendered as a block fallback.

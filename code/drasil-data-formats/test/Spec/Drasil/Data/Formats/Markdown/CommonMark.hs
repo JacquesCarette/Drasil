@@ -3,10 +3,11 @@
 module Spec.Drasil.Data.Formats.Markdown.CommonMark (commonMarkTests) where
 
 import Data.Either (isRight)
+import Data.List.NonEmpty (NonEmpty (..))
 import Data.Text (Text)
 import Drasil.Data.Formats.HTML qualified as HTML
 import Drasil.Data.Formats.Markdown.CommonMark
-  ( Block (..), HeadingLevel (..), Inline (..),
+  ( Block (..), HeadingLevel (..), Inline (..), ListItem (..),
     mkPlain, mkCommonMark, mkHeading )
 import Test.Tasty (TestTree, testGroup)
 import Test.Tasty.HUnit (assertBool, testCase, (@?=))
@@ -25,6 +26,7 @@ commonMarkTests = testGroup "Drasil.Data.Formats.Markdown.CommonMark"
       let paragraph = Paragraph [plain "ab"]
       in assertBool "quote was lost" $
         mkCommonMark [BlockQuote [paragraph]] /= mkCommonMark [paragraph],
+    listTests,
     headingValidationTests
   ]
 
@@ -61,6 +63,20 @@ invalidHeadingCases =
     ("image source", [Image "a\rb.png" [plain "image"]]),
     ("link label", [Link "/target" [Emphasis [plain "a", HardBreak, plain "b"]]])
   ]
+
+listTests :: TestTree
+listTests = testGroup "Nonempty lists"
+  [ testCase "keep a one-item ordered list" $
+      assertBool "list was lost" $ mkCommonMark [ordered] /= mkCommonMark [],
+    testCase "keep the unordered list around a nested ordered list" $
+      assertBool "outer list was lost" $
+        mkCommonMark [unordered] /= mkCommonMark [ordered, ThematicBreak]
+  ]
+  where
+    innerItem = ListItem [ThematicBreak]
+    ordered = OrderedList (innerItem :| [])
+    outerItem = ListItem [ordered, ThematicBreak]
+    unordered = UnorderedList (outerItem :| [])
 
 valid :: Either String a -> a
 valid = either error id

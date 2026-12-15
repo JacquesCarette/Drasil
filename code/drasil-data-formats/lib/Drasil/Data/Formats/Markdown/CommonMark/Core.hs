@@ -228,13 +228,14 @@ endsWithSpace :: Inline -> Bool
 endsWithSpace (Plain text) = T.any isSpace (T.takeEnd 1 text)
 endsWithSpace _ = False
 
--- | Reject whitespace beside a break because it can disappear or turn
--- a soft break into a hard break.
--- Check only neighbours in the same list, ignoring empty plain text.
--- Return the original contents on success.
-checkInlines :: [Inline] -- ^ Nodes to check.
+-- | Check neighbouring nodes without changing the original contents.
+-- Matching delimiters can merge, and whitespace can turn a soft break
+-- into a hard break.
+checkInlines :: [Inline] -- ^ Inline contents in source order.
              -> Either String [Inline]
 checkInlines contents
+  | any isRepeatedDelimiter neighbours =
+      Left "Adjacent emphasis nodes of the same kind need a separator."
   | any isBlankLine neighbours =
       Left "Inline contents cannot contain blank lines."
   | any isSpaceByBreak neighbours =
@@ -243,6 +244,10 @@ checkInlines contents
   where
     nodes = nonemptyInlines contents
     neighbours = zip nodes (drop 1 nodes)
+
+    isRepeatedDelimiter (Emphasis _, Emphasis _) = True
+    isRepeatedDelimiter (Strong _, Strong _) = True
+    isRepeatedDelimiter _ = False
 
     isBlankLine (before, SoftBreak) = isBreak before
     isBlankLine _ = False
@@ -262,7 +267,7 @@ mkHeading :: HeadingLevel -- ^ Heading level.
           -> [Inline] -- ^ Single-line heading contents.
           -> Either String Block
 mkHeading level contents
-  | all isSingleLine contents = Right (Heading level contents)
+  | all isSingleLine contents = Heading level <$> checkInlines contents
   | otherwise = Left "Headings require inline content without line breaks."
 
 -- | Values that can fit on one line of a CommonMark heading.

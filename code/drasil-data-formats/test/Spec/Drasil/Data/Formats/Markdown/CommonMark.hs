@@ -36,6 +36,7 @@ commonMarkTests = testGroup "Drasil.Data.Formats.Markdown.CommonMark"
     paragraphTests,
     paragraphSpaceTests,
     inlineSpaceTests,
+    adjacencyTests,
     headingValidationTests
   ]
 
@@ -202,6 +203,10 @@ paragraphTests = testGroup "Paragraph contents"
           @?= Left "Paragraphs cannot end with a line break."
       | br <- [SoftBreak, HardBreak],
         contents <- [[plain "x", br], [plain "x", br, plain ""]] ],
+    testCase "HTML between emphases is not inspected" $
+      let em = valid (mkEmphasis [plain "x"])
+      in assertBool "expected Right" $ isRight $
+        mkParagraph [em, HTMLInline (HTML.RawText ""), em],
     testCase "ordinary text" $
       assertBool "expected Right" $ isRight $ mkParagraph [plain "x"],
     testCase "reject a leading soft break" $
@@ -245,6 +250,44 @@ paragraphSpaceTests = testGroup "Paragraph whitespace"
       assertBool "expected Right" $ isRight $
         mkParagraph [valid (mkCodeSpan " x "), SoftBreak, plain "y"]
   ]
+
+adjacencyTests :: TestTree
+adjacencyTests = testGroup "Inline adjacency"
+  [ check "heading" (mkHeading H1),
+    check "paragraph" mkParagraph,
+    check "emphasis" mkEmphasis,
+    check "strong" mkStrong,
+    check "link" (mkLink "/target")
+  ]
+  where
+    emphasis text = valid (mkEmphasis [plain text])
+    strong text = valid (mkStrong [plain text])
+    spanTag = HTMLInline (HTML.TextFormat HTML.Span [] [])
+
+    check name constructor = testGroup name
+      [ sameKind "emphasis" emphasis,
+        sameKind "strong" strong,
+        accept "HTML separator" [emphasis "a", spanTag, emphasis "b"],
+        accept "strong then emphasis" [strong "a", emphasis "b"],
+        accept "emphasis then strong" [emphasis "a", strong "b"]
+      ]
+      where
+        accept label contents = testCase label $
+          assertBool "expected Right" $ isRight (constructor contents)
+        reject label contents = testCase label $
+          constructor contents @?= Left
+            ("Adjacent emphasis nodes of the same kind " <>
+              "need a separator.")
+        sameKind kind node = testGroup kind
+          [ reject "identical" [x, x],
+            reject "different" [x, y],
+            reject "identical with empty text" [x, plain "", x],
+            reject "different with empty text" [x, plain "", y],
+            accept "space separator" [x, plain " ", x]
+          ]
+          where
+            x = node "x"
+            y = node "y"
 
 inlineSpaceTests :: TestTree
 inlineSpaceTests = testGroup "Inline whitespace beside breaks"

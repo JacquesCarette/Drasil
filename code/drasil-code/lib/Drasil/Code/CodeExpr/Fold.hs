@@ -3,15 +3,15 @@
 -- re-matching the whole tree itself.
 module Drasil.Code.CodeExpr.Fold (Sub, CodeExprAlg(..), paraCodeExpr) where
 
-import Drasil.Code.CodeExpr.Lang (CodeExpr(..))
 import Drasil.Database (UID)
 import Language.Drasil (DiscreteDomainDesc, DomainDesc(BoundedDD),
-  RealInterval(..), Space)
+  RealInterval(..), Space, Literal)
 import Language.Drasil.Expr.Development (ArithBinOp, AssocArithOper,
   AssocBoolOper, AssocConcatOper, Completeness, ESBBinOp, ESSBinOp, EqBinOp,
   LABinOp, NVVBinOp, OrdBinOp, UFunc, UFuncB, UFuncVN, UFuncVV, VVNBinOp,
   VVVBinOp)
-import Language.Drasil.Literal.Development (Literal)
+
+import Drasil.Code.CodeExpr.Lang (CodeExpr(..))
 
 -- | A child expression paired with the result of folding it.
 type Sub r = (CodeExpr, r)

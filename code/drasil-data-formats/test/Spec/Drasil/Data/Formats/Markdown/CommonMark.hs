@@ -9,7 +9,7 @@ import Drasil.Data.Formats.HTML qualified as HTML
 import Drasil.Data.Formats.Markdown.CommonMark
   ( Block (..), HeadingLevel (..), Inline (..), ListItem (..),
     mkPlain, mkCodeSpan, mkCodeBlock, mkEmphasis, mkStrong,
-    mkParagraph, mkCommonMark, mkHeading )
+    mkLink, mkParagraph, mkCommonMark, mkHeading )
 import Test.Tasty (TestTree, testGroup)
 import Test.Tasty.HUnit (assertBool, testCase, (@?=))
 
@@ -31,6 +31,7 @@ commonMarkTests = testGroup "Drasil.Data.Formats.Markdown.CommonMark"
     codeSpanTests,
     codeBlockTests,
     emphasisTests,
+    linkTests,
     paragraphTests,
     paragraphSpaceTests,
     inlineSpaceTests,
@@ -52,9 +53,11 @@ headingValidationTests = testGroup "Heading validation"
            ("HTML break element", HTML.Custom (HTML.CT "br") [] []),
            ("HTML text with LF", HTML.RawText "a\nb")] ],
     testCase "accept nested single-line formatting" $
-      assertBool "expected Right" $ isRight $
-        mkHeading H2 [valid (mkStrong [plain "Title"]), plain " ",
-          Link "/target" [valid (mkCodeSpan "x")]]
+      assertBool "expected Right" $ isRight $ do
+        title <- mkStrong [plain "Title"]
+        code <- mkCodeSpan "x"
+        link <- mkLink "/target" [code]
+        mkHeading H2 [title, plain " ", link]
   ]
 
 invalidHeadingCases :: [(String, [Inline])]
@@ -64,10 +67,9 @@ invalidHeadingCases =
     ("leading soft break", [SoftBreak, plain "a"]),
     ("trailing hard break", [plain "a", HardBreak]),
     ("nested emphasis", [valid (mkEmphasis [strongWithBreak])]),
-    ("link destination", [Link "/a\nb" [plain "link"]]),
     ("image description", [Image "image.png" [SoftBreak]]),
     ("image source", [Image "a\rb.png" [plain "image"]]),
-    ("link label", [Link "/target" [labelWithBreak]])
+    ("link label", [valid (mkLink "/target" [labelWithBreak])])
   ]
   where
     strongWithBreak = valid (mkStrong [plain "a", SoftBreak, plain "b"])
@@ -148,6 +150,29 @@ emphasisTests = testGroup "Emphasis boundaries"
         "Strong emphasis cannot start or end with a line break.")]
   ]
 
+linkTests :: TestTree
+linkTests = testGroup "Links"
+  [ testGroup "line endings in destination"
+      [ testCase (show url) $
+          mkLink url [plain "x"]
+            @?= Left "Link destinations cannot contain CR or LF."
+      | url <- ["/a\nb", "/a\rb"] ],
+    testGroup "nested links"
+      [ testCase name $
+          mkLink "/a" label @?= Left "Link labels cannot contain links."
+      | (name, label) <-
+          [("direct", [inner]),
+           ("inside strong emphasis", [strongLink])] ],
+    testCase "formatted label" $ assertBool "expected Right" $ isRight $
+      mkLink "/a" [valid (mkEmphasis [plain "x"])],
+    testCase "arbitrary HTML label" $ assertBool "expected Right" $ isRight $
+      mkLink "/a" [HTMLInline (HTML.Anchor "/b" [] [HTML.RawText "x"])]
+  ]
+  where
+    inner = valid (mkLink "/b" [plain "x"])
+    emphasizedLink = valid (mkEmphasis [inner])
+    strongLink = valid (mkStrong [emphasizedLink])
+
 paragraphTests :: TestTree
 paragraphTests = testGroup "Paragraph contents"
   [ testGroup "only whitespace"
@@ -220,5 +245,5 @@ inlineSpaceTests = testGroup "Inline whitespace beside breaks"
             constructor [plain "a", SoftBreak, plain "b"]
       ]
   | (name, constructor) <-
-      [("emphasis", mkEmphasis), ("strong", mkStrong)]
+      [("emphasis", mkEmphasis), ("strong", mkStrong), ("link", mkLink "/a")]
   ]

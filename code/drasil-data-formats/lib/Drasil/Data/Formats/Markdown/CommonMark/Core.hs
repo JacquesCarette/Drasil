@@ -14,6 +14,7 @@ module Drasil.Data.Formats.Markdown.CommonMark.Core
     mkCodeBlock,
     mkEmphasis,
     mkStrong,
+    mkLink,
     mkParagraph,
     mkCommonMark,
     mkHeading,
@@ -85,7 +86,7 @@ data Inline
   | -- | Inline code. Use 'mkCodeSpan' to validate its contents.
     CodeSpan
       Text -- ^ Literal code contents.
-  | -- | A hyperlink.
+  | -- | A hyperlink. Use 'mkLink' to validate its destination and label.
     Link
       URL -- ^ Link destination.
       [Inline] -- ^ Link label.
@@ -162,6 +163,24 @@ endsWithBreak :: [Inline] -> Bool
 endsWithBreak [] = False
 endsWithBreak [node] = isBreak node
 endsWithBreak (_ : rest) = endsWithBreak rest
+
+-- | Create a Markdown link. A nested Markdown link would cause the
+-- outer link to be lost, even inside emphasis or strong emphasis.
+mkLink :: URL -- ^ Single-line destination.
+       -> [Inline] -- ^ Label without nested Markdown links.
+       -> Either String Inline
+mkLink url contents
+  | not (isSingleLine url) =
+      Left "Link destinations cannot contain CR or LF."
+  | any containsLink contents = Left "Link labels cannot contain links."
+  | otherwise = Link url <$> checkInlines contents
+
+containsLink :: Inline -> Bool
+containsLink (Link _ _) = True
+containsLink (Emphasis contents) = any containsLink contents
+containsLink (Strong contents) = any containsLink contents
+containsLink (Image _ contents) = any containsLink contents
+containsLink _ = False
 
 -- | Create a nonempty paragraph. Leading whitespace can start a code
 -- block, and a trailing hard break would print a literal backslash.
@@ -246,8 +265,7 @@ instance SingleLine Inline where
   isSingleLine (Emphasis contents) = all isSingleLine contents
   isSingleLine (Strong contents) = all isSingleLine contents
   isSingleLine (CodeSpan _) = True
-  isSingleLine (Link url contents) =
-    isSingleLine url && all isSingleLine contents
+  isSingleLine (Link _ contents) = all isSingleLine contents
   isSingleLine (Image source description) =
     isSingleLine source && all isSingleLine description
   isSingleLine SoftBreak = False

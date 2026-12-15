@@ -9,7 +9,7 @@
 module Drasil.Data.Formats.Markdown.CommonMark
   ( -- * Document model
     CommonMark,
-    Block (BlockQuote, CodeBlock, OrderedList, UnorderedList, ThematicBreak, HTMLBlock),
+    Block (BlockQuote, OrderedList, UnorderedList, ThematicBreak, HTMLBlock),
     ListItem (..),
     Inline (Link, Image, SoftBreak, HardBreak, HTMLInline),
     HeadingLevel (..),
@@ -17,6 +17,7 @@ module Drasil.Data.Formats.Markdown.CommonMark
     Source,
     mkPlain,
     mkCodeSpan,
+    mkCodeBlock,
     mkEmphasis,
     mkStrong,
     mkParagraph,

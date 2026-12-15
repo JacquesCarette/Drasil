@@ -11,6 +11,7 @@ module Drasil.Data.Formats.Markdown.CommonMark.Core
     -- * Smart constructors
     mkPlain,
     mkCodeSpan,
+    mkCodeBlock,
     mkEmphasis,
     mkStrong,
     mkParagraph,
@@ -45,9 +46,10 @@ data Block
   | -- | A block quote.
     BlockQuote
       [Block] -- ^ Quoted block contents.
-  | -- | A fenced code block.
+  | -- | A fenced code block. Use 'mkCodeBlock' to validate its info string.
     CodeBlock
-      (Maybe Text) -- ^ Optional info string; its first word usually names the code language.
+      (Maybe Text) -- ^ Optional info string; its first word usually
+                   --   names the code language.
       Text -- ^ Literal code contents.
   | -- | An ordered list.
     OrderedList
@@ -117,6 +119,17 @@ mkCodeSpan text
   | not (isSingleLine text) =
       Left "Code spans cannot contain CR or LF."
   | otherwise = Right (CodeSpan text)
+
+-- | A backtick or line ending in the info string can invalidate the fence.
+mkCodeBlock :: Maybe Text -- ^ Optional single-line info without backticks.
+            -> Text -- ^ Literal code, which may be empty or multiline.
+            -> Either String Block
+mkCodeBlock info text
+  | any (T.any (== '`')) info =
+      Left "Code block info strings cannot contain backticks."
+  | not (all isSingleLine info) =
+      Left "Code block info strings cannot contain CR or LF."
+  | otherwise = Right (CodeBlock info text)
 
 -- | Create emphasis. A break at either end prevents the markers from
 -- delimiting the text. Empty plain text cannot hide a break.

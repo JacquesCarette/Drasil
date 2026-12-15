@@ -8,8 +8,8 @@ import Data.Text (Text)
 import Drasil.Data.Formats.HTML qualified as HTML
 import Drasil.Data.Formats.Markdown.CommonMark
   ( Block (..), HeadingLevel (..), Inline (..), ListItem (..),
-    mkPlain, mkCodeSpan, mkEmphasis, mkStrong, mkParagraph,
-    mkCommonMark, mkHeading )
+    mkPlain, mkCodeSpan, mkCodeBlock, mkEmphasis, mkStrong,
+    mkParagraph, mkCommonMark, mkHeading )
 import Test.Tasty (TestTree, testGroup)
 import Test.Tasty.HUnit (assertBool, testCase, (@?=))
 
@@ -29,6 +29,7 @@ commonMarkTests = testGroup "Drasil.Data.Formats.Markdown.CommonMark"
         mkCommonMark [BlockQuote [paragraph]] /= mkCommonMark [paragraph],
     listTests,
     codeSpanTests,
+    codeBlockTests,
     emphasisTests,
     paragraphTests,
     paragraphSpaceTests,
@@ -102,6 +103,25 @@ codeSpanTests = testGroup "Code spans"
       | text <- ["a\nb", "a\rb"] ],
     testCase "literal code with spaces" $
       assertBool "expected Right" $ isRight $ mkCodeSpan " x "
+  ]
+
+codeBlockTests :: TestTree
+codeBlockTests = testGroup "Code blocks"
+  [ testCase "backtick in info" $
+      mkCodeBlock (Just "a`b") "x"
+        @?= Left "Code block info strings cannot contain backticks.",
+    testGroup "line endings in info"
+      [ testCase (show info) $
+          mkCodeBlock (Just info) "x"
+            @?= Left "Code block info strings cannot contain CR or LF."
+      | info <- ["a\nb", "a\rb"] ],
+    testCase "empty code without info" $
+      assertBool "expected Right" $ isRight $ mkCodeBlock Nothing "",
+    testCase "multiline code with info" $
+      assertBool "expected Right" $ isRight $
+        mkCodeBlock (Just "haskell") "a\r\nb\nc",
+    testCase "empty info" $
+      assertBool "expected Right" $ isRight $ mkCodeBlock (Just "") "x"
   ]
 
 emphasisTests :: TestTree

@@ -1,13 +1,13 @@
 module Drasil.Code.CodeExpr.Extract (
     eDep, eDep',
-    eNamesRI, eNamesRI'
+    eNamesRI
 ) where
 
 import Data.Containers.ListUtils (nubOrd)
 
 import Drasil.Database (UID)
 
-import Drasil.Code.CodeExpr.Lang (CodeExpr, eNames, eNames', eNamesRI, eNamesRI')
+import Drasil.Code.CodeExpr.Lang (CodeExpr, eNames, eNames', eNamesRI)
 
 -- | Get dependencies from an equation.
 eDep :: CodeExpr -> [UID]

@@ -1,6 +1,6 @@
 module Drasil.Code.CodeExpr.Lang (
   CodeExpr(..),
-  eNames, eNames', eNamesRI, eNamesRI'
+  eNames, eNames', eNamesRI
 ) where
 
 import Prelude hiding (sqrt)
@@ -305,7 +305,7 @@ eNames (VVNBinaryOp _ a b)   = eNames a <> eNames b
 eNames (NVVBinaryOp _ a b)   = eNames a <> eNames b
 eNames (ESSBinaryOp _ el st) = eNames el <> eNames st
 eNames (ESBBinaryOp _ el st) = eNames el <> eNames st
-eNames  (Operator _ dom body) = eNames body  <> eNamesDD dom
+eNames (Operator _ dom body) = eNames body <> eNamesDD dom
 eNames (Matrix a)            = concatMap (concatMap eNames) a
 eNames (Set _ a)             = concatMap eNames a
 eNames (Variable _ e)        = eNames e
@@ -317,9 +317,13 @@ eNamesRI (Bounded (_, il) (_, iu)) = eNames il <> eNames iu
 eNamesRI (UpTo (_, iu))           = eNames iu
 eNamesRI (UpFrom (_, il))         = eNames il
 
--- | Generic traverse of all positions that could lead to 'eNames' without
--- functions.  FIXME : this should really be done via post-facto filtering, but
--- right now the information needed to do this is not available!
+-- | Like 'eNames', but without the UIDs of functions: the function in 'FCall',
+-- the actor in 'New' and the method in 'Message'. Values of named arguments
+-- still go through 'eNames', so function UIDs inside them are kept.
+--
+-- This is hand-written, not uniform with 'eNames': it has to tell function UIDs
+-- from variable UIDs, and a plain 'UID' does not carry that. FIXME: filter
+-- after the fact once that information is available.
 eNames' :: CodeExpr -> [UID]
 eNames' (AssocA _ l)          = concatMap eNames' l
 eNames' (AssocB _ l)          = concatMap eNames' l
@@ -327,11 +331,11 @@ eNames' (AssocC _ l)          = concatMap eNames' l
 eNames' (C c)                 = [c]
 eNames' Lit{}                 = []
 eNames' (FCall _ x ns)        = concatMap eNames' x <> fmap fst ns <>
-                               concatMap (eNames .snd) ns
+                               concatMap (eNames . snd) ns
 eNames' (New _ x ns)          = concatMap eNames' x <> fmap fst ns <>
-                               concatMap (eNames .snd) ns
+                               concatMap (eNames . snd) ns
 eNames' (Message a _ x ns)    = a : concatMap eNames' x <> fmap fst ns <>
-                               concatMap (eNames .snd) ns
+                               concatMap (eNames . snd) ns
 eNames' (Field o f)           = [o, f]
 eNames' (Case _ ls)           = concatMap (eNames' . fst) ls <>
                                concatMap (eNames' . snd) ls

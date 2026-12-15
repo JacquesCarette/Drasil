@@ -229,7 +229,7 @@ instance Pretty VVVBinOp where
   pretty VAdd  = "vector addition"
   pretty VSub  = "vector subtraction"
 
-instance LiteralC Expr where
+instance LiteralC (ExprF a) where
   int = Lit . int
   str = Lit . str
   dbl = Lit . dbl

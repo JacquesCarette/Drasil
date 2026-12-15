@@ -1,7 +1,7 @@
 -- | Printing helpers.
 module Language.Drasil.Printing.ExprCommon (
   -- * Symbol and Term Resolution
-  lookupC'
+  lookupC, lookupC'
 ) where
 
 import Control.Lens ((^.))

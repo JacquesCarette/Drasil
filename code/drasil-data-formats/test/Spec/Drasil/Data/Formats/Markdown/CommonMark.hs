@@ -267,6 +267,7 @@ adjacencyTests = testGroup "Inline adjacency"
     check name constructor = testGroup name
       [ sameKind "emphasis" emphasis,
         sameKind "strong" strong,
+        sameKind "code" (valid . mkCodeSpan),
         accept "HTML separator" [emphasis "a", spanTag, emphasis "b"],
         accept "strong then emphasis" [strong "a", emphasis "b"],
         accept "emphasis then strong" [emphasis "a", strong "b"]
@@ -276,7 +277,7 @@ adjacencyTests = testGroup "Inline adjacency"
           assertBool "expected Right" $ isRight (constructor contents)
         reject label contents = testCase label $
           constructor contents @?= Left
-            ("Adjacent emphasis nodes of the same kind " <>
+            ("Adjacent emphasis or code spans of the same kind " <>
               "need a separator.")
         sameKind kind node = testGroup kind
           [ reject "identical" [x, x],

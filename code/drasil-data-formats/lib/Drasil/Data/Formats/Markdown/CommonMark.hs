@@ -4,7 +4,7 @@
 -- to 'mkCommonMark'. Embedded HTML is accepted without inspection.
 --
 -- Inline text cannot have whitespace next to 'SoftBreak' or 'HardBreak'.
--- Two emphasis nodes or two strong nodes need a separator.
+-- Two emphasis nodes, two strong nodes or two code spans need a separator.
 -- A 'SoftBreak' after another break would create a blank line.
 -- Empty plain text is ignored when checking these boundaries.
 module Drasil.Data.Formats.Markdown.CommonMark

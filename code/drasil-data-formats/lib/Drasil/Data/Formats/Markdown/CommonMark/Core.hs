@@ -235,7 +235,7 @@ checkInlines :: [Inline] -- ^ Inline contents in source order.
              -> Either String [Inline]
 checkInlines contents
   | any isRepeatedDelimiter neighbours =
-      Left "Adjacent emphasis nodes of the same kind need a separator."
+      Left "Adjacent emphasis or code spans of the same kind need a separator."
   | any isBlankLine neighbours =
       Left "Inline contents cannot contain blank lines."
   | any isSpaceByBreak neighbours =
@@ -247,6 +247,7 @@ checkInlines contents
 
     isRepeatedDelimiter (Emphasis _, Emphasis _) = True
     isRepeatedDelimiter (Strong _, Strong _) = True
+    isRepeatedDelimiter (CodeSpan _, CodeSpan _) = True
     isRepeatedDelimiter _ = False
 
     isBlankLine (before, SoftBreak) = isBreak before

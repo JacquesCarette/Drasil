@@ -10,6 +10,7 @@ module Drasil.Data.Formats.Markdown.CommonMark.Core
     Source,
     -- * Smart constructors
     mkPlain,
+    mkCodeSpan,
     mkEmphasis,
     mkStrong,
     mkParagraph,
@@ -79,7 +80,7 @@ data Inline
   | -- | Strongly emphasized contents. Use 'mkStrong' to validate them.
     Strong
       [Inline] -- ^ Inline contents to strongly emphasize.
-  | -- | Inline code. Empty contents are retained using an HTML fallback.
+  | -- | Inline code. Use 'mkCodeSpan' to validate its contents.
     CodeSpan
       Text -- ^ Literal code contents.
   | -- | A hyperlink.
@@ -107,6 +108,13 @@ mkPlain text
   | isSingleLine text = Right (Plain text)
   | otherwise = Left ("Plain text cannot contain CR or LF; use SoftBreak, " <>
       "HardBreak or separate Paragraphs.")
+
+-- | Markdown has no empty code span.
+mkCodeSpan :: Text -- ^ Nonempty code.
+           -> Either String Inline
+mkCodeSpan text
+  | T.null text = Left "Code spans require nonempty text."
+  | otherwise = Right (CodeSpan text)
 
 -- | Create emphasis. A break at either end prevents the markers from
 -- delimiting the text. Empty plain text cannot hide a break.

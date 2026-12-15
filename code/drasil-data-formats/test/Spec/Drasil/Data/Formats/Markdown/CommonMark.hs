@@ -8,8 +8,8 @@ import Data.Text (Text)
 import Drasil.Data.Formats.HTML qualified as HTML
 import Drasil.Data.Formats.Markdown.CommonMark
   ( Block (..), HeadingLevel (..), Inline (..), ListItem (..),
-    mkPlain, mkEmphasis, mkStrong, mkParagraph, mkCommonMark,
-    mkHeading )
+    mkPlain, mkCodeSpan, mkEmphasis, mkStrong, mkParagraph,
+    mkCommonMark, mkHeading )
 import Test.Tasty (TestTree, testGroup)
 import Test.Tasty.HUnit (assertBool, testCase, (@?=))
 
@@ -28,6 +28,7 @@ commonMarkTests = testGroup "Drasil.Data.Formats.Markdown.CommonMark"
       in assertBool "quote was lost" $
         mkCommonMark [BlockQuote [paragraph]] /= mkCommonMark [paragraph],
     listTests,
+    codeSpanTests,
     emphasisTests,
     paragraphTests,
     paragraphSpaceTests,
@@ -52,7 +53,7 @@ headingValidationTests = testGroup "Heading validation"
     testCase "accept nested single-line formatting" $
       assertBool "expected Right" $ isRight $
         mkHeading H2 [valid (mkStrong [plain "Title"]), plain " ",
-          Link "/target" [CodeSpan "x"]]
+          Link "/target" [valid (mkCodeSpan "x")]]
   ]
 
 invalidHeadingCases :: [(String, [Inline])]
@@ -62,7 +63,7 @@ invalidHeadingCases =
     ("leading soft break", [SoftBreak, plain "a"]),
     ("trailing hard break", [plain "a", HardBreak]),
     ("nested emphasis", [valid (mkEmphasis [strongWithBreak])]),
-    ("code span newline", [CodeSpan "a\nb"]),
+    ("code span newline", [valid (mkCodeSpan "a\nb")]),
     ("link destination", [Link "/a\nb" [plain "link"]]),
     ("image description", [Image "image.png" [SoftBreak]]),
     ("image source", [Image "a\rb.png" [plain "image"]]),
@@ -91,6 +92,14 @@ valid = either error id
 
 plain :: Text -> Inline
 plain = valid . mkPlain
+
+codeSpanTests :: TestTree
+codeSpanTests = testGroup "Code spans"
+  [ testCase "empty code" $
+      mkCodeSpan "" @?= Left "Code spans require nonempty text.",
+    testCase "literal code with spaces" $
+      assertBool "expected Right" $ isRight $ mkCodeSpan " x "
+  ]
 
 emphasisTests :: TestTree
 emphasisTests = testGroup "Emphasis boundaries"
@@ -166,7 +175,10 @@ paragraphSpaceTests = testGroup "Paragraph whitespace"
       assertBool "expected Right" $ isRight $ mkParagraph
         [valid (mkEmphasis [plain "a "]), SoftBreak, plain "b"],
     testCase "interior and trailing whitespace" $
-      assertBool "expected Right" $ isRight $ mkParagraph [plain "a b\tc "]
+      assertBool "expected Right" $ isRight $ mkParagraph [plain "a b\tc "],
+    testCase "code protects its own whitespace" $
+      assertBool "expected Right" $ isRight $
+        mkParagraph [valid (mkCodeSpan " x "), SoftBreak, plain "y"]
   ]
 
 inlineSpaceTests :: TestTree

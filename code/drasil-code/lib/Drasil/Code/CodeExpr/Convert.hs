@@ -4,9 +4,8 @@ module Drasil.Code.CodeExpr.Convert (
 ) where
 
 import Language.Drasil (RealInterval(..), DiscreteDomainDesc,
-  DomainDesc(BoundedDD), Constraint(..), ConstraintE)
+  DomainDesc(BoundedDD), Constraint(..), ConstraintE, Literal)
 import qualified Language.Drasil.Expr.Development as LD
-import qualified Language.Drasil.Literal.Development as LL
 
 import Drasil.Code.CodeExpr.Lang (CodeExpr(..))
 
@@ -15,7 +14,7 @@ import Data.Bifunctor (Bifunctor(bimap))
 class CanGenCode e where
     toCodeExpr :: e -> CodeExpr
 
-instance CanGenCode LL.Literal where
+instance CanGenCode Literal where
     toCodeExpr = Lit
 
 instance CanGenCode LD.Expr where

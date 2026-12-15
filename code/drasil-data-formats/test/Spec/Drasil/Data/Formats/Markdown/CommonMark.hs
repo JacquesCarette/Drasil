@@ -88,7 +88,12 @@ plain = valid . mkPlain
 
 paragraphTests :: TestTree
 paragraphTests = testGroup "Paragraph contents"
-  [ testCase "ordinary text" $
+  [ testGroup "trailing breaks"
+      [ testCase (show contents) $ mkParagraph contents
+          @?= Left "Paragraphs cannot end with a line break."
+      | br <- [SoftBreak, HardBreak],
+        contents <- [[plain "x", br], [plain "x", br, plain ""]] ],
+    testCase "ordinary text" $
       assertBool "expected Right" $ isRight $ mkParagraph [plain "x"],
     testCase "reject a leading soft break" $
       mkParagraph [SoftBreak, plain "x"]

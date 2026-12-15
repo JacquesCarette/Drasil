@@ -111,12 +111,20 @@ isBreak SoftBreak = True
 isBreak HardBreak = True
 isBreak _ = False
 
+endsWithBreak :: [Inline] -> Bool
+endsWithBreak [] = False
+endsWithBreak [node] = isBreak node
+endsWithBreak (_ : rest) = endsWithBreak rest
+
 -- | Reject leading whitespace, which can become code or disappear.
 -- Whitespace beside a break can disappear or change its kind.
+-- A trailing hard break prints a literal backslash.
 -- Empty plain-text nodes do not hide these boundaries.
 mkParagraph :: [Inline] -- ^ Paragraph contents.
             -> Either String Block
 mkParagraph contents
+  | endsWithBreak nodes =
+      Left "Paragraphs cannot end with a line break."
   | first : _ <- nodes, startsWithSpace first =
       Left "Paragraphs cannot start with whitespace."
   -- A blank first line can turn nested list markers into a thematic break.

@@ -4,7 +4,6 @@ module Language.Drasil.Printing.Expr (expr) where
 import Control.Lens ((^.))
 import Data.List (intersperse)
 
-import Drasil.Database (UID)
 import Language.Drasil.Intervals (RealInterval(..), Inclusive(..))
 import Language.Drasil.Domains (DomainDesc(..), DiscreteDomainDesc, RTopology(..))
 import Language.Drasil.Expr.Literal.Class (LiteralC(int))
@@ -21,7 +20,6 @@ import qualified Language.Drasil.Resolve as Resolve
 
 import qualified Drasil.Document.Layout.Internal as P
 import Language.Drasil.Printing.PrintingInformation (PrintingInformation, notation, stg, sysdb)
-import Language.Drasil.Printing.ExprCommon (lookupC')
 import Language.Drasil.Printing.Literal (literal)
 import Language.Drasil.Printing.Symbol (symbol)
 
@@ -40,7 +38,7 @@ exprAlg sm = ExprAlg
   , onAssocB    = \o -> assoc (boolOp o) (precB o)
   , onAssocC    = assoc P.SUnion . precC
   , onC         = symbol
-  , onFCall     = call sm
+  , onFCall     = call
   , onCase      = caseRow
   , onMatrix    = \m -> P.Mtx (fmap snd <$> m)
   , onSet       = \_ xs -> P.Set (snd <$> xs)
@@ -53,7 +51,7 @@ exprAlg sm = ExprAlg
   , onEq        = \o a b -> case o of
       Eq  -> bop P.Eq a b
       NEq -> bop P.NEq a b
-  , onLA        = \_ a b -> indx sm a b
+  , onLA        = \_ a b -> indx a b
   , onOrd       = \o a b -> case o of
       Lt  -> bop P.Lt a b
       Gt  -> bop P.Gt a b
@@ -111,9 +109,9 @@ mulRow _ p [x] = [fence p x]
 mulRow sm p [] = [fence p (one, expr one sm)]
   where one = int 1 :: ExprF a
 
-call :: PrintingInformation -> S.Symbol -> [PSub] -> P.Expr
-call sm f [x] = P.Row [symbol f, P.parens $ snd x]
-call sm f ps  = P.Row [symbol f,
+call :: S.Symbol -> [PSub] -> P.Expr
+call f [x] = P.Row [symbol f, P.parens $ snd x]
+call f ps  = P.Row [symbol f,
   P.parens $ P.Row $ intersperse (P.MO P.Comma) (snd <$> ps)]
 
 caseRow :: Completeness -> [(PSub, PSub)] -> P.Expr
@@ -178,8 +176,8 @@ pow (a, ra) (_, rb) = case a of
   where inParens = P.Row [P.parens ra, P.Sup rb]
 
 -- | For printing indexes.
-indx :: PrintingInformation -> PSub -> PSub -> P.Expr
-indx sm (C c, _) i = f c
+indx :: PSub -> PSub -> P.Expr
+indx (C c, _) i = f c
   where
     i' = snd i
     f (S.Corners [] [] [] [b] e) =
@@ -187,7 +185,7 @@ indx sm (C c, _) i = f c
     f a@(S.Variable _) = P.Row [symbol a, P.Sub i']
     f a@(S.Label _)    = P.Row [symbol a, P.Sub i']
     f e                = P.Row [P.Row [symbol e], P.Sub i']
-indx _ a i = P.Row [P.Row [snd a], P.Sub (snd i)]
+indx a i = P.Row [P.Row [snd a], P.Sub (snd i)]
 
 -- | Big operators (sum, integral, product) over a bounded domain.
 bigOp :: AssocArithOper -> DiscreteDomainDesc PSub PSub -> PSub -> P.Expr

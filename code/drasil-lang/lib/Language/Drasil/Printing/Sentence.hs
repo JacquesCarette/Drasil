@@ -3,7 +3,6 @@ module Language.Drasil.Printing.Sentence (spec) where
 
 import Control.Lens ((^.))
 import Data.Char (toUpper)
-import Data.Maybe (fromMaybe)
 import Data.List.Extras (containsNoneOf)
 
 import Drasil.Database (UIDRef, raw, findOrErr, unhideOrErr, IsChunk)
@@ -70,7 +69,6 @@ specRef sm u dName notes = case getRefAdd c of
 
 -- | Renders the shortname of a reference/domain.
 renderShortName :: PrintingInformation -> IRefProg -> ShortName -> Sentence
-renderShortName pinfo (Deferred u) _ = S $ fromMaybe (error "Domain has no abbreviation.") $ getA $ unhideOrErr u (pinfo ^. sysdb)
 renderShortName pinfo (RConcat a b) sn = renderShortName pinfo a sn :+: renderShortName pinfo b sn
 renderShortName _ (RS s) _ = S s
 renderShortName _ Name sn = getSentSN sn

@@ -8,7 +8,6 @@ import Drasil.Database (UID)
 import Language.Drasil.Intervals (RealInterval(..), Inclusive(..))
 import Language.Drasil.Domains (DomainDesc(..), DiscreteDomainDesc, RTopology(..))
 import Language.Drasil.Expr.Literal.Class (LiteralC(int))
-import qualified Language.Drasil.Nugget.Symbol as S (Symbol(..))
 import Language.Drasil.Expr.Lang (Expr, ArithBinOp(..), AssocArithOper(..),
   AssocBoolOper(..), Completeness(..), EqBinOp(..),
   ExprF(..), LABinOp(..), OrdBinOp(..), UFunc(..),
@@ -17,28 +16,30 @@ import Language.Drasil.Expr.Lang (Expr, ArithBinOp(..), AssocArithOper(..),
 import Language.Drasil.Expr.Precedence (eprec, precA, precB, precC)
 import Language.Drasil.Expr.Fold (ExprAlg(..), paraExprF, Sub)
 import Language.Drasil.Expr.Literal (Literal(..))
+import qualified Language.Drasil.Nugget.Symbol as S (Symbol(..))
+import qualified Language.Drasil.Resolve as Resolve
 
 import qualified Drasil.Document.Layout.Internal as P
-import Language.Drasil.Printing.PrintingInformation (PrintingInformation, notation)
+import Language.Drasil.Printing.PrintingInformation (PrintingInformation, notation, stg, sysdb)
 import Language.Drasil.Printing.ExprCommon (lookupC')
 import Language.Drasil.Printing.Literal (literal)
 import Language.Drasil.Printing.Symbol (symbol)
 
 -- | A child expression with its already printed form.
-type PSub = Sub UID P.Expr
+type PSub = Sub S.Symbol P.Expr
 
 -- | Translate Exprs to printable layout AST.
 expr :: Expr -> PrintingInformation -> P.Expr
-expr e sm = paraExprF (exprAlg sm) e
+expr e sm = paraExprF (exprAlg sm) $ Resolve.toSymbol (sm ^. stg) (sm ^. sysdb) e
 
 -- | One handler per kind of expression.
-exprAlg :: PrintingInformation -> ExprAlg UID P.Expr
+exprAlg :: PrintingInformation -> ExprAlg S.Symbol P.Expr
 exprAlg sm = ExprAlg
   { onLit       = \l -> literal l (sm ^. notation)
   , onAssocA    = assocArith sm
   , onAssocB    = \o -> assoc (boolOp o) (precB o)
   , onAssocC    = assoc P.SUnion . precC
-  , onC         = symbol . lookupC' sm
+  , onC         = symbol
   , onFCall     = call sm
   , onCase      = caseRow
   , onMatrix    = \m -> P.Mtx (fmap snd <$> m)
@@ -69,7 +70,7 @@ exprAlg sm = ExprAlg
       SRemove -> bop P.SRemove a b
   , onESB       = \SContains a b -> bop P.SContains a b
   , onOperator  = bigOp
-  , onRealI     = renderRealInt . lookupC' sm
+  , onRealI     = renderRealInt
   }
 
 boolOp :: AssocBoolOper -> P.Ops
@@ -108,11 +109,11 @@ mulRow sm p (x:y:rest) = fence p x : P.MO sep : mulRow sm p (y : rest)
       _                -> P.Mul
 mulRow _ p [x] = [fence p x]
 mulRow sm p [] = [fence p (one, expr one sm)]
-  where one = int 1 :: Expr
+  where one = int 1 :: ExprF a
 
-call :: PrintingInformation -> UID -> [PSub] -> P.Expr
-call sm f [x] = P.Row [symbol $ lookupC' sm f, P.parens $ snd x]
-call sm f ps  = P.Row [symbol $ lookupC' sm f,
+call :: PrintingInformation -> S.Symbol -> [PSub] -> P.Expr
+call sm f [x] = P.Row [symbol f, P.parens $ snd x]
+call sm f ps  = P.Row [symbol f,
   P.parens $ P.Row $ intersperse (P.MO P.Comma) (snd <$> ps)]
 
 caseRow :: Completeness -> [(PSub, PSub)] -> P.Expr
@@ -148,7 +149,7 @@ arith Pow  a b = pow a b
 arith Subt a b = P.Row [snd a, P.MO P.Subt, snd b]
 
 -- | Helper for properly rendering negation of expressions.
-neg' :: Expr -> Bool
+neg' :: ExprF a -> Bool
 neg' (Lit (Dbl _))          = True
 neg' (Lit (Int _))          = True
 neg' (Lit (ExactDbl _))     = True
@@ -178,7 +179,7 @@ pow (a, ra) (_, rb) = case a of
 
 -- | For printing indexes.
 indx :: PrintingInformation -> PSub -> PSub -> P.Expr
-indx sm (C c, _) i = f (lookupC' sm c)
+indx sm (C c, _) i = f c
   where
     i' = snd i
     f (S.Corners [] [] [] [b] e) =

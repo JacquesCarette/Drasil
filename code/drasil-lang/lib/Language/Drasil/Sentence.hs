@@ -1,4 +1,3 @@
-{-# LANGUAGE TemplateHaskell #-}
 {-# OPTIONS_GHC -Wno-redundant-constraints #-}
 -- | Contains Sentences and helpers functions.
 module Language.Drasil.Sentence (
@@ -19,7 +18,7 @@ module Language.Drasil.Sentence (
 import Data.Char (toUpper)
 
 import Drasil.Database (HasChunkRefs(..), UID, IsChunk, IsChunk, UIDRef,
-  hide, raw, declareHasChunkRefs, Generically(..))
+  hide, raw)
 
 import Language.Drasil.Chunk.NamedIdea (NamedIdea, Idea, IdeaUIDRef(..))
 import Language.Drasil.Document.Labels (HasRefAddress)
@@ -53,8 +52,6 @@ data RefInfo = None
              | Equation [Int]
              | Page [Int]
              | RefNote String
-
-declareHasChunkRefs ''RefInfo
 
 -- | Used for holding the short form of a name (as a 'Sentence' with a wrapper).
 newtype ShortName = ShortNm Sentence
@@ -247,18 +244,18 @@ lnames EmptyS      = Set.empty
 {-# INLINE lnames #-}
 
 instance HasChunkRefs Sentence where
-  chunkRefs (Ch _ _ u)    = Set.singleton (raw u)
-  chunkRefs (SyCh u)      = Set.singleton (raw u)
-  chunkRefs (Sy s)        = chunkRefs s
-  chunkRefs NP {}         = mempty
-  chunkRefs S {}          = mempty
-  chunkRefs (P _)         = mempty
-  chunkRefs (E e)         = chunkRefs e
-  chunkRefs (Ref u dn ri) = Set.insert (raw u) (chunkRefs dn `Set.union` chunkRefs ri)
-  chunkRefs (Quote s)     = chunkRefs s
-  chunkRefs Percent       = mempty
-  chunkRefs (a :+: b)     = chunkRefs a `Set.union` chunkRefs b
-  chunkRefs EmptyS        = mempty
+  chunkRefs (Ch _ _ u)   = Set.singleton (raw u)
+  chunkRefs (SyCh u)     = Set.singleton (raw u)
+  chunkRefs (Sy s)       = chunkRefs s
+  chunkRefs NP {}        = mempty
+  chunkRefs S {}         = mempty
+  chunkRefs (P _)        = mempty
+  chunkRefs (E e)        = chunkRefs e
+  chunkRefs (Ref u dn _) = Set.insert (raw u) (chunkRefs dn)
+  chunkRefs (Quote s)    = chunkRefs s
+  chunkRefs Percent      = mempty
+  chunkRefs (a :+: b)    = chunkRefs a `Set.union` chunkRefs b
+  chunkRefs EmptyS       = mempty
   {-# INLINABLE chunkRefs #-}
 
 instance HasChunkRefs ShortName where

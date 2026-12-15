@@ -9,7 +9,7 @@ import Drasil.Data.Formats.HTML qualified as HTML
 import Drasil.Data.Formats.Markdown.CommonMark
   ( Block (..), HeadingLevel (..), Inline (..), ListItem (..),
     mkPlain, mkCodeSpan, mkCodeBlock, mkEmphasis, mkStrong,
-    mkLink, mkParagraph, mkCommonMark, mkHeading )
+    mkLink, mkImage, mkParagraph, mkCommonMark, mkHeading )
 import Test.Tasty (TestTree, testGroup)
 import Test.Tasty.HUnit (assertBool, testCase, (@?=))
 
@@ -32,6 +32,7 @@ commonMarkTests = testGroup "Drasil.Data.Formats.Markdown.CommonMark"
     codeBlockTests,
     emphasisTests,
     linkTests,
+    imageTests,
     paragraphTests,
     paragraphSpaceTests,
     inlineSpaceTests,
@@ -67,8 +68,6 @@ invalidHeadingCases =
     ("leading soft break", [SoftBreak, plain "a"]),
     ("trailing hard break", [plain "a", HardBreak]),
     ("nested emphasis", [valid (mkEmphasis [strongWithBreak])]),
-    ("image description", [Image "image.png" [SoftBreak]]),
-    ("image source", [Image "a\rb.png" [plain "image"]]),
     ("link label", [valid (mkLink "/target" [labelWithBreak])])
   ]
   where
@@ -172,6 +171,24 @@ linkTests = testGroup "Links"
     inner = valid (mkLink "/b" [plain "x"])
     emphasizedLink = valid (mkEmphasis [inner])
     strongLink = valid (mkStrong [emphasizedLink])
+
+imageTests :: TestTree
+imageTests = testGroup "Images"
+  [ testGroup "line endings in source"
+      [ testCase (show source) $
+          mkImage source "plot"
+            @?= Left "Image sources cannot contain CR or LF."
+      | source <- ["a\nb.png", "a\rb.png"] ],
+    testGroup "line endings in description"
+      [ testCase (show description) $
+          mkImage "image.png" description
+            @?= Left "Image descriptions cannot contain CR or LF."
+      | description <- ["a\nb", "a\rb"] ],
+    testCase "plain description" $ assertBool "expected Right" $ isRight $
+      mkImage "image.png" "plot",
+    testCase "empty source and description" $
+      assertBool "expected Right" $ isRight $ mkImage "" ""
+  ]
 
 paragraphTests :: TestTree
 paragraphTests = testGroup "Paragraph contents"

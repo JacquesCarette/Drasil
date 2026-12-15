@@ -15,6 +15,7 @@ module Drasil.Data.Formats.Markdown.CommonMark.Core
     mkEmphasis,
     mkStrong,
     mkLink,
+    mkImage,
     mkParagraph,
     mkCommonMark,
     mkHeading,
@@ -90,10 +91,10 @@ data Inline
     Link
       URL -- ^ Link destination.
       [Inline] -- ^ Link label.
-  | -- | An image.
+  | -- | An image. Use 'mkImage' to validate its source and description.
     Image
       Source -- ^ Image source.
-      [Inline] -- ^ Image description.
+      Text -- ^ Plain image description, without formatting.
   | -- | A source newline that may render as a space.
     SoftBreak
   | -- | A forced line break.
@@ -179,8 +180,18 @@ containsLink :: Inline -> Bool
 containsLink (Link _ _) = True
 containsLink (Emphasis contents) = any containsLink contents
 containsLink (Strong contents) = any containsLink contents
-containsLink (Image _ contents) = any containsLink contents
 containsLink _ = False
+
+-- | Image descriptions become plain alt text, so formatting is not accepted.
+mkImage :: Source -- ^ Single-line image source.
+        -> Text -- ^ Single-line description.
+        -> Either String Inline
+mkImage source description
+  | not (isSingleLine source) =
+      Left "Image sources cannot contain CR or LF."
+  | not (isSingleLine description) =
+      Left "Image descriptions cannot contain CR or LF."
+  | otherwise = Right (Image source description)
 
 -- | Create a nonempty paragraph. Leading whitespace can start a code
 -- block, and a trailing hard break would print a literal backslash.
@@ -245,9 +256,8 @@ mkCommonMark :: [Block] -- ^ Top-level blocks in source order.
              -> CommonMark
 mkCommonMark = CommonMark
 
--- | Create a heading, rejecting CR, LF, 'SoftBreak' and 'HardBreak' even
--- in nested Markdown contents. HTML is accepted without inspection.
--- Validation does not trim or replace the supplied text.
+-- | Reject line breaks even inside formatting or link labels.
+-- Embedded HTML is accepted without inspection.
 mkHeading :: HeadingLevel -- ^ Heading level.
           -> [Inline] -- ^ Single-line heading contents.
           -> Either String Block
@@ -261,16 +271,13 @@ class SingleLine a where
   isSingleLine :: a -> Bool
 
 instance SingleLine Inline where
-  isSingleLine (Plain _) = True
-  isSingleLine (Emphasis contents) = all isSingleLine contents
-  isSingleLine (Strong contents) = all isSingleLine contents
-  isSingleLine (CodeSpan _) = True
-  isSingleLine (Link _ contents) = all isSingleLine contents
-  isSingleLine (Image source description) =
-    isSingleLine source && all isSingleLine description
   isSingleLine SoftBreak = False
   isSingleLine HardBreak = False
-  isSingleLine (HTMLInline _) = True
+  isSingleLine (Emphasis contents) = all isSingleLine contents
+  isSingleLine (Strong contents) = all isSingleLine contents
+  isSingleLine (Link _ label) = all isSingleLine label
+  -- Smart constructors check text fields. Embedded HTML is unrestricted.
+  isSingleLine _ = True
 
 instance SingleLine Text where
   isSingleLine = not . T.any (`elem` ['\r', '\n'])

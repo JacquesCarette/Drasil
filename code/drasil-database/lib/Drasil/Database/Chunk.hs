@@ -1,11 +1,3 @@
-{-# LANGUAGE ExistentialQuantification,
-             ConstraintKinds,
-             InstanceSigs,
-             TypeOperators,
-             TypeApplications,
-             FlexibleContexts,
-             UndecidableInstances,
-             FlexibleInstances #-}
 module Drasil.Database.Chunk (
   Chunk,
   IsChunk,

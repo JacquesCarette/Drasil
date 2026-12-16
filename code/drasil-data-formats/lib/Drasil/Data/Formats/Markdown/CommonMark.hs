@@ -26,7 +26,15 @@ module Drasil.Data.Formats.Markdown.CommonMark
     mkParagraph,
     mkCommonMark,
     mkHeading,
+    -- * Rendering
+    CommonMarkRenderOptions (..),
+    EmphasisDelimiter (..),
+    CodeFenceStyle (..),
+    defaultCommonMarkRO,
   )
 where
 
 import Drasil.Data.Formats.Markdown.CommonMark.Core
+import Drasil.Data.Formats.Markdown.CommonMark.Render
+  ( CodeFenceStyle (..), CommonMarkRenderOptions (..), EmphasisDelimiter (..),
+    defaultCommonMarkRO )

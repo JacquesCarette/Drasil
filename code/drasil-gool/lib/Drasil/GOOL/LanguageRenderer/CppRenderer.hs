@@ -119,6 +119,7 @@ import Text.PrettyPrint.HughesPJ (Doc, text, (<>), (<+>), ($$), hcat, braces,
   parens, empty, equals, vcat, lbrace, rbrace, colon, isEmpty, quotes, semi, render)
 
 import qualified Drasil.Shared.LanguageRenderer.Common as CS
+import GHC.Base (Coercible, coerce)
 
 cppHdrExt, cppSrcExt :: String
 cppHdrExt = "hpp"
@@ -633,176 +634,335 @@ type SrcState s a = State s (CppSrcCode a)
 type HdrState s a = State s (CppHdrCode a)
 type PairState s p a = State s (p CppSrcCode CppHdrCode a)
 
-pair1 :: (Pair p) => (SrcState r a -> SrcState s b) -> (HdrState r a ->
-  HdrState s b) -> PairState s p a -> PairState s p b
+pair0
+  :: (Pair p, Coercible a a', Coercible a a'')
+  => CppSrcCode a'
+  -> CppHdrCode a''
+  -> p CppSrcCode CppHdrCode a
+pair0 src hdr = pair (coerce src) (coerce hdr)
+
+pair1
+  :: (Pair p, Coercible a a', Coercible a a'', Coercible b b', Coercible b b'')
+  => (SrcState r a' -> SrcState s b')
+  -> (HdrState r a'' -> HdrState s b'')
+  -> PairState s p a
+  -> PairState s p b
 pair1 srcf hdrf stv = do
   v <- stv
-  let fp = pure $ pfst v
-      sp = pure $ psnd v
+  let fp = pure $ fmap coerce pfst v
+      sp = pure $ fmap coerce psnd v
   p1 <- srcf fp
   p2 <- hdrf sp
-  pure $ pair p1 p2
+  pure $ pair (fmap coerce p1) (fmap coerce p2)
 
-pair2 :: (Pair p) => (SrcState r a -> SrcState s b -> SrcState t c) ->
-  (HdrState r a -> HdrState s b -> HdrState t c) -> PairState t p a ->
-  PairState t p b -> PairState t p c
+pair2
+  ::
+    ( Pair p
+    , Coercible a a', Coercible a a''
+    , Coercible b b', Coercible b b''
+    , Coercible c c', Coercible c c'')
+  => (SrcState r a' -> SrcState s b' -> SrcState t c')
+  -> (HdrState r a'' -> HdrState s b'' -> HdrState t c'')
+  -> PairState t p a
+  -> PairState t p b
+  -> PairState t p c
 pair2 srcf hdrf stv1 stv2 = do
   v1 <- stv1
-  let fv1 = pure $ pfst v1
-      sv1 = pure $ psnd v1
+  let fv1 = pure $ fmap coerce pfst v1
+      sv1 = pure $ fmap coerce psnd v1
   pair1 (srcf fv1) (hdrf sv1) stv2
 
-pair3 :: (Pair p) => (SrcState r a -> SrcState s b -> SrcState t c ->
-  SrcState u d) -> (HdrState r a -> HdrState s b -> HdrState t c ->
-  HdrState u d) -> PairState u p a -> PairState u p b -> PairState u p c ->
-  PairState u p d
+pair3
+  ::
+    ( Pair p
+    , Coercible a a', Coercible a a''
+    , Coercible b b', Coercible b b''
+    , Coercible c c', Coercible c c''
+    , Coercible d d', Coercible d d''
+    )
+  => (SrcState r a'  -> SrcState s b'  -> SrcState t c'  -> SrcState u d')
+  -> (HdrState r a'' -> HdrState s b'' -> HdrState t c'' -> HdrState u d'')
+  -> PairState u p a
+  -> PairState u p b
+  -> PairState u p c
+  -> PairState u p d
 pair3 srcf hdrf stv1 stv2 stv3 = do
   v1 <- stv1
-  let fv1 = pure $ pfst v1
-      sv1 = pure $ psnd v1
+  let fv1 = pure $ coerce $ pfst v1
+      sv1 = pure $ coerce $ psnd v1
   pair2 (srcf fv1) (hdrf sv1) stv2 stv3
 
-pair4 :: (Pair p) => (SrcState r a -> SrcState s b -> SrcState t c ->
-  SrcState u d -> SrcState v e) -> (HdrState r a -> HdrState s b -> HdrState t c
-  -> HdrState u d -> HdrState v e) -> PairState v p a -> PairState v p b ->
-  PairState v p c -> PairState v p d -> PairState v p e
+pair4
+  ::
+    ( Pair p
+    , Coercible a a', Coercible a a''
+    , Coercible b b', Coercible b b''
+    , Coercible c c', Coercible c c''
+    , Coercible d d', Coercible d d''
+    , Coercible e e', Coercible e e''
+    )
+  => (SrcState r a'  -> SrcState s b'  -> SrcState t c'  -> SrcState u d'  -> SrcState v e')
+  -> (HdrState r a'' -> HdrState s b'' -> HdrState t c'' -> HdrState u d'' -> HdrState v e'')
+  -> PairState v p a
+  -> PairState v p b
+  -> PairState v p c
+  -> PairState v p d
+  -> PairState v p e
 pair4 srcf hdrf stv1 stv2 stv3 stv4 = do
   v1 <- stv1
-  let fv1 = pure $ pfst v1
-      sv1 = pure $ psnd v1
+  let fv1 = pure $ coerce $ pfst v1
+      sv1 = pure $ coerce $ psnd v1
   pair3 (srcf fv1) (hdrf sv1) stv2 stv3 stv4
 
-pair5 :: (Pair p) => (SrcState r a -> SrcState s b -> SrcState t c ->
-  SrcState u d -> SrcState v e -> SrcState w f) -> (HdrState r a -> HdrState s b
-  -> HdrState t c -> HdrState u d -> HdrState v e -> HdrState w f) ->
-  PairState w p a -> PairState w p b -> PairState w p c -> PairState w p d ->
-  PairState w p e -> PairState w p f
+pair5
+  ::
+    ( Pair p
+    , Coercible a a', Coercible a a''
+    , Coercible b b', Coercible b b''
+    , Coercible c c', Coercible c c''
+    , Coercible d d', Coercible d d''
+    , Coercible e e', Coercible e e''
+    , Coercible f f', Coercible f f''
+    )
+  => (SrcState r a'  -> SrcState s b'  -> SrcState t c'  -> SrcState u d'  -> SrcState v e'  -> SrcState w f' )
+  -> (HdrState r a'' -> HdrState s b'' -> HdrState t c'' -> HdrState u d'' -> HdrState v e'' -> HdrState w f'')
+  -> PairState w p a
+  -> PairState w p b
+  -> PairState w p c
+  -> PairState w p d
+  -> PairState w p e
+  -> PairState w p f
 pair5 srcf hdrf stv1 stv2 stv3 stv4 stv5 = do
   v1 <- stv1
-  let fv1 = pure $ pfst v1
-      sv1 = pure $ psnd v1
+  let fv1 = pure $ coerce $ pfst v1
+      sv1 = pure $ coerce $ psnd v1
   pair4 (srcf fv1) (hdrf sv1) stv2 stv3 stv4 stv5
 
-pair1List :: (Pair p) => ([SrcState r a] -> SrcState s b) -> ([HdrState r a] ->
-  HdrState s b) -> [PairState s p a] -> PairState s p b
+pair1List
+  :: (Pair p, Coercible a a', Coercible a a'', Coercible b b', Coercible b b'')
+  => ([SrcState r a']  -> SrcState s b')
+  -> ([HdrState r a''] -> HdrState s b'')
+  -> [PairState s p a]
+  -> PairState s p b
 pair1List srcf hdrf stv = do
   v <- sequence stv
-  let fl = pure . pfst <$> v
-      sl = pure . psnd <$> v
+  let fl = fmap (fmap coerce) $ pure . pfst <$> v
+      sl = fmap (fmap coerce) $ pure . psnd <$> v
   p1 <- srcf fl
   p2 <- hdrf sl
-  pure $ pair p1 p2
+  pure $ pair (fmap coerce p1) (fmap coerce p2)
 
-pair2Lists :: (Pair p) => ([SrcState r a] -> [SrcState s b] -> SrcState t c) ->
-  ([HdrState r a] -> [HdrState s b] -> HdrState t c) -> [PairState t p a] ->
-  [PairState t p b] -> PairState t p c
+pair2Lists
+  ::
+    ( Pair p
+    , Coercible a a', Coercible a a''
+    , Coercible b b', Coercible b b''
+    , Coercible c c', Coercible c c''
+    )
+  => ([SrcState r a']  -> [SrcState s b']  -> SrcState t c')
+  -> ([HdrState r a''] -> [HdrState s b''] -> HdrState t c'')
+  -> [PairState t p a]
+  -> [PairState t p b]
+  -> PairState t p c
 pair2Lists srcf hdrf stv1 stv2 = do
   v1 <- sequence stv1
-  let fl1 = pure . pfst <$> v1
-      sl1 = pure . psnd <$> v1
+  let fl1 = pure . coerce . pfst <$> v1
+      sl1 = pure . coerce . psnd <$> v1
   pair1List (srcf fl1) (hdrf sl1) stv2
 
-pair3Lists :: (Pair p) => ([SrcState r a] -> [SrcState s b] -> [SrcState t c] ->
-  SrcState u d) -> ([HdrState r a] -> [HdrState s b] -> [HdrState t c] ->
-  HdrState u d) -> [PairState u p a] -> [PairState u p b] -> [PairState u p c]
+pair3Lists
+  ::
+    ( Pair p
+    , Coercible a a', Coercible a a''
+    , Coercible b b', Coercible b b''
+    , Coercible c c', Coercible c c''
+    , Coercible d d', Coercible d d''
+    )
+  => ([SrcState r a']  -> [SrcState s b']  -> [SrcState t c']  -> SrcState u d')
+  -> ([HdrState r a''] -> [HdrState s b''] -> [HdrState t c''] -> HdrState u d'')
+  -> [PairState u p a]
+  -> [PairState u p b]
+  -> [PairState u p c]
   -> PairState u p d
 pair3Lists srcf hdrf stv1 stv2 stv3 = do
   v1 <- sequence stv1
-  let fl1 = pure . pfst <$> v1
-      sl1 = pure . psnd <$> v1
+  let fl1 = pure . coerce . pfst <$> v1
+      sl1 = pure . coerce . psnd <$> v1
   pair2Lists (srcf fl1) (hdrf sl1) stv2 stv3
 
-pair1List1Val :: (Pair p) => ([SrcState r a] -> SrcState s b -> SrcState t c) ->
-  ([HdrState r a] -> HdrState s b -> HdrState t c) -> [PairState t p a] ->
-  PairState t p b -> PairState t p c
+pair1List1Val
+  ::
+    ( Pair p
+    , Coercible a a', Coercible a a''
+    , Coercible b b', Coercible b b''
+    , Coercible c c', Coercible c c''
+    )
+  => ([SrcState r a']  -> SrcState s b'  -> SrcState t c')
+  -> ([HdrState r a''] -> HdrState s b'' -> HdrState t c'')
+  -> [PairState t p a]
+  -> PairState t p b
+  -> PairState t p c
 pair1List1Val srcf hdrf stv1 stv2 = do
   v1 <- sequence stv1
-  let fl1 = pure . pfst <$> v1
-      sl1 = pure . psnd <$> v1
+  let fl1 = pure . coerce . pfst <$> v1
+      sl1 = pure . coerce . psnd <$> v1
   pair1 (srcf fl1) (hdrf sl1) stv2
 
-pair1Val1List :: (Pair p) => (SrcState r a -> [SrcState s b] -> SrcState t c) ->
-  (HdrState r a -> [HdrState s b] -> HdrState t c) -> PairState t p a ->
-  [PairState t p b] -> PairState t p c
+pair1Val1List
+  ::
+    ( Pair p
+    , Coercible a a', Coercible a a''
+    , Coercible b b', Coercible b b''
+    , Coercible c c', Coercible c c''
+    )
+  => (SrcState r a'  -> [SrcState s b']  -> SrcState t c')
+  -> (HdrState r a'' -> [HdrState s b''] -> HdrState t c'')
+  -> PairState t p a
+  -> [PairState t p b]
+  -> PairState t p c
 pair1Val1List srcf hdrf stv1 stv2 = do
   v1 <- stv1
-  let fv1 = pure $ pfst v1
-      sv1 = pure $ psnd v1
+  let fv1 = pure $ fmap coerce $ pfst v1
+      sv1 = pure $ fmap coerce $ psnd v1
   pair1List (srcf fv1) (hdrf sv1) stv2
 
-pair2Lists1Val :: (Pair p) => ([SrcState r a] -> [SrcState s b] -> SrcState t c
-  -> SrcState u d) -> ([HdrState r a] -> [HdrState s b] -> HdrState t c ->
-  HdrState u d) -> [PairState u p a] -> [PairState u p b] -> PairState u p c ->
-  PairState u p d
+pair2Lists1Val
+  ::
+    ( Pair p
+    , Coercible a a', Coercible a a''
+    , Coercible b b', Coercible b b''
+    , Coercible c c', Coercible c c''
+    , Coercible d d', Coercible d d''
+    )
+  => ([SrcState r a']  -> [SrcState s b'] -> SrcState t c'  -> SrcState u d')
+  -> ([HdrState r a''] -> [HdrState s b''] -> HdrState t c'' -> HdrState u d'')
+  -> [PairState u p a]
+  -> [PairState u p b]
+  -> PairState u p c
+  -> PairState u p d
 pair2Lists1Val srcf hdrf stv1 stv2 stv3 = do
   v1 <- sequence stv1
-  let fl1 = pure . pfst <$> v1
-      sl1 = pure . psnd <$> v1
+  let fl1 = pure . coerce . pfst <$> v1
+      sl1 = pure . coerce . psnd <$> v1
   pair1List1Val (srcf fl1) (hdrf sl1) stv2 stv3
 
-pairValListVal :: (Pair p) => (SrcState r a -> [SrcState s b] -> SrcState t c ->
-  SrcState u d) -> (HdrState r a -> [HdrState s b] -> HdrState t c ->
-  HdrState u d) -> PairState u p a -> [PairState u p b] -> PairState u p c ->
-  PairState u p d
+pairValListVal
+  ::
+    ( Pair p
+    , Coercible a a', Coercible a a''
+    , Coercible b b', Coercible b b''
+    , Coercible c c', Coercible c c''
+    , Coercible d d', Coercible d d''
+    )
+  => (SrcState r a'  -> [SrcState s b']  -> SrcState t c'  -> SrcState u d')
+  -> (HdrState r a'' -> [HdrState s b''] -> HdrState t c'' -> HdrState u d'')
+  -> PairState u p a
+  -> [PairState u p b]
+  -> PairState u p c
+  -> PairState u p d
 pairValListVal srcf hdrf stv1 stv2 stv3 = do
   v1 <- stv1
-  let fv1 = pure $ pfst v1
-      sv1 = pure $ psnd v1
+  let fv1 = pure $ coerce $ pfst v1
+      sv1 = pure $ coerce $ psnd v1
   pair1List1Val (srcf fv1) (hdrf sv1) stv2 stv3
 
-pair3Lists1Val :: (Pair p) => ([SrcState r a] -> [SrcState s b] ->
-  [SrcState t c] -> SrcState u d -> SrcState v e) -> ([HdrState r a] ->
-  [HdrState s b] -> [HdrState t c] -> HdrState u d -> HdrState v e) ->
-  [PairState v p a] -> [PairState v p b] -> [PairState v p c] -> PairState v p d
+pair3Lists1Val
+  ::
+    ( Pair p
+    , Coercible a a', Coercible a a''
+    , Coercible b b', Coercible b b''
+    , Coercible c c', Coercible c c''
+    , Coercible d d', Coercible d d''
+    , Coercible e e', Coercible e e''
+    )
+  => ([SrcState r a']  -> [SrcState s b']  -> [SrcState t c']  -> SrcState u d'  -> SrcState v e')
+  -> ([HdrState r a''] -> [HdrState s b''] -> [HdrState t c''] -> HdrState u d'' -> HdrState v e'')
+  -> [PairState v p a]
+  -> [PairState v p b]
+  -> [PairState v p c]
+  -> PairState v p d
   -> PairState v p e
 pair3Lists1Val srcf hdrf stv1 stv2 stv3 stv4 = do
   v1 <- sequence stv1
-  let fl1 = pure . pfst <$> v1
-      sl1 = pure . psnd <$> v1
+  let fl1 = pure . coerce . pfst <$> v1
+      sl1 = pure . coerce . psnd <$> v1
   pair2Lists1Val (srcf fl1) (hdrf sl1) stv2 stv3 stv4
 
-pair1Val3Lists :: (Pair p) => (SrcState r a -> [SrcState s b] ->
-  [(SrcState t c, SrcState u d)] -> SrcState v e) -> (HdrState r a ->
-  [HdrState s b] -> [(HdrState t c, HdrState u d)] -> HdrState v e) ->
-  PairState v p a -> [PairState v p b] -> [(PairState v p c, PairState v p d)]
+pair1Val3Lists
+  ::
+    ( Pair p
+    , Coercible a a', Coercible a a''
+    , Coercible b b', Coercible b b''
+    , Coercible c c', Coercible c c''
+    , Coercible d d', Coercible d d''
+    , Coercible e e', Coercible e e''
+    )
+  => (SrcState r a'  -> [SrcState s b' ] -> [(SrcState t c' , SrcState u d' )] -> SrcState v e')
+  -> (HdrState r a'' -> [HdrState s b''] -> [(HdrState t c'', HdrState u d'')] -> HdrState v e'')
+  -> PairState v p a
+  -> [PairState v p b]
+  -> [(PairState v p c, PairState v p d)]
   -> PairState v p e
 pair1Val3Lists srcf hdrf stv1 stv2 stv34 = do
   v1 <- stv1
   v2 <- sequence stv2
   v3 <- mapM fst stv34
   v4 <- mapM snd stv34
-  let fv1 = pure $ pfst v1
-      sv1 = pure $ psnd v1
-      fv2 = pure . pfst <$> v2
-      sv2 = pure . psnd <$> v2
-      fv3 = pure . pfst <$> v3
-      sv3 = pure . psnd <$> v3
-      fv4 = pure . pfst <$> v4
-      sv4 = pure . psnd <$> v4
-  p1 <- srcf fv1 fv2 (zip fv3 fv4)
-  p2 <- hdrf sv1 sv2 (zip sv3 sv4)
+  let fv1 = pure $ coerce $ pfst v1
+      sv1 = pure $ coerce $ psnd v1
+      fv2 = pure . coerce . pfst <$> v2
+      sv2 = pure . coerce . psnd <$> v2
+      fv3 = pure . coerce . pfst <$> v3
+      sv3 = pure . coerce . psnd <$> v3
+      fv4 = pure . coerce . pfst <$> v4
+      sv4 = pure . coerce . psnd <$> v4
+  p1 <- fmap coerce $ srcf fv1 fv2 (zip fv3 fv4)
+  p2 <- fmap coerce $ hdrf sv1 sv2 (zip sv3 sv4)
   pure $ pair p1 p2
 
-pair2Vals3Lists :: (Pair p) => (SrcState r a -> SrcState s b -> [SrcState t c]
-  -> [(SrcState u d, SrcState v e)] -> SrcState w f) -> (HdrState r a ->
-  HdrState s b -> [HdrState t c] -> [(HdrState u d, HdrState v e)] ->
-  HdrState w f) -> PairState w p a -> PairState w p b -> [PairState w p c] ->
-  [(PairState w p d, PairState w p e)] -> PairState w p f
+pair2Vals3Lists
+  ::
+    ( Pair p
+    , Coercible a a', Coercible a a''
+    , Coercible b b', Coercible b b''
+    , Coercible c c', Coercible c c''
+    , Coercible d d', Coercible d d''
+    , Coercible e e', Coercible e e''
+    , Coercible f f', Coercible f f''
+    )
+  => (SrcState r a'  -> SrcState s b'  -> [SrcState t c']  -> [(SrcState u d' , SrcState v e')] -> SrcState w f')
+  -> (HdrState r a'' -> HdrState s b'' -> [HdrState t c''] -> [(HdrState u d'', HdrState v e'')] -> HdrState w f'')
+  -> PairState w p a
+  -> PairState w p b
+  -> [PairState w p c]
+  -> [(PairState w p d, PairState w p e)]
+  -> PairState w p f
 pair2Vals3Lists srcf hdrf stv1 stv2 stv3 stv45 = do
   v1 <- stv1
-  let fv1 = pure $ pfst v1
-      sv1 = pure $ psnd v1
+  let fv1 = pure $ coerce $ pfst v1
+      sv1 = pure $ coerce $ psnd v1
   pair1Val3Lists (srcf fv1) (hdrf sv1) stv2 stv3 stv45
 
-pairVal2ListsVal :: (Pair p) => (SrcState r a -> [SrcState s b] ->
-  [SrcState t c] -> SrcState u d -> SrcState v e) -> (HdrState r a ->
-  [HdrState s b] -> [HdrState t c] -> HdrState u d -> HdrState v e) ->
-  PairState v p a -> [PairState v p b] -> [PairState v p c] -> PairState v p d
+pairVal2ListsVal
+  ::
+    ( Pair p
+    , Coercible a a', Coercible a a''
+    , Coercible b b', Coercible b b''
+    , Coercible c c', Coercible c c''
+    , Coercible d d', Coercible d d''
+    , Coercible e e', Coercible e e''
+    )
+  => (SrcState r a'  -> [SrcState s b']  -> [SrcState t c']  -> SrcState u d' -> SrcState v e')
+  -> (HdrState r a'' -> [HdrState s b''] -> [HdrState t c''] -> HdrState u d'' -> HdrState v e'')
+  -> PairState v p a
+  -> [PairState v p b]
+  -> [PairState v p c]
+  -> PairState v p d
   -> PairState v p e
 pairVal2ListsVal srcf hdrf stv1 stv2 stv3 stv4 = do
   v1 <- stv1
-  let fv1 = pure $ pfst v1
-      sv1 = pure $ psnd v1
+  let fv1 = pure $ coerce $ pfst v1
+      sv1 = pure $ coerce $ psnd v1
   pair2Lists1Val (srcf fv1) (hdrf sv1) stv2 stv3 stv4
 
 -----------------

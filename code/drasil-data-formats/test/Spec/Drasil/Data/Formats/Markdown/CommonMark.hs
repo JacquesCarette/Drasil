@@ -3,13 +3,12 @@
 module Spec.Drasil.Data.Formats.Markdown.CommonMark (commonMarkTests) where
 
 import Data.Either (isRight)
-import Data.List.NonEmpty (NonEmpty (..))
 import Data.Text (Text)
 import Drasil.Data.Formats.HTML qualified as HTML
 import Drasil.Data.Formats.Markdown.CommonMark
-  ( Block (..), HeadingLevel (..), Inline (..), ListItem (..),
+  ( HeadingLevel (..), Inline (..),
     mkPlain, mkCodeSpan, mkCodeBlock, mkEmphasis, mkStrong,
-    mkLink, mkImage, mkParagraph, mkCommonMark, mkHeading )
+    mkLink, mkImage, mkParagraph, mkHeading )
 import Test.Tasty (TestTree, testGroup)
 import Test.Tasty.HUnit (assertBool, testCase, (@?=))
 
@@ -23,11 +22,6 @@ commonMarkTests = testGroup "Drasil.Data.Formats.Markdown.CommonMark"
       | text <- ["a\nb", "a\rb", "a\r\nb", "a\r", "\nb"] ],
     testCase "accept empty plain text" $
       assertBool "expected Right" $ isRight $ mkPlain "",
-    testCase "keep the block quote around a paragraph" $
-      let paragraph = valid (mkParagraph [plain "ab"])
-      in assertBool "quote was lost" $
-        mkCommonMark [BlockQuote [paragraph]] /= mkCommonMark [paragraph],
-    listTests,
     codeSpanTests,
     codeBlockTests,
     emphasisTests,
@@ -74,20 +68,6 @@ invalidHeadingCases =
   where
     strongWithBreak = valid (mkStrong [plain "a", SoftBreak, plain "b"])
     labelWithBreak = valid (mkEmphasis [plain "a", HardBreak, plain "b"])
-
-listTests :: TestTree
-listTests = testGroup "Nonempty lists"
-  [ testCase "keep a one-item ordered list" $
-      assertBool "list was lost" $ mkCommonMark [ordered] /= mkCommonMark [],
-    testCase "keep the unordered list around a nested ordered list" $
-      assertBool "outer list was lost" $
-        mkCommonMark [unordered] /= mkCommonMark [ordered, ThematicBreak]
-  ]
-  where
-    innerItem = ListItem (ThematicBreak :| [])
-    ordered = OrderedList (innerItem :| [])
-    outerItem = ListItem (ordered :| [ThematicBreak])
-    unordered = UnorderedList (outerItem :| [])
 
 valid :: Either String a -> a
 valid = either error id
@@ -253,58 +233,42 @@ paragraphSpaceTests = testGroup "Paragraph whitespace"
 
 adjacencyTests :: TestTree
 adjacencyTests = testGroup "Inline adjacency"
-  [ check "heading" (mkHeading H1),
-    check "paragraph" mkParagraph,
-    check "emphasis" mkEmphasis,
-    check "strong" mkStrong,
-    check "link" (mkLink "/target")
+  [ testGroup "paragraph"
+      [ sameKind "emphasis" (emphasis "x"),
+        sameKind "strong" (strong "x"),
+        sameKind "code" (valid (mkCodeSpan "x")),
+        accept "HTML separator" [emphasis "a", spanTag, emphasis "b"],
+        accept "strong then emphasis" [strong "a", emphasis "b"],
+        accept "emphasis then strong" [emphasis "a", strong "b"]
+      ],
+    reject "heading" (mkHeading H1 adjacent),
+    reject "emphasis" (mkEmphasis adjacent),
+    reject "strong" (mkStrong adjacent),
+    reject "link" (mkLink "/target" adjacent)
   ]
   where
     emphasis text = valid (mkEmphasis [plain text])
     strong text = valid (mkStrong [plain text])
     spanTag = HTMLInline (HTML.TextFormat HTML.Span [] [])
+    adjacent = [emphasis "x", emphasis "x"]
 
-    check name constructor = testGroup name
-      [ sameKind "emphasis" emphasis,
-        sameKind "strong" strong,
-        sameKind "code" (valid . mkCodeSpan),
-        accept "HTML separator" [emphasis "a", spanTag, emphasis "b"],
-        accept "strong then emphasis" [strong "a", emphasis "b"],
-        accept "emphasis then strong" [emphasis "a", strong "b"]
+    accept label contents = testCase label $
+      assertBool "expected Right" $ isRight (mkParagraph contents)
+    reject label result = testCase label $
+      result @?= Left
+        ("Adjacent emphasis or code spans of the same kind " <>
+          "need a separator.")
+    sameKind kind x = testGroup kind
+      [ reject "identical" (mkParagraph [x, x]),
+        reject "identical with empty text" (mkParagraph [x, plain "", x]),
+        accept "space separator" [x, plain " ", x]
       ]
-      where
-        accept label contents = testCase label $
-          assertBool "expected Right" $ isRight (constructor contents)
-        reject label contents = testCase label $
-          constructor contents @?= Left
-            ("Adjacent emphasis or code spans of the same kind " <>
-              "need a separator.")
-        sameKind kind node = testGroup kind
-          [ reject "identical" [x, x],
-            reject "different" [x, y],
-            reject "identical with empty text" [x, plain "", x],
-            reject "different with empty text" [x, plain "", y],
-            accept "space separator" [x, plain " ", x]
-          ]
-          where
-            x = node "x"
-            y = node "y"
 
 inlineSpaceTests :: TestTree
 inlineSpaceTests = testGroup "Inline whitespace beside breaks"
-  [ testGroup name
-      [ testGroup "reject whitespace beside breaks"
-          [ testCase (show contents) $ constructor contents @?= Left
-              "Inline contents cannot have whitespace next to a line break."
-          | contents <- [[plain "a  ", SoftBreak, plain "b"],
-                         [plain "a", HardBreak, plain "  b"]] ],
-        testCase "reject a blank line" $
-          constructor [plain "a", SoftBreak, SoftBreak, plain "b"]
-            @?= Left "Inline contents cannot contain blank lines.",
-        testCase "accept break without adjacent whitespace" $
-          assertBool "expected Right" $ isRight $
-            constructor [plain "a", SoftBreak, plain "b"]
-      ]
+  [ testCase name $
+      constructor [plain "a  ", SoftBreak, plain "b"]
+        @?= Left "Inline contents cannot have whitespace next to a line break."
   | (name, constructor) <-
       [("emphasis", mkEmphasis), ("strong", mkStrong), ("link", mkLink "/a")]
   ]

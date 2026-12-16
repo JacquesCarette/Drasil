@@ -8,7 +8,7 @@ module Theory.Drasil.Theory (
 
 import Control.Lens (view, makeLenses, (^.))
 
-import Drasil.Database (HasUID(..), showUID, declareHasChunkRefs, Generically(..))
+import Drasil.Database (HasUID(..), showUID, HasChunkRefs(..))
 import Language.Drasil
 import Language.Drasil.Document
 import Drasil.Metadata.TheoryConcepts (thModel)
@@ -31,7 +31,16 @@ data TheoryModel = TM
   , _notes :: [Sentence]
   }
 makeLenses ''TheoryModel
-declareHasChunkRefs ''TheoryModel
+
+instance HasChunkRefs TheoryModel where
+  chunkRefs (TM mkme drs _ s ns) = mconcat
+    [ chunkRefs mkme -- FIXME: This is strictly incorrect, but what we need
+                     -- right now or else Drasil will fail. It relies on things
+                     -- that are not placed in the ChunkDB, e.g., QDefinitions.
+    , chunkRefs drs
+    , chunkRefs s
+    , chunkRefs ns
+    ]
 
 -- | Finds the 'UID' of a 'TheoryModel'.
 instance HasUID             TheoryModel where uid = mk . uid

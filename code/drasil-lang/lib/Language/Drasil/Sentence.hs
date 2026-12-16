@@ -245,7 +245,7 @@ lnames EmptyS      = Set.empty
 instance HasChunkRefs Sentence where
   chunkRefs (Ch _ _ u)   = Set.singleton (raw u)
   chunkRefs (SyCh u)     = Set.singleton (raw u)
-  chunkRefs (Sy s)       = chunkRefs s
+  chunkRefs (Sy _)       = mempty
   chunkRefs NP {}        = mempty
   chunkRefs S {}         = mempty
   chunkRefs (P _)        = mempty

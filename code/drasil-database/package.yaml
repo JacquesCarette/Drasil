@@ -19,7 +19,6 @@ dependencies:
 - aeson
 - containers
 - lens
-- template-haskell
 - text
 
 ghc-options:

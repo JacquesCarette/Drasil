@@ -1,4 +1,3 @@
-{-# LANGUAGE NoOverloadedStrings #-}
 -- | GOOL test program for various OO program functionality.
 -- Should run print statements, basic loops, math, and create a helper module without errors.
 module HelloWorld (helloWorldOO, helloWorldProc) where
@@ -375,7 +374,7 @@ listSliceTests = [
     printLn $ valueOf mySlicedList11]]
 
 -- | Create an If statement.
-{-# ANN module "HLint: ignore Evaluate" #-}
+{-# ANN module ("HLint: ignore Evaluate" :: String) #-}
 helloIfBody
   ::
     ( TypeSym r typ

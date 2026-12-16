@@ -1,3 +1,4 @@
+{-# LANGUAGE NoOverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
 
 module Spec.Drasil.FileHandling.FileLayout (fileLayoutTests) where

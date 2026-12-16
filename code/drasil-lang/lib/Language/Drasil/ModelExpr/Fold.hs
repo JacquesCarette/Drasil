@@ -5,59 +5,58 @@ module Language.Drasil.ModelExpr.Fold (Sub, ModelExprAlg(..), paraModelExpr) whe
 
 import Data.Bifunctor (bimap)
 
-import Drasil.Database (UID)
 import Language.Drasil.Expr.Lang (ArithBinOp, AssocArithOper, AssocConcatOper,
   Completeness, ESBBinOp, ESSBinOp, EqBinOp, LABinOp, NVVBinOp, OrdBinOp,
   UFunc, UFuncB, UFuncVN, UFuncVV, VVNBinOp, VVVBinOp)
 import Language.Drasil.Expr.Literal (Literal)
-import Language.Drasil.ModelExpr.Lang (ModelExpr, ModelExprF(..), AssocBoolOper, DerivType,
+import Language.Drasil.ModelExpr.Lang (ModelExprF(..), AssocBoolOper, DerivType,
   SpaceBinOp, StatBinOp)
 import Language.Drasil.Domains (DomainDesc)
 import Language.Drasil.Intervals (RealInterval(..))
 import Language.Drasil.Nugget.Space (Space)
 
 -- | A child expression paired with the result of folding it.
-type Sub r = (ModelExpr, r)
+type Sub a r = (ModelExprF a, r)
 
 -- | One handler per constructor of 'ModelExpr'.
-data ModelExprAlg r = ModelExprAlg
+data ModelExprAlg a r = ModelExprAlg
   { onLit       :: Literal -> r
   , onSpc       :: Space -> r
-  , onAssocA    :: AssocArithOper -> [Sub r] -> r
-  , onAssocB    :: AssocBoolOper -> [Sub r] -> r
-  , onAssocC    :: AssocConcatOper -> [Sub r] -> r
-  , onDeriv     :: Integer -> DerivType -> Sub r -> UID -> r
-  , onC         :: UID -> r
-  , onFCall     :: UID -> [Sub r] -> r
-  , onCase      :: Completeness -> [(Sub r, Sub r)] -> r
-  , onMatrix    :: [[Sub r]] -> r
-  , onSet       :: Space -> [Sub r] -> r
-  , onVariable  :: String -> Sub r -> r
-  , onUnaryOp   :: UFunc -> Sub r -> r
-  , onUnaryOpB  :: UFuncB -> Sub r -> r
-  , onUnaryOpVV :: UFuncVV -> Sub r -> r
-  , onUnaryOpVN :: UFuncVN -> Sub r -> r
-  , onArith :: ArithBinOp -> Sub r -> Sub r -> r
-  , onEq    :: EqBinOp -> Sub r -> Sub r -> r
-  , onLA    :: LABinOp -> Sub r -> Sub r -> r
-  , onOrd   :: OrdBinOp -> Sub r -> Sub r -> r
-  , onSpace :: SpaceBinOp -> Sub r -> Sub r -> r
-  , onStat  :: StatBinOp -> Sub r -> Sub r -> r
-  , onVVV   :: VVVBinOp -> Sub r -> Sub r -> r
-  , onVVN   :: VVNBinOp -> Sub r -> Sub r -> r
-  , onNVV   :: NVVBinOp -> Sub r -> Sub r -> r
-  , onESS   :: ESSBinOp -> Sub r -> Sub r -> r
-  , onESB   :: ESBBinOp -> Sub r -> Sub r -> r
+  , onAssocA    :: AssocArithOper -> [Sub a r] -> r
+  , onAssocB    :: AssocBoolOper -> [Sub a r] -> r
+  , onAssocC    :: AssocConcatOper -> [Sub a r] -> r
+  , onDeriv     :: Integer -> DerivType -> Sub a r -> a -> r
+  , onC         :: a -> r
+  , onFCall     :: a -> [Sub a r] -> r
+  , onCase      :: Completeness -> [(Sub a r, Sub a r)] -> r
+  , onMatrix    :: [[Sub a r]] -> r
+  , onSet       :: Space -> [Sub a r] -> r
+  , onVariable  :: String -> Sub a r -> r
+  , onUnaryOp   :: UFunc -> Sub a r -> r
+  , onUnaryOpB  :: UFuncB -> Sub a r -> r
+  , onUnaryOpVV :: UFuncVV -> Sub a r -> r
+  , onUnaryOpVN :: UFuncVN -> Sub a r -> r
+  , onArith :: ArithBinOp -> Sub a r -> Sub a r -> r
+  , onEq    :: EqBinOp -> Sub a r -> Sub a r -> r
+  , onLA    :: LABinOp -> Sub a r -> Sub a r -> r
+  , onOrd   :: OrdBinOp -> Sub a r -> Sub a r -> r
+  , onSpace :: SpaceBinOp -> Sub a r -> Sub a r -> r
+  , onStat  :: StatBinOp -> Sub a r -> Sub a r -> r
+  , onVVV   :: VVVBinOp -> Sub a r -> Sub a r -> r
+  , onVVN   :: VVNBinOp -> Sub a r -> Sub a r -> r
+  , onNVV   :: NVVBinOp -> Sub a r -> Sub a r -> r
+  , onESS   :: ESSBinOp -> Sub a r -> Sub a r -> r
+  , onESB   :: ESBBinOp -> Sub a r -> Sub a r -> r
     -- | 'Operator' can hold any 'DomainDesc' (bounded or not), so this
     -- handler must work for every topology index.
-  , onOperator :: forall t. AssocArithOper -> DomainDesc t (Sub r) (Sub r) -> Sub r -> r
-  , onRealI    :: UID -> RealInterval (Sub r) (Sub r) -> r
-  , onForAll   :: UID -> Space -> Sub r -> r
+  , onOperator :: forall t. AssocArithOper -> DomainDesc t (Sub a r) (Sub a r) -> Sub a r -> r
+  , onRealI    :: a -> RealInterval (Sub a r) (Sub a r) -> r
+  , onForAll   :: a -> Space -> Sub a r -> r
   }
 
 -- | Fold a 'ModelExpr' with the given handlers. The results are lazy, so a
 -- handler that ignores a child's result never forces it.
-paraModelExpr :: ModelExprAlg r -> ModelExpr -> r
+paraModelExpr :: ModelExprAlg a r -> ModelExprF a -> r
 paraModelExpr alg = go
   where
     sub e = (e, go e)

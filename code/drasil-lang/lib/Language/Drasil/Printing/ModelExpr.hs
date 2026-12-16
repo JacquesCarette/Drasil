@@ -4,8 +4,6 @@ module Language.Drasil.Printing.ModelExpr (modelExpr, modelExpr') where
 import Control.Lens ((^.))
 import Data.List (intersperse)
 
-import Drasil.Database (UID)
-
 import Language.Drasil.Domains (DomainDesc(..), RTopology(..))
 import Language.Drasil.Expr.Lang (UFunc(..), UFuncB(..), UFuncVV(..), UFuncVN(..)
   , ArithBinOp(..), EqBinOp(..), LABinOp(..), OrdBinOp(..)
@@ -20,17 +18,17 @@ import Language.Drasil.ModelExpr.Fold (ModelExprAlg(..), Sub, paraModelExpr)
 import Language.Drasil.ModelExpr.Lang (ModelExpr, ModelExprF(..), SpaceBinOp(..),
   StatBinOp(..), AssocBoolOper(..), DerivType(..))
 import Language.Drasil.ModelExpr.Precedence (mePrec, precB)
+import qualified Language.Drasil.Resolve as Resolve
 
 import qualified Drasil.Document.Layout.Internal as P
 
-import Language.Drasil.Printing.PrintingInformation (PrintingInformation, notation)
-import Language.Drasil.Printing.ExprCommon (lookupC')
+import Language.Drasil.Printing.PrintingInformation (PrintingInformation, notation, stg, sysdb)
 import Language.Drasil.Printing.Literal (literal)
 import Language.Drasil.Printing.Space (space)
 import Language.Drasil.Printing.Symbol (symbol)
 
 -- | A child expression with its already printed form.
-type PSub = Sub P.Expr
+type PSub = Sub S.Symbol P.Expr
 
 -- | Helper that adds parenthesis to a display expression where appropriate.
 modelExpr' :: PrintingInformation -> Int -> ModelExpr -> P.Expr
@@ -38,19 +36,20 @@ modelExpr' s p e = fence p (e, modelExpr e s)
 
 -- | Translate Exprs to printable layout AST.
 modelExpr :: ModelExpr -> PrintingInformation -> P.Expr
-modelExpr e sm = paraModelExpr (modelExprAlg sm) e
+modelExpr e sm = paraModelExpr (modelExprAlg sm) $
+  Resolve.toSymbol (sm ^. stg) (sm ^. sysdb) e
 
 -- | One handler per kind of expression.
-modelExprAlg :: PrintingInformation -> ModelExprAlg P.Expr
+modelExprAlg :: PrintingInformation -> ModelExprAlg S.Symbol P.Expr
 modelExprAlg sm = ModelExprAlg
   { onLit       = \l -> literal l (sm ^. notation)
   , onSpc       = space
   , onAssocA    = assocArith sm
   , onAssocB    = \o -> assoc (boolOp o) (precB o)
   , onAssocC    = assoc P.SUnion . precC
-  , onDeriv     = deriv sm
-  , onC         = symbol . lookupC' sm
-  , onFCall     = call sm
+  , onDeriv     = deriv
+  , onC         = symbol
+  , onFCall     = call
   , onCase      = caseRow
   , onMatrix    = \m -> P.Mtx (fmap snd <$> m)
   , onSet       = \_ xs -> P.Fenced P.Curly P.Curly $ P.Row $
@@ -64,7 +63,7 @@ modelExprAlg sm = ModelExprAlg
   , onEq        = \o a b -> case o of
       Eq  -> bop P.Eq a b
       NEq -> bop P.NEq a b
-  , onLA        = \_ a b -> indx sm a b
+  , onLA        = \_ a b -> indx a b
   , onOrd       = \o a b -> case o of
       Lt  -> bop P.Lt a b
       Gt  -> bop P.Gt a b
@@ -83,9 +82,9 @@ modelExprAlg sm = ModelExprAlg
       SRemove -> bop P.SRemove a b
   , onESB       = \SContains a b -> bop P.SContains a b
   , onOperator  = bigOp
-  , onRealI     = renderRealInt . lookupC' sm
+  , onRealI     = renderRealInt
   , onForAll    = \c s de -> P.Row [
-      P.MO P.ForAll, symbol $ lookupC' sm c, P.MO P.IsIn, space s,
+      P.MO P.ForAll, symbol c, P.MO P.IsIn, space s,
       P.MO P.Dot, snd de
     ]
   }
@@ -96,7 +95,7 @@ boolOp Or          = P.Or
 boolOp Equivalence = P.Eq
 
 -- | Wrap a printed child in parentheses when its precedence is below the given one.
-fence :: Int -> PSub -> P.Expr
+fence :: Int -> Sub a P.Expr -> P.Expr
 fence p (e, r) = if mePrec e < p then P.parens r else r
 
 -- | Binary operator row.
@@ -137,9 +136,9 @@ mulRow sm p [] = [fence p (one, modelExpr one sm)]
   where one = int 1 :: ModelExpr
 
 -- | For printing expressions that call something.
-call :: PrintingInformation -> UID -> [PSub] -> P.Expr
-call sm f [x] = P.Row [symbol $ lookupC' sm f, P.parens $ snd x]
-call sm f ps  = P.Row [symbol $ lookupC' sm f,
+call :: S.Symbol -> [PSub] -> P.Expr
+call f [x] = P.Row [symbol f, P.parens $ snd x]
+call f ps  = P.Row [symbol f,
   P.parens $ P.Row $ intersperse (P.MO P.Comma) (snd <$> ps)]
 
 caseRow :: Completeness -> [(PSub, PSub)] -> P.Expr
@@ -154,11 +153,11 @@ sup n | n == 1 = []
       | otherwise = error "non-positive argument to derivative"
 
 -- | Render a derivative of the given order and kind.
-deriv :: PrintingInformation -> Integer -> DerivType -> PSub -> UID -> P.Expr
-deriv _  0 _ a _ = P.Row [snd a]
-deriv sm n t a b =
+deriv :: Integer -> DerivType -> PSub -> S.Symbol -> P.Expr
+deriv 0 _ a _ = P.Row [snd a]
+deriv n t a b =
   P.Div (P.Row (st <> sup n <> [snd a]))
-    (P.Row (st <> [symbol $ lookupC' sm b] <> sup n))
+    (P.Row (st <> [symbol b] <> sup n))
   where
     st = case t of
       Part  -> [P.Spc P.Thin, P.MO P.Partial]
@@ -192,7 +191,7 @@ arith Pow  a b = pow a b
 arith Subt a b = P.Row [snd a, P.MO P.Subt, snd b]
 
 -- | Helper for properly rendering negation of expressions.
-neg' :: ModelExpr -> Bool
+neg' :: ModelExprF a -> Bool
 neg' (Lit (Dbl _))          = True
 neg' (Lit (Int _))          = True
 neg' (Lit (ExactDbl _))     = True
@@ -221,8 +220,8 @@ pow (a, ra) (_, rb) = case a of
   where inParens = P.Row [P.parens ra, P.Sup rb]
 
 -- | For printing indexes.
-indx :: PrintingInformation -> PSub -> PSub -> P.Expr
-indx sm (C c, _) i = f (lookupC' sm c)
+indx :: PSub -> PSub -> P.Expr
+indx (C c, _) i = f c
   where
     i' = snd i
     f (S.Corners [] [] [] [b] e) =
@@ -230,7 +229,7 @@ indx sm (C c, _) i = f (lookupC' sm c)
     f a@(S.Variable _) = P.Row [symbol a, P.Sub i']
     f a@(S.Label _)    = P.Row [symbol a, P.Sub i']
     f e                = P.Row [P.Row [symbol e], P.Sub i']
-indx _ a i = P.Row [P.Row [snd a], P.Sub (snd i)]
+indx a i = P.Row [P.Row [snd a], P.Sub (snd i)]
 
 -- | Big operators (sum, integral, product), over a bounded or an unbounded domain.
 bigOp :: AssocArithOper -> DomainDesc t PSub PSub -> PSub -> P.Expr

@@ -109,6 +109,7 @@ import Drasil.Shared.State (CS, MS, VS, lensGStoFS, lensFStoCS, lensFStoMS,
 
 import Prelude hiding (break,print,(<>),sin,cos,tan,floor,pi,log,exp,mod,max)
 import qualified Prelude as P ((<>))
+import GHC.Base (Coercible, coerce)
 import Control.Lens.Zoom (zoom)
 import Control.Monad (join)
 import Control.Monad.State (State, modify)
@@ -119,7 +120,6 @@ import Text.PrettyPrint.HughesPJ (Doc, text, (<>), (<+>), ($$), hcat, braces,
   parens, empty, equals, vcat, lbrace, rbrace, colon, isEmpty, quotes, semi, render)
 
 import qualified Drasil.Shared.LanguageRenderer.Common as CS
-import GHC.Base (Coercible, coerce)
 
 cppHdrExt, cppSrcExt :: String
 cppHdrExt = "hpp"
@@ -139,22 +139,22 @@ hdrToSrc :: CppHdrCode a -> CppSrcCode a
 hdrToSrc (CPPHC a) = CPPSC a
 
 newtype CppProg = CppProg {cppProg :: ProgData}
-newtype CppFile = CppFile {cppFile :: FileData}
-newtype CppMod = CppMod {cppMod  :: ModData}
-newtype CppClass = CppClass {cppClass :: Doc}
-newtype CppStateVar = CppSV {cppStateVar :: StateVarData}
-newtype CppMethod = CppMthd {cppMethod :: MethodData}
-newtype CppAttachment = CppAttch {cppAttachment :: AttachmentData}
-newtype CppVisibility = CppVis {cppVis :: (Doc, VisibilityTag)}
-newtype CppParam = CppParam {cppParam :: ParamData}
-newtype CppBody = CppBody {cppBody :: Doc}
-newtype CppBlock = CppBlock {cppBlock :: Doc}
-newtype CppStatement = CppStmt {cppStmt :: (Doc, Terminator)}
-newtype CppVar = CppVar {cppVar :: VarData}
-newtype CppScope = CppScp {cppScp :: ScopeData}
-newtype CppVal = CppVal {cppVal :: ValData}
-newtype CppBinder = CppBind {cppBind :: BinderD}
-newtype CppType = CppType {cppType :: TypeData}
+newtype CppFile = CppFile FileData
+newtype CppMod = CppMod ModData
+newtype CppClass = CppClass Doc
+newtype CppStateVar = CppSV StateVarData
+newtype CppMethod = CppMthd MethodData
+newtype CppAttachment = CppAttch AttachmentData
+newtype CppVisibility = CppVis (Doc, VisibilityTag)
+newtype CppParam = CppParam ParamData
+newtype CppBody = CppBody Doc
+newtype CppBlock = CppBlock Doc
+newtype CppStatement = CppStmt (Doc, Terminator)
+newtype CppVar = CppVar VarData
+newtype CppScope = CppScp ScopeData
+newtype CppVal = CppVal ValData
+newtype CppBinder = CppBind BinderD
+newtype CppType = CppType TypeData
 
 instance (Pair p) => OOProg (p CppSrcCode CppHdrCode) CppProg CppFile CppMod CppClass CppStateVar CppMethod CppAttachment CppVisibility CppParam CppBody CppBlock CppStatement CppVar CppScope CppVal CppBinder CppType
 
@@ -163,18 +163,17 @@ instance (Pair p) => ProgramSym (p CppSrcCode CppHdrCode) CppProg CppFile where
     m <-  mapM (zoom lensGStoFS) mods
     let fm = pfst <$> m
         sm = hdrToSrc . psnd <$> m
-    p1 <- prog n st $ fmap pure sm P.<> fmap pure fm
+    p1 <- (prog n st $ fmap (fmap coerce) $ fmap pure sm P.<> fmap pure fm)
     modify revFiles
-    pure $ pair p1 (toCode emptyProg)
+    pure $ pair0 p1 (pure $ CppProg emptyProg)
 
 instance (Pair p) => FileSym (p CppSrcCode CppHdrCode) CppFile CppMod where
   fileDoc = pair1 fileDoc fileDoc
-
   docMod d wm a dt = pair1 (docMod d wm a dt) (docMod d wm a dt)
 
 instance (Pair p) => AttachmentSym (p CppSrcCode CppHdrCode) CppAttachment where
-  classLevel = pair classLevel classLevel
-  instanceLevel = pair instanceLevel instanceLevel
+  classLevel = pair0 classLevel classLevel
+  instanceLevel = pair0 instanceLevel instanceLevel
 
 instance (Pair p) => BodySym (p CppSrcCode CppHdrCode) CppBody CppBlock where
   body = pair1List body body
@@ -185,35 +184,35 @@ instance (Pair p) => BlockSym (p CppSrcCode CppHdrCode) CppBlock CppStatement wh
   block = pair1List block block
 
 instance (Pair p) => TypeSym (p CppSrcCode CppHdrCode) CppType where
-  bool = on2StateValues pair bool bool
-  int = on2StateValues pair int int
-  float = on2StateValues pair float float
-  double = on2StateValues pair double double
-  char = on2StateValues pair char char
-  string = on2StateValues pair string string
-  infile = on2StateValues pair infile infile
-  outfile = on2StateValues pair outfile outfile
+  bool = on2StateValues pair0 bool bool
+  int = on2StateValues pair0 int int
+  float = on2StateValues pair0 float float
+  double = on2StateValues pair0 double double
+  char = on2StateValues pair0 char char
+  string = on2StateValues pair0 string string
+  infile = on2StateValues pair0 infile infile
+  outfile = on2StateValues pair0 outfile outfile
   referenceType = pair1 referenceType referenceType
   listType = pair1 listType listType
   setType = pair1 setType setType
   arrayType = pair1 arrayType arrayType
   innerType = pair1 innerType innerType
   funcType = pair1List1Val funcType funcType
-  void = on2StateValues pair void void
+  void = on2StateValues pair0 void void
 
 instance (Pair p) => TypeElim (p CppSrcCode CppHdrCode) CppType where
-  getCodeType tp = getCodeType $ pfst tp
+  getCodeType tp = getCodeType $ fmap coerce $ pfst tp
 
 instance (Pair p) => TypeString (p CppSrcCode CppHdrCode) CppType where
-  getTypeString tp = getTypeString $ pfst tp
+  getTypeString tp = getTypeString $ fmap coerce $ pfst tp
 
 instance (Pair p) => OOTypeSym (p CppSrcCode CppHdrCode) CppType where
-  obj t = on2StateValues pair (obj t) (obj t)
+  obj t = on2StateValues pair0 (obj t) (obj t)
 
 instance (Pair p) => ScopeSym (p CppSrcCode CppHdrCode) CppScope where
-  global = pair global global
-  mainFn = pair mainFn mainFn
-  local = pair local local
+  global = pair0 global global
+  mainFn = pair0 mainFn mainFn
+  local = pair0 local local
 
 instance (Pair p) => VariableSym (p CppSrcCode CppHdrCode) CppVar CppType where
   var n       = pair1 (var n) (var n)
@@ -228,40 +227,42 @@ instance (Pair p) => OOVariableSym (p CppSrcCode CppHdrCode) CppVar CppVal CppTy
   instanceVarAccess = pair2 instanceVarAccess instanceVarAccess
 
 instance (Pair p) => SelfSym (p CppSrcCode CppHdrCode) CppVar where
-  self = on2StateValues pair self self
+  self = on2StateValues pair0 self self
 
 instance (Pair p) => VariableElim (p CppSrcCode CppHdrCode) CppVar CppType where
-  variableName v = variableName $ pfst v
-  variableType v = pair (variableType $ pfst v) (variableType $ psnd v)
+  variableName v = variableName $ fmap coerce $ pfst v
+  variableType v = pair0
+    (variableType $ coerce $ pfst v)
+    (variableType $ coerce $ psnd v)
 
 instance (Pair p) => ValueSym (p CppSrcCode CppHdrCode) CppVal CppType where
-  valueType v = pair (valueType $ pfst v) (valueType $ psnd v)
+  valueType v = pair0 (valueType $ coerce $ pfst v) (valueType $ coerce $ psnd v)
 
 instance (Pair p) => Argument (p CppSrcCode CppHdrCode) CppVal where
   pointerArg = pair1 pointerArg pointerArg
 
 instance (Pair p) => Literal (p CppSrcCode CppHdrCode) CppVal CppType where
-  litTrue = on2StateValues pair litTrue litTrue
-  litFalse = on2StateValues pair litFalse litFalse
-  litChar c = on2StateValues pair (litChar c) (litChar c)
-  litDouble v = on2StateValues pair (litDouble v) (litDouble v)
-  litFloat v = on2StateValues pair (litFloat v) (litFloat v)
-  litInt v =on2StateValues  pair (litInt v) (litInt v)
-  litString s = on2StateValues pair (litString s) (litString s)
+  litTrue = on2StateValues pair0 litTrue litTrue
+  litFalse = on2StateValues pair0 litFalse litFalse
+  litChar c = on2StateValues pair0 (litChar c) (litChar c)
+  litDouble v = on2StateValues pair0 (litDouble v) (litDouble v)
+  litFloat v = on2StateValues pair0 (litFloat v) (litFloat v)
+  litInt v =on2StateValues  pair0 (litInt v) (litInt v)
+  litString s = on2StateValues pair0 (litString s) (litString s)
   litArray = pair1Val1List litArray litArray
   litSet = pair1Val1List litSet litSet
   litList = pair1Val1List litList litList
 
 instance (Pair p) => MathConstant (p CppSrcCode CppHdrCode) CppVal where
-  pi = on2StateValues pair pi pi
+  pi = on2StateValues pair0 pi pi
 
 instance (Pair p) => VariableValue (p CppSrcCode CppHdrCode) CppVar CppVal where
   valueOf = pair1 valueOf valueOf
 
 instance (Pair p) => CommandLineArgs (p CppSrcCode CppHdrCode) CppVal where
-  arg n = on2StateValues pair (arg n) (arg n)
-  argsList = on2StateValues pair argsList argsList
-  argExists i = on2StateValues pair (argExists i) (argExists i)
+  arg n = on2StateValues pair0 (arg n) (arg n)
+  argsList = on2StateValues pair0 argsList argsList
+  argExists i = on2StateValues pair0 (argExists i) (argExists i)
 
 instance (Pair p) => NumericExpression (p CppSrcCode CppHdrCode) CppVal where
   (#~) = pair1 (#~) (#~)
@@ -374,17 +375,21 @@ instance (Pair p) => Set (p CppSrcCode CppHdrCode) CppVal where
 
 instance (Pair p) => InternalList (p CppSrcCode CppHdrCode) CppBlock CppVar CppVal where
   listSlice' b e s vr vl = pair2
-    (listSlice' (onStateValue pfst <$> b) (onStateValue pfst <$> e)
-      (onStateValue pfst <$> s))
-    (listSlice' (onStateValue psnd <$> b) (onStateValue psnd <$> e)
-      (onStateValue psnd <$> s))
+    (listSlice'
+      (fmap (fmap coerce) $ onStateValue pfst <$> b)
+      (fmap (fmap coerce) $ onStateValue pfst <$> e)
+      (fmap (fmap coerce) $ onStateValue pfst <$> s))
+    (listSlice'
+      (fmap (fmap coerce) $ onStateValue psnd <$> b)
+      (fmap (fmap coerce) $ onStateValue psnd <$> e)
+      (fmap (fmap coerce) $ onStateValue psnd <$> s))
     (zoom lensMStoVS vr) (zoom lensMStoVS vl)
 
 instance Pair p => BinderSym (p CppSrcCode CppHdrCode) CppBinder CppType where
   binder nm = pair1 (binder nm) (binder nm)
 
 instance (Pair p) => EmptyStatement (p CppSrcCode CppHdrCode) CppStatement where
-  emptyStmt = on2StateValues pair emptyStmt emptyStmt
+  emptyStmt = on2StateValues pair0 emptyStmt emptyStmt
 
 instance (Pair p) => MultiStatement (p CppSrcCode CppHdrCode) CppStatement where
   multi = pair1List multi multi
@@ -400,46 +405,60 @@ instance (Pair p) => AssignStatement (p CppSrcCode CppHdrCode) CppStatement CppV
   (&--) vl = pair1 (&--) (&--) (zoom lensMStoVS vl)
 
 instance (Pair p) => DeclStatement (p CppSrcCode CppHdrCode) CppBody CppStatement CppVar CppScope CppVal where
-  varDec vr scp = pair1 (`varDec` pfst scp) (`varDec` psnd scp)
+  varDec vr scp = pair1
+    (`varDec` (coerce $ pfst scp)) (`varDec` (coerce $ psnd scp))
     (zoom lensMStoVS vr)
-  varDecDef vr scp vl = pair2 (`varDecDef` pfst scp) (`varDecDef` psnd scp)
+  varDecDef vr scp vl = pair2
+    (`varDecDef` (coerce $ pfst scp)) (`varDecDef` (coerce $ psnd scp))
     (zoom lensMStoVS vr) (zoom lensMStoVS vl)
-  setDec vr scp = pair1 (`setDec` pfst scp) (`setDec` psnd scp)
+  setDec vr scp = pair1
+    (`setDec` (coerce $ pfst scp)) (`setDec` (coerce $ psnd scp))
     (zoom lensMStoVS vr)
-  setDecDef vr scp vl = pair2 (`setDecDef` pfst scp) (`setDecDef` psnd scp)
+  setDecDef vr scp vl = pair2
+    (`setDecDef` (coerce $ pfst scp)) (`setDecDef` (coerce $ psnd scp))
     (zoom lensMStoVS vr) (zoom lensMStoVS vl)
-  listDec n vr scp = pair1 (\v -> listDec n v (pfst scp))
-    (\v -> listDec n v (psnd scp)) (zoom lensMStoVS vr)
-  listDecDef vr scp vs = pair1Val1List (`listDecDef` pfst scp)
-    (`listDecDef` psnd scp) (zoom lensMStoVS vr) (zoom lensMStoVS <$> vs)
-  arrayDec n dflt vr scp = pair2 (\v d -> arrayDec n d v (pfst scp))
-    (\v d -> arrayDec n d v (psnd scp)) (zoom lensMStoVS vr) (zoom lensMStoVS dflt)
-  arrayDecDef vr scp vs = pair1Val1List (`arrayDecDef` pfst scp)
-    (`arrayDecDef` psnd scp) (zoom lensMStoVS vr) (zoom lensMStoVS <$> vs)
-  constDecDef vr scp vl = pair2 (`constDecDef` pfst scp)
-    (`constDecDef` psnd scp) (zoom lensMStoVS vr) (zoom lensMStoVS vl)
-  funcDecDef v scp ps = pairValListVal (`funcDecDef` pfst scp)
-    (`funcDecDef` psnd scp) (zoom lensMStoVS v) (zoom lensMStoVS <$> ps)
+  listDec n vr scp = pair1
+    (\v -> listDec n v (coerce $ pfst scp))
+    (\v -> listDec n v (coerce $ psnd scp))
+    (zoom lensMStoVS vr)
+  listDecDef vr scp vs = pair1Val1List
+    (`listDecDef` (coerce $ pfst scp)) (`listDecDef` (coerce $ psnd scp))
+    (zoom lensMStoVS vr) (zoom lensMStoVS <$> vs)
+  arrayDec n dflt vr scp = pair2
+    (\v d -> arrayDec n d v (coerce $ pfst scp))
+    (\v d -> arrayDec n d v (coerce $ psnd scp))
+    (zoom lensMStoVS vr) (zoom lensMStoVS dflt)
+  arrayDecDef vr scp vs = pair1Val1List
+    (`arrayDecDef` (coerce $ pfst scp)) (`arrayDecDef` (coerce $ psnd scp))
+    (zoom lensMStoVS vr) (zoom lensMStoVS <$> vs)
+  constDecDef vr scp vl = pair2
+    (`constDecDef` (coerce $ pfst scp)) (`constDecDef` (coerce $ psnd scp))
+    (zoom lensMStoVS vr) (zoom lensMStoVS vl)
+  funcDecDef v scp ps = pairValListVal
+    (`funcDecDef` (coerce $ pfst scp)) (`funcDecDef` (coerce $ psnd scp))
+    (zoom lensMStoVS v) (zoom lensMStoVS <$> ps)
 
 instance (Pair p) => OODeclStatement (p CppSrcCode CppHdrCode) CppStatement CppVar CppScope CppVal where
-  objDecDef o scp v = pair2 (`objDecDef` pfst scp) (`objDecDef` psnd scp)
+  objDecDef o scp v = pair2
+    (`objDecDef` (coerce $ pfst scp)) (`objDecDef` (coerce $ psnd scp))
     (zoom lensMStoVS o) (zoom lensMStoVS v)
-  objDecNew vr scp vs = pair1Val1List (`objDecNew` pfst scp)
-    (`objDecNew` psnd scp) (zoom lensMStoVS vr) (zoom lensMStoVS <$> vs)
+  objDecNew vr scp vs = pair1Val1List
+    (`objDecNew` (coerce $ pfst scp)) (`objDecNew` (coerce $ psnd scp))
+     (zoom lensMStoVS vr) (zoom lensMStoVS <$> vs)
   extObjDecNew lib vr scp vs = pair1Val1List
-    (\vr' -> extObjDecNew lib vr' (pfst scp))
-    (\vr' -> extObjDecNew lib vr' (psnd scp))
+    (\vr' -> extObjDecNew lib vr' (coerce $ pfst scp))
+    (\vr' -> extObjDecNew lib vr' (coerce $ psnd scp))
     (zoom lensMStoVS vr) (zoom lensMStoVS <$> vs)
 
 instance (Pair p) => PrintConsole (p CppSrcCode CppHdrCode) CppStatement CppVal where
   print = pair1 print print . zoom lensMStoVS
   printLn = pair1 printLn printLn . zoom lensMStoVS
-  printStr s = on2StateValues pair (printStr s) (printStr s)
-  printStrLn s = on2StateValues pair (printStrLn s) (printStrLn s)
+  printStr s = on2StateValues pair0 (printStr s) (printStr s)
+  printStrLn s = on2StateValues pair0 (printStrLn s) (printStrLn s)
 
 instance (Pair p) => ReadConsole (p CppSrcCode CppHdrCode) CppStatement CppVar where
   getInput = pair1 getInput getInput . zoom lensMStoVS
-  discardInput = on2StateValues pair discardInput discardInput
+  discardInput = on2StateValues pair0 discardInput discardInput
 
 instance (Pair p) => FileHandling (p CppSrcCode CppHdrCode) CppStatement CppVar CppVal where
   openFileR f v = pair2 openFileR openFileR (zoom lensMStoVS f)
@@ -493,15 +512,15 @@ instance (Pair p) => OOFuncAppStatement (p CppSrcCode CppHdrCode) CppStatement C
     (zoom lensMStoVS <$> bs)
 
 instance (Pair p) => CommentStatement (p CppSrcCode CppHdrCode) CppStatement where
-  comment cmt = on2StateValues pair (comment cmt) (comment cmt)
+  comment cmt = on2StateValues pair0 (comment cmt) (comment cmt)
 
 instance (Pair p) => ControlStatement (p CppSrcCode CppHdrCode) CppBody CppStatement CppVar CppVal where
-  break = on2StateValues pair break break
-  continue = on2StateValues pair continue continue
+  break = on2StateValues pair0 break break
+  continue = on2StateValues pair0 continue continue
 
   returnStmt = pair1 returnStmt returnStmt . zoom lensMStoVS
 
-  throw errMsg = on2StateValues pair (throw errMsg) (throw errMsg)
+  throw errMsg = on2StateValues pair0 (throw errMsg) (throw errMsg)
 
   ifCond bs = pair2Lists1Val
     (\cs bods -> ifCond (zip cs bods))
@@ -540,15 +559,15 @@ instance (Pair p) => StrategyPattern (p CppSrcCode CppHdrCode) CppBody CppBlock 
   -- functions rewrap the values in Maybes. This would be messy so I don't want to
   -- do it unless there's a need.
   runStrategy l strats rv av = pair1List
-    (\s -> runStrategy l (zip (fst <$> strats) s) (onStateValue pfst <$> rv)
-      (onStateValue pfst <$> av))
-    (\s -> runStrategy l (zip (fst <$> strats) s) (onStateValue psnd <$> rv)
-      (onStateValue psnd <$> av)) (snd <$> strats)
+    (\s -> runStrategy l (zip (fst <$> strats) s) (fmap (coerce . pfst) <$> rv)
+      (fmap (coerce . pfst) <$> av))
+    (\s -> runStrategy l (zip (fst <$> strats) s) (fmap (coerce . psnd) <$> rv)
+      (fmap (coerce . psnd) <$> av)) (snd <$> strats)
 
 instance (Pair p) => VisibilitySym (p CppSrcCode CppHdrCode)
     CppVisibility where
-  private = pair private private
-  public = pair public public
+  private = pair0 private private
+  public = pair0 public public
 
 instance (Pair p) => ParameterSym (p CppSrcCode CppHdrCode) CppParam CppVar where
   param = pair1 param param . zoom lensMStoVS
@@ -557,27 +576,28 @@ instance (Pair p) => ParameterSym (p CppSrcCode CppHdrCode) CppParam CppVar wher
 instance (Pair p) => MethodSym (p CppSrcCode CppHdrCode) CppMethod CppVisibility CppParam CppBody CppVar CppType where
   docMain = pair1 docMain docMain
   function n s t = pairValListVal
-    (function n (pfst s)) (function n (psnd s))
+    (function n (coerce $ pfst s)) (function n (coerce $ psnd s))
     (zoom lensMStoVS t)
   mainFunction = pair1 mainFunction mainFunction
   docFunc desc pComms rComm = pair1 (docFunc desc pComms rComm)
     (docFunc desc pComms rComm)
 
   inOutFunc n s is os bs = pair3Lists1Val
-    (inOutFunc n (pfst s)) (inOutFunc n (psnd s))
+    (inOutFunc n (coerce $ pfst s)) (inOutFunc n (coerce $ psnd s))
     (zoom lensMStoVS <$> is) (zoom lensMStoVS <$> os)
     (zoom lensMStoVS <$> bs)
   docInOutFunc n s desc is os bs = pair3Lists1Val
-    (\ins outs both -> docInOutFunc n (pfst s) desc (zip (fst
+    (\ins outs both -> docInOutFunc n (coerce $ pfst s) desc (zip (fst
       <$> is) ins) (zip (fst <$> os) outs) (zip (fst <$> bs) both))
-    (\ins outs both -> docInOutFunc n (psnd s) desc (zip (fst
+    (\ins outs both -> docInOutFunc n (coerce $ psnd s) desc (zip (fst
       <$> is) ins) (zip (fst <$> os) outs) (zip (fst <$> bs) both))
     (zoom lensMStoVS . snd <$> is) (zoom lensMStoVS . snd <$> os)
     (zoom lensMStoVS . snd <$> bs)
 
 instance (Pair p) => OOMethodSym (p CppSrcCode CppHdrCode) CppMethod CppAttachment CppVisibility CppParam CppBody CppVar CppVal CppType where
   method n s p t = pairValListVal
-    (method n (pfst s) (pfst p)) (method n (psnd s) (psnd p))
+    (method n (coerce $ pfst s) (coerce $ pfst p))
+    (method n (coerce $ psnd s) (coerce $ psnd p))
     (zoom lensMStoVS t)
   getMethod = pair1 getMethod getMethod . zoom lensMStoVS
   setMethod = pair1 setMethod setMethod . zoom lensMStoVS
@@ -587,24 +607,30 @@ instance (Pair p) => OOMethodSym (p CppSrcCode CppHdrCode) CppMethod CppAttachme
     ps (zoom lensMStoVS . fst <$> is) (zoom lensMStoVS . snd <$> is)
 
   inOutMethod n s p is os bs = pair3Lists1Val
-    (inOutMethod n (pfst s) (pfst p)) (inOutMethod n (psnd s) (psnd p))
+    (inOutMethod n (coerce $ pfst s) (coerce $ pfst p))
+    (inOutMethod n (coerce $ psnd s) (coerce $ psnd p))
     (zoom lensMStoVS <$> is) (zoom lensMStoVS <$> os)
     (zoom lensMStoVS <$> bs)
   docInOutMethod n s p desc is os bs = pair3Lists1Val
-    (\ins outs both -> docInOutMethod n (pfst s) (pfst p) desc (zip (fst
-      <$> is) ins) (zip (fst <$> os) outs) (zip (fst <$> bs) both))
-    (\ins outs both -> docInOutMethod n (psnd s) (psnd p) desc (zip (fst
-      <$> is) ins) (zip (fst <$> os) outs) (zip (fst <$> bs) both))
+    (\ins outs both ->
+       docInOutMethod n (coerce $ pfst s) (coerce $ pfst p) desc
+       (zip (fst <$> is) ins) (zip (fst <$> os) outs) (zip (fst <$> bs) both))
+    (\ins outs both -> docInOutMethod n (coerce $ psnd s) (coerce $ psnd p) desc
+      (zip (fst <$> is) ins) (zip (fst <$> os) outs) (zip (fst <$> bs) both))
     (zoom lensMStoVS . snd <$> is) (zoom lensMStoVS . snd <$> os)
     (zoom lensMStoVS . snd <$> bs)
 
 instance (Pair p) => StateVarSym (p CppSrcCode CppHdrCode) CppStateVar CppAttachment CppVisibility CppVar CppVal where
-  stateVar s p = pair1 (stateVar (pfst s) (pfst p)) (stateVar (psnd s) (psnd p))
-    . zoom lensCStoVS
+  stateVar s p = pair1
+    (stateVar (coerce $ pfst s) (coerce $ pfst p))
+    (stateVar (coerce $ psnd s) (coerce $ psnd p)) . zoom lensCStoVS
   stateVarDef s p vr vl = pair2
-    (stateVarDef (pfst s) (pfst p))
-    (stateVarDef (psnd s) (psnd p)) (zoom lensCStoVS vr) (zoom lensCStoVS vl)
-  constVar s vr vl = pair2 (constVar (pfst s)) (constVar (psnd s))
+    (stateVarDef (coerce $ pfst s) (coerce $ pfst p))
+    (stateVarDef (coerce $ psnd s) (coerce $ psnd p))
+    (zoom lensCStoVS vr) (zoom lensCStoVS vl)
+  constVar s vr vl = pair2
+    (constVar (coerce $ pfst s))
+    (constVar (coerce $ psnd s))
     (zoom lensCStoVS vr) (zoom lensCStoVS vl)
 
 instance (Pair p) => ClassSym (p CppSrcCode CppHdrCode) CppClass CppStateVar CppMethod where

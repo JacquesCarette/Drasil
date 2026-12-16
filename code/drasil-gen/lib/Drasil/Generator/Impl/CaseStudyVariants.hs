@@ -3,7 +3,7 @@
 --
 -- Each case study is expected to generate files in a specific pattern that the
 -- main `code/Makefile` expects for (a) testing and (b) website deployment.
-module Drasil.Generator.CaseStudyVariants
+module Drasil.Generator.Impl.CaseStudyVariants
   ( caseStudyMainSRS,
     caseStudyMainSRSWCode,
     caseStudyMainSRSWCodeZoo,
@@ -11,15 +11,22 @@ module Drasil.Generator.CaseStudyVariants
 where
 
 import Control.Lens ((^.))
+import GHC.IO.Encoding (setLocaleEncoding, utf8)
 
 import Drasil.FileHandling (FileLayout, OverwritePolicy(..), directory, localPath, ps,
   writeFiles)
 import Drasil.SRS (SRSDecl, SmithEtAlSRS, genSmithEtAlSrs, typeCheckSI)
 import Language.Drasil.Code (Choices)
-
-import Drasil.Generator.Code (genCode, genCodeZoo)
-import Drasil.Generator.WriteSystem (setSystemLocale)
 import Drasil.System (HasProjectName(..))
+
+import Drasil.Generator.Impl.Code (genCode, genCodeZoo)
+
+-- | Internal: Set system locale encoding to UTF-8.
+setSystemLocale :: IO ()
+setSystemLocale = setLocaleEncoding utf8
+
+{-# DEPRECATED setSystemLocale
+  "Use `concretizeAndWrite` instead of directly setting system locale before file-writing." #-}
 
 -- | Internal: Generate documents and construct the SRS directory layout
 -- structure (and debug data) for an example.

@@ -13,7 +13,7 @@ import Language.Drasil
 import Language.Drasil.Document
 import Language.Drasil.ShortHands (lT)
 import Drasil.SRS
-import Drasil.Generator (withCommonKnowledge)
+import Drasil.Generator.Impl (withCommonKnowledge)
 import Theory.Drasil (DataDefinition, GenDefn, InstanceModel, TheoryModel, ddENoRefs)
 import Data.Drasil.Concepts.Documentation (output_, funcReqDom)
 import Data.Drasil.SI_Units (second)

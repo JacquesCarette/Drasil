@@ -8,7 +8,7 @@ import qualified Language.Drasil.Development as D
 
 import Drasil.Database (ChunkDB)
 import Drasil.SRS hiding (constants)
-import Drasil.Generator (withCommonKnowledge)
+import Drasil.Generator.Impl (withCommonKnowledge)
 import qualified Drasil.SRS.Concepts as SRS (reference, assumpt)
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Sentence.Combinators as S

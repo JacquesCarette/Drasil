@@ -113,7 +113,7 @@ import GHC.Base (Coercible, coerce)
 import Control.Lens.Zoom (zoom)
 import Control.Monad (join)
 import Control.Monad.State (State, modify)
-import Data.Composition ((.:))
+import Data.Composition ((.:), (.:.), (.::))
 import Data.List (sort)
 import qualified Data.Map as Map (lookup)
 import Text.PrettyPrint.HughesPJ (Doc, text, (<>), (<+>), ($$), hcat, braces,
@@ -163,7 +163,7 @@ instance (Pair p) => ProgramSym (p CppSrcCode CppHdrCode) CppProg CppFile where
     m <-  mapM (zoom lensGStoFS) mods
     let fm = pfst <$> m
         sm = hdrToSrc . psnd <$> m
-    p1 <- (prog n st $ fmap (fmap coerce) $ fmap pure sm P.<> fmap pure fm)
+    p1 <- prog n st $ fmap (fmap coerce) $ fmap pure sm P.<> fmap pure fm
     modify revFiles
     pure $ pair0 p1 (pure $ CppProg emptyProg)
 
@@ -201,10 +201,10 @@ instance (Pair p) => TypeSym (p CppSrcCode CppHdrCode) CppType where
   void = on2StateValues pair0 void void
 
 instance (Pair p) => TypeElim (p CppSrcCode CppHdrCode) CppType where
-  getCodeType tp = getCodeType $ fmap coerce $ pfst tp
+  getCodeType tp = getCodeType (coerce <$> pfst tp)
 
 instance (Pair p) => TypeString (p CppSrcCode CppHdrCode) CppType where
-  getTypeString tp = getTypeString $ fmap coerce $ pfst tp
+  getTypeString tp = getTypeString (coerce <$> pfst tp)
 
 instance (Pair p) => OOTypeSym (p CppSrcCode CppHdrCode) CppType where
   obj t = on2StateValues pair0 (obj t) (obj t)
@@ -230,7 +230,7 @@ instance (Pair p) => SelfSym (p CppSrcCode CppHdrCode) CppVar where
   self = on2StateValues pair0 self self
 
 instance (Pair p) => VariableElim (p CppSrcCode CppHdrCode) CppVar CppType where
-  variableName v = variableName $ fmap coerce $ pfst v
+  variableName v = variableName (coerce <$> pfst v)
   variableType v = pair0
     (variableType $ coerce $ pfst v)
     (variableType $ coerce $ psnd v)
@@ -848,8 +848,8 @@ pair1Val1List
   -> PairState t p c
 pair1Val1List srcf hdrf stv1 stv2 = do
   v1 <- stv1
-  let fv1 = pure $ fmap coerce $ pfst v1
-      sv1 = pure $ fmap coerce $ psnd v1
+  let fv1 = pure (coerce <$> pfst v1)
+      sv1 = pure (coerce <$> psnd v1)
   pair1List (srcf fv1) (hdrf sv1) stv2
 
 pair2Lists1Val
@@ -942,8 +942,8 @@ pair1Val3Lists srcf hdrf stv1 stv2 stv34 = do
       sv3 = pure . coerce . psnd <$> v3
       fv4 = pure . coerce . pfst <$> v4
       sv4 = pure . coerce . psnd <$> v4
-  p1 <- fmap coerce $ srcf fv1 fv2 (zip fv3 fv4)
-  p2 <- fmap coerce $ hdrf sv1 sv2 (zip sv3 sv4)
+  p1 <- coerce <$> srcf fv1 fv2 (zip fv3 fv4)
+  p2 <- coerce <$> hdrf sv1 sv2 (zip sv3 sv4)
   pure $ pair p1 p2
 
 pair2Vals3Lists
@@ -1007,7 +1007,7 @@ instance Applicative CppSrcCode where
 instance Monad CppSrcCode where
   CPPSC x >>= f = f x
 
-newtype CppSProg = CppSProg {cppSProg :: ProgData}
+newtype CppSProg = CppSProg ProgData
 newtype CppSFile = CppSFile {cppSFile :: FileData}
 newtype CppSMod = CppSMod {cppSMod  :: ModData}
 newtype CppSClass = CppSClass {cppSClass :: Doc}
@@ -1026,7 +1026,9 @@ newtype CppSBinder = CppSBind {cppSBind :: BinderD}
 newtype CppSType = CppSType {cppSType :: TypeData}
 
 instance ProgramSym CppSrcCode CppSProg CppSFile where
-  prog n st = onStateList (onCodeList (progD n st)) . fmap (zoom lensGStoFS)
+  prog n st = onStateList
+    (onCodeList (CppSProg . progD n st)) .
+    fmap (zoom lensGStoFS . fmap (fmap cppSFile))
 
 instance CommonRenderSym CppSrcCode CppSMethod CppSVisibility CppSParam CppSBody CppSBlock CppSStatement CppSVar CppSScope CppSVal CppSBinder CppSType
 instance OORenderSym CppSrcCode CppSFile CppSMod CppSClass CppSStateVar CppSMethod CppSAttachment CppSVisibility CppSParam CppSBody CppSBlock CppSStatement CppSVar CppSScope CppSVal CppSBinder CppSType
@@ -1045,42 +1047,43 @@ instance RenderFile CppSrcCode CppSFile CppSMod CppSStatement where
     let m = unCPPSC fl
     mn <- getCurrMain
     pure $ pure $ if mn
-      then R.commentedMod m cmt
+      then CppSFile $ R.commentedMod (cppSFile m) cmt
       else m
 
-  fileFromData = G.fileFromData (onCodeValue . fileD)
+  fileFromData = G.fileFromData (fmap . (\f -> CppSFile . fileD f . cppSMod))
 
 instance ImportSym CppSrcCode CppSStatement where
-  langImport n = toCode (inc <+> angles (text n), Empty)
-  modImport n = toCode (inc <+> doubleQuotedText (addExt cppHdrExt n), Empty)
+  langImport n = pure $ CppSStmt (inc <+> angles (text n), Empty)
+  modImport n = pure $ CppSStmt
+    (inc <+> doubleQuotedText (addExt cppHdrExt n), Empty)
 
 instance AttachmentSym CppSrcCode CppSAttachment where
-  classLevel = toCode $ ad ClassLevel R.classLevel
-  instanceLevel = toCode $ ad InstanceLevel R.instanceLevel
+  classLevel = pure $ CppSAttch $ ad ClassLevel R.classLevel
+  instanceLevel = pure $ CppSAttch $ ad InstanceLevel R.instanceLevel
 
 instance PermElim CppSrcCode CppSAttachment where
-  perm = attachmentDoc . unCPPSC
-  binding = attachment . unCPPSC
+  perm = attachmentDoc . cppSAttachment . unCPPSC
+  binding = attachment . cppSAttachment . unCPPSC
 
 instance BodySym CppSrcCode CppSBody CppSBlock where
-  body = onStateList (onCodeList R.body)
+  body = onStateList (onCodeList (CppSBody . R.body . fmap cppSBlock))
 
-  addComments s = onStateValue (onCodeValue (R.addComments s commentStart))
+  addComments s = onStateValue (onCodeValue (CppSBody . R.addComments s commentStart . cppSBody))
 
 instance RenderBody CppSrcCode CppSBody where
-  multiBody = G.multiBody
+  multiBody = fmap (fmap CppSBody) . G.multiBody
 
 instance BodyElim CppSrcCode CppSBody where
-  body = unCPPSC
+  body = cppSBody . unCPPSC
 
 instance BlockSym CppSrcCode CppSBlock CppSStatement where
-  block = G.block
+  block = fmap (fmap CppSBlock) . G.block
 
 instance RenderBlock CppSrcCode CppSBlock where
-  multiBlock = G.multiBlock
+  multiBlock = fmap (fmap CppSBlock) . G.multiBlock
 
 instance BlockElim CppSrcCode CppSBlock where
-  block = unCPPSC
+  block = cppSBlock . unCPPSC
 
 instance TypeSym CppSrcCode CppSType where
   bool = cppBoolType
@@ -1118,21 +1121,21 @@ instance OOTypeSym CppSrcCode CppSType where
 
 instance RenderType CppSrcCode CppSType where
   multiType _ = error $ C.multiTypeError cppName
-  typeFromData t s d = toState $ toCode $ td t s d
+  typeFromData t s d = pure $ pure $ CppSType $ td t s d
 
 instance TypeElim CppSrcCode CppSType where
-  getCodeType = cType . unCPPSC
+  getCodeType = cType . cppSType . unCPPSC
 
 instance TypeString CppSrcCode CppSType where
-  getTypeString = typeString . unCPPSC
+  getTypeString = typeString . cppSType . unCPPSC
 
 instance InternalTypeElim CppSrcCode CppSType where
-  type' = typeDoc . unCPPSC
+  type' = typeDoc . cppSType . unCPPSC
 
 instance ScopeSym CppSrcCode CppSScope where
-  global = CP.global
+  global = fmap CppSScp CP.global
   mainFn = local
-  local = G.local
+  local = fmap CppSScp G.local
 
 instance ScopeElim CppSrcCode CppSScope where
   scopeData = unCPPSC
@@ -1177,20 +1180,20 @@ instance SelfSym CppSrcCode CppSVar where
     mkStateVar R.this (referenceType $ obj l) R.this'
 
 instance VariableElim CppSrcCode CppSVar CppSType where
-  variableName = varName . unCPPSC
-  variableType = onCodeValue varType
+  variableName = varName . cppSVar . unCPPSC
+  variableType = onCodeValue (CppSType . varType . cppSVar)
 
 instance InternalVarElim CppSrcCode CppSVar where
-  variableBind = varBind . unCPPSC
-  variable = varDoc . unCPPSC
+  variableBind = varBind . cppSVar . unCPPSC
+  variable = varDoc . cppSVar . unCPPSC
 
 instance RenderVariable CppSrcCode CppSVar CppSType where
   varFromData b n t' d = do
     t <- t'
-    toState $ on2CodeValues (vard b n) t (toCode d)
+    toState $ on2CodeValues (CppSVar .: vard b n) (fmap cppSType t) (toCode d)
 
 instance ValueSym CppSrcCode CppSVal CppSType where
-  valueType = onCodeValue valType
+  valueType = fmap (CppSType . valType . cppSVal)
 
 instance Argument CppSrcCode CppSVal where
   pointerArg = id
@@ -1292,12 +1295,12 @@ instance RenderValue CppSrcCode CppSVar CppSVal CppSType where
 
   valFromData p i t' d = do
     t <- t'
-    toState $ on2CodeValues (vd p i) t (toCode d)
+    toState $ on2CodeValues (CppSVal .: vd p i) (fmap cppSType t) (toCode d)
 
 instance ValueElim CppSrcCode CppSVal where
-  valuePrec = valPrec . unCPPSC
-  valueInt = valInt . unCPPSC
-  value = val . unCPPSC
+  valuePrec = valPrec . cppSVal . unCPPSC
+  valueInt = valInt . cppSVal . unCPPSC
+  value = val . cppSVal . unCPPSC
 
 instance InternalValueExp CppSrcCode CppSVar CppSVal CppSType where
   objMethodCallMixedArgs' fn tp ob posArgs nmArgs = do
@@ -1348,7 +1351,7 @@ instance List CppSrcCode CppSVal where
   listSize v = cast int (C.listSize "size" v)
   listAccess = G.listAccess unCPPSC
   listAccessFromEnd v n = listAccess v (listSize v #- G.smartAdd (litInt 1) n)
-  indexOf l v = addAlgorithmImportVS $ cppIndexFunc l v #- iterBegin l
+  indexOf l v = addAlgorithmImportVS $ cppsIndexFunc l v #- iterBegin l
 
 instance ListStatement CppSrcCode CppSStatement CppSVal where
   listAdd list idx vl = valStmt $
@@ -1377,20 +1380,20 @@ instance InternalListFunc CppSrcCode CppSVal CppSType where
   listAccessFunc = CP.listAccessFunc' cppListAccess
 
 instance BinderSym CppSrcCode CppSBinder CppSType where
-  binder nm tp = onCodeValue (bindFormD nm) <$> tp
+  binder nm tp = onCodeValue (CppSBind . bindFormD nm) <$> fmap (fmap cppSType) tp
 
 instance BinderElim CppSrcCode CppSBinder CppSType where
-  binderName = bindName . unCPPSC
-  binderType = onCodeValue bindType
+  binderName = bindName . cppSBind . unCPPSC
+  binderType = onCodeValue (CppSType . bindType . cppSBind)
 
 instance InternalBinderElim CppSrcCode CppSBinder where
-  binderElim = text . bindName . unCPPSC
+  binderElim = text . bindName . cppSBind . unCPPSC
 
 instance RenderFunction CppSrcCode CppSType where
-  funcFromData d = onStateValue (onCodeValue (`fd` d))
+  funcFromData d = onStateValue (onCodeValue ((`fd` d) . cppSType))
 
 instance FunctionElim CppSrcCode CppSType where
-  functionType = onCodeValue fType
+  functionType = onCodeValue (CppSType . fType)
 
 instance InternalAssignStmt CppSrcCode CppSStatement CppSVar CppSVal where
   multiAssign _ _ = error $ C.multiAssignError cppName
@@ -1404,84 +1407,83 @@ instance InternalControlStmt CppSrcCode CppSStatement CppSVal where
 instance RenderStatement CppSrcCode CppSStatement where
   loopStmt s' = do
     s <- s'
-    stmtFromData (preStatement s) Empty
+    pure $ pure $ CppSStmt (preStatement s, Empty)
 
 instance StatementElim CppSrcCode CppSStatement where
   statement = C.statement
-  preStatement = fst . unCPPSC
+  preStatement = fst . cppSStmt . unCPPSC
 
 instance StatementTerm CppSrcCode CppSStatement where
-  statementTerm = snd . unCPPSC
+  statementTerm = snd . cppSStmt . unCPPSC
 
 instance EmptyStatement CppSrcCode CppSStatement where
-  emptyStmt = stmtFromData empty Empty
+  emptyStmt = pure $ pure $ CppSStmt (empty, Empty)
 instance MultiStatement CppSrcCode CppSStatement where
-  multi = onStateList (onCodeList R.multiStmt)
+  multi = onStateList (onCodeList (CppSStmt . R.multiStmt . fmap cppSStmt))
 instance ValueStatement CppSrcCode CppSStatement CppSVal where
   valStmt v' = do
     v <- zoom lensMStoVS v'
-    stmtFromData (RC.value v) Semi
+    pure $ pure $ CppSStmt (RC.value v, Semi)
 
 instance AssignStatement CppSrcCode CppSStatement CppSVar CppSVal where
   assign vr' v' = do
     vr <- zoom lensMStoVS vr'
     v <- zoom lensMStoVS v'
-    stmtFromData (R.assign vr v) Semi
+    pure $ pure $ CppSStmt (R.assign vr v, Semi)
   (&-=) vr' v' = do
     vr <- zoom lensMStoVS vr'
     v <- zoom lensMStoVS v'
-    stmtFromData (R.subAssign vr v) Semi
+    pure $ pure $ CppSStmt (R.subAssign vr v, Semi)
   (&+=) vr' v'= do
     vr <- zoom lensMStoVS vr'
     v <- zoom lensMStoVS v'
-    stmtFromData (R.addAssign vr v) Semi
+    pure $ pure $ CppSStmt (R.addAssign vr v, Semi)
   (&++) vr' = do
     vr <- zoom lensMStoVS vr'
-    stmtFromData (R.increment vr) Semi
+    pure $ pure $ CppSStmt (R.increment vr, Semi)
   (&--) vr' = do
     vr <- zoom lensMStoVS vr'
-    stmtFromData (R.decrement vr) Semi
+    pure $ pure $ CppSStmt (R.decrement vr, Semi)
 
 instance DeclStatement CppSrcCode CppSBody CppSStatement CppSVar CppSScope CppSVal where
   -- TODO [Brandon Bosman, 05/29/2026]: consider re-enabling `varDec` for arrays
   varDec v' scp = do
     v <- zoom lensMStoVS v'
-    let tp = (cType . unCPPSC . variableType) v
+    let tp = (cType . cppSType . unCPPSC . variableType) v
     case tp of
       (Array _) -> error "Can't use `varDec` for C++ arrays; use `arrayDec`"
       _         -> do
-        G.varDecInit unCPPSC v scp
-        stmtFromData
-          ( attachmentDoc (unCPPSC (attachmentTag (variableBind v))) <+>
+        G.varDecInit unCPPSC v (fmap cppSScp scp)
+        pure $ pure $ CppSStmt
+          ( attachmentDoc (unCPPSC (cppSAttachment <$> attachmentTag (variableBind v))) <+>
             type' (variableType v) <+>
             RC.variable v
-          )
-          Semi
+          , Semi)
   varDecDef vr scp vl' = do
     vDec <- varDec vr scp
     vl <- zoom lensMStoVS vl'
-    stmtFromData (preStatement vDec <+> equals <+> RC.value vl) Semi
+    pure $ pure $ CppSStmt (preStatement vDec <+> equals <+> RC.value vl, Semi)
   setDec = varDec
   setDecDef = varDecDef
   listDec n vr scp = do
     let szDoc = parens (text $ show n)
     vDec <- varDec vr scp
-    stmtFromData (preStatement vDec <> szDoc) Semi
-  listDecDef = cppListDecDef cppListDecDefDoc
+    pure $ pure $ CppSStmt (preStatement vDec <> szDoc, Semi)
+  listDecDef = cppsListDecDef cppListDecDefDoc
   arrayDec n _ vr scp = do
     decBase <- arrayDecBase vr scp
     let sz' = litInt n :: VS (CppSrcCode CppSVal)
     sz <- zoom lensMStoVS sz'
-    stmtFromData (decBase <> parens (RC.value sz)) Semi
+    pure $ pure $ CppSStmt (decBase <> parens (RC.value sz), Semi)
   arrayDecDef vr scp vals = do
     decBase <- arrayDecBase vr scp
     vs <- mapM (zoom lensMStoVS) vals
-    stmtFromData (decBase <+> braces (valueList vs)) Semi
+    pure $ pure $ CppSStmt (decBase <+> braces (valueList vs), Semi)
   constDecDef vr' scp vl' = do
     vr <- zoom lensMStoVS vr'
     vl <- zoom lensMStoVS vl'
-    G.varDecInit unCPPSC vr scp
-    stmtFromData (renderConstDecDef vr vl) Semi
+    G.varDecInit unCPPSC vr (fmap cppSScp scp)
+    pure $ pure $ CppSStmt (renderConstDecDef vr vl, Semi)
   funcDecDef = cppFuncDecDef
 
 instance OODeclStatement CppSrcCode CppSStatement CppSVar CppSScope CppSVal where
@@ -1543,7 +1545,7 @@ instance StringStatement CppSrcCode CppSStatement CppSVar CppSVal where
     modify (addLangImport sstream) >> multi [
         valStmt $ valueOf vnew $. clearFunc,
         varDec var_ss scp,
-        valStmt $ strFunc v_ss s,
+        valStmt $ cppsStrFunc v_ss s,
         varDec var_word scp,
         while (getLine3ArgFunc v_ss v_word d)
           (oneLiner $ listAppend (valueOf vnew) v_word)
@@ -1560,87 +1562,87 @@ instance OOFuncAppStatement CppSrcCode CppSStatement CppSVar CppSVal where
   selfInOutCall = cppInOutCall selfMethodCall
 
 instance CommentStatement CppSrcCode CppSStatement where
-  comment c = stmtFromData (R.comment c commentStart) Empty
+  comment c = pure $ pure $ CppSStmt (R.comment c commentStart, Empty)
 
 instance ControlStatement CppSrcCode CppSBody CppSStatement CppSVar CppSVal where
-  break = stmtFromData R.break Semi
-  continue = stmtFromData R.continue Semi
+  break = pure $ pure $ CppSStmt (R.break, Semi)
+  continue = pure $ pure $ CppSStmt (R.continue, Semi)
 
   returnStmt v' = do
     v <- zoom lensMStoVS v'
-    stmtFromData (R.return' [v]) Semi
+    pure $ pure $ CppSStmt (R.return' [v], Semi)
 
   throw msg' = do
     msg <- zoom lensMStoVS (litString msg')
-    stmtFromData (cppThrowDoc msg) Semi
+    pure $ pure $ CppSStmt (cppThrowDoc msg, Semi)
 
   ifCond cs eBody = do
     let condPair (v, b) = on2StateValues
           (\val bd -> (RC.value val, RC.body bd)) (zoom lensMStoVS v) b
     condPair' <- traverse condPair cs
     elseSec <- onStateValue (\bd -> emptyIfEmpty (RC.body bd) (RC.body bd)) eBody
-    stmtFromData
-      (G.ifCond parens bodyStart G.defaultOptSpace elseIfLabel bodyEnd empty condPair' elseSec)
-      Empty
+    pure $ pure $ CppSStmt
+      (G.ifCond parens bodyStart G.defaultOptSpace elseIfLabel bodyEnd empty condPair' elseSec,
+      Empty)
   switch val' cases' dflt' = do
     brk <- break
     val <- zoom lensMStoVS val'
     vals <- mapM (zoom lensMStoVS . fst) cases'
     bods <- mapM snd cases'
     dflt <- dflt'
-    stmtFromData (R.switch parens brk val dflt (zip vals bods)) Semi
+    pure $ pure $ CppSStmt (R.switch parens brk val dflt (zip vals bods), Semi)
 
   ifExists _ ifBody _ = do
     ifb <- ifBody
-    stmtFromData (RC.body ifb) Empty -- All variables are initialized in C++
+    pure $ pure $ CppSStmt (RC.body ifb, Empty) -- All variables are initialized in C++
 
   for initial' vGuard' update' bod' = do
     initial <- loopStmt initial'
     vGuard <- zoom lensMStoVS vGuard'
     update <- loopStmt update'
     bod <- bod'
-    stmtFromData
+    pure $ pure $ CppSStmt
       (C.for
        (preStatement initial)
        (RC.value vGuard)
        (preStatement update)
        (RC.body bod)
-      ) Empty
+      , Empty)
   forRange = M.forRange
   forEach = cppForEach bodyStart bodyEnd (text cppFor) (text cppIn)
   while val' bod' = do
     val <- zoom lensMStoVS val'
     bod <- bod'
-    stmtFromData
-      (C.while parens bodyStart bodyEnd (RC.value val) (RC.body bod))
-      Empty
+    pure $ pure $ CppSStmt
+      (C.while parens bodyStart bodyEnd (RC.value val) (RC.body bod),
+      Empty)
 
   tryCatch try' catch' = do
     try <- try'
     catch <- catch'
-    stmtFromData (cppTryCatch try catch) Empty
+    pure $ pure $ CppSStmt (cppTryCatch try catch, Empty)
 
   assert condition errorMessage = do
     addCAssertImport $ do
       cond <- zoom lensMStoVS condition
       errMsg <- zoom lensMStoVS errorMessage
-      stmtFromData (cppAssert cond errMsg) Empty
+      pure $ pure $ CppSStmt (cppAssert cond errMsg, Empty)
 
 instance ObserverPattern CppSrcCode CppSStatement CppSType where
   notifyObservers = M.notifyObservers
 
 instance StrategyPattern CppSrcCode CppSBody CppSBlock CppSVar CppSVal where
-  runStrategy = M.runStrategy
+  runStrategy = fmap (fmap CppSBlock) .:: M.runStrategy
 
 instance VisibilitySym CppSrcCode CppSVisibility where
-  private = toCode (R.private, Priv)
-  public = toCode (R.public, Pub)
+  private = pure $ CppSVis (R.private, Priv)
+  public = pure $ CppSVis (R.public, Pub)
 
 instance RenderVisibility CppSrcCode CppSVisibility where
-  visibilityFromData s d = toCode (d, s)
+  visibilityFromData s d = pure $ CppSVis (d, s)
 
 instance VisibilityElim CppSrcCode CppSVisibility where
-  visibility = fst . unCPPSC
+  visibility = fst . cppSVis . unCPPSC
 
 instance MethodTypeSym CppSrcCode CppSType where
   mType = zoom lensMStoVS
@@ -1655,20 +1657,24 @@ instance ParameterSym CppSrcCode CppSParam CppSVar where
 instance RenderParam CppSrcCode CppSParam CppSVar where
   paramFromData v' d = do
     v <- zoom lensMStoVS v'
-    toState $ on2CodeValues pd v (toCode d)
+    toState $ on2CodeValues (CppSParam .: pd) (fmap cppSVar v) (toCode d)
 
 instance ParamElim CppSrcCode CppSParam CppSType where
-  parameterName = variableName . onCodeValue paramVar
-  parameterType = variableType . onCodeValue paramVar
-  parameter = paramDoc . unCPPSC
+  parameterName = variableName . onCodeValue (CppSVar . paramVar . cppSParam)
+  parameterType = variableType . onCodeValue (CppSVar . paramVar . cppSParam)
+  parameter = paramDoc . cppSParam . unCPPSC
 
 instance MethodSym CppSrcCode CppSMethod CppSVisibility CppSParam CppSBody CppSVar CppSType where
   docMain b = commentedFunc (docComment $ toState $ functionDox mainDesc
     [(argc, argcDesc), (argv, argvDesc)] [mainReturnDesc]) (mainFunction b)
   function = G.function
-  mainFunction b = intFunc True mainFunc public classLevel (mType int)
-    [param argcVar, param argvVar]
-    (on2StateValues (on2CodeValues appendToBody) b (returnStmt $ litInt 0))
+  mainFunction b = intFunc
+    True mainFunc public classLevel (mType int) [param argcVar, param argvVar]
+    (on2StateValues
+      (on2CodeValues (CppSBody .: appendToBody . cppSBody))
+      b
+      (fmap (fmap cppSStmt) $ returnStmt $ litInt 0)
+    )
     where argcVar = var argc int
           argvVar = do
             t <- typeFromData (List String)
@@ -1690,9 +1696,10 @@ instance OOMethodSym CppSrcCode CppSMethod CppSAttachment CppSVisibility CppSPar
   docInOutMethod n s p = CP.docInOutFunc (inOutMethod n s p)
 
 instance RenderMethod CppSrcCode CppSMethod CppSStatement where
-  commentedFunc = cppCommentedFunc Source
+  commentedFunc s m = fmap CppSMthd <$>
+    cppCommentedFunc Source s (fmap (fmap cppSMethod) m)
 
-  mthdFromData s d = toState $ toCode $ mthd s d
+  mthdFromData s d = pure $ pure $ CppSMthd $ mthd s d
 
 instance OORenderMethod CppSrcCode CppSMethod CppSAttachment CppSVisibility CppSParam CppSBody CppSType where
   intMethod m n s _ t ps b = do
@@ -1705,15 +1712,15 @@ instance OORenderMethod CppSrcCode CppSMethod CppSAttachment CppSVisibility CppS
   destructor = error $ CP.destructorError cppName
 
 instance MethodElim CppSrcCode CppSMethod where
-  method = mthdDoc . unCPPSC
+  method = mthdDoc . cppSMethod . unCPPSC
 
 instance StateVarSym CppSrcCode CppSStateVar CppSAttachment CppSVisibility CppSVar CppSVal where
-  stateVar s _ _ = pure $ pure $ svd (snd (unCPPSC s)) empty
+  stateVar s _ _ = pure $ pure $ CppSSV $ svd (snd (cppSVis $ unCPPSC s)) empty
   stateVarDef = cppsStateVarDef empty
   constVar s = cppsStateVarDef constDec' s classLevel
 
 instance StateVarElim CppSrcCode CppSStateVar where
-  stateVar = stVar . unCPPSC
+  stateVar = stVar . cppSStateVar . unCPPSC
 
 instance ClassSym CppSrcCode CppSClass CppSStateVar CppSMethod where
   buildClass = G.buildClass cppInheritFunc
@@ -1729,7 +1736,7 @@ instance RenderClass CppSrcCode CppSClass CppSStateVar CppSMethod CppSVisibility
   commentedClass _ cs = cs
 
 instance ClassElim CppSrcCode CppSClass where
-  class' = unCPPSC
+  class' = cppSClass . unCPPSC
 
 instance ModuleSym CppSrcCode CppSMod CppSClass CppSMethod where
   buildModule n is ms cs = CP.buildModule n (do
@@ -1751,16 +1758,16 @@ instance ModuleSym CppSrcCode CppSMod CppSClass CppSMethod where
           li = langImport
 
 instance RenderMod CppSrcCode CppSMod where
-  modFromData n = G.modFromData n (toCode . md n)
-  updateModuleDoc f = onCodeValue (updateMod f)
+  modFromData n = G.modFromData n (toCode . CppSMod . md n)
+  updateModuleDoc f = onCodeValue (CppSMod . updateMod f . cppSMod)
 
 instance ModuleElim CppSrcCode CppSMod where
-  module' = modDoc . unCPPSC
+  module' = modDoc . cppSMod . unCPPSC
 
 instance BlockCommentSym CppSrcCode CppSStatement where
-  blockComment lns = toCode (R.blockCmt lns blockCmtStart blockCmtEnd, Empty)
-  docComment = onStateValue (\lns -> toCode (R.docCmt lns docCmtStart
-    blockCmtEnd, Empty))
+  blockComment lns = pure $ CppSStmt (R.blockCmt lns blockCmtStart blockCmtEnd, Empty)
+  docComment = fmap (\lns -> pure $
+    CppSStmt (R.docCmt lns docCmtStart blockCmtEnd, Empty))
 
 -----------------
 -- Header File --
@@ -1806,7 +1813,14 @@ instance FileSym CppHdrCode CppHFile CppHMod where
     let fp = addExt cppHdrExt nm
         updm = updateModuleDoc
                  (\d -> emptyIfEmpty d
-                   (vibcat [RC.block $ onCodeValue cpphtop m, d, endif])) m
+                   (vibcat
+                     [ RC.block $ fmap (CppHBlock . cpphtop) m
+                     , d
+                     , endif
+                     ]
+                   )
+                 )
+                 m
     fileFromData fp (toState updm)
 
   docMod = CP.doxMod cppHdrExt
@@ -1816,43 +1830,43 @@ instance RenderFile CppHdrCode CppHFile CppHMod CppHStatement where
     fl <- fl'
     cmt <- cmt'
     let m = unCPPHC fl
-    pure $ pure $ if isEmpty (RC.module' (pure $ fileMod m :: CppHdrCode CppHMod))
+    pure $ pure $ if isEmpty (RC.module' (pure $ CppHMod $ fileMod (cppHFile m) :: CppHdrCode CppHMod))
       then m
-      else R.commentedMod m cmt
+      else CppHFile $ R.commentedMod (cppHFile m) cmt
 
-  fileFromData = G.fileFromData (onCodeValue . fileD)
+  fileFromData = G.fileFromData (fmap . (\f -> CppHFile . fileD f . cppHMod))
 
 instance ImportSym CppHdrCode CppHStatement where
-  langImport n = toCode (inc <+> angles (text n), Empty)
-  modImport n = toCode (inc <+> doubleQuotedText (addExt cppHdrExt n), Empty)
+  langImport n = pure $ CppHStmt (inc <+> angles (text n), Empty)
+  modImport n = pure $ CppHStmt (inc <+> doubleQuotedText (addExt cppHdrExt n), Empty)
 
 instance AttachmentSym CppHdrCode CppHAttachment where
-  classLevel = toCode $ ad ClassLevel R.classLevel
-  instanceLevel = toCode $ ad InstanceLevel R.instanceLevel
+  classLevel = pure $ CppHAttch $ ad ClassLevel R.classLevel
+  instanceLevel = pure $ CppHAttch $ ad InstanceLevel R.instanceLevel
 
 instance PermElim CppHdrCode CppHAttachment where
-  perm = attachmentDoc . unCPPHC
-  binding = attachment . unCPPHC
+  perm = attachmentDoc . cppHAttachment . unCPPHC
+  binding = attachment . cppHAttachment . unCPPHC
 
 instance BodySym CppHdrCode CppHBody CppHBlock where
-  body _ = toState $ toCode empty
+  body _ = pure $ pure $ CppHBody empty
 
-  addComments _ _ = toState $ toCode empty
+  addComments _ _ = pure $ pure $ CppHBody empty
 
 instance RenderBody CppHdrCode CppHBody where
-  multiBody = G.multiBody
+  multiBody = fmap (fmap CppHBody) . G.multiBody
 
 instance BodyElim CppHdrCode CppHBody where
-  body = unCPPHC
+  body = cppHBody . unCPPHC
 
 instance BlockSym CppHdrCode CppHBlock CppHStatement where
-  block _ = toState $ toCode empty
+  block _ = pure $ pure $ CppHBlock empty
 
 instance RenderBlock CppHdrCode CppHBlock where
-  multiBlock = G.multiBlock
+  multiBlock = fmap (fmap CppHBlock) . G.multiBlock
 
 instance BlockElim CppHdrCode CppHBlock where
-  block = unCPPHC
+  block = cppHBlock . unCPPHC
 
 instance TypeSym CppHdrCode CppHType where
   bool = cppBoolType
@@ -1886,22 +1900,22 @@ instance OOTypeSym CppHdrCode CppHType where
     (Map.lookup n cm) $ G.obj n)
 
 instance TypeElim CppHdrCode CppHType where
-  getCodeType = cType . unCPPHC
+  getCodeType = cType . cppHType . unCPPHC
 
 instance TypeString CppHdrCode CppHType where
-  getTypeString = typeString . unCPPHC
+  getTypeString = typeString . cppHType . unCPPHC
 
 instance RenderType CppHdrCode CppHType where
   multiType _ = error $ C.multiTypeError cppName
-  typeFromData t s d = toState $ toCode $ td t s d
+  typeFromData t s d = pure $ pure $ CppHType $ td t s d
 
 instance InternalTypeElim CppHdrCode CppHType where
-  type' = typeDoc . unCPPHC
+  type' = typeDoc . cppHType . unCPPHC
 
 instance ScopeSym CppHdrCode CppHScope where
-  global = CP.global
+  global = fmap CppHScp CP.global
   mainFn = local
-  local = G.local
+  local = fmap CppHScp G.local
 
 instance ScopeElim CppHdrCode CppHScope where
   scopeData = unCPPHC
@@ -1922,20 +1936,20 @@ instance SelfSym CppHdrCode CppHVar where
   self = mkStateVar "" void empty
 
 instance VariableElim CppHdrCode CppHVar CppHType where
-  variableName = varName . unCPPHC
-  variableType = onCodeValue varType
+  variableName = varName . cppHVar . unCPPHC
+  variableType = onCodeValue (CppHType . varType . cppHVar)
 
 instance InternalVarElim CppHdrCode CppHVar where
-  variableBind = varBind . unCPPHC
-  variable = varDoc . unCPPHC
+  variableBind = varBind . cppHVar . unCPPHC
+  variable = varDoc . cppHVar . unCPPHC
 
 instance RenderVariable CppHdrCode CppHVar CppHType where
   varFromData b n t' d = do
     t <- t'
-    toState $ on2CodeValues (vard b n) t (toCode d)
+    toState $ on2CodeValues (CppHVar .: vard b n) (fmap cppHType t) (toCode d)
 
 instance ValueSym CppHdrCode CppHVal CppHType where
-  valueType = onCodeValue valType
+  valueType = onCodeValue (CppHType . valType . cppHVal)
 
 instance Argument CppHdrCode CppHVal where
   pointerArg = id
@@ -2033,12 +2047,12 @@ instance RenderValue CppHdrCode CppHVar CppHVal CppHType where
 
   valFromData p i t' d = do
     t <- t'
-    toState $ on2CodeValues (vd p i) t (toCode d)
+    toState $ on2CodeValues (CppHVal .: vd p i) (fmap cppHType t) (toCode d)
 
 instance ValueElim CppHdrCode CppHVal where
-  valuePrec = valPrec . unCPPHC
-  valueInt = valInt . unCPPHC
-  value = val . unCPPHC
+  valuePrec = valPrec . cppHVal . unCPPHC
+  valueInt = valInt . cppHVal . unCPPHC
+  value = val . cppHVal . unCPPHC
 
 instance InternalValueExp CppHdrCode CppHVar CppHVal CppHType where
   objMethodCallMixedArgs' _ _ _ _ _ = mkStateVal void empty
@@ -2072,9 +2086,9 @@ instance List CppHdrCode CppHVal where
   indexOf _ _ = mkStateVal void empty
 
 instance ListStatement CppHdrCode CppHStatement CppHVal where
-  listAdd _ _ _ = stmtFromData empty Semi
-  listAppend _ _ = stmtFromData empty Semi
-  listSet _ _ _ = stmtFromData empty Empty
+  listAdd _ _ _ = pure $ pure $ CppHStmt (empty, Semi)
+  listAppend _ _ = pure $ pure $ CppHStmt (empty, Semi)
+  listSet _ _ _ = pure $ pure $ CppHStmt (empty, Empty)
 
 instance Set CppHdrCode CppHVal where
   contains _ _ = mkStateVal void empty
@@ -2083,7 +2097,7 @@ instance Set CppHdrCode CppHVal where
   setUnion _ _ = mkStateVal void empty
 
 instance InternalList CppHdrCode CppHBlock CppHVar CppHVal where
-  listSlice' _ _ _ _ _ = toState $ toCode empty
+  listSlice' _ _ _ _ _ = pure $ pure $ CppHBlock empty
 
 instance InternalGetSet CppHdrCode CppHVar CppHVal CppHType where
   getFunc _ = funcFromData empty void
@@ -2093,20 +2107,20 @@ instance InternalListFunc CppHdrCode CppHVal CppHType where
   listAccessFunc _ _ = funcFromData empty void
 
 instance BinderSym CppHdrCode CppHBinder CppHType where
-  binder nm tp = onCodeValue (bindFormD nm) <$> tp
+  binder nm tp = onCodeValue (CppHBind . bindFormD nm) <$> fmap (fmap cppHType) tp
 
 instance BinderElim CppHdrCode CppHBinder CppHType where
-  binderName = bindName . unCPPHC
-  binderType = onCodeValue bindType
+  binderName = bindName . cppHBind . unCPPHC
+  binderType = onCodeValue (CppHType . bindType . cppHBind)
 
 instance InternalBinderElim CppHdrCode CppHBinder where
-  binderElim = text . bindName . unCPPHC
+  binderElim = text . bindName . cppHBind . unCPPHC
 
 instance RenderFunction CppHdrCode CppHType where
-  funcFromData d = onStateValue (onCodeValue (`fd` d))
+  funcFromData d = fmap (fmap ((`fd` d) . cppHType))
 
 instance FunctionElim CppHdrCode CppHType where
-  functionType = onCodeValue fType
+  functionType = onCodeValue (CppHType . fType)
 
 instance InternalAssignStmt CppHdrCode CppHStatement CppHVar CppHVal where
   multiAssign _ _ = emptyStmt
@@ -2122,13 +2136,13 @@ instance RenderStatement CppHdrCode CppHStatement where
 
 instance StatementElim CppHdrCode CppHStatement where
   statement = C.statement
-  preStatement = fst . unCPPHC
+  preStatement = fst . cppHStmt . unCPPHC
 
 instance StatementTerm CppHdrCode CppHStatement where
-  statementTerm = snd . unCPPHC
+  statementTerm = snd . cppHStmt . unCPPHC
 
 instance EmptyStatement CppHdrCode CppHStatement where
-  emptyStmt = stmtFromData empty Empty
+  emptyStmt = pure $ pure $ CppHStmt (empty, Empty)
 
 instance MultiStatement CppHdrCode CppHStatement where
   multi _ = emptyStmt
@@ -2146,21 +2160,21 @@ instance AssignStatement CppHdrCode CppHStatement CppHVar CppHVal where
 instance DeclStatement CppHdrCode CppHBody CppHStatement CppHVar CppHScope CppHVal where
   varDec v' scp = do
     v <- zoom lensMStoVS v'
-    let tp = (cType . unCPPHC . variableType) v
+    let tp = (cType . unCPPHC . fmap cppHType . variableType) v
     case tp of
       (Array _) -> error "Can't use `varDec` for C++ arrays; use `arrayDec`"
       _         -> do
-        G.varDecInit unCPPHC v scp
-        stmtFromData
-          ( attachmentDoc (unCPPHC (attachmentTag (variableBind v))) <+>
+        G.varDecInit unCPPHC v (fmap cppHScp scp)
+        pure $ pure $ CppHStmt
+          ( attachmentDoc
+              (unCPPHC (cppHAttachment <$> attachmentTag (variableBind v))) <+>
             type' (variableType v) <+>
             RC.variable v
-          )
-          Semi
+          , Semi)
   varDecDef vr scp vl' = do
     vDec <- varDec vr scp
     vl <- zoom lensMStoVS vl'
-    stmtFromData (preStatement vDec <+> equals <+> RC.value vl) Semi
+    pure $ pure $ CppHStmt (preStatement vDec <+> equals <+> RC.value vl, Semi)
   setDec = varDec
   setDecDef = varDecDef
   listDec _ _ _ = emptyStmt
@@ -2170,8 +2184,8 @@ instance DeclStatement CppHdrCode CppHBody CppHStatement CppHVar CppHScope CppHV
   constDecDef vr' scp vl' = do
     vr <- zoom lensMStoVS vr'
     vl <- zoom lensMStoVS vl'
-    G.varDecInit unCPPHC vr scp
-    stmtFromData (renderConstDecDef vr vl) Semi
+    G.varDecInit unCPPHC vr (fmap cppHScp scp)
+    pure $ pure $ CppHStmt (renderConstDecDef vr vl, Semi)
   funcDecDef _ _ _ _ = emptyStmt
 
 instance OODeclStatement CppHdrCode CppHStatement CppHVar CppHScope CppHVal where
@@ -2250,17 +2264,17 @@ instance ObserverPattern CppHdrCode CppHStatement CppHType where
   notifyObservers _ _ = emptyStmt
 
 instance StrategyPattern CppHdrCode CppHBody CppHBlock CppHVar CppHVal where
-  runStrategy _ _ _ _ = toState $ toCode empty
+  runStrategy _ _ _ _ = pure $ pure $ CppHBlock empty
 
 instance VisibilitySym CppHdrCode CppHVisibility where
-  private = toCode (R.private, Priv)
-  public = toCode (R.public, Pub)
+  private = pure $ CppHVis (R.private, Priv)
+  public = pure $ CppHVis (R.public, Pub)
 
 instance RenderVisibility CppHdrCode CppHVisibility where
-  visibilityFromData s d = toCode (d, s)
+  visibilityFromData s d = pure $ CppHVis (d, s)
 
 instance VisibilityElim CppHdrCode CppHVisibility where
-  visibility = fst . unCPPHC
+  visibility = fst . cppHVis . unCPPHC
 
 instance MethodTypeSym CppHdrCode CppHType where
   mType = zoom lensMStoVS
@@ -2279,17 +2293,17 @@ instance ParameterSym CppHdrCode CppHParam CppHVar where
 instance RenderParam CppHdrCode CppHParam CppHVar where
   paramFromData v' d = do
     v <- zoom lensMStoVS v'
-    toState $ on2CodeValues pd v (toCode d)
+    toState $ on2CodeValues (CppHParam .: pd) (fmap cppHVar v) (toCode d)
 
 instance ParamElim CppHdrCode CppHParam CppHType where
-  parameterName = variableName . onCodeValue paramVar
-  parameterType = variableType . onCodeValue paramVar
-  parameter = paramDoc . unCPPHC
+  parameterName = variableName . onCodeValue (CppHVar . paramVar . cppHParam)
+  parameterType = variableType . onCodeValue (CppHVar . paramVar . cppHParam)
+  parameter = paramDoc . cppHParam . unCPPHC
 
 instance MethodSym CppHdrCode CppHMethod CppHVisibility CppHParam CppHBody CppHVar CppHType where
   docMain = mainFunction
   function = G.function
-  mainFunction _ = modifyReturn (setVisibility Pub) $ toCode $ mthd Pub empty
+  mainFunction _ = modifyReturn (setVisibility Pub) $ pure $ CppHMthd $ mthd Pub empty
   docFunc = CP.doxFunc
 
   inOutFunc n s = cpphInOut (function n s)
@@ -2297,50 +2311,63 @@ instance MethodSym CppHdrCode CppHMethod CppHVisibility CppHParam CppHBody CppHV
 
 instance OOMethodSym CppHdrCode CppHMethod CppHAttachment CppHVisibility CppHParam CppHBody CppHVar CppHVal CppHType where
   method = G.method
-  getMethod v = zoom lensMStoVS v >>= (\v' -> method (getterName $ variableName
-    v') public instanceLevel (toState $ variableType v') [] (toState $ toCode empty))
-  setMethod v = zoom lensMStoVS v >>= (\v' -> method (setterName $ variableName
-    v') public instanceLevel void [param v] (toState $ toCode empty))
+  getMethod v = zoom lensMStoVS v >>=
+    (\v' -> method
+      (getterName $ variableName v')
+      public instanceLevel (toState $ variableType v')
+      [] (pure $ pure $ CppHBody empty)
+    )
+  setMethod v = zoom lensMStoVS v >>=
+    (\v' -> method
+      (setterName $ variableName v')
+      public instanceLevel void
+      [param v] (pure $ pure $ CppHBody empty)
+    )
   constructor ps is b = getClassName >>= (\n -> CP.constructor n ps is b)
 
   inOutMethod n s p = cpphInOut (method n s p)
   docInOutMethod n s p = CP.docInOutFunc (inOutMethod n s p)
 
 instance RenderMethod CppHdrCode CppHMethod CppHStatement where
-  commentedFunc = cppCommentedFunc Header
+  commentedFunc cmt =
+    fmap (fmap CppHMthd) .
+    cppCommentedFunc Header cmt .
+    fmap (fmap cppHMethod)
 
-  mthdFromData s d = toState $ toCode $ mthd s d
+  mthdFromData s d = pure $ pure $ CppHMthd $ mthd s d
 
 instance OORenderMethod CppHdrCode CppHMethod CppHAttachment CppHVisibility CppHParam CppHBody CppHType where
   intMethod _ n s a t ps _ = do
-    modify (setVisibility (snd $ unCPPHC s))
+    modify (setVisibility (snd $ unCPPHC (fmap cppHVis s)))
     tp <- t
     pms <- sequence ps
-    pure $ toCode $ mthd (snd $ unCPPHC s) $ cpphMethod n tp a pms
+    pure $ toCode $ CppHMthd $ mthd (snd $ unCPPHC (fmap cppHVis s)) $ cpphMethod n tp a pms
   intFunc _ = cpphIntFunc
   destructor = error $ CP.destructorError cppName
 
 instance MethodElim CppHdrCode CppHMethod where
-  method = mthdDoc . unCPPHC
+  method = mthdDoc . cppHMethod . unCPPHC
 
 instance StateVarSym CppHdrCode CppHStateVar CppHAttachment CppHVisibility CppHVar CppHVal where
   stateVar s p v = do
     dec <- zoom lensCStoMS $ varDec v local
-    pure $ on2CodeValues svd (onCodeValue snd s)
+    pure $ on2CodeValues (CppHSV .: svd) (onCodeValue snd (fmap cppHVis s))
       (toCode $ R.stateVar empty (RC.perm p) (statement dec))
   stateVarDef s p vr vl = do
     d <- cpphStateVarDef empty p vr vl
-    pure $ pure $ svd (snd $ unCPPHC s) d
+    pure $ pure $ CppHSV $ svd (snd $ unCPPHC (fmap cppHVis s)) d
   constVar s vr _ = do
     vr' <- zoom lensCStoVS vr
-    let attch = R.constVar empty endStatement (attachmentDoc (unCPPHC classLevel)) (unCPPHC vr')
-    pure $ pure $ svd (snd $ unCPPHC s) attch
+    let attch = R.constVar empty endStatement
+          (attachmentDoc (unCPPHC (fmap cppHAttachment classLevel)))
+          (unCPPHC (fmap cppHVar vr'))
+    pure $ pure $ CppHSV $ svd (snd $ unCPPHC (fmap cppHVis s)) attch
   -- constVar s vr _ = on2StateValues (on3CodeValues svd (onCodeValue snd s) .
   --   on2CodeValues (R.constVar empty endStatement) (attachmentDoc <$> classLevel))
   --   (zoom lensCStoVS vr) (zoom lensCStoMS emptyStmt)
 
 instance StateVarElim CppHdrCode CppHStateVar where
-  stateVar = stVar . unCPPHC
+  stateVar = stVar . cppHStateVar . unCPPHC
 
 instance ClassSym CppHdrCode CppHClass CppHStateVar CppHMethod where
   buildClass = G.buildClass cppInheritFunc
@@ -2356,10 +2383,10 @@ instance RenderClass CppHdrCode CppHClass CppHStateVar CppHMethod CppHVisibility
     funcs <- sequence fs
     pure $ cpphClass n i vars funcs public private
     where fs = zoom lensCStoMS <$> cstrs P.<> mths
-  commentedClass = G.commentedClass
+  commentedClass = fmap (fmap CppHClass) .: G.commentedClass
 
 instance ClassElim CppHdrCode CppHClass where
-  class' = unCPPHC
+  class' = cppHClass . unCPPHC
 
 instance ModuleSym CppHdrCode CppHMod CppHClass CppHMethod where
   buildModule n is = CP.buildModule n (do
@@ -2379,21 +2406,18 @@ instance ModuleSym CppHdrCode CppHMod CppHClass CppHMethod where
           li = langImport
 
 instance RenderMod CppHdrCode CppHMod where
-  modFromData n = G.modFromData n (toCode . md n)
-  updateModuleDoc f = onCodeValue (updateMod f)
+  modFromData n = G.modFromData n (toCode . CppHMod . md n)
+  updateModuleDoc f = onCodeValue (CppHMod . updateMod f . cppHMod)
 
 instance ModuleElim CppHdrCode CppHMod where
-  module' = modDoc . unCPPHC
+  module' = modDoc . cppHMod . unCPPHC
 
 instance BlockCommentSym CppHdrCode CppHStatement where
-  blockComment lns = toCode (R.blockCmt lns blockCmtStart blockCmtEnd, Empty)
-  docComment = onStateValue (\lns -> toCode (R.docCmt lns docCmtStart
-    blockCmtEnd, Empty))
+  blockComment lns = pure $ CppHStmt (R.blockCmt lns blockCmtStart blockCmtEnd, Empty)
+  docComment = fmap (\lns -> pure $
+    CppHStmt (R.docCmt lns docCmtStart blockCmtEnd, Empty))
 
 -- helpers
-
-stmtFromData :: (Monad r) => Doc -> Terminator -> MS (r CppHStatement)
-stmtFromData d t = toState $ toCode (d, t)
 
 isDtor :: Label -> Bool
 isDtor ('~':_) = True
@@ -2410,7 +2434,7 @@ getParam v = zoom lensMStoVS v >>= (\v' -> getParamFunc ((getCodeType .
 
 data MethodData = MthD {getMthdScp :: VisibilityTag, mthdDoc :: Doc}
 
-mthd :: VisibilityTag -> Doc -> CppHMethod
+mthd :: VisibilityTag -> Doc -> MethodData
 mthd = MthD
 
 addAlgorithmImport :: MS a -> MS a
@@ -2446,22 +2470,22 @@ addCAssertImport v = do
   modify (addLangImport cassert)
   v
 
-iterator :: VS (CppSrcCode CppHType) -> VS (CppSrcCode CppHType)
+iterator :: VS (CppSrcCode CppSType) -> VS (CppSrcCode CppSType)
 iterator t = do
     modify (addLangImportVS cppIterator)
     cppIterType $ listType t
 
-iterBegin :: VS (CppSrcCode CppHVal) -> VS (CppSrcCode CppHVal)
+iterBegin :: VS (CppSrcCode CppSVal) -> VS (CppSrcCode CppSVal)
 iterBegin v = v $. cppIterBeginFunc (innerType $ onStateValue valueType v)
 
-iterEnd :: VS (CppSrcCode CppHVal) -> VS (CppSrcCode CppHVal)
+iterEnd :: VS (CppSrcCode CppSVal) -> VS (CppSrcCode CppSVal)
 iterEnd v = v $. cppIterEndFunc (innerType $ onStateValue valueType v)
 
-arrayDecBase :: VS (CppSrcCode CppHVar) -> CppSrcCode CppHScope -> MS Doc
+arrayDecBase :: VS (CppSrcCode CppSVar) -> CppSrcCode CppSScope -> MS Doc
 arrayDecBase vr scp = do
   vr' <- zoom lensMStoVS vr
   modify $ useVarName $ variableName vr'
-  modify $ setVarScope (variableName vr') (scopeData scp)
+  modify $ setVarScope (variableName vr') (cppSScp $ scopeData scp)
   pure $ type' (variableType vr') <+> RC.variable vr'
 
 cppReferenceType
@@ -2622,60 +2646,60 @@ cppPowerOp :: VSOp
 cppPowerOp = powerPrec R.pow
 
 getLineFunc
-  :: VS (CppSrcCode CppHVal)
-  -> VS (CppSrcCode CppHVal)
-  -> VS (CppSrcCode CppHVal)
+  :: VS (CppSrcCode CppSVal)
+  -> VS (CppSrcCode CppSVal)
+  -> VS (CppSrcCode CppSVal)
 getLineFunc f v = funcApp cppGetLine string [f, v]
 
 getLine3ArgFunc
-  :: VS (CppSrcCode CppHVal)
-  -> VS (CppSrcCode CppHVal)
+  :: VS (CppSrcCode CppSVal)
+  -> VS (CppSrcCode CppSVal)
   -> Char
-  -> VS (CppSrcCode CppHVal)
+  -> VS (CppSrcCode CppSVal)
 getLine3ArgFunc s v d = funcApp cppGetLine string [s, v, litChar d]
 
 clearFunc :: VS (CppSrcCode FuncData)
 clearFunc = func cppClear void []
 
-strFunc
-  :: VS (CppSrcCode CppHVal)
-  -> VS (CppSrcCode CppHVal)
-  -> VS (CppSrcCode CppHVal)
-strFunc v s = objMethodCall string v cppStr [s]
+cppsStrFunc
+  :: VS (CppSrcCode CppSVal)
+  -> VS (CppSrcCode CppSVal)
+  -> VS (CppSrcCode CppSVal)
+cppsStrFunc v s = objMethodCall string v cppStr [s]
 
-cppIndexFunc
-  :: VS (CppSrcCode CppHVal)
-  -> VS (CppSrcCode CppHVal)
-  -> VS (CppSrcCode CppHVal)
-cppIndexFunc l v = funcApp cppIndex int [iterBegin l, iterEnd l, v]
+cppsIndexFunc
+  :: VS (CppSrcCode CppSVal)
+  -> VS (CppSrcCode CppSVal)
+  -> VS (CppSrcCode CppSVal)
+cppsIndexFunc l v = funcApp cppIndex int [iterBegin l, iterEnd l, v]
 
-cppIterBeginFunc :: VS (CppSrcCode CppHType) -> VS (CppSrcCode FuncData)
+cppIterBeginFunc :: VS (CppSrcCode CppSType) -> VS (CppSrcCode FuncData)
 cppIterBeginFunc t = func cppIterBegin (iterator t) []
 
-cppIterEndFunc :: VS (CppSrcCode CppHType) -> VS (CppSrcCode FuncData)
+cppIterEndFunc :: VS (CppSrcCode CppSType) -> VS (CppSrcCode FuncData)
 cppIterEndFunc t = func cppIterEnd (iterator t) []
 
-cppListDecDef
+cppsListDecDef
   ::
     ( Monad r
-    , DeclStatement r bod CppHStatement var scope val
-    , StatementElim r CppHStatement
+    , DeclStatement r bod CppSStatement var scope val
+    , StatementElim r CppSStatement
     )
-  => ([r CppHVal] -> Doc)
+  => ([r CppSVal] -> Doc)
   -> VS (r var)
   -> r scope
-  -> [VS (r CppHVal)]
-  -> MS (r CppHStatement)
-cppListDecDef f v scp vls = do
+  -> [VS (r CppSVal)]
+  -> MS (r CppSStatement)
+cppsListDecDef f v scp vls = do
   vdc <- varDec v scp
   vs <- zoom lensMStoVS $ sequence vls
-  stmtFromData (preStatement vdc <> f vs) Semi
+  pure $ pure $ CppSStmt (preStatement vdc <> f vs, Semi)
 
 cpphtop :: CppHMod -> Doc
 cpphtop m = vcat [
   ifndef <+> text n <> defineSuffix,
   define <+> text n <> defineSuffix]
-  where n = name m
+  where n = name $ cppHMod m
 
 usingNameSpace :: Label -> Maybe Label -> Doc
 usingNameSpace n (Just m) = using <+> text n <> colon <> colon <>
@@ -2701,7 +2725,7 @@ cppOutfileType = do
   t <- typeFromData OutFile cppOutfile (text cppOutfile)
   addFStreamImport t
 
-cppIterType :: VS (CppSrcCode CppHType) -> VS (CppSrcCode CppHType)
+cppIterType :: VS (CppSrcCode CppSType) -> VS (CppSrcCode CppSType)
 cppIterType t' = do
   t <- t'
   typeFromData (getCodeType t)
@@ -2719,27 +2743,27 @@ cppFuncType ps' r' =  do
   r <- r'
   typeFromData (Func (getCodeType <$> ps) (getCodeType r)) "auto" (text "auto")
 
-cppLambda :: [CppSrcCode CppHBinder] -> CppSrcCode CppHVal -> Doc
+cppLambda :: [CppSrcCode CppSBinder] -> CppSrcCode CppSVal -> Doc
 cppLambda ps ex = cppLambdaDec <+> parens (hicat listSep' $ zipWith (<+>)
   (type' . binderType <$> ps) (RC.binderElim <$> ps)) <+>
   bodyStart <> returnLabel <+> RC.value ex <> endStatement <> bodyEnd
 
-stodFunc :: VS (CppSrcCode CppHVal) -> VS (CppSrcCode CppHVal)
+stodFunc :: VS (CppSrcCode CppSVal) -> VS (CppSrcCode CppSVal)
 stodFunc v = funcApp stod double [v]
 
-stofFunc :: VS (CppSrcCode CppHVal) -> VS (CppSrcCode CppHVal)
+stofFunc :: VS (CppSrcCode CppSVal) -> VS (CppSrcCode CppSVal)
 stofFunc v = funcApp stof float [v]
 
-ignoreFunc :: Char -> VS (CppSrcCode CppHVal) -> VS (CppSrcCode CppHVal)
+ignoreFunc :: Char -> VS (CppSrcCode CppSVal) -> VS (CppSrcCode CppSVal)
 ignoreFunc sep inFn = objMethodCall void inFn cppIgnore [maxFunc, litChar sep]
 
-maxFunc :: VS (CppSrcCode CppHVal)
+maxFunc :: VS (CppSrcCode CppSVal)
 maxFunc = funcApp ((numLimits `containing` streamsize) `nmSpcAccess` max) int []
 
 cppCast
-  :: VS (CppSrcCode CppHType)
-  -> VS (CppSrcCode CppHVal)
-  -> VS (CppSrcCode CppHVal)
+  :: VS (CppSrcCode CppSType)
+  -> VS (CppSrcCode CppSVal)
+  -> VS (CppSrcCode CppSVal)
 cppCast = join .: on2StateValues (\t v -> cppCast' (getCodeType t) (getCodeType $
   valueType v) t v)
   where cppCast' Double String _ v = stodFunc (toState v)
@@ -2751,38 +2775,38 @@ cppListDecDefDoc :: (ValueElim r val) => [r val] -> Doc
 cppListDecDefDoc vs = braces (valueList vs)
 
 cppFuncDecDef
-  :: VS (CppSrcCode CppHVar)
-  -> CppSrcCode CppHScope
-  -> [VS (CppSrcCode CppHVar)]
-  -> MS (CppSrcCode CppHBody)
-  -> MS (CppSrcCode CppHStatement)
+  :: VS (CppSrcCode CppSVar)
+  -> CppSrcCode CppSScope
+  -> [VS (CppSrcCode CppSVar)]
+  -> MS (CppSrcCode CppSBody)
+  -> MS (CppSrcCode CppSStatement)
 cppFuncDecDef v scp ps bod = do
   vr <- zoom lensMStoVS v
   modify $ useVarName $ variableName vr
-  modify $ setVarScope (variableName vr) (scopeData scp)
+  modify $ setVarScope (variableName vr) (cppSScp $ scopeData scp)
   pms <- mapM (zoom lensMStoVS) ps
   b <- bod
-  stmtFromData
-    ( type' (variableType vr) <+> RC.variable vr <+> equals <+> cppLambdaDec <+>
+  pure $ pure $
+    CppSStmt ( type' (variableType vr) <+> RC.variable vr <+> equals <+> cppLambdaDec <+>
       parens (hicat listSep' $
         zipWith (<+>) (type' . variableType <$> pms) (RC.variable <$> pms)) <+>
       bodyStart $$ indent (RC.body b) $$ bodyEnd
-    )
-    Semi
+    , Semi)
 
 cppPrint
   :: (Monad r, ValueElim r val)
-  => Bool -> VS (r val) -> VS (r val) -> MS (r CppHStatement)
+  => Bool -> VS (r val) -> VS (r val) -> MS (r CppSStatement)
 cppPrint newLn pf vl = do
   e <- zoom lensMStoVS end
   printFn <- zoom lensMStoVS pf
   v <- zoom lensMStoVS vl
-  stmtFromData (RC.value printFn <+> streamL <+> pars v (RC.value v) <+> e) Semi
+  pure $ pure $
+    CppSStmt (RC.value printFn <+> streamL <+> pars v (RC.value v) <+> e, Semi)
   where pars v = if any (< 9) (valuePrec v) then parens else id
         end = if newLn then addIOStreamImport (pure $ streamL <+> text endl)
           else pure empty
 
-cppThrowDoc :: CppSrcCode CppHVal -> Doc
+cppThrowDoc :: CppSrcCode CppSVal -> Doc
 cppThrowDoc errMsg = throwLabel <> parens (RC.value errMsg)
 
 cppTryCatch :: (BodyElim r bod) => r bod -> r bod -> Doc
@@ -2799,24 +2823,26 @@ cppAssert condition errorMessage = vcat [
   ]
 
 cppDiscardInput
-  :: Char -> VS (CppSrcCode CppHVal) -> MS (CppSrcCode CppHStatement)
+  :: Char -> VS (CppSrcCode CppSVal) -> MS (CppSrcCode CppSStatement)
 cppDiscardInput sep inFn = valStmt $ ignoreFunc sep inFn
 
 cppInput
-  :: VS (CppSrcCode CppHVar)
-  -> VS (CppSrcCode CppHVal)
-  -> MS (CppSrcCode CppHStatement)
+  :: VS (CppSrcCode CppSVar)
+  -> VS (CppSrcCode CppSVal)
+  -> MS (CppSrcCode CppSStatement)
 cppInput vr i = addAlgorithmImport $ addLimitsImport $ do
   v <- zoom lensMStoVS vr
   inFn <- zoom lensMStoVS i
-  multi [stmtFromData (RC.value inFn <+> streamR <+> RC.variable v) Semi,
-    valStmt $ ignoreFunc '\n' i]
+  multi
+    [ pure $ pure $ CppSStmt (RC.value inFn <+> streamR <+> RC.variable v, Semi)
+    , valStmt $ ignoreFunc '\n' i
+    ]
 
 cppOpenFile
   ::  Label
-  -> VS (CppSrcCode CppHVar)
-  -> VS (CppSrcCode CppHVal)
-  -> MS (CppSrcCode CppHStatement)
+  -> VS (CppSrcCode CppSVar)
+  -> VS (CppSrcCode CppSVal)
+  -> MS (CppSrcCode CppSStatement)
 cppOpenFile mode f n = valStmt $ objMethodCall void (valueOf f) cppOpen [n,
   mkStateVal void $ text mode]
 
@@ -2829,9 +2855,9 @@ cppsMethod
   :: [Doc]
   -> Label
   -> Label
-  -> CppSrcCode CppHType
-  -> [CppSrcCode CppHParam]
-  -> CppSrcCode CppHBody
+  -> CppSrcCode CppSType
+  -> [CppSrcCode CppSParam]
+  -> CppSrcCode CppSBody
   -> Doc
 cppsMethod is n c t ps b = emptyIfEmpty (RC.body b <> initList) $
   vcat [ttype <+> text (c `nmSpcAccess` n) <> parens (parameterList
@@ -2843,22 +2869,23 @@ cppsMethod is n c t ps b = emptyIfEmpty (RC.body b <> initList) $
         initList = hicat listSep' is
 
 cppConstructor
-  :: [MS (CppSrcCode CppHParam)]
-  -> NamedArgs CppSrcCode CppHVar CppHVal
-  -> MS (CppSrcCode CppHBody)
-  -> MS (CppSrcCode CppHMethod)
-cppConstructor ps is b = getClassName >>= (\n -> join $ (\tp pms ivars ivals
+  :: [MS (CppSrcCode CppSParam)]
+  -> NamedArgs CppSrcCode CppSVar CppSVal
+  -> MS (CppSrcCode CppSBody)
+  -> MS (CppSrcCode CppSMethod)
+cppConstructor ps is b = getClassName >>=
+  (\n -> join $ (\tp pms ivars ivals
   bod -> if null is then CP.constructor n ps is b else modify (setVisibility Pub) >>
-  toState (toCode $ mthd Pub (cppsMethod (zipWith (\ivar ival -> RC.variable
+  pure (pure $ CppSMthd $ mthd Pub (cppsMethod (zipWith (\ivar ival -> RC.variable
   ivar <> parens (RC.value ival)) ivars ivals) n n tp pms bod))) <$> construct
   n <*> sequence ps <*> mapM (zoom lensMStoVS . fst) is <*> mapM (zoom
   lensMStoVS . snd) is <*> b)
 
 cppsFunction
   :: Label
-  -> CppSrcCode CppHType
-  -> [CppSrcCode CppHParam]
-  -> CppSrcCode CppHBody
+  -> CppSrcCode CppSType
+  -> [CppSrcCode CppSParam]
+  -> CppSrcCode CppSBody
   -> Doc
 cppsFunction n t ps b = vcat [
   type' t <+> text n <> parens (parameterList ps) <+> bodyStart,
@@ -2866,17 +2893,17 @@ cppsFunction n t ps b = vcat [
   bodyEnd]
 
 cppsIntFunc
-  :: (CppSrcCode CppHType -> [CppSrcCode CppHParam] -> CppSrcCode CppHBody -> Doc)
-  -> CppSrcCode CppHVisibility
-  -> MS (CppSrcCode CppHType)
-  -> [MS (CppSrcCode CppHParam)]
-  -> MS (CppSrcCode CppHBody)
-  -> MS (CppSrcCode CppHMethod)
+  :: (CppSrcCode CppSType -> [CppSrcCode CppSParam] -> CppSrcCode CppSBody -> Doc)
+  -> CppSrcCode CppSVisibility
+  -> MS (CppSrcCode CppSType)
+  -> [MS (CppSrcCode CppSParam)]
+  -> MS (CppSrcCode CppSBody)
+  -> MS (CppSrcCode CppSMethod)
 cppsIntFunc f s t ps b = do
-  modify (setVisibility (snd $ unCPPSC s))
+  modify (setVisibility (snd $ cppSVis $ unCPPSC s))
   tp <- t
   pms <- sequence ps
-  toCode . mthd (snd $ unCPPSC s) . f tp pms <$> b
+  toCode . CppSMthd . mthd (snd $ cppSVis $ unCPPSC s) . f tp pms <$> b
 
 cpphIntFunc
   :: Label
@@ -2887,10 +2914,10 @@ cpphIntFunc
   -> MS (CppHdrCode CppHBody)
   -> MS (CppHdrCode CppHMethod)
 cpphIntFunc n s _ t ps _ = do
-    modify (setVisibility (snd $ unCPPHC s))
+    modify (setVisibility (snd $ cppHVis $ unCPPHC s))
     tp <- t
     pms <- sequence ps
-    pure $ toCode $ mthd (snd $ unCPPHC s) $ cpphFunc n tp pms
+    pure $ pure $ CppHMthd $ mthd (snd $ cppHVis $ unCPPHC s) $ cpphFunc n tp pms
 
 cpphFunc
   :: (ParamElim r param typ)
@@ -2910,7 +2937,7 @@ cpphMethod n t a ps = let attchDoc = RC.perm a
 
 cppCommentedFunc
   :: (StatementElim r stmt, Monad r)
-  => FileType -> MS (r stmt) -> MS (r CppHMethod) -> MS (r CppHMethod)
+  => FileType -> MS (r stmt) -> MS (r MethodData) -> MS (r MethodData)
 cppCommentedFunc ft cmt fn = do
   f <- fn
   mn <- getCurrMainFunc
@@ -2925,16 +2952,16 @@ cppCommentedFunc ft cmt fn = do
 
 cppsStateVarDef
   :: Doc
-  -> CppSrcCode CppHVisibility
-  -> CppSrcCode CppHAttachment
-  -> VS (CppSrcCode CppHVar)
-  -> VS (CppSrcCode CppHVal)
-  -> CSStateVar CppSrcCode CppHStateVar
+  -> CppSrcCode CppSVisibility
+  -> CppSrcCode CppSAttachment
+  -> VS (CppSrcCode CppSVar)
+  -> VS (CppSrcCode CppSVal)
+  -> CSStateVar CppSrcCode CppSStateVar
 cppsStateVarDef cns s p vr' vl' = do
   vr <- zoom lensCStoVS vr'
   vl <- zoom lensCStoVS vl'
   n <- zoom lensCStoMS getClassName
-  pure $ on2CodeValues svd (onCodeValue snd s)
+  pure $ on2CodeValues (CppSSV .: svd) (onCodeValue snd (fmap cppSVis s))
     (toCode $ onAttachment (binding p) (cns <+> type' (variableType vr) <+>
       text n `nmSpcAccess'` RC.variable vr <+> equals <+> RC.value vl <>
       endStatement) empty)
@@ -2944,15 +2971,15 @@ cppForEach
   -> Doc
   -> Doc
   -> Doc
-  -> VS (CppSrcCode CppHVar)
-  -> VS (CppSrcCode CppHVal)
-  -> MS (CppSrcCode CppHBody)
-  -> MS (CppSrcCode CppHStatement)
+  -> VS (CppSrcCode CppSVar)
+  -> VS (CppSrcCode CppSVal)
+  -> MS (CppSrcCode CppSBody)
+  -> MS (CppSrcCode CppSStatement)
 cppForEach bStart bEnd forEachLabel inLbl e' v' b' = do
   e <- zoom lensMStoVS e'
   v <- zoom lensMStoVS v'
   b <- b'
-  stmtFromData
+  pure $ pure $ CppSStmt
     (vcat
       [ forEachLabel <+>
           parens (
@@ -2962,8 +2989,7 @@ cppForEach bStart bEnd forEachLabel inLbl e' v' b' = do
           bStart
       , indent $ RC.body b
       , bEnd
-      ])
-    Empty
+      ], Empty)
 
 cppLitSet
   :: (RenderValue r var val typ, ValueElim r val)
@@ -2989,15 +3015,15 @@ cpphVarsFuncsList
   -> [CppHdrCode CppHMethod]
   -> Doc
 cpphVarsFuncsList st vs fs =
-  let visVs = [RC.stateVar v | v <- vs, getStVarScp (unCPPHC v) == st]
-      visFs = [RC.method f | f <- fs, getMthdScp (unCPPHC f) == st]
+  let visVs = [RC.stateVar v | v <- vs, getStVarScp (cppHStateVar $ unCPPHC v) == st]
+      visFs = [RC.method f | f <- fs, getMthdScp (cppHMethod $ unCPPHC f) == st]
   in vcat $ visVs P.<> ((if null visVs then empty else blank) : visFs)
 
 cppsClass
-  :: [CppSrcCode CppHStateVar]
-  -> [CppSrcCode CppHMethod]
-  -> CppSrcCode CppHClass
-cppsClass vs fs = toCode $ vibcat $ vcat vars : funcs
+  :: [CppSrcCode CppSStateVar]
+  -> [CppSrcCode CppSMethod]
+  -> CppSrcCode CppSClass
+cppsClass vs fs = toCode $ CppSClass $ vibcat $ vcat vars : funcs
   where vars = RC.stateVar <$> vs
         funcs = RC.method <$> fs
 
@@ -3017,29 +3043,29 @@ cpphClass n ps vars funcs pub priv = let
   indLi = [ifEmptyPubs (RC.visibility pub <> colon), ifEmptyPubs (indent pubs),
           ifEmptyPubs (ifEmptyPrivs blank),
           ifEmptyPrivs (RC.visibility priv <> colon), ifEmptyPrivs (indent privs)]
-  in onCodeValue (\p -> vcat [
+  in onCodeValue (\p -> CppHClass $ vcat [
     classDec <+> text n <+> p <+> bodyStart,
     indentList indLi,
     bodyEnd <> endStatement]) ps
 
 cppInheritFunc
-  :: (VisibilitySym r CppHVisibility, Monad r)
+  :: forall r vis. (VisibilitySym r vis, VisibilityElim r vis, Monad r)
   => Maybe Label -> r ParentSpec
-cppInheritFunc n = onCodeValue (cppInherit n . fst) public
+cppInheritFunc n = pure $ cppInherit n (RC.visibility (public :: r vis))
 
 cppImplementsFunc
-  :: (VisibilitySym r CppHVisibility, Monad r)
+  :: forall r vis. (VisibilitySym r vis, VisibilityElim r vis, Monad r)
   => [Label] -> r ParentSpec
-cppImplementsFunc is = onCodeValue ((\p -> colon <+> hcat ((p <+>) . text <$> is))
-    . fst) public
+cppImplementsFunc is = pure $
+  (\p -> colon <+> hcat ((p <+>) . text <$> is)) (RC.visibility (public :: r vis))
 
 cppInOutCall
-  :: (Label -> VS (CppSrcCode CppHType) -> [VS (CppSrcCode CppHVal)] -> VS (CppSrcCode CppHVal))
+  :: (Label -> VS (CppSrcCode CppSType) -> [VS (CppSrcCode CppSVal)] -> VS (CppSrcCode CppSVal))
   -> Label
-  -> [VS (CppSrcCode CppHVal)]
-  -> [VS (CppSrcCode CppHVar)]
-  -> [VS (CppSrcCode CppHVar)]
-  -> MS (CppSrcCode CppHStatement)
+  -> [VS (CppSrcCode CppSVal)]
+  -> [VS (CppSrcCode CppSVar)]
+  -> [VS (CppSrcCode CppSVar)]
+  -> MS (CppSrcCode CppSStatement)
 cppInOutCall f n ins [out] [] = assign out $ f n (onStateValue variableType out)
   ins
 cppInOutCall f n ins [] [out] = assign out $ f n (onStateValue variableType out)
@@ -3048,18 +3074,27 @@ cppInOutCall f n ins outs both = valStmt $ f n void (fmap valueOf both P.<> ins
   P.<> fmap valueOf outs)
 
 cppsInOut
-  :: (VS (CppSrcCode CppHType) -> [MS (CppSrcCode CppHParam)] -> MS (CppSrcCode CppHBody) -> MS (CppSrcCode mthd))
-  -> [VS (CppSrcCode CppHVar)]
-  -> [VS (CppSrcCode CppHVar)]
-  -> [VS (CppSrcCode CppHVar)]
-  -> MS (CppSrcCode CppHBody)
+  :: (VS (CppSrcCode CppSType) -> [MS (CppSrcCode CppSParam)] -> MS (CppSrcCode CppSBody) -> MS (CppSrcCode mthd))
+  -> [VS (CppSrcCode CppSVar)]
+  -> [VS (CppSrcCode CppSVar)]
+  -> [VS (CppSrcCode CppSVar)]
+  -> MS (CppSrcCode CppSBody)
   -> MS (CppSrcCode mthd)
-cppsInOut f ins [v] [] b = f (onStateValue variableType v)
-  (cppInOutParams ins [v] []) (on3StateValues (on3CodeValues surroundBody)
-  (varDec v local) b (returnStmt $ valueOf v))
-cppsInOut f ins [] [v] b = f (onStateValue variableType v)
-  (cppInOutParams ins [] [v]) (on2StateValues (on2CodeValues appendToBody) b
-  (returnStmt $ valueOf v))
+cppsInOut f ins [v] [] b = f
+  (onStateValue variableType v)
+  (cppInOutParams ins [v] [])
+  (on3StateValues (on3CodeValues (CppSBody .:. surroundBody))
+    (fmap cppSStmt <$> varDec v local)
+    (fmap (fmap cppSBody) b)
+    (fmap (fmap cppSStmt) $ returnStmt $ valueOf v)
+  )
+cppsInOut f ins [] [v] b = f
+  (onStateValue variableType v)
+  (cppInOutParams ins [] [v])
+  (on2StateValues (on2CodeValues (CppSBody .: appendToBody))
+    (fmap (fmap cppSBody) b)
+    (fmap (fmap cppSStmt) $ returnStmt $ valueOf v)
+  )
 cppsInOut f ins outs both b = f void (cppInOutParams ins outs both) b
 
 cpphInOut

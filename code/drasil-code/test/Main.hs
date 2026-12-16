@@ -11,8 +11,8 @@ import Prelude hiding (return,print,log,exp,sin,cos,tan)
 import Drasil.FileHandling (FileLayout, directory, ps, ps, (</>))
 import Drasil.GOOL (OOProg, Literal, Comparison, GetSet, StrategyPattern,
   ObserverPattern, DeclStatement, ControlStatement, unJC, javaProg, unPC, pyProg,
-  unCSC, csProg, unCPPC, unSC, swiftProg, initialState, ProgData(..), headers,
-  sources, mainMod, GOOLState)
+  unCSC, csProg, unCPPC, cppProg, unSC, swiftProg, initialState, ProgData(..),
+  headers, sources, mainMod, GOOLState)
 import qualified Drasil.GOOL as OO (unCI, GSProgram)
 import Drasil.GProc (ProcProg, NativeVectorType, NativeVector, unJLC, jlProg,
   unMLC)
@@ -74,7 +74,7 @@ goolTestGroup n p =
     [ goldenTest "java" $ directory [ps|java|] $ genCodeGOOL Java (javaProg . unJC) p,
       goldenTest "python" $ directory [ps|python|] $ genCodeGOOL Python (pyProg . unPC) p,
       goldenTest "csharp" $ directory [ps|csharp|] $ genCodeGOOL CSharp (csProg . unCSC) p,
-      goldenTest "cpp" $ directory [ps|cpp|] $ genCodeGOOL Cpp unCPPC p,
+      goldenTest "cpp" $ directory [ps|cpp|] $ genCodeGOOL Cpp (cppProg . unCPPC) p,
       goldenTest "swift" $ directory [ps|swift|] $ genCodeGOOL Swift (swiftProg . unSC) p
     ]
 

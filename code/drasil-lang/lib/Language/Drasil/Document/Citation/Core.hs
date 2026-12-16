@@ -16,8 +16,7 @@ module Language.Drasil.Document.Citation.Core (
 
 import Control.Lens (makeLenses, Lens')
 
-import Drasil.Database (HasUID(..), UID, showUID, mkUid, declareHasChunkRefs,
-  Generically(..))
+import Drasil.Database (HasUID(..), UID, showUID, mkUid, HasChunkRefs(..))
 
 import Language.Drasil.Nugget.People (People)
 import Language.Drasil.Document.ShortName (HasShortName(..), ShortName, shortname')
@@ -44,8 +43,10 @@ data Citation = Cite
   , _citeID   :: UID
   ,  sn       :: ShortName
   }
-declareHasChunkRefs ''Citation
 makeLenses ''Citation
+
+instance HasChunkRefs Citation where
+  chunkRefs (Cite _ _ _ s) = chunkRefs s
 
 -- | Some documents, as well as some pieces of knowledge, have citations.
 class HasCitation c where

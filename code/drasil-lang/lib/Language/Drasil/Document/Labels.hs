@@ -1,4 +1,3 @@
-{-# Language TemplateHaskell #-}
 -- | Even though we do not have 'Label's per se, here we define the
 -- different ways of construction  ways to mark labels.
 module Language.Drasil.Document.Labels (
@@ -12,8 +11,7 @@ module Language.Drasil.Document.Labels (
   , name, (+::+), raw, prepend
 ) where
 
-import Drasil.Database (IsChunk, HasChunkRefs(..), declareHasChunkRefs,
-  Generically(..))
+import Drasil.Database (IsChunk)
 
 -- | Applying different pieces of information for a reference.
 -- An RP is a decorated internal reference.
@@ -32,11 +30,6 @@ data IRefProg where
   RConcat  :: IRefProg -> IRefProg -> IRefProg
   -- | The 'Symbol' to insert the 'ShortName' directly.
   Name     :: IRefProg
-
-instance HasChunkRefs IRefProg where
-  chunkRefs _ = mempty
-
-declareHasChunkRefs '' LblType
 
 -- | Members must have a reference address.
 class HasRefAddress b where

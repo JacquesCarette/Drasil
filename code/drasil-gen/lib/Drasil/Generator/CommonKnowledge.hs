@@ -64,8 +64,8 @@ basisTMs :: [TheoryModel]
 basisTMs = []
 
 basisUnits :: [UnitDefn]
-basisUnits = physicalPropertyUnits <> physicsUnits <> thermoUnits <>
-  solidMechanicsUnits <> siUnits
+basisUnits = physicalPropertyUnits <> physicsUnits <> solidMechanicsUnits
+  <> thermoUnits <> siUnits
 
 basisSections :: [Section]
 basisSections = SRS.sections

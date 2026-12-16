@@ -16,7 +16,7 @@ import Data.Time.Calendar (showGregorian)
 import Drasil.FileHandling (FileLayout, directory, ps)
 import Drasil.GOOL (unJC, javaProg, unPC, pyProg, unCSC, csProg, unCPPC, cppProg,
   unSC, swiftProg, CodeType(..), ProgData, OOProg, LoggingFor (unLC))
-import Drasil.GProc (unJLC, jlProg, unMLC, ProcProg, NativeVector)
+import Drasil.GProc (unJLC, jlProg, unMLC, mlProg, ProcProg, NativeVector)
 import Language.Drasil (Space(..), Expr)
 import Language.Drasil.Code (getSampleData, generateCode, generateCodeProc,
   generator, readWithDataDesc, sampleInputDD,
@@ -40,7 +40,7 @@ genLangCode CSharp = genCall CSharp (csProg . unCSC)
 genLangCode Cpp = genCall Cpp (cppProg . unCPPC)
 genLangCode Swift = genCall Swift (swiftProg . unSC)
 genLangCode Julia = genCallProc Julia (jlProg . unJLC)
-genLangCode Matlab = genCallProc Matlab unMLC
+genLangCode Matlab = genCallProc Matlab (mlProg . unMLC)
 
 genCall
   :: (OOProg progRepr prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)

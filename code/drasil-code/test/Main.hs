@@ -15,7 +15,7 @@ import Drasil.GOOL (OOProg, Literal, Comparison, GetSet, StrategyPattern,
   headers, sources, mainMod, GOOLState)
 import qualified Drasil.GOOL as OO (unCI, GSProgram)
 import Drasil.GProc (ProcProg, NativeVectorType, NativeVector, unJLC, jlProg,
-  unMLC)
+  unMLC, mlProg)
 import qualified Drasil.GProc as Proc (GSProgram)
 import Drasil.TestingKit (testMain)
 import Drasil.TestingKit.Golden (goldenTestingGroup, goldenTest)
@@ -96,7 +96,7 @@ gProcTestGroup n p =
     ([osp|test/golden|] </> [ps|{n}|])
     n
     [ goldenTest "julia" $ directory [ps|julia|] $ genCodeProc Julia (jlProg . unJLC) p,
-      goldenTest "matlab" $ directory [ps|matlab|] $ genCodeProc Matlab unMLC p
+      goldenTest "matlab" $ directory [ps|matlab|] $ genCodeProc Matlab (mlProg . unMLC) p
     ]
 
 gProcVectorTestGroup
@@ -118,7 +118,7 @@ gProcVectorTestGroup n p =
     ([osp|test/golden|] </> [ps|{n}|])
     n
     [ goldenTest "julia" $ directory [ps|julia|] $ genCodeProcNoMake (jlProg . unJLC) p,
-      goldenTest "matlab" $ directory [ps|matlab|] $ genCodeProcNoMake unMLC p
+      goldenTest "matlab" $ directory [ps|matlab|] $ genCodeProcNoMake (mlProg . unMLC) p
     ]
 
 genCodeProcNoMake

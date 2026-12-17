@@ -3,7 +3,6 @@
 -- re-matching the whole tree itself.
 module Drasil.Code.CodeExpr.Fold (Sub, CodeExprAlg(..), paraCodeExpr) where
 
-import Drasil.Database (UID)
 import Language.Drasil (DiscreteDomainDesc, DomainDesc(BoundedDD),
   RealInterval(..), Space, Literal)
 import Language.Drasil.Expr.Development (ArithBinOp, AssocArithOper,
@@ -11,46 +10,46 @@ import Language.Drasil.Expr.Development (ArithBinOp, AssocArithOper,
   LABinOp, NVVBinOp, OrdBinOp, UFunc, UFuncB, UFuncVN, UFuncVV, VVNBinOp,
   VVVBinOp)
 
-import Drasil.Code.CodeExpr.Lang (CodeExpr, CodeExprF(..))
+import Drasil.Code.CodeExpr.Lang (CodeExprF(..))
 
 -- | A child expression paired with the result of folding it.
-type Sub r = (CodeExpr, r)
+type Sub a r = (CodeExprF a, r)
 
 -- | One handler per constructor of 'CodeExpr'.
-data CodeExprAlg r = CodeExprAlg
+data CodeExprAlg a r = CodeExprAlg
   { onLit      :: Literal -> r
-  , onAssocA   :: AssocArithOper -> [Sub r] -> r
-  , onAssocB   :: AssocBoolOper -> [Sub r] -> r
-  , onAssocC   :: AssocConcatOper -> [Sub r] -> r
-  , onC        :: UID -> r
-  , onFCall    :: UID -> [Sub r] -> [(UID, Sub r)] -> r
-  , onNew      :: UID -> [Sub r] -> [(UID, Sub r)] -> r
-  , onMessage  :: UID -> UID -> [Sub r] -> [(UID, Sub r)] -> r
-  , onField    :: UID -> UID -> r
-  , onCase     :: Completeness -> [(Sub r, Sub r)] -> r
-  , onMatrix   :: [[Sub r]] -> r
-  , onSet      :: Space -> [Sub r] -> r
-  , onVariable :: String -> Sub r -> r
-  , onUnaryOp   :: UFunc -> Sub r -> r
-  , onUnaryOpB  :: UFuncB -> Sub r -> r
-  , onUnaryOpVV :: UFuncVV -> Sub r -> r
-  , onUnaryOpVN :: UFuncVN -> Sub r -> r
-  , onArith :: ArithBinOp -> Sub r -> Sub r -> r
-  , onEq    :: EqBinOp -> Sub r -> Sub r -> r
-  , onLA    :: LABinOp -> Sub r -> Sub r -> r
-  , onOrd   :: OrdBinOp -> Sub r -> Sub r -> r
-  , onVVV   :: VVVBinOp -> Sub r -> Sub r -> r
-  , onVVN   :: VVNBinOp -> Sub r -> Sub r -> r
-  , onNVV   :: NVVBinOp -> Sub r -> Sub r -> r
-  , onESS   :: ESSBinOp -> Sub r -> Sub r -> r
-  , onESB   :: ESBBinOp -> Sub r -> Sub r -> r
-  , onOperator :: AssocArithOper -> DiscreteDomainDesc (Sub r) (Sub r) -> Sub r -> r
-  , onRealI    :: UID -> RealInterval (Sub r) (Sub r) -> r
+  , onAssocA   :: AssocArithOper -> [Sub a r] -> r
+  , onAssocB   :: AssocBoolOper -> [Sub a r] -> r
+  , onAssocC   :: AssocConcatOper -> [Sub a r] -> r
+  , onC        :: a -> r
+  , onFCall    :: a -> [Sub a r] -> [(a, Sub a r)] -> r
+  , onNew      :: a -> [Sub a r] -> [(a, Sub a r)] -> r
+  , onMessage  :: a -> a -> [Sub a r] -> [(a, Sub a r)] -> r
+  , onField    :: a -> a -> r
+  , onCase     :: Completeness -> [(Sub a r, Sub a r)] -> r
+  , onMatrix   :: [[Sub a r]] -> r
+  , onSet      :: Space -> [Sub a r] -> r
+  , onVariable :: String -> Sub a r -> r
+  , onUnaryOp   :: UFunc -> Sub a r -> r
+  , onUnaryOpB  :: UFuncB -> Sub a r -> r
+  , onUnaryOpVV :: UFuncVV -> Sub a r -> r
+  , onUnaryOpVN :: UFuncVN -> Sub a r -> r
+  , onArith :: ArithBinOp -> Sub a r -> Sub a r -> r
+  , onEq    :: EqBinOp -> Sub a r -> Sub a r -> r
+  , onLA    :: LABinOp -> Sub a r -> Sub a r -> r
+  , onOrd   :: OrdBinOp -> Sub a r -> Sub a r -> r
+  , onVVV   :: VVVBinOp -> Sub a r -> Sub a r -> r
+  , onVVN   :: VVNBinOp -> Sub a r -> Sub a r -> r
+  , onNVV   :: NVVBinOp -> Sub a r -> Sub a r -> r
+  , onESS   :: ESSBinOp -> Sub a r -> Sub a r -> r
+  , onESB   :: ESBBinOp -> Sub a r -> Sub a r -> r
+  , onOperator :: AssocArithOper -> DiscreteDomainDesc (Sub a r) (Sub a r) -> Sub a r -> r
+  , onRealI    :: a -> RealInterval (Sub a r) (Sub a r) -> r
   }
 
 -- | Fold a 'CodeExpr' with the given handlers. The results are lazy, so a
 -- handler that ignores a child's result never forces it.
-paraCodeExpr :: CodeExprAlg r -> CodeExpr -> r
+paraCodeExpr :: CodeExprAlg a r -> CodeExprF a -> r
 paraCodeExpr alg = go
   where
     sub e = (e, go e)

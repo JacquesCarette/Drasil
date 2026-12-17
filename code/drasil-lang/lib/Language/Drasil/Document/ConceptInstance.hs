@@ -8,8 +8,7 @@ module Language.Drasil.Document.ConceptInstance (
 import Control.Lens (makeLenses, (^.), view)
 import Data.Maybe (fromJust) -- normally an anti-pattern, but we want the error here
 
-import Drasil.Database (UID, HasUID(..), declareHasChunkRefs,
-  Generically(..), nsUid, mkUid)
+import Drasil.Database (UID, HasUID(..), HasChunkRefs(..), nsUid, mkUid)
 
 import Language.Drasil.Chunk.Concept.Core (ConceptChunk, ConceptDomain(cdom))
 import Language.Drasil.Document.ShortName (HasShortName(..), ShortName, shortname')
@@ -35,7 +34,9 @@ data ConceptInstance = ConInst { _ciuid :: UID
                                , _conceptType :: ConceptChunk
                                }
 makeLenses ''ConceptInstance
-declareHasChunkRefs ''ConceptInstance
+
+instance HasChunkRefs ConceptInstance where
+  chunkRefs (ConInst _ c _ s d) = mconcat [chunkRefs c, chunkRefs s, chunkRefs d]
 
 -- | Equal if 'UID's are equal.
 instance Eq            ConceptInstance where c1 == c2 = (c1 ^. uid) == (c2 ^. uid)

@@ -12,7 +12,6 @@ import qualified Language.Drasil.Sentence.Combinators as S
 import Theory.Drasil (InstanceModel, im, imNoDeriv, qwC, qwUC, deModel',
   equationalModel, ModelKind, Derivation, mkDerivName, RelationConcept, makeRC)
 import Data.List.Extras (weave)
-import Drasil.Database (mkUid)
 
 import Data.Drasil.Citations
 
@@ -61,7 +60,7 @@ eBalanceOnWtr = im (deModel' eBalanceOnWtrRC)
   [dRef koothoor2013] (Just eBalanceOnWtrDeriv) "eBalanceOnWtr" balWtrDesc
 
 eBalanceOnWtrRC :: RelationConcept
-eBalanceOnWtrRC = makeRC (mkUid "eBalanceOnWtrRC") (nounPhraseSP $ "Energy balance on " <>
+eBalanceOnWtrRC = makeRC "eBalanceOnWtrRC" (nounPhraseSP $ "Energy balance on " <>
   "water to find the temperature of the water") (tempW ^. defn) balWtrRel
   -- eBalanceOnWtrL
 
@@ -171,7 +170,7 @@ eBalanceOnPCM = im (deModel' eBalanceOnPCMRC) [qwC tempMeltP $ UpFrom (Exc, sy t
   [dRef koothoor2013] (Just eBalanceOnPCMDeriv) "eBalanceOnPCM" balPCMNotes
 
 eBalanceOnPCMRC :: RelationConcept
-eBalanceOnPCMRC = makeRC (mkUid "eBalanceOnPCMRC") (nounPhraseSP
+eBalanceOnPCMRC = makeRC "eBalanceOnPCMRC" (nounPhraseSP
   "Energy Balance on PCM to find temperature of PCM")
   (tempPCM ^. defn) balPCMRel -- eBalanceOnPCML
 
@@ -315,7 +314,7 @@ heatEInPCM = imNoDeriv (deModel' heatEInPCMRC) [qwC tempMeltP $ UpFrom (Exc, sy 
   "heatEInPCM" htPCMNotes
 
 heatEInPCMRC :: RelationConcept
-heatEInPCMRC = makeRC (mkUid "heatEInPCMRC") (nounPhraseSP "Heat energy in the PCM")
+heatEInPCMRC = makeRC "heatEInPCMRC" (nounPhraseSP "Heat energy in the PCM")
   (pcmE ^. defn) htPCMRel
 
 htPCMRel :: Relation

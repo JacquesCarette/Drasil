@@ -12,7 +12,6 @@ import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Development as D
 import qualified Language.Drasil.Sentence.Combinators as S
 
-import Drasil.Database (mkUid)
 import Data.Drasil.Citations(laplaceWiki)
 import Data.Drasil.Quantities.PhysicalProperties (mass)
 import Data.Drasil.Quantities.Physics (time)
@@ -33,7 +32,7 @@ tmLaplace =
   tm (othModel' laplaceRC) [dRef laplaceWiki] "laplaceTransform" [laplaceDesc]
 
 laplaceRC :: RelationConcept
-laplaceRC = makeRC (mkUid "laplaceRC") (cn' "Laplace Transform") EmptyS laplaceRel
+laplaceRC = makeRC "laplaceRC" (cn' "Laplace Transform") EmptyS laplaceRel
 
 laplaceRel :: Relation
 laplaceRel
@@ -57,7 +56,7 @@ tmInvLaplace = tm (othModel' invlaplaceRC) [dRef laplaceWiki]
 
 invlaplaceRC :: RelationConcept
 invlaplaceRC
-  = makeRC (mkUid "invLaplaceRC") (cn' "Inverse Laplace Transform") EmptyS invLaplaceRel
+  = makeRC "invLaplaceRC" (cn' "Inverse Laplace Transform") EmptyS invLaplaceRel
 
 invLaplaceRel :: Relation
 invLaplaceRel = sy dqdFxnTDomain $= sy dqdInvLaplaceTransform
@@ -78,7 +77,7 @@ tmSOSystem =
 
 tmSOSystemRC :: RelationConcept
 tmSOSystemRC
-  = makeRC (mkUid "tmSOSystemRC") (cn' "Second Order Mass-Spring-Damper System") EmptyS
+  = makeRC "tmSOSystemRC" (cn' "Second Order Mass-Spring-Damper System") EmptyS
       soSystemRel
 
 soSystemRel :: Relation

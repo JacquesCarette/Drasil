@@ -117,7 +117,7 @@ generator l dt sd chs cs = let
 data SomeProgGenerator where
   SomeProgGenerator
     :: forall repr prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-       . (OOProg repr prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+       . (Monad repr, OOProg repr prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
     => (repr prg -> ProgData) -> SomeProgGenerator
 
 -- | Generates a package with the given 'DrasilState'. The passed

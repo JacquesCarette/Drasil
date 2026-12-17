@@ -28,7 +28,7 @@ module Drasil.GOOL (Label, GSProgram, Body, CS, FS, MS, VS, Value, CSStateVar,
   sources, mainMod, initialState, onStateValue, onCodeList, unCI, gsUnwrap, unPC,
   pyProg, unJC, javaProg, unCSC, csProg, unCPPC, cppProg, unSC, swiftProg,
   pyName, pyVersion, jName, jVersion, csName, csVersion, cppName, cppVersion,
-  swiftName, swiftVersion, LoggingFor(..),
+  swiftName, swiftVersion, LoggingFor(..), LoggingRepr(..),
   -- TODO [Brandon Bosman, 06/09/2026]: Remove these from external interface
   TypeElim(..), TypeString(..)
   ) where
@@ -84,4 +84,5 @@ import Drasil.GOOL.LanguageRenderer.CppRenderer (unCPPC, cppProg, cppName,
   cppVersion)
 import Drasil.GOOL.LanguageRenderer.SwiftRenderer (unSC, swiftProg, swiftName,
   swiftVersion)
-import Drasil.Shared.LanguageRenderer.LoggingFor (LoggingFor(..))
+import Drasil.Shared.LanguageRenderer.LoggingFor (LoggingFor(..),
+  LoggingRepr(..))

@@ -7,8 +7,9 @@ module Language.Drasil.Document.ConceptInstance (
 
 import Control.Lens (makeLenses, (^.), view)
 import Data.Maybe (fromJust) -- normally an anti-pattern, but we want the error here
+import qualified Data.Set as Set
 
-import Drasil.Database (UID, HasUID(..), HasChunkRefs(..), nsUid, mkUid)
+import Drasil.Database (UID, HasUID(..), HasChunkRefs(..), hide, nsUid, mkUid)
 
 import Language.Drasil.Chunk.Concept.Core (ConceptChunk, ConceptDomain(cdom))
 import Language.Drasil.Document.ShortName (HasShortName(..), ShortName, shortname')
@@ -17,10 +18,10 @@ import Language.Drasil.Classes (Definition(defn))
 import Language.Drasil.Document.Labels ((+::+), name, raw,
   LblType(..), Referable(..), HasRefAddress(..))
 import Language.Drasil.Sentence (Sentence (S))
-import Language.Drasil.NaturalLanguage.English.NounPhrase (pn)
-import Language.Drasil.Chunk.Concept (cncpt')
+import Language.Drasil.NaturalLanguage.English.NounPhrase (NP, pn)
 
--- | Contains a 'ConceptChunk', reference address, and a 'ShortName'.
+-- | Contains a term, a definition, a reference address, a 'ShortName', and the
+-- 'ConceptChunk' that is its domain.
 -- It is a concept that can be referred to, or rather, a instance of where a concept is applied.
 -- Often used in Goal Statements, Assumptions, Requirements, etc.
 --
@@ -28,7 +29,8 @@ import Language.Drasil.Chunk.Concept (cncpt')
 -- we can then link this assumption so that we do not have to explicitly define
 -- that assumption when needed to verify our work.
 data ConceptInstance = ConInst { _ciuid :: UID
-                               , _cc :: ConceptChunk
+                               , _citerm :: NP
+                               , _cidefn :: Sentence
                                , ra :: String
                                , shnm :: ShortName
                                , _conceptType :: ConceptChunk
@@ -36,20 +38,19 @@ data ConceptInstance = ConInst { _ciuid :: UID
 makeLenses ''ConceptInstance
 
 instance HasChunkRefs ConceptInstance where
-  chunkRefs (ConInst _ c _ s d) = mconcat [chunkRefs c, chunkRefs s, chunkRefs d]
+  chunkRefs (ConInst _ _ df _ s d) = mconcat [chunkRefs df, chunkRefs s, d']
+    where d' = Set.singleton (d ^. uid)
 
 -- | Equal if 'UID's are equal.
 instance Eq            ConceptInstance where c1 == c2 = (c1 ^. uid) == (c2 ^. uid)
--- | Finds 'UID' of the 'ConceptChunk' used to make the 'ConceptInstance'.
+-- | Finds the 'UID' of the 'ConceptInstance'.
 instance HasUID        ConceptInstance where uid = ciuid
--- | Finds term ('NP') of the 'ConceptChunk' used to make the 'ConceptInstance'.
-instance NamedIdea     ConceptInstance where term = cc . term
--- | Finds the idea contained in the 'ConceptChunk' used to make the 'ConceptInstance'.
-instance Idea          ConceptInstance where getA = getA . view cc
--- | Finds the definition contained in the 'ConceptChunk' used to make the 'ConceptInstance'.
-instance Definition    ConceptInstance where defn = cc . defn
--- | Finds the domain contained in the 'ConceptChunk' used to make the 'ConceptInstance'.
-instance ConceptDomain ConceptInstance where cdom = cdom . view cc
+-- | Finds the term ('NP') of the 'ConceptInstance'.
+instance NamedIdea     ConceptInstance where term = citerm
+-- | Finds the definition of the 'ConceptInstance'.
+instance Definition    ConceptInstance where defn = cidefn
+-- | The domain of a 'ConceptInstance' is its concept type.
+instance ConceptDomain ConceptInstance where cdom = Just . hide . view conceptType
 -- | Finds the 'ShortName' contained in a 'ConceptInstance'.
 instance HasShortName  ConceptInstance where shortname = shnm
 -- | Finds the reference address contained in a 'ConceptInstance'.
@@ -64,7 +65,4 @@ instance Referable     ConceptInstance where
 -- ('String'), a definition ('Sentence'), a short name ('String'), and a domain
 -- (for explicit tagging).
 cic :: String -> Sentence -> String -> ConceptChunk -> ConceptInstance
-cic u d sn dom =
-  ConInst (nsUid "instance" $ icc ^. uid) icc u (shortname' (S sn)) dom
-  where
-    icc = cncpt' (mkUid u) (pn sn) d dom
+cic u d sn = ConInst (nsUid "instance" $ mkUid u) (pn sn) d u (shortname' (S sn))

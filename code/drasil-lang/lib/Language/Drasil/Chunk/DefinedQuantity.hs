@@ -44,10 +44,8 @@ class DefinesQuantity d where
   defLhs :: Getter d DefinedQuantityDict
 
 instance HasChunkRefs DefinedQuantityDict where
-  chunkRefs d = Set.unions
-    [ chunkRefs (d ^. con)
-    , chunkRefs (d ^. unit')
-    ]
+  chunkRefs (DQD _ c _ _ mu) = mconcat [chunkRefs c, mu']
+    where mu' = foldMap (Set.singleton . (^. uid)) mu
   {-# INLINABLE chunkRefs #-}
 
 -- | Finds the 'UID' of the 'ConceptChunk' used to make the 'DefinedQuantityDict'.

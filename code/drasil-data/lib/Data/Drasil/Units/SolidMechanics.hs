@@ -9,4 +9,4 @@ stiffnessU  = compoundUnit "stiffness" (cn' "stiffness") "stiffness" $ newton /:
 stiffness3D = compoundUnit "3D stiffness" (cn' "3D stiffness") "3D stiffness" $ pascal /: metre
 
 solidMechanicsUnits :: [UnitDefn]
-solidMechanicsUnits = [stiffnessU]
+solidMechanicsUnits = [stiffnessU, stiffness3D]

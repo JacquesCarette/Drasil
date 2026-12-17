@@ -136,7 +136,7 @@ instance HasChunkRefs RawContent where
   chunkRefs (Enumeration lst)      = chunkRefs lst
   chunkRefs (Defini defs)          = S.unions (chunkRefs . snd <$> defs)
   chunkRefs (Figure lbl _ _ _)     = chunkRefs lbl
-  chunkRefs (Bib cites)            = chunkRefs cites
+  chunkRefs (Bib cites)            = S.fromList $ (^. uid) <$> cites
   chunkRefs (Graph pts _ _ lbl)    =  -- width and height: plain numbers
     S.unions [ S.unions [chunkRefs a `S.union` chunkRefs b | (a, b) <- pts]
              , chunkRefs lbl
@@ -150,7 +150,7 @@ instance HasChunkRefs UnlabelledContent where
 
 instance HasChunkRefs Contents where
   chunkRefs (UlC unlabelled) = chunkRefs unlabelled
-  chunkRefs (LlC labelled)   = chunkRefs labelled
+  chunkRefs (LlC labelled)   = S.singleton $ labelled ^. uid
   {-# INLINABLE chunkRefs #-}
 
 instance HasChunkRefs LabelledContent where

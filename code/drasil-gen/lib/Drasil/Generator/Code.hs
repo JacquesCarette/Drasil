@@ -14,9 +14,9 @@ import Data.Time.Clock (getCurrentTime, utctDay)
 import Data.Time.Calendar (showGregorian)
 
 import Drasil.FileHandling (FileLayout, directory, ps)
-import Drasil.GOOL (unJC, javaProg, unPC, unCSC, unCPPC, unSC, CodeType(..),
-  ProgData, OOProg, LoggingFor (unLC))
-import Drasil.GProc (unJLC, unMLC, ProcProg, NativeVector)
+import Drasil.GOOL (unJC, javaProg, unPC, pyProg, unCSC, csProg, unCPPC, cppProg,
+  unSC, swiftProg, CodeType(..), ProgData, OOProg, LoggingFor (unLC))
+import Drasil.GProc (unJLC, jlProg, unMLC, mlProg, ProcProg, NativeVector)
 import Language.Drasil (Space(..), Expr)
 import Language.Drasil.Code (getSampleData, generateCode, generateCodeProc,
   generator, readWithDataDesc, sampleInputDD,
@@ -35,12 +35,12 @@ import Drasil.Generator.Code.CodeSpec (srs2CodeSpec)
 
 genLangCode :: Lang -> Choices -> CodeSpec -> IO FileLayout
 genLangCode Java = genCall Java (javaProg . unJC)
-genLangCode Python = genCall Python unPC
-genLangCode CSharp = genCall CSharp unCSC
-genLangCode Cpp = genCall Cpp unCPPC
-genLangCode Swift = genCall Swift unSC
-genLangCode Julia = genCallProc Julia unJLC
-genLangCode Matlab = genCallProc Matlab unMLC
+genLangCode Python = genCall Python (pyProg . unPC)
+genLangCode CSharp = genCall CSharp (csProg . unCSC)
+genLangCode Cpp = genCall Cpp (cppProg . unCPPC)
+genLangCode Swift = genCall Swift (swiftProg . unSC)
+genLangCode Julia = genCallProc Julia (jlProg . unJLC)
+genLangCode Matlab = genCallProc Matlab (mlProg . unMLC)
 
 genCall
   :: (OOProg progRepr prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)

@@ -13,9 +13,8 @@ import Drasil.Shared.CodeType (CodeType(..))
 import Drasil.Shared.InterfaceCommon (MixedCall, ValueSym, TypeSym(int),
   VariableElim(variableName), Label, Library, funcApp, getCodeType,
   EmptyStatement, AssignStatement, ValueExpression)
-import Drasil.Shared.RendererClassesCommon (scopeData, call,
-  RenderFunction(funcFromData), RenderType(..), RenderVariable, RenderValue,
-  ValueElim, ScopeElim)
+import Drasil.Shared.RendererClassesCommon (call, RenderFunction(funcFromData),
+  RenderType(..), RenderVariable, RenderValue, ValueElim)
 import Drasil.Shared.LanguageRenderer (access, intValue)
 import qualified Drasil.Shared.LanguageRenderer as R (extVar, listAccessFunc)
 import Drasil.Shared.LanguageRenderer.Constructors(mkStateVar)
@@ -66,26 +65,27 @@ listAccessFunc
   => VS (r typ) -> VS (r val) -> VS (r FuncData)
 listAccessFunc t v = intValue v >>= ((`funcFromData` t) . R.listAccessFunc)
 
--- Python and Julia --
+-- Python, Julia, and MATLAB --
 
 varDecDef
   ::
     ( EmptyStatement r stmt
     , AssignStatement r stmt var val
-    , ScopeElim r ScopeData
     , VariableElim r var typ
     )
-  => VS (r var) -> r ScopeData -> Maybe (VS (r val)) -> MS (r stmt)
-varDecDef v scp e = do
+  => (r scp -> ScopeData)
+  -> VS (r var)
+  -> r scp
+  -> Maybe (VS (r val))
+  -> MS (r stmt)
+varDecDef unwrap v scp e = do
   v' <- zoom lensMStoVS v
   modify $ useVarName (variableName v')
-  modify $ setVarScope (variableName v') (scopeData scp)
+  modify $ setVarScope (variableName v') (unwrap scp)
   def e
   where
     def Nothing = IC.emptyStmt
     def (Just d) = IC.assign v d
-
--- Python, Julia, and MATLAB --
 
 -- | Call to get the size of a list as a function call
 listSize

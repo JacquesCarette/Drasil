@@ -16,8 +16,8 @@ module Drasil.GProc (Label, GSProgram, Body, FS, MS, VS, Value, NamedArgs,
   MethodSym(..), ModuleSym(..), convType, ProgData(..), FileData(..),
   ModData(..), TypeData(..), VisibilityTag(..), ParamData, CodeType(..),
   GOOLState(..), lensMStoVS, headers, sources, mainMod, initialState,
-  onStateValue, onCodeList, unJLC, jlName, jlVersion, unMLC, mlName, mlVersion,
-  LoggingFor(..),
+  onStateValue, onCodeList, unJLC, jlProg, jlName, jlVersion, unMLC, mlProg,
+  mlName, mlVersion, LoggingFor(..),
   -- TODO [Brandon Bosman, 06/09/2026]: Remove these from external interface
   TypeElim(..), TypeString(..)
   ) where
@@ -51,6 +51,8 @@ import Drasil.Shared.State (FS, MS, VS, GOOLState(..), lensMStoVS, headers,
 
 import Drasil.Shared.Helpers (onStateValue, onCodeList)
 
-import Drasil.GProc.LanguageRenderer.JuliaRenderer (unJLC, jlName, jlVersion)
-import Drasil.GProc.LanguageRenderer.MatlabRenderer (unMLC, mlName, mlVersion)
+import Drasil.GProc.LanguageRenderer.JuliaRenderer (unJLC, jlProg, jlName,
+  jlVersion)
+import Drasil.GProc.LanguageRenderer.MatlabRenderer (unMLC, mlProg, mlName,
+  mlVersion)
 import Drasil.Shared.LanguageRenderer.LoggingFor (LoggingFor(..))

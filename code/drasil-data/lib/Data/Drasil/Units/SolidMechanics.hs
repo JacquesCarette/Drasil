@@ -7,3 +7,6 @@ import Language.Drasil (UnitDefn, compoundUnit, cn', (/:))
 stiffnessU, stiffness3D :: UnitDefn
 stiffnessU  = compoundUnit "stiffness" (cn' "stiffness") "stiffness" $ newton /: metre
 stiffness3D = compoundUnit "3D stiffness" (cn' "3D stiffness") "3D stiffness" $ pascal /: metre
+
+solidMechanicsUnits :: [UnitDefn]
+solidMechanicsUnits = [stiffnessU]

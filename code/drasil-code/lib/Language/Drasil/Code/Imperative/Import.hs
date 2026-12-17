@@ -15,8 +15,8 @@ import Data.List ((\\), intersect)
 
 import Drasil.Code.CodeVar (CodeIdea(codeName), CodeVarChunk, obv, quantvar,
   quantfunc, DefiningCodeExpr(..), ccObjVar)
-import qualified Drasil.Code.CodeExpr.Lang as S (CodeExpr(Set))
-import Drasil.Code.CodeExpr.Lang (CodeExpr(..))
+import qualified Drasil.Code.CodeExpr.Lang as S (CodeExprF(Set))
+import Drasil.Code.CodeExpr.Lang (CodeExpr, CodeExprF(..))
 import Drasil.Database (UID, HasUID(..), IsChunk)
 import Language.Drasil (HasSymbol, HasSpace(..), Stage,
   Space (Rational, Real), RealInterval(..), Constraint(..), Inclusive (..),

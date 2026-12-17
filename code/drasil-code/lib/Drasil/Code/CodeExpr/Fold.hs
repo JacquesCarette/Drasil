@@ -11,7 +11,7 @@ import Language.Drasil.Expr.Development (ArithBinOp, AssocArithOper,
   LABinOp, NVVBinOp, OrdBinOp, UFunc, UFuncB, UFuncVN, UFuncVV, VVNBinOp,
   VVVBinOp)
 
-import Drasil.Code.CodeExpr.Lang (CodeExpr(..))
+import Drasil.Code.CodeExpr.Lang (CodeExpr, CodeExprF(..))
 
 -- | A child expression paired with the result of folding it.
 type Sub r = (CodeExpr, r)

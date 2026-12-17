@@ -113,11 +113,11 @@ instance HasChunkRefs ItemType where
 
 -- | References from the (item, optional tag) pairs of bulleted/numbered lists.
 bulletRefs :: [(ItemType, Maybe String)] -> S.Set UID
-bulletRefs = S.unions . fmap (\(itm, tag) -> chunkRefs itm `S.union` chunkRefs tag)
+bulletRefs = S.unions . (chunkRefs . fst <$>)
 
 -- | References from the (title, item, optional tag) triples of the other lists.
 titledRefs :: [ListTuple] -> S.Set UID
-titledRefs = S.unions . fmap (\(ttl, itm, tag) -> S.unions [chunkRefs ttl, chunkRefs itm, chunkRefs tag])
+titledRefs = S.unions . fmap (\(ttl, itm, _) -> chunkRefs ttl `S.union` chunkRefs itm)
 
 instance HasChunkRefs ListType where
   chunkRefs (Bullet items)       = bulletRefs items
@@ -134,10 +134,8 @@ instance HasChunkRefs RawContent where
   chunkRefs (EqnBlock me)          = chunkRefs me
   chunkRefs (DerivBlock hdr steps) = chunkRefs hdr `S.union` chunkRefs steps
   chunkRefs (Enumeration lst)      = chunkRefs lst
-  chunkRefs (Defini defs)          =
-    S.unions [chunkRefs nm `S.union` chunkRefs body | (nm, body) <- defs]
-  chunkRefs (Figure lbl path _ _) =  -- last two: max width % and caption flag, no refs
-    S.unions [chunkRefs lbl, chunkRefs path]
+  chunkRefs (Defini defs)          = S.unions (chunkRefs . snd <$> defs)
+  chunkRefs (Figure lbl _ _ _)     = chunkRefs lbl
   chunkRefs (Bib cites)            = chunkRefs cites
   chunkRefs (Graph pts _ _ lbl)    =  -- width and height: plain numbers
     S.unions [ S.unions [chunkRefs a `S.union` chunkRefs b | (a, b) <- pts]
@@ -156,9 +154,8 @@ instance HasChunkRefs Contents where
   {-# INLINABLE chunkRefs #-}
 
 instance HasChunkRefs LabelledContent where
-  chunkRefs (LblC owner reference rc) = S.unions
-    [ chunkRefs owner -- empty on purpose: the UID is this content's own, not a reference
-    , chunkRefs reference
+  chunkRefs (LblC _ reference rc) = S.unions
+    [ chunkRefs reference
     , chunkRefs rc
     ]
   {-# INLINABLE chunkRefs #-}

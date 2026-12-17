@@ -1,0 +1,89 @@
+Project Geometry
+
+Folders:
+  Folder Shapes {
+    Sub-Folders:
+      Folder Internal {
+        Sub-Folders:
+
+        Files:
+          File Validation {
+            Classes:
+              public class Utils {
+                Variables:
+                Methods:
+                  static function reportValidation(dimension) {
+                    System.out.println("Validating dimension");
+                    return dimension;
+                  }
+              }
+          }
+      }
+
+    Files:
+      File Rectangle {
+        Classes:
+          public class Rectangle {
+            Variables:
+              private width;
+              height;
+            Methods:
+              public function perimeter() {
+                halfPerimeter = width + height;
+                return halfPerimeter + halfPerimeter;
+              }
+              static function combinedWidth(w1, w2) {
+                return w1 + w2;
+              }
+              private function describe() {
+                System.out.println("This is a rectangle");
+              }
+          }
+          class RectangleHelper {
+            Variables:
+            Methods:
+              static function addDimensions(x, y) {
+                return x + y;
+              }
+          }
+      }
+  }
+  Folder Utils {
+    Sub-Folders:
+
+    Files:
+      File Arithmetic {
+        Classes:
+          public class Utils {
+            Variables:
+            Methods:
+              public static function addThree(x, y, z) {
+                partial = x + y;
+                return partial + z;
+              }
+              static function addTwo(x, y) {
+                return x + y;
+              }
+          }
+      }
+  }
+
+Files:
+  File Main {
+    Classes:
+      public class Utils {
+        Variables:
+        Methods:
+          public static function main() {
+            System.out.println("Welcome to Geometry");
+            System.out.println("Geometry application finished");
+          }
+      }
+      class Application {
+        Variables:
+        Methods:
+          public static function run() {
+            System.out.println("Running geometry application");
+          }
+      }
+  }

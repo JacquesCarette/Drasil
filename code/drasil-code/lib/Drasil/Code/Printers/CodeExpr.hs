@@ -5,7 +5,7 @@ import Control.Lens ((^.))
 import Data.List (intersperse)
 
 import Drasil.Code.CodeExpr.Fold (CodeExprAlg(..), Sub, paraCodeExpr)
-import Drasil.Code.CodeExpr.Lang (CodeExpr(..))
+import Drasil.Code.CodeExpr.Lang (CodeExpr, CodeExprF(..))
 import Drasil.Code.CodeExpr.Precedence (eprec, precA, precB)
 
 import Drasil.Database (UID)

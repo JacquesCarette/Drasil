@@ -1,6 +1,6 @@
 module Drasil.Code.CodeExpr.Precedence (precA, precB, eprec) where
 
-import Drasil.Code.CodeExpr.Lang (CodeExpr(..))
+import Drasil.Code.CodeExpr.Lang (CodeExpr, CodeExprF(..))
 import Language.Drasil.Expr.Development (prec2Arith, prec2Eq,
   prec2LA, prec2Ord, prec2VVV, prec2VVN, prec2NVV, prec2ESS, prec2ESB,
   precA, precB, precC, prec1, prec1B, prec1VV, prec1VN)

@@ -22,7 +22,6 @@ import Data.Drasil.Units.PhysicalProperties (physicalPropertyUnits)
 import Data.Drasil.Units.Physics (physicsUnits)
 import Data.Drasil.Units.SolidMechanics (solidMechanicsUnits)
 import Data.Drasil.Units.Thermodynamics (thermoUnits)
-import Data.Drasil.Units.SolidMechanics (solidMechanicsUnits)
 import qualified Drasil.SRS.DummyChunks as SRS
 import Theory.Drasil (DataDefinition, InstanceModel, TheoryModel, GenDefn)
 import Language.Drasil.Code (codeDQDs)

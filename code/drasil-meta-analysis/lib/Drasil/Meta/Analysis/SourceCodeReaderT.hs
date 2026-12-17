@@ -326,6 +326,7 @@ filterName = filterPrimeTypes . filterQualifiedTypes . filterInvalidChars
 filterInvalidChars :: String -> String
 filterInvalidChars = filter (`notElem` invalidChars)
   where
+    invalidChars :: String
     invalidChars = "[]!} (){->,$" --the space being here is kind of a hack (as a result of uncommon type syntax not caught by the above sorters), but it allows the .dot files to compile for now
 
 -- Primes are not legal syntax in .dot files, so replace @'@ with @_@ instead.

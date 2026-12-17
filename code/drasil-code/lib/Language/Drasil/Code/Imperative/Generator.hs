@@ -17,7 +17,7 @@ import Drasil.FileHandling (FileLayout, file, directory, exactFile, ps)
 import Language.Drasil
 import Drasil.GOOL (OOProg, FS, VisibilityTag(..), headers, sources, mainMod,
   ProgData(..), initialState, FileData(..), modDoc)
-import qualified Drasil.GOOL as OO (GSProgram, ProgramSym(..), unCI)
+import qualified Drasil.GOOL as OO (GSProgram, ProgramSym(..), unCI, gsUnwrap)
 import Drasil.GProc (ProcProg, NativeVector)
 import qualified Drasil.GProc as Proc (GSProgram, ProgramSym(..))
 import Language.Drasil.Printers (piSys, Notation(..))
@@ -178,7 +178,7 @@ genPackage
 genPackage l unRepr = do
   ci <- genProgram
   p <- genProgram
-  let info = OO.unCI $ evalState ci initialState
+  let info = OO.gsUnwrap $ OO.unCI $ evalState ci initialState
       (reprPD, s) = runState p info
       fileInfoState = mkSourceManifest (s ^. headers) (s ^. sources) (s ^. mainMod)
       pd = unRepr reprPD

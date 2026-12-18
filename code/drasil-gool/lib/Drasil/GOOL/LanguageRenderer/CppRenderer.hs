@@ -127,6 +127,19 @@ cppSrcExt = "cpp"
 
 data CppCode x y a = CPPC {src :: x a, hdr :: y a}
 
+instance (Functor x, Functor y) => Functor (CppCode x y) where
+  fmap f (CPPC s h) = CPPC (f <$> s) (f <$> h)
+
+instance (Applicative x, Applicative y) => Applicative (CppCode x y) where
+  pure a = CPPC (pure a) (pure a)
+  CPPC fs fh <*> CPPC s h = CPPC (fs <*> s) (fh <*> h)
+
+instance (Monad x, Monad y) => Monad (CppCode x y) where
+  CPPC s h >>= f = CPPC
+    { src = s >>= \a -> src (f a)
+    , hdr = h >>= \a -> hdr (f a)
+    }
+
 instance Pair CppCode where
   pfst (CPPC xa _) = xa
   psnd (CPPC _ yb) = yb

@@ -15,7 +15,7 @@ import Data.Time.Calendar (showGregorian)
 
 import Drasil.FileHandling (FileLayout, directory, ps)
 import Drasil.GOOL (unJC, javaProg, unPC, pyProg, unCSC, csProg, unCPPC, cppProg,
-  unSC, swiftProg, CodeType(..), ProgData, OOProg, LoggingFor (unLC))
+  unSC, swiftProg, CodeType(..), ProgData, OOProg, unLC, LoggingRepr(unLR))
 import Drasil.GProc (unJLC, jlProg, unMLC, mlProg, ProcProg, NativeVector)
 import Language.Drasil (Space(..), Expr)
 import Language.Drasil.Code (getSampleData, generateCode, generateCodeProc,
@@ -34,26 +34,28 @@ import Drasil.System (HasProjectName(..))
 import Drasil.Generator.Code.CodeSpec (srs2CodeSpec)
 
 genLangCode :: Lang -> Choices -> CodeSpec -> IO FileLayout
-genLangCode Java = genCall Java (javaProg . unJC)
-genLangCode Python = genCall Python (pyProg . unPC)
-genLangCode CSharp = genCall CSharp (csProg . unCSC)
-genLangCode Cpp = genCall Cpp (cppProg . unCPPC)
-genLangCode Swift = genCall Swift (swiftProg . unSC)
+genLangCode Java = genCall Java unJC javaProg
+genLangCode Python = genCall Python unPC pyProg
+genLangCode CSharp = genCall CSharp unCSC csProg
+genLangCode Cpp = genCall Cpp unCPPC cppProg
+genLangCode Swift = genCall Swift unSC swiftProg
 genLangCode Julia = genCallProc Julia (jlProg . unJLC)
 genLangCode Matlab = genCallProc Matlab (mlProg . unMLC)
 
 genCall
-  :: (OOProg progRepr prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  :: ( Monad progRepr
+     , OOProg progRepr prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => Lang
-  -> (progRepr prg -> ProgData)
+  -> (forall a. progRepr a -> a)
+  -> (prg -> ProgData)
   -> Choices
   -> CodeSpec
   -> IO FileLayout
-genCall lng unProgRepr chs spec = do
+genCall lng unProgRepr makeProgData chs spec = do
   time <- showGregorian . utctDay <$> getCurrentTime
   samples <- readSampleData chs spec
   let loggingOpts = logging $ logConfig $ optFeats chs
-  let realUnProgRepr = if LogVar `elem` loggingOpts then SomeProgGenerator (unProgRepr . unLC) else SomeProgGenerator unProgRepr
+  let realUnProgRepr = if LogVar `elem` loggingOpts then SomeProgGenerator (makeProgData . unLR . unProgRepr . unLC) else SomeProgGenerator (makeProgData . unProgRepr)
   pure $ generateCode lng realUnProgRepr $ generator lng time samples chs spec
 
 genCallProc

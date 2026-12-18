@@ -13,7 +13,7 @@ import Drasil.GOOL (OOProg, Literal, Comparison, GetSet, StrategyPattern,
   ObserverPattern, DeclStatement, ControlStatement, unJC, javaProg, unPC, pyProg,
   unCSC, csProg, unCPPC, cppProg, unSC, swiftProg, initialState, ProgData(..),
   headers, sources, mainMod, GOOLState)
-import qualified Drasil.GOOL as OO (unCI, GSProgram)
+import qualified Drasil.GOOL as OO (unCI, gsUnwrap, GSProgram)
 import Drasil.GProc (ProcProg, NativeVectorType, NativeVector, unJLC, jlProg,
   unMLC, mlProg)
 import qualified Drasil.GProc as Proc (GSProgram)
@@ -163,7 +163,7 @@ genCodeGOOL
   -> [FileLayout]
 genCodeGOOL l unRepr p =
   let
-    gs = OO.unCI (evalState p initialState)
+    gs = OO.gsUnwrap $ OO.unCI (evalState p initialState)
     (p', gs') = runState p gs
   in genCode' l (unRepr p') gs'
 

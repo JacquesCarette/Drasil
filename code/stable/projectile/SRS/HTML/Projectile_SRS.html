@@ -24,9 +24,7 @@
         }
       };
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript" id="MathJax-script" async>
-      
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript" id="MathJax-script" async></script>
   </head>
   <body>
     <div class="title">
@@ -42,42 +40,63 @@
       </p>
       <ul class="list">
         <li><a href="#Sec:ToC">Table of Contents</a></li>
-        <li><a href="#Sec:RefMat">Reference Material</a><ul class="list">
-          <li><a href="#Sec:ToU">Table of Units</a></li>
-          <li><a href="#Sec:ToS">Table of Symbols</a></li>
-          <li><a href="#Sec:TAbbAcc">Abbreviations and Acronyms</a></li>
-        </ul></li>
-        <li><a href="#Sec:Intro">Introduction</a><ul class="list">
-          <li><a href="#Sec:DocPurpose">Purpose of Document</a></li>
-          <li><a href="#Sec:ReqsScope">Scope of Requirements</a></li>
-          <li><a href="#Sec:ReaderChars">Characteristics of Intended Reader</a></li>
-          <li><a href="#Sec:DocOrg">Organization of Document</a></li>
-        </ul></li>
-        <li><a href="#Sec:GenSysDesc">General System Description</a><ul class="list">
-          <li><a href="#Sec:SysContext">System Context</a></li>
-          <li><a href="#Sec:UserChars">User Characteristics</a></li>
-          <li><a href="#Sec:SysConstraints">System Constraints</a></li>
-        </ul></li>
-        <li><a href="#Sec:SpecSystDesc">Specific System Description</a><ul class="list">
-          <li><a href="#Sec:ProbDesc">Problem Description</a><ul class="list">
-            <li><a href="#Sec:TermDefs">Terminology and Definitions</a></li>
-            <li><a href="#Sec:PhysSyst">Physical System Description</a></li>
-            <li><a href="#Sec:GoalStmt">Goal Statements</a></li>
-          </ul></li>
-          <li><a href="#Sec:SolCharSpec">Solution Characteristics Specification</a><ul class="list">
-            <li><a href="#Sec:Assumps">Assumptions</a></li>
-            <li><a href="#Sec:TMs">Theoretical Models</a></li>
-            <li><a href="#Sec:GDs">General Definitions</a></li>
-            <li><a href="#Sec:DDs">Data Definitions</a></li>
-            <li><a href="#Sec:IMs">Instance Models</a></li>
-            <li><a href="#Sec:DataConstraints">Data Constraints</a></li>
-            <li><a href="#Sec:CorSolProps">Properties of a Correct Solution</a></li>
-          </ul></li>
-        </ul></li>
-        <li><a href="#Sec:Requirements">Requirements</a><ul class="list">
-          <li><a href="#Sec:FRs">Functional Requirements</a></li>
-          <li><a href="#Sec:NFRs">Non-Functional Requirements</a></li>
-        </ul></li>
+        <li>
+          <a href="#Sec:RefMat">Reference Material</a>
+          <ul class="list">
+            <li><a href="#Sec:ToU">Table of Units</a></li>
+            <li><a href="#Sec:ToS">Table of Symbols</a></li>
+            <li><a href="#Sec:TAbbAcc">Abbreviations and Acronyms</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:Intro">Introduction</a>
+          <ul class="list">
+            <li><a href="#Sec:DocPurpose">Purpose of Document</a></li>
+            <li><a href="#Sec:ReqsScope">Scope of Requirements</a></li>
+            <li><a href="#Sec:ReaderChars">Characteristics of Intended Reader</a></li>
+            <li><a href="#Sec:DocOrg">Organization of Document</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:GenSysDesc">General System Description</a>
+          <ul class="list">
+            <li><a href="#Sec:SysContext">System Context</a></li>
+            <li><a href="#Sec:UserChars">User Characteristics</a></li>
+            <li><a href="#Sec:SysConstraints">System Constraints</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:SpecSystDesc">Specific System Description</a>
+          <ul class="list">
+            <li>
+              <a href="#Sec:ProbDesc">Problem Description</a>
+              <ul class="list">
+                <li><a href="#Sec:TermDefs">Terminology and Definitions</a></li>
+                <li><a href="#Sec:PhysSyst">Physical System Description</a></li>
+                <li><a href="#Sec:GoalStmt">Goal Statements</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#Sec:SolCharSpec">Solution Characteristics Specification</a>
+              <ul class="list">
+                <li><a href="#Sec:Assumps">Assumptions</a></li>
+                <li><a href="#Sec:TMs">Theoretical Models</a></li>
+                <li><a href="#Sec:GDs">General Definitions</a></li>
+                <li><a href="#Sec:DDs">Data Definitions</a></li>
+                <li><a href="#Sec:IMs">Instance Models</a></li>
+                <li><a href="#Sec:DataConstraints">Data Constraints</a></li>
+                <li><a href="#Sec:CorSolProps">Properties of a Correct Solution</a></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:Requirements">Requirements</a>
+          <ul class="list">
+            <li><a href="#Sec:FRs">Functional Requirements</a></li>
+            <li><a href="#Sec:NFRs">Non-Functional Requirements</a></li>
+          </ul>
+        </li>
         <li><a href="#Sec:LCs">Likely Changes</a></li>
         <li><a href="#Sec:TraceMatrices">Traceability Matrices and Graphs</a></li>
         <li><a href="#Sec:AuxConstants">Values of Auxiliary Constants</a></li>
@@ -444,16 +463,22 @@
           The interaction between the product and the user is through an application programming interface. The responsibilities of the user and the system are as follows:
         </p>
         <ul class="list">
-          <li>User Responsibilities<ul class="list">
-            <li>Provide initial conditions of the physical state of the motion and the input data related to the Projectile, ensuring no errors in the data entry.</li>
-            <li>Ensure that consistent units are used for input variables.</li>
-            <li>Ensure required <a href="#Sec:Assumps">software assumptions</a> are appropriate for any particular problem input to the software.</li>
-          </ul></li>
-          <li><span title="Projectile">Projectile</span> Responsibilities<ul class="list">
-            <li>Detect data type mismatch, such as a string of characters input instead of a floating point number.</li>
-            <li>Determine if the inputs satisfy the required physical and software constraints.</li>
-            <li>Calculate the required outputs.</li>
-          </ul></li>
+          <li>
+            User Responsibilities
+            <ul class="list">
+              <li>Provide initial conditions of the physical state of the motion and the input data related to the Projectile, ensuring no errors in the data entry.</li>
+              <li>Ensure that consistent units are used for input variables.</li>
+              <li>Ensure required <a href="#Sec:Assumps">software assumptions</a> are appropriate for any particular problem input to the software.</li>
+            </ul>
+          </li>
+          <li>
+            <span title="Projectile">Projectile</span> Responsibilities
+            <ul class="list">
+              <li>Detect data type mismatch, such as a string of characters input instead of a floating point number.</li>
+              <li>Determine if the inputs satisfy the required physical and software constraints.</li>
+              <li>Calculate the required outputs.</li>
+            </ul>
+          </li>
         </ul>
       </section>
       <section id="Sec:UserChars" class="subsection">
@@ -598,9 +623,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Acceleration
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Acceleration
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -608,23 +635,29 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>a</b>(t)</em> is the acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#accelerationWiki">accelerationWiki</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#accelerationWiki">accelerationWiki</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:rectVel">GD:rectVel</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:rectVel">GD:rectVel</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="TM:velocity" class="defn-table">
@@ -634,9 +667,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Velocity
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Velocity
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -644,23 +679,29 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em><b>p</b>(t)</em> is the position (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em><b>p</b>(t)</em> is the position (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#velocityWiki">velocityWiki</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#velocityWiki">velocityWiki</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:rectPos">GD:rectPos</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:rectPos">GD:rectPos</a>
+                </p>
+              </td>
             </tr>
           </table>
         </section>
@@ -676,15 +717,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Rectilinear velocity as a function of time for constant acceleration
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Rectilinear velocity as a function of time for constant acceleration
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -692,24 +737,30 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>v(t)</em> is the 1D speed (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>v<sup>i</sup></em> is the initial speed (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>a<sup>c</sup></em> is the constant acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>v(t)</em> is the 1D speed (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>v<sup>i</sup></em> is the initial speed (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>a<sup>c</sup></em> is the constant acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#hibbeler2004">hibbeler2004</a>(pg. 8)
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#hibbeler2004">hibbeler2004</a>(pg. 8)
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:velVec">GD:velVec</a> and <a href="#GD:rectPos">GD:rectPos</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:velVec">GD:velVec</a> and <a href="#GD:rectPos">GD:rectPos</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:rectVelDeriv" class="subsubsubsection">
@@ -734,15 +785,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Rectilinear position as a function of time for constant acceleration
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Rectilinear position as a function of time for constant acceleration
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>m</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>m</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -750,25 +805,31 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>p(t)</em> is the 1D position (<em>m</em>)</li>
-                <li><em>p<sup>i</sup></em> is the initial position (<em>m</em>)</li>
-                <li><em>v<sup>i</sup></em> is the initial speed (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em>a<sup>c</sup></em> is the constant acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>p(t)</em> is the 1D position (<em>m</em>)</li>
+                  <li><em>p<sup>i</sup></em> is the initial position (<em>m</em>)</li>
+                  <li><em>v<sup>i</sup></em> is the initial speed (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em>a<sup>c</sup></em> is the constant acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#hibbeler2004">hibbeler2004</a>(pg. 8)
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#hibbeler2004">hibbeler2004</a>(pg. 8)
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:posVec">GD:posVec</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:posVec">GD:posVec</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:rectPosDeriv" class="subsubsubsection">
@@ -797,15 +858,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Velocity vector as a function of time for 2D motion under constant acceleration
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Velocity vector as a function of time for 2D motion under constant acceleration
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -816,24 +881,30 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>v<sub>x</sub><sup>i</sup></em> is the <em>x</em>-component of initial velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>a<sub>x</sub><sup>c</sup></em> is the <em>x</em>-component of constant acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em>v<sub>y</sub><sup>i</sup></em> is the <em>y</em>-component of initial velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>a<sub>y</sub><sup>c</sup></em> is the <em>y</em>-component of constant acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>v<sub>x</sub><sup>i</sup></em> is the <em>x</em>-component of initial velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>a<sub>x</sub><sup>c</sup></em> is the <em>x</em>-component of constant acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em>v<sub>y</sub><sup>i</sup></em> is the <em>y</em>-component of initial velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>a<sub>y</sub><sup>c</sup></em> is the <em>y</em>-component of constant acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph"></p></td>
+              <td>
+                <p class="paragraph"></p>
+              </td>
             </tr>
           </table>
           <section id="GD:velVecDeriv" class="subsubsubsection">
@@ -865,15 +936,19 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Position vector as a function of time for two-dimensional motion under constant acceleration
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Position vector as a function of time for two-dimensional motion under constant acceleration
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>m</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>m</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -884,28 +959,34 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em><b>p</b>(t)</em> is the position (<em>m</em>)</li>
-                <li><em>p<sub>x</sub><sup>i</sup></em> is the <em>x</em>-component of initial position (<em>m</em>)</li>
-                <li><em>v<sub>x</sub><sup>i</sup></em> is the <em>x</em>-component of initial velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em>a<sub>x</sub><sup>c</sup></em> is the <em>x</em>-component of constant acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-                <li><em>p<sub>y</sub><sup>i</sup></em> is the <em>y</em>-component of initial position (<em>m</em>)</li>
-                <li><em>v<sub>y</sub><sup>i</sup></em> is the <em>y</em>-component of initial velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>a<sub>y</sub><sup>c</sup></em> is the <em>y</em>-component of constant acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em><b>p</b>(t)</em> is the position (<em>m</em>)</li>
+                  <li><em>p<sub>x</sub><sup>i</sup></em> is the <em>x</em>-component of initial position (<em>m</em>)</li>
+                  <li><em>v<sub>x</sub><sup>i</sup></em> is the <em>x</em>-component of initial velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em>a<sub>x</sub><sup>c</sup></em> is the <em>x</em>-component of constant acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                  <li><em>p<sub>y</sub><sup>i</sup></em> is the <em>y</em>-component of initial position (<em>m</em>)</li>
+                  <li><em>v<sub>y</sub><sup>i</sup></em> is the <em>y</em>-component of initial velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>a<sub>y</sub><sup>c</sup></em> is the <em>y</em>-component of constant acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:calOfLandingDist">IM:calOfLandingDist</a> and <a href="#IM:calOfLandingTime">IM:calOfLandingTime</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:calOfLandingDist">IM:calOfLandingDist</a> and <a href="#IM:calOfLandingTime">IM:calOfLandingTime</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="GD:posVecDeriv" class="subsubsubsection">
@@ -946,21 +1027,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Speed
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Speed
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>v</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>v</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -968,28 +1055,36 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>v</em> is the speed (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>v</em> is the speed (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em><b>v</b>(t)</em> is the velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                For a given velocity vector <em><b>v</b>(t)</em>, the magnitude of the vector (<em>||<b>v</b>(t)||</em>) is the scalar called speed.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  For a given velocity vector <em><b>v</b>(t)</em>, the magnitude of the vector (<em>||<b>v</b>(t)||</em>) is the scalar called speed.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#DD:speedIY">DD:speedIY</a> and <a href="#DD:speedIX">DD:speedIX</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#DD:speedIY">DD:speedIY</a> and <a href="#DD:speedIX">DD:speedIX</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:speedIX" class="defn-table">
@@ -999,21 +1094,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                <em>x</em>-component of initial velocity
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>x</em>-component of initial velocity
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>v<sub>x</sub><sup>i</sup></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>v<sub>x</sub><sup>i</sup></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1021,31 +1122,40 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>v<sub>x</sub><sup>i</sup></em> is the <em>x</em>-component of initial velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>v<sup>i</sup></em> is the initial speed (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>θ</em> is the launch angle (<em>rad</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>v<sub>x</sub><sup>i</sup></em> is the <em>x</em>-component of initial velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>v<sup>i</sup></em> is the initial speed (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>θ</em> is the launch angle (<em>rad</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em>v<sup>i</sup></em> is from <a href="#DD:vecMag">DD:vecMag</a>.
-              </p><p class="paragraph">
-                <em>θ</em> is shown in <a href="#Figure:Launch">Fig:Launch</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>v<sup>i</sup></em> is from <a href="#DD:vecMag">DD:vecMag</a>.
+                </p>
+                <p class="paragraph">
+                  <em>θ</em> is shown in <a href="#Figure:Launch">Fig:Launch</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:calOfLandingDist">IM:calOfLandingDist</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:calOfLandingDist">IM:calOfLandingDist</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:speedIY" class="defn-table">
@@ -1055,21 +1165,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                <em>y</em>-component of initial velocity
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>y</em>-component of initial velocity
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>v<sub>y</sub><sup>i</sup></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>v<sub>y</sub><sup>i</sup></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                <em>\(\frac{\text{m}}{\text{s}}\)</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>\(\frac{\text{m}}{\text{s}}\)</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -1077,31 +1193,40 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>v<sub>y</sub><sup>i</sup></em> is the <em>y</em>-component of initial velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>v<sup>i</sup></em> is the initial speed (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>θ</em> is the launch angle (<em>rad</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>v<sub>y</sub><sup>i</sup></em> is the <em>y</em>-component of initial velocity (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>v<sup>i</sup></em> is the initial speed (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>θ</em> is the launch angle (<em>rad</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em>v<sup>i</sup></em> is from <a href="#DD:vecMag">DD:vecMag</a>.
-              </p><p class="paragraph">
-                <em>θ</em> is shown in <a href="#Figure:Launch">Fig:Launch</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>v<sup>i</sup></em> is from <a href="#DD:vecMag">DD:vecMag</a>.
+                </p>
+                <p class="paragraph">
+                  <em>θ</em> is shown in <a href="#Figure:Launch">Fig:Launch</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:calOfLandingTime">IM:calOfLandingTime</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:calOfLandingTime">IM:calOfLandingTime</a>
+                </p>
+              </td>
             </tr>
           </table>
         </section>
@@ -1117,21 +1242,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Calculation of landing time
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Calculation of landing time
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input</th>
-              <td><p class="paragraph">
-                <em>v<sub>launch</sub></em>, <em>θ</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>v<sub>launch</sub></em>, <em>θ</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Output</th>
-              <td><p class="paragraph">
-                <em>t<sub>flight</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>t<sub>flight</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input Constraints</th>
@@ -1147,34 +1278,44 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>t<sub>flight</sub></em> is the flight duration (<em>s</em>)</li>
-                <li><em>v<sub>launch</sub></em> is the launch speed (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>θ</em> is the launch angle (<em>rad</em>)</li>
-                <li><em>g</em> is the magnitude of gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>t<sub>flight</sub></em> is the flight duration (<em>s</em>)</li>
+                  <li><em>v<sub>launch</sub></em> is the launch speed (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>θ</em> is the launch angle (<em>rad</em>)</li>
+                  <li><em>g</em> is the magnitude of gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The constraint <em>0 &lt; θ &lt; \(\frac{π}{2}\)</em> is from <a href="#posXDirection">A:posXDirection</a> and <a href="#yAxisGravity">A:yAxisGravity</a>, and is shown in <a href="#Figure:Launch">Fig:Launch</a>.
-              </p><p class="paragraph">
-                <em>g</em> is defined in <a href="#gravAccelValue">A:gravAccelValue</a>.
-              </p><p class="paragraph">
-                The constraint <em>t<sub>flight</sub> &gt; 0</em> is from <a href="#timeStartZero">A:timeStartZero</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The constraint <em>0 &lt; θ &lt; \(\frac{π}{2}\)</em> is from <a href="#posXDirection">A:posXDirection</a> and <a href="#yAxisGravity">A:yAxisGravity</a>, and is shown in <a href="#Figure:Launch">Fig:Launch</a>.
+                </p>
+                <p class="paragraph">
+                  <em>g</em> is defined in <a href="#gravAccelValue">A:gravAccelValue</a>.
+                </p>
+                <p class="paragraph">
+                  The constraint <em>t<sub>flight</sub> &gt; 0</em> is from <a href="#timeStartZero">A:timeStartZero</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:calOfLandingDist">IM:calOfLandingDist</a>, <a href="#outputValues">FR:Output-Values</a>, and <a href="#calcValues">FR:Calculate-Values</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:calOfLandingDist">IM:calOfLandingDist</a>, <a href="#outputValues">FR:Output-Values</a>, and <a href="#calcValues">FR:Calculate-Values</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="IM:calOfLandingTimeDeriv" class="subsubsubsection">
@@ -1207,21 +1348,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Calculation of landing position
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Calculation of landing position
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input</th>
-              <td><p class="paragraph">
-                <em>v<sub>launch</sub></em>, <em>θ</em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>v<sub>launch</sub></em>, <em>θ</em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Output</th>
-              <td><p class="paragraph">
-                <em>p<sub>land</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>p<sub>land</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input Constraints</th>
@@ -1237,34 +1384,44 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>p<sub>land</sub></em> is the landing position (<em>m</em>)</li>
-                <li><em>v<sub>launch</sub></em> is the launch speed (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
-                <li><em>θ</em> is the launch angle (<em>rad</em>)</li>
-                <li><em>g</em> is the magnitude of gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>p<sub>land</sub></em> is the landing position (<em>m</em>)</li>
+                  <li><em>v<sub>launch</sub></em> is the launch speed (<em>\(\frac{\text{m}}{\text{s}}\)</em>)</li>
+                  <li><em>θ</em> is the launch angle (<em>rad</em>)</li>
+                  <li><em>g</em> is the magnitude of gravitational acceleration (<em>\(\frac{\text{m}}{\text{s}^{2}}\)</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The constraint <em>0 &lt; θ &lt; \(\frac{π}{2}\)</em> is from <a href="#posXDirection">A:posXDirection</a> and <a href="#yAxisGravity">A:yAxisGravity</a>, and is shown in <a href="#Figure:Launch">Fig:Launch</a>.
-              </p><p class="paragraph">
-                <em>g</em> is defined in <a href="#gravAccelValue">A:gravAccelValue</a>.
-              </p><p class="paragraph">
-                The constraint <em>p<sub>land</sub> &gt; 0</em> is from <a href="#posXDirection">A:posXDirection</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The constraint <em>0 &lt; θ &lt; \(\frac{π}{2}\)</em> is from <a href="#posXDirection">A:posXDirection</a> and <a href="#yAxisGravity">A:yAxisGravity</a>, and is shown in <a href="#Figure:Launch">Fig:Launch</a>.
+                </p>
+                <p class="paragraph">
+                  <em>g</em> is defined in <a href="#gravAccelValue">A:gravAccelValue</a>.
+                </p>
+                <p class="paragraph">
+                  The constraint <em>p<sub>land</sub> &gt; 0</em> is from <a href="#posXDirection">A:posXDirection</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:offsetIM">IM:offsetIM</a> and <a href="#calcValues">FR:Calculate-Values</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:offsetIM">IM:offsetIM</a> and <a href="#calcValues">FR:Calculate-Values</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="IM:calOfLandingDistDeriv" class="subsubsubsection">
@@ -1293,21 +1450,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Offset
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Offset
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input</th>
-              <td><p class="paragraph">
-                <em>p<sub>land</sub></em>, <em>p<sub>target</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>p<sub>land</sub></em>, <em>p<sub>target</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Output</th>
-              <td><p class="paragraph">
-                <em>d<sub>offset</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>d<sub>offset</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input Constraints</th>
@@ -1323,31 +1486,40 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>d<sub>offset</sub></em> is the distance between the target position and the landing position (<em>m</em>)</li>
-                <li><em>p<sub>land</sub></em> is the landing position (<em>m</em>)</li>
-                <li><em>p<sub>target</sub></em> is the target position (<em>m</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>d<sub>offset</sub></em> is the distance between the target position and the landing position (<em>m</em>)</li>
+                  <li><em>p<sub>land</sub></em> is the landing position (<em>m</em>)</li>
+                  <li><em>p<sub>target</sub></em> is the target position (<em>m</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                <em>p<sub>land</sub></em> is from <a href="#IM:calOfLandingDist">IM:calOfLandingDist</a>.
-              </p><p class="paragraph">
-                The constraints <em>p<sub>land</sub> &gt; 0</em> and <em>p<sub>target</sub> &gt; 0</em> are from <a href="#posXDirection">A:posXDirection</a>.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>p<sub>land</sub></em> is from <a href="#IM:calOfLandingDist">IM:calOfLandingDist</a>.
+                </p>
+                <p class="paragraph">
+                  The constraints <em>p<sub>land</sub> &gt; 0</em> and <em>p<sub>target</sub> &gt; 0</em> are from <a href="#posXDirection">A:posXDirection</a>.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                --
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  --
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#outputValues">FR:Output-Values</a> and <a href="#calcValues">FR:Calculate-Values</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#outputValues">FR:Output-Values</a> and <a href="#calcValues">FR:Calculate-Values</a>
+                </p>
+              </td>
             </tr>
           </table>
         </section>

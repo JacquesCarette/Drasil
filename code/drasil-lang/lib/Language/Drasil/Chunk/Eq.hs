@@ -6,8 +6,8 @@ module Language.Drasil.Chunk.Eq (
   QDefinition,
   -- * Constructors
   fromEqnSt,
-  fromEqnSt', mkQDefSt, mkQuantDef, mkQuantDef', mkQuantDefQd,
-  mkFuncDef, mkFuncDef', mkFuncDefByQ,
+  fromEqnSt', mkQuantDef, mkQuantDef', mkQuantDefQd,
+  mkFuncDefByQ,
   -- * Synonyms
   ConstQDef, SimpleQDef, ModelQDef
 ) where

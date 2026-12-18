@@ -20,69 +20,73 @@ import Text.PrettyPrint.HughesPJ (Doc)
 import Drasil.Shared.RendererClassesCommon (CommonRenderSym, MethodTypeSym(..),
   RenderMethod(..))
 
-class (CommonRenderSym r mthd vis param bod block stmt var scope val binder typ,
-  ParameterSym r param var, MethodSym r mthd vis param bod var typ,
-  IG.OOMethodSym r mthd attch vis param bod var val typ, VisibilitySym r vis,
-  IG.AttachmentSym r attch, IG.StateVarSym r stvr attch vis var val,
-  IG.ClassSym r cls stvr mthd, IG.ModuleSym r mod cls mthd, IG.FileSym r file mod,
-  ValueSym r val typ, IG.InternalValueExp r var val typ, IG.GetSet r var val,
-  IG.ObserverPattern r stmt typ, IG.StrategyPattern r bod block var val,
-  VariableSym r var typ, TypeSym r typ, IG.OOTypeSym r typ,
-  IG.OOVariableSym r var val typ, IG.SelfSym r var,
-  IG.OOValueExpression r var val typ, RenderClass r cls stvr mthd vis stmt,
-  ClassElim r cls, RenderFile r file mod stmt, InternalGetSet r var val typ,
-  MethodTypeSym r typ, OOMethodTypeSym r typ, RenderMethod r mthd stmt,
-  OORenderMethod r mthd attch vis param bod typ, RenderMod r mod,
-  ModuleElim r mod, StateVarElim r stvr, PermElim r attch
-  ) => OORenderSym r file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+class (CommonRenderSym mthd vis param bod block stmt var scope val binder typ,
+  ParameterSym param var, MethodSym mthd vis param bod var typ,
+  IG.OOMethodSym mthd attch vis param bod var val typ, VisibilitySym vis,
+  IG.AttachmentSym attch, IG.StateVarSym stvr attch vis var val,
+  IG.ClassSym cls stvr mthd, IG.ModuleSym mod cls mthd, IG.FileSym file mod,
+  ValueSym val typ, IG.InternalValueExp var val typ, IG.GetSet var val,
+  IG.ObserverPattern stmt typ, IG.StrategyPattern bod block var val,
+  VariableSym var typ, TypeSym typ, IG.OOTypeSym typ,
+  IG.OOVariableSym var val typ, IG.SelfSym var,
+  IG.OOValueExpression var val typ, RenderClass cls stvr mthd vis stmt,
+  ClassElim cls, RenderFile file mod stmt, InternalGetSet var val typ,
+  MethodTypeSym typ, OOMethodTypeSym typ, RenderMethod mthd stmt,
+  OORenderMethod mthd attch vis param bod typ, RenderMod mod,
+  ModuleElim mod, StateVarElim stvr, PermElim attch
+  ) => OORenderSym file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+  | file -> mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+  , mthd -> file mod cls stvr attch vis param bod block stmt var scope val binder typ
+  , val -> file mod cls stvr mthd attch vis param bod block stmt var scope binder typ
+  , var -> file mod cls stvr mthd attch vis param bod block stmt scope binder typ
 
 -- OO-Only Typeclasses --
 
-class RenderFile r file mod stmt | r -> file mod stmt where
-  commentedMod :: FS (r file) -> FS (r stmt) -> FS (r file)
+class RenderFile file mod stmt | file -> mod stmt where
+  commentedMod :: FS file -> FS stmt -> FS file
 
-  fileFromData :: FilePath -> FS (r mod) -> FS (r file)
+  fileFromData :: FilePath -> FS mod -> FS file
 
-class PermElim r attch where
-  perm :: r attch -> Doc
-  binding :: r attch -> AttachmentTag
+class PermElim attch where
+  perm :: attch -> Doc
+  binding :: attch -> AttachmentTag
 
-class InternalGetSet r var val typ | r -> var val typ where
-  getFunc :: VS (r var) -> VS (r FuncData)
-  setFunc :: VS (r typ) -> VS (r var) -> VS (r val) -> VS (r FuncData)
+class InternalGetSet var val typ | var -> val typ where
+  getFunc :: VS var -> VS FuncData
+  setFunc :: VS typ -> VS var -> VS val -> VS FuncData
 
-class OOMethodTypeSym r typ | r -> typ where
-  construct :: Label -> MS (r typ)
+class OOMethodTypeSym typ where
+  construct :: Label -> MS typ
 
-class OORenderMethod r mthd attch vis param bod typ | r -> mthd attch vis param bod typ where
+class OORenderMethod mthd attch vis param bod typ | mthd -> attch vis param bod typ where
   -- | Main method?, name, public/private, classLevel/instanceLevel,
   --   return type, parameters, body
-  intMethod     :: Bool -> Label -> r vis -> r attch ->
-    MS (r typ) -> [MS (r param)] -> MS (r bod) -> MS (r mthd)
+  intMethod     :: Bool -> Label -> vis -> attch ->
+    MS typ -> [MS param] -> MS bod -> MS mthd
   -- | True for main function, name, public/private, classLevel/instanceLevel,
   --   return type, parameters, body
-  intFunc       :: Bool -> Label -> r vis -> r attch
-    -> MS (r typ) -> [MS (r param)] -> MS (r bod) -> MS (r mthd)
+  intFunc       :: Bool -> Label -> vis -> attch
+    -> MS typ -> [MS param] -> MS bod -> MS mthd
 
-  destructor :: [IG.CSStateVar r stvr] -> MS (r mthd)
+  destructor :: [IG.CSStateVar stvr] -> MS mthd
 
-class StateVarElim r stvr | r -> stvr where
-  stateVar :: r stvr -> Doc
+class StateVarElim stvr where
+  stateVar :: stvr -> Doc
 
 type ParentSpec = Doc
 
-class RenderClass r cls stvr mthd vis stmt | r -> cls stvr mthd vis stmt where
+class RenderClass cls stvr mthd vis stmt | cls -> stvr mthd vis stmt where
   -- class name, visibility, parent, state variables, constructor(s), methods
-  intClass :: Label -> r vis -> r ParentSpec -> [IG.CSStateVar r stvr]
-    -> [MS (r mthd)] -> [MS (r mthd)] -> CS (r cls)
-  commentedClass :: CS (r stmt) -> CS (r cls) -> CS (r cls)
+  intClass :: Label -> vis -> ParentSpec -> [IG.CSStateVar stvr]
+    -> [MS mthd] -> [MS mthd] -> CS cls
+  commentedClass :: CS stmt -> CS cls -> CS cls
 
-class ClassElim r cls where
-  class' :: r cls -> Doc
+class ClassElim cls where
+  class' :: cls -> Doc
 
-class RenderMod r mod | r -> mod where
-  modFromData :: String -> FS Doc -> FS (r mod)
-  updateModuleDoc :: (Doc -> Doc) -> r mod -> r mod
+class RenderMod mod where
+  modFromData :: String -> FS Doc -> FS mod
+  updateModuleDoc :: (Doc -> Doc) -> mod -> mod
 
-class ModuleElim r mod | r -> mod where
-  module' :: r mod -> Doc
+class ModuleElim mod where
+  module' :: mod -> Doc

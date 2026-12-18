@@ -14,33 +14,33 @@ import Drasil.Shared.State (MS, VS)
 import Drasil.Shared.Helpers (getInnerType)
 
 classMethodCall
-  :: (RenderValue r var val typ, InternalTypeElim r typ)
+  :: (RenderValue var val typ, InternalTypeElim typ)
   => String
-  -> VS (r typ)
-  -> VS (r typ)
-  -> [VS (r val)]
-  -> NamedArgs r var val
-  -> VS (r val)
+  -> VS typ
+  -> VS typ
+  -> [VS val]
+  -> NamedArgs var val
+  -> VS val
 classMethodCall f t cls vs ns = do
   c <- cls
   call Nothing (Just $ type' c <> dot) f t vs ns
 
 listAppend
-  :: (TypeSym r typ, InternalValueExp r var val typ, ValueStatement r stmt val)
-  => String -> VS (r val) -> VS (r val) -> MS (r stmt)
+  :: (TypeSym typ, InternalValueExp var val typ, ValueStatement stmt val)
+  => String -> VS val -> VS val -> MS stmt
 listAppend fnName list val = valStmt $ objMethodCall void list fnName [val]
 
 listAdd
   ::
-    ( TypeSym r typ
-    , IndexTranslator r val
-    , InternalValueExp r var val typ
-    , ValueStatement r stmt val
+    ( TypeSym typ
+    , IndexTranslator val
+    , InternalValueExp var val typ
+    , ValueStatement stmt val
     )
-  => String -> VS (r val) -> VS (r val) -> VS (r val) -> MS (r stmt)
+  => String -> VS val -> VS val -> VS val -> MS stmt
 listAdd fnName list idx val = valStmt $ objMethodCall void list fnName [intToIndex idx, val]
 
 innerType
-  :: (TypeElim r typ, TypeSym r typ, OOTypeSym r typ)
-  => VS (r typ) -> VS (r typ)
+  :: (TypeElim typ, TypeSym typ, OOTypeSym typ)
+  => VS typ -> VS typ
 innerType t = t >>= (convTypeOO . getInnerType . getCodeType)

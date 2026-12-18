@@ -40,9 +40,8 @@ import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(commentedMod),
 import qualified Drasil.GOOL.RendererClassesOO as RO
 import Drasil.Shared.AST (AttachmentTag(..), isSource, ScopeTag(Local),
   ScopeData, sd, FuncData(..))
-import Drasil.Shared.Helpers (doubleQuotedText, vibcat, emptyIfEmpty, toCode,
-  toState, onStateValue, on2StateValues, onStateList, getNestDegree,
-  on2StateWrapped)
+import Drasil.Shared.Helpers (doubleQuotedText, vibcat, emptyIfEmpty, toState,
+  onStateValue, on2StateValues, onStateList, getNestDegree, on2StateWrapped)
 import Drasil.Shared.LanguageRenderer (dot, ifLabel, elseLabel, access, addExt,
   FuncDocRenderer, ClassDocRenderer, ModuleDocRenderer, getterName, setterName,
   valueList, namedArgList)
@@ -67,22 +66,22 @@ import qualified Text.PrettyPrint.HughesPJ as D
 
 -- Bodies --
 
-multiBody :: (RC.BodyElim r bod, Monad r) => [MS (r bod)] -> MS (r Doc)
-multiBody bs = onStateList (toCode . vibcat) $ onStateValue RC.body <$> bs
+multiBody :: (RC.BodyElim bod) => [MS (bod)] -> MS Doc
+multiBody bs = onStateList vibcat $ onStateValue RC.body <$> bs
 
 -- Blocks --
 
 block
-  :: (Monad r, StatementElim r stmt)
-  => [MS (r stmt)] -> MS (r Doc)
-block = onStateList (toCode . R.block . fmap RC.statement)
+  :: (StatementElim stmt)
+  => [MS stmt] -> MS Doc
+block = onStateList (R.block . fmap RC.statement)
 
-multiBlock :: (RC.BlockElim r block, Monad r) => [MS (r block)] -> MS (r Doc)
-multiBlock bs = onStateList (toCode . vibcat) $ onStateValue RC.block <$> bs
+multiBlock :: (RC.BlockElim block) => [MS block] -> MS Doc
+multiBlock bs = onStateList vibcat $ onStateValue RC.block <$> bs
 
 -- Types --
 
-obj :: (RenderType r typ) => ClassName -> VS (r typ)
+obj :: (RenderType typ) => ClassName -> VS typ
 obj n = typeFromData (Object n) n (text n)
 
 -- Unary Operators --
@@ -92,35 +91,35 @@ negateOp = unOpPrec "-"
 
 csc
   ::
-    ( ValueSym r val typ
-    , IC.Literal r val typ
-    , IC.NumericExpression r val
-    , TypeElim r typ
+    ( ValueSym val typ
+    , IC.Literal val typ
+    , IC.NumericExpression val
+    , TypeElim typ
     )
-  => VS (r val) -> VS (r val)
+  => VS val -> VS val
 csc v = valOfOne (valueType <$> v) #/ sin v
 
 sec
   ::
-    ( ValueSym r val typ
-    , IC.Literal r val typ
-    , IC.NumericExpression r val
-    , TypeElim r typ
+    ( ValueSym val typ
+    , IC.Literal val typ
+    , IC.NumericExpression val
+    , TypeElim typ
     )
-  => VS (r val) -> VS (r val)
+  => VS val -> VS val
 sec v = valOfOne (valueType <$> v) #/ cos v
 
 cot
   ::
-    ( ValueSym r val typ
-    , IC.Literal r val typ
-    , IC.NumericExpression r val
-    , TypeElim r typ
+    ( ValueSym val typ
+    , IC.Literal val typ
+    , IC.NumericExpression val
+    , TypeElim typ
     )
-  => VS (r val) -> VS (r val)
+  => VS val -> VS val
 cot v = valOfOne (valueType <$> v) #/ tan v
 
-valOfOne :: (IC.Literal r val typ, TypeElim r typ) => VS (r typ) -> VS (r val)
+valOfOne :: (IC.Literal val typ, TypeElim typ) => VS typ -> VS val
 valOfOne t = t >>= (getVal . getCodeType)
   where getVal Float = IC.litFloat 1.0
         getVal _ = IC.litDouble 1.0
@@ -129,12 +128,12 @@ valOfOne t = t >>= (getVal . getCodeType)
 
 smartAdd
   ::
-    ( IC.TypeSym r typ
-    , NumericExpression r val
-    , RenderValue r var val typ
-    , ValueElim r val
+    ( IC.TypeSym typ
+    , NumericExpression val
+    , RenderValue var val typ
+    , ValueElim val
     )
-  => VS (r val) -> VS (r val) -> VS (r val)
+  => VS val -> VS val -> VS val
 smartAdd v1 v2 = do
   v1' <- v1
   v2' <- v2
@@ -146,12 +145,12 @@ smartAdd v1 v2 = do
 
 smartSub
   ::
-    ( IC.TypeSym r typ
-    , IC.NumericExpression r val
-    , RenderValue r var val typ
-    , ValueElim r val
+    ( IC.TypeSym typ
+    , IC.NumericExpression val
+    , RenderValue var val typ
+    , ValueElim val
     )
-  => VS (r val) -> VS (r val) -> VS (r val)
+  => VS val -> VS val -> VS val
 smartSub v1 v2 = do
   v1' <- v1
   v2' <- v2
@@ -196,21 +195,21 @@ moduloOp = multPrec "%"
 -- Variables --
 
 varDecInit
-  :: (VariableElim r var typ)
-  => (r scp -> ScopeData) -> r var -> r scp -> MS ()
+  :: (VariableElim var typ)
+  => (scp -> ScopeData) -> var -> scp -> MS ()
 varDecInit unwrap v scp = do
     modify $ useVarName (variableName v)
     modify $ setVarScope (variableName v) (unwrap scp)
 
-var :: (RenderVariable r var typ) => Label -> VS (r typ) -> VS (r var)
+var :: (RenderVariable var typ) => Label -> VS typ -> VS var
 var n t = mkStateVar n t (R.var n)
 
-classVar :: (RenderVariable r var typ) => Label -> VS (r typ) -> VS (r var)
+classVar :: (RenderVariable var typ) => Label -> VS typ -> VS var
 classVar n t = mkClassVar n t (R.var n)
 
 -- | To be used in classVarAccess implementations. Throws an error if the variable is
 -- not class-level since classVarAccess is for accessing class-level variables from a class
-classVarAccessCheck :: (InternalVarElim r var) => r var -> r var
+classVarAccessCheck :: (InternalVarElim var) => var -> var
 classVarAccessCheck v = classVarCS (variableBind v)
   where classVarCS InstanceLevel = error
           "classVarAccess can only be used to access class-level variables"
@@ -218,12 +217,12 @@ classVarAccessCheck v = classVarCS (variableBind v)
 
 instanceVarAccess
   ::
-    ( InternalVarElim r var
-    , RenderVariable r var typ
-    , ValueElim r val
-    , VariableElim r var typ
+    ( InternalVarElim var
+    , RenderVariable var typ
+    , ValueElim val
+    , VariableElim var typ
     )
-  => VS (r val) -> VS (r var) -> VS (r var)
+  => VS val -> VS var -> VS var
 instanceVarAccess o' v' = do
   o <- o'
   v <- v'
@@ -235,13 +234,13 @@ instanceVarAccess o' v' = do
 
 arrayElem
   ::
-    ( IC.TypeSym r typ
-    , ValueSym r val typ
-    , IC.IndexTranslator r val
-    , RenderVariable r var typ
-    , ValueElim r val
+    ( IC.TypeSym typ
+    , ValueSym val typ
+    , IC.IndexTranslator val
+    , RenderVariable var typ
+    , ValueElim val
     )
-  => VS (r val) -> VS (r val) -> VS (r var)
+  => VS val -> VS val -> VS var
 arrayElem arr' i' = do
   i <- IC.intToIndex i'
   arr <- arr'
@@ -251,53 +250,53 @@ arrayElem arr' i' = do
   mkStateVar vName vType vRender
 
 -- Scope --
-local :: (Monad r) => r ScopeData
-local = toCode $ sd Local
+local :: ScopeData
+local = sd Local
 
 -- Values --
 
 litChar
-  :: (RenderValue r var val typ, IC.TypeSym r typ)
-  => (Doc -> Doc) -> Char -> VS (r val)
+  :: (RenderValue var val typ, IC.TypeSym typ)
+  => (Doc -> Doc) -> Char -> VS val
 litChar f c = mkStateVal IC.char (f $ if c == '\n' then text "\\n" else D.char c)
 
 litDouble
-  :: (RenderValue r var val typ, IC.TypeSym r typ)
-  => Double -> VS (r val)
+  :: (RenderValue var val typ, IC.TypeSym typ)
+  => Double -> VS val
 litDouble d = mkStateVal IC.double (D.double d)
 
-litInt :: (RenderValue r var val typ, IC.TypeSym r typ) => Integer -> VS (r val)
+litInt :: (RenderValue var val typ, IC.TypeSym typ) => Integer -> VS val
 litInt i = valFromData Nothing (Just i) IC.int (integer i)
 
 litString
-  :: (RenderValue r var val typ, IC.TypeSym r typ)
-  => String -> VS (r val)
+  :: (RenderValue var val typ, IC.TypeSym typ)
+  => String -> VS val
 litString s = mkStateVal IC.string (doubleQuotedText s)
 
 valueOf
-  :: (InternalVarElim r var, RenderValue r var val typ, VariableElim r var typ)
-  => VS (r var) -> VS (r val)
+  :: (InternalVarElim var, RenderValue var val typ, VariableElim var typ)
+  => VS var -> VS val
 valueOf v' = do
   v <- v'
   mkVal (variableType v) (RC.variable v)
 
 arg
-  :: (RenderValue r var val typ, IC.TypeSym r typ, ValueElim r val)
-  => VS (r val) -> VS (r val) -> VS (r val)
+  :: (RenderValue var val typ, IC.TypeSym typ, ValueElim val)
+  => VS val -> VS val -> VS val
 arg n' args' = do
   n <- n'
   args <- args'
   s <- IC.string
   mkVal s (R.arg n args)
 
-argsList :: (RenderValue r var val typ, IC.TypeSym r typ) => String -> VS (r val)
+argsList :: (RenderValue var val typ, IC.TypeSym typ) => String -> VS val
 argsList l = mkStateVal (IC.arrayType IC.string) (text l)
 
 -- | First parameter is separator between name and value for named arguments,
 -- rest similar to call from RendererClasses
 call
-  :: (InternalVarElim r var, RenderValue r var val typ, ValueElim r val)
-  => Doc -> Maybe Library -> Maybe Doc -> MixedCall r var val typ
+  :: (InternalVarElim var, RenderValue var val typ, ValueElim val)
+  => Doc -> Maybe Library -> Maybe Doc -> MixedCall var val typ
 call sep lib o n t pas nas = do
   pargs <- sequence pas
   nms <- mapM fst nas
@@ -308,27 +307,27 @@ call sep lib o n t pas nas = do
     (if null pas || null nas then empty else comma) <+> namedArgList sep
     (zip nms nargs))
 
-funcAppMixedArgs :: (RenderValue r var val typ) => MixedCall r var val typ
+funcAppMixedArgs :: (RenderValue var val typ) => MixedCall var val typ
 funcAppMixedArgs = RC.call Nothing Nothing
 
 newObjMixedArgs
-  :: (RenderValue r var val typ, TypeString r typ)
-  => String -> MixedCtorCall r var val typ
+  :: (RenderValue var val typ, TypeString typ)
+  => String -> MixedCtorCall var val typ
 newObjMixedArgs s tp vs ns = do
   t <- tp
   RC.call Nothing Nothing (s P.<> getTypeString t) (pure t) vs ns
 
 lambda
   ::
-    ( BinderElim r binder typ
-    , RenderValue r var val typ
-    , IC.TypeSym r typ
-    , ValueSym r val typ
+    ( BinderElim binder typ
+    , RenderValue var val typ
+    , IC.TypeSym typ
+    , ValueSym val typ
     )
-  => ([r binder] -> r val -> Doc)
-  -> [VS (r binder)]
-  -> VS (r val)
-  -> VS (r val)
+  => ([binder] -> val -> Doc)
+  -> [VS (binder)]
+  -> VS (val)
+  -> VS (val)
 lambda f ps' ex' = do
   ps <- sequence ps'
   ex <- ex'
@@ -336,19 +335,19 @@ lambda f ps' ex' = do
   valFromData (Just 0) Nothing ft (f ps ex)
 
 objAccess
-  :: (Monad r, FunctionElim r typ, RenderValue r var val typ, ValueElim r val)
-  => VS (r val) -> VS FuncData -> VS (r val)
-objAccess = on2StateWrapped (\v f-> mkVal (functionType (pure f))
+  :: ( FunctionElim typ, RenderValue var val typ, ValueElim val)
+  => VS val -> VS FuncData -> VS val
+objAccess = on2StateWrapped (\v f-> mkVal (functionType f)
   (R.objAccess (RC.value v) (funcDoc f)))
 
 objMethodCall
-  :: (RenderValue r var val typ, ValueElim r val)
+  :: (RenderValue var val typ, ValueElim val)
   => Label
-  -> VS (r typ)
-  -> VS (r val)
-  -> [VS (r val)]
-  -> NamedArgs r var val
-  -> VS (r val)
+  -> VS typ
+  -> VS val
+  -> [VS val]
+  -> NamedArgs var val
+  -> VS val
 objMethodCall f t ob vs ns = ob >>= (\o -> RC.call Nothing
   (Just $ RC.value o <> dot) f t vs ns)
 
@@ -356,41 +355,41 @@ objMethodCall f t ob vs ns = ob >>= (\o -> RC.call Nothing
 
 func
   ::
-    ( RenderFunction r typ
-    , ValueElim r val
-    , ValueExpression r var val binder typ
+    ( RenderFunction typ
+    , ValueElim val
+    , ValueExpression var val binder typ
     )
-  => Label -> VS (r typ) -> [VS (r val)] -> VS (r FuncData)
+  => Label -> VS typ -> [VS val] -> VS FuncData
 func l t vs = funcApp l t vs >>= ((`funcFromData` t) . R.func . RC.value)
 
 get
-  :: (RO.InternalGetSet r var val typ, IG.OOFunctionSym r val typ)
-  => VS (r val) -> VS (r var) -> VS (r val)
+  :: (RO.InternalGetSet var val typ, IG.OOFunctionSym val typ)
+  => VS val -> VS var -> VS val
 get v vToGet = v $. RO.getFunc vToGet
 
 set
   ::
-    ( ValueSym r val typ
-    , RO.InternalGetSet r var val typ
-    , IG.OOFunctionSym r val typ
+    ( ValueSym val typ
+    , RO.InternalGetSet var val typ
+    , IG.OOFunctionSym val typ
     )
-  => VS (r val) -> VS (r var) -> VS (r val) -> VS (r val)
+  => VS val -> VS var -> VS val -> VS val
 set v vToSet toVal = v $. RO.setFunc (onStateValue valueType v) vToSet toVal
 
 -- TODO [Brandon Bosman, 06/10/2026]: Figure out what to do with this
 listAccess
-  :: ( IC.TypeSym r typ
-     , ValueSym r val typ
-     , IC.IndexTranslator r val
-     , RC.InternalListFunc r val typ
-     , FunctionElim r typ
-     , RenderFunction r typ
-     , RenderValue r var val typ
-     , TypeElim r typ
-     , ValueElim r val
+  :: ( IC.TypeSym typ
+     , ValueSym val typ
+     , IC.IndexTranslator val
+     , RC.InternalListFunc val typ
+     , FunctionElim typ
+     , RenderFunction typ
+     , RenderValue var val typ
+     , TypeElim typ
+     , ValueElim val
      )
-  => (r FuncData -> FuncData) -> VS (r val) -> VS (r val) -> VS (r val)
-listAccess unR v i = do
+  => VS val -> VS val -> VS val
+listAccess v i = do
   v' <- v
   let i' = IC.intToIndex i
       t  = IC.innerType $ pure $ valueType v'
@@ -400,17 +399,17 @@ listAccess unR v i = do
                               (\ix -> funcFromData (brackets (RC.value ix)) t)
       checkType _ = error "listAccess called on non-list-type value"
   f <- checkType (getCodeType (valueType v'))
-  mkVal (RC.functionType f) (RC.value v' <> funcDoc (unR f))
+  mkVal (RC.functionType f) (RC.value v' <> funcDoc f)
 
 getFunc
-  :: (IG.OOFunctionSym r val typ, VariableElim r var typ)
-  => VS (r var) -> VS (r FuncData)
+  :: (IG.OOFunctionSym val typ, VariableElim var typ)
+  => VS var -> VS FuncData
 getFunc v = v >>= (\vr -> IG.func (getterName $ variableName vr)
   (toState $ variableType vr) [])
 
 setFunc
-  :: (IG.OOFunctionSym r val typ, VariableElim r var typ)
-  => VS (r typ) -> VS (r var) -> VS (r val) -> VS (r FuncData)
+  :: (IG.OOFunctionSym val typ, VariableElim var typ)
+  => VS typ -> VS var -> VS val -> VS FuncData
 setFunc t v toVal = v >>= (\vr -> IG.func (setterName $ variableName vr) t
   [toVal])
 
@@ -418,36 +417,36 @@ setFunc t v toVal = v >>= (\vr -> IG.func (setterName $ variableName vr) t
 
 objDecNew
   ::
-    ( IC.DeclStatement r bod stmt var scope val
-    , IG.OOValueExpression r var val typ
-    , VariableElim r var typ
+    ( IC.DeclStatement bod stmt var scope val
+    , IG.OOValueExpression var val typ
+    , VariableElim var typ
     )
-  => VS (r var) -> r scope -> [VS (r val)] -> MS (r stmt)
+  => VS var -> scope -> [VS val] -> MS stmt
 objDecNew v scp vs = IC.varDecDef v scp (newObj (onStateValue variableType v) vs)
 
 printList
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , MultiStatement r stmt
-    , IC.ScopeSym r scope
-    , IC.DeclStatement r bod stmt var scope val
-    , AssignStatement r stmt var val
-    , IC.ControlStatement r bod stmt var val
-    , IC.TypeSym r typ
-    , IC.Literal r val typ
-    , NumericExpression r val
-    , Comparison r val
-    , IC.VariableSym r var typ
-    , IC.VariableValue r var val
-    , IC.List r val
+    ( BlockSym block stmt
+    , BodySym bod block
+    , MultiStatement stmt
+    , IC.ScopeSym scope
+    , IC.DeclStatement bod stmt var scope val
+    , AssignStatement stmt var val
+    , IC.ControlStatement bod stmt var val
+    , IC.TypeSym typ
+    , IC.Literal val typ
+    , NumericExpression val
+    , Comparison val
+    , IC.VariableSym var typ
+    , IC.VariableValue var val
+    , IC.List val
     )
   => Integer
-  -> VS (r val)
-  -> (VS (r val) -> MS (r stmt))
-  -> (String -> MS (r stmt))
-  -> (String -> MS (r stmt))
-  -> MS (r stmt)
+  -> VS val
+  -> (VS val -> MS stmt)
+  -> (String -> MS stmt)
+  -> (String -> MS stmt)
+  -> MS stmt
 printList n v prFn prStrFn prLnFn = multi [prStrFn "[",
   IC.for (IC.varDecDef i IC.local (IC.litInt 0))
     (IC.valueOf i ?< (IC.listSize v #- IC.litInt 1)) (i &++)
@@ -460,20 +459,20 @@ printList n v prFn prStrFn prLnFn = multi [prStrFn "[",
 
 printSet
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , MultiStatement r stmt
-    , IC.ControlStatement r bod stmt var val
-    , IC.VariableSym r var typ
-    , IC.VariableValue r var val
+    ( BlockSym block stmt
+    , BodySym bod block
+    , MultiStatement stmt
+    , IC.ControlStatement bod stmt var val
+    , IC.VariableSym var typ
+    , IC.VariableValue var val
     )
   => Integer
-  -> VS (r val)
-  -> (VS (r val) -> MS (r stmt))
-  -> (String -> MS (r stmt))
-  -> (String -> MS (r stmt))
-  -> VS (r typ)
-  -> MS (r stmt)
+  -> VS val
+  -> (VS val -> MS stmt)
+  -> (String -> MS stmt)
+  -> (String -> MS stmt)
+  -> VS typ
+  -> MS stmt
 printSet n v prFn prStrFn prLnFn s = multi [prStrFn "{ ",
   IC.forEach i v
     (bodyStatements [prFn (IC.valueOf i),prStrFn " "]),
@@ -481,32 +480,32 @@ printSet n v prFn prStrFn prLnFn s = multi [prStrFn "{ ",
   where set_i = "set_i" P.<> show n
         i = IC.var set_i s
 
-printObj :: ClassName -> (String -> MS (r stmt)) -> MS (r stmt)
+printObj :: ClassName -> (String -> MS stmt) -> MS stmt
 printObj n prLnFn = prLnFn $ "Instance of " P.<> n P.<> " object"
 
 print
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , MultiStatement r stmt
-    , PrintConsole r stmt val
-    , PrintFile r stmt val
-    , IC.ScopeSym r scope
-    , IC.DeclStatement r bod stmt var scope val
-    , AssignStatement r stmt var val
-    , IC.ControlStatement r bod stmt var val
-    , ValueSym r val typ
-    , IC.Literal r val typ
-    , NumericExpression r val
-    , Comparison r val
-    , IC.VariableSym r var typ
-    , IC.VariableValue r var val
-    , IC.List r val
-    , IC.TypeSym r typ
-    , TypeElim r typ
-    , RC.InternalIOStmt r stmt val
+    ( BlockSym block stmt
+    , BodySym bod block
+    , MultiStatement stmt
+    , PrintConsole stmt val
+    , PrintFile stmt val
+    , IC.ScopeSym scope
+    , IC.DeclStatement bod stmt var scope val
+    , AssignStatement stmt var val
+    , IC.ControlStatement bod stmt var val
+    , ValueSym val typ
+    , IC.Literal val typ
+    , NumericExpression val
+    , Comparison val
+    , IC.VariableSym var typ
+    , IC.VariableValue var val
+    , IC.List val
+    , IC.TypeSym typ
+    , TypeElim typ
+    , RC.InternalIOStmt stmt val
     )
-  => Bool -> Maybe (VS (r val)) -> VS (r val) -> VS (r val) -> MS (r stmt)
+  => Bool -> Maybe (VS val) -> VS val -> VS val -> MS stmt
 print newLn f printFn v = zoom lensMStoVS v >>= print' . getCodeType . valueType
   where print' (List t) = printList (getNestDegree 1 t) v prFn prStrFn prLnFn
         print' (Object n) = printObj n prLnFn
@@ -519,11 +518,11 @@ print newLn f printFn v = zoom lensMStoVS v >>= print' . getCodeType . valueType
 
 closeFile
   ::
-    ( IC.TypeSym r typ
-    , IG.InternalValueExp r var val typ
-    , IC.ValueStatement r stmt val
+    ( IC.TypeSym typ
+    , IG.InternalValueExp var val typ
+    , IC.ValueStatement stmt val
     )
-  => Label -> VS (r val) -> MS (r stmt)
+  => Label -> VS val -> MS stmt
 closeFile n f = IC.valStmt $ objMethodCallNoParams IC.void f n
 
 newtype OptionalSpace = OSpace {oSpace :: Doc}
@@ -570,12 +569,12 @@ ifCond f ifStart os elif bEnd ifEnd (c:cs) eBody =
 
 -- Methods --
 
-construct :: (RenderType r typ) => Label -> MS (r typ)
+construct :: (RenderType typ) => Label -> MS typ
 construct n = zoom lensMStoVS $ typeFromData (Object n) n empty
 
 param
-  :: (RenderParam r param var, VariableElim r var typ)
-  => (r var -> Doc) -> VS (r var) -> MS (r param)
+  :: (RenderParam param var, VariableElim var typ)
+  => (var -> Doc) -> VS var -> MS param
 param f v' = do
   v <- zoom lensMStoVS v'
   let n = variableName v
@@ -584,118 +583,118 @@ param f v' = do
   paramFromData v' $ f v
 
 method
-  :: (MethodTypeSym r typ, OORenderMethod r mthd attch vis param bod typ)
+  :: (MethodTypeSym typ, OORenderMethod mthd attch vis param bod typ)
   => Label
-  -> r vis
-  -> r attch
-  -> VS (r typ)
-  -> [MS (r param)]
-  -> MS (r bod)
-  -> MS (r mthd)
+  -> vis
+  -> attch
+  -> VS typ
+  -> [MS param]
+  -> MS bod
+  -> MS mthd
 method n s p t = intMethod False n s p (mType t)
 
 getMethod
-  :: (OORenderSym r file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => VS (r var) -> MS (r mthd)
+  :: (OORenderSym file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => VS var -> MS mthd
 getMethod v = zoom lensMStoVS v >>= (\vr -> method (getterName $ variableName
   vr) public instanceLevel (toState $ variableType vr) [] getBody)
   where getBody = oneLiner $ IC.returnStmt (IC.valueOf $ IG.instanceVarSelf v)
 
 setMethod
-  :: (OORenderSym r file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => VS (r var) -> MS (r mthd)
+  :: (OORenderSym file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => VS var -> MS mthd
 setMethod v = zoom lensMStoVS v >>= (\vr -> method (setterName $ variableName
   vr) public instanceLevel IC.void [IC.param v] setBody)
   where setBody = oneLiner $ IG.instanceVarSelf v &= IC.valueOf v
 
 initStmts
   ::
-    ( OOVariableSym r var val typ
-    , VariableValue r var val
-    , SelfSym r var
-    , AssignStatement r stmt var val
-    , BlockSym r block stmt
-    , BodySym r bod block
+    ( OOVariableSym var val typ
+    , VariableValue var val
+    , SelfSym var
+    , AssignStatement stmt var val
+    , BlockSym block stmt
+    , BodySym bod block
     )
-  => Initializers r var val -> MS (r bod)
+  => Initializers var val -> MS bod
 initStmts = bodyStatements . fmap (\(vr, vl) -> IG.instanceVarSelf vr &= vl)
 
 function
   ::
-    ( AttachmentSym r attch
-    , MethodTypeSym r typ
-    , OORenderMethod r mthd attch vis param bod typ
+    ( AttachmentSym attch
+    , MethodTypeSym typ
+    , OORenderMethod mthd attch vis param bod typ
     )
-  => Label -> r vis -> VS (r typ) -> [MS (r param)] -> MS (r bod) -> MS (r mthd)
+  => Label -> vis -> VS typ -> [MS param] -> MS bod -> MS mthd
 function n s t = RO.intFunc False n s classLevel (mType t)
 
 docFuncRepr
-  :: (BlockCommentSym r stmt, RenderMethod r mthd stmt)
+  :: (BlockCommentSym stmt, RenderMethod mthd stmt)
   => FuncDocRenderer
   -> String
   -> [String]
   -> [String]
-  -> MS (r mthd)
-  -> MS (r mthd)
+  -> MS mthd
+  -> MS mthd
 docFuncRepr f desc pComms rComms = commentedFunc (docComment $ onStateValue
   (\ps -> f desc (zip ps pComms) rComms) getParameters)
 
 docFunc
-  :: (BlockCommentSym r stmt, RenderMethod r mthd stmt)
+  :: (BlockCommentSym stmt, RenderMethod mthd stmt)
   => FuncDocRenderer
   -> String
   -> [String]
   -> Maybe String
-  -> MS (r mthd)
-  -> MS (r mthd)
+  -> MS mthd
+  -> MS mthd
 docFunc f desc pComms rComm = docFuncRepr f desc pComms (maybeToList rComm)
 
 -- Classes --
 
 buildClass
-  :: (RenderClass r cls stvr mthd vis stmt, VisibilitySym r vis)
-  => (Maybe Label -> r ParentSpec)
+  :: (RenderClass cls stvr mthd vis stmt, VisibilitySym vis)
+  => (Maybe Label -> ParentSpec)
   -> Maybe Label
-  -> [CSStateVar r stvr]
-  -> [MS (r mthd)]
-  -> [MS (r mthd)]
-  -> CS (r cls)
+  -> [CSStateVar stvr]
+  -> [MS mthd]
+  -> [MS mthd]
+  -> CS cls
 buildClass inherit p stVars constructors methods = do
   n <- zoom lensCStoFS getModuleName
   RO.intClass n public (inherit p) stVars constructors methods
 
 implementingClass
-  :: (RenderClass r cls stvr mthd vis stmt, VisibilitySym r vis)
-  => ([Label] -> r ParentSpec)
+  :: (RenderClass cls stvr mthd vis stmt, VisibilitySym vis)
+  => ([Label] -> ParentSpec)
   -> Label
   -> [Label]
-  -> [CSStateVar r stvr]
-  -> [MS (r mthd)]
-  -> [MS (r mthd)]
-  -> CS (r cls)
+  -> [CSStateVar stvr]
+  -> [MS mthd]
+  -> [MS mthd]
+  -> CS cls
 implementingClass implements n is = RO.intClass n public (implements is)
 
 docClass
-  :: (RenderClass r cls stvr mthd vis stmt, BlockCommentSym r stmt)
-  => ClassDocRenderer -> String -> CS (r cls) -> CS (r cls)
+  :: (RenderClass cls stvr mthd vis stmt, BlockCommentSym stmt)
+  => ClassDocRenderer -> String -> CS cls -> CS cls
 docClass cdr d = RO.commentedClass (docComment $ toState $ cdr d)
 
 commentedClass
-  :: (RC.StatementElim r stmt, RO.ClassElim r cls, Monad r)
-  => CS (r stmt) -> CS (r cls) -> CS (r Doc)
-commentedClass = on2StateValues (\cmt cs -> toCode $ R.commentedItem
+  :: (RC.StatementElim stmt, RO.ClassElim cls)
+  => CS stmt -> CS cls -> CS Doc
+commentedClass = on2StateValues (\cmt cs -> R.commentedItem
   (RC.statement cmt) (RO.class' cs))
 
 -- Modules --
 
-modFromData :: Label -> (Doc -> r mod) -> FS Doc -> FS (r mod)
+modFromData :: Label -> (Doc -> mod) -> FS Doc -> FS mod
 modFromData n f d = modify (setModuleName n) >> onStateValue f d
 
 -- Files --
 
 fileDoc
-  :: (RenderFile r file mod stmt)
-  => String -> FS (r mod) -> FS (r file)
+  :: (RenderFile file mod stmt)
+  => String -> FS mod -> FS file
 fileDoc ext mdl = do
   m <- mdl
   nm <- getModuleName
@@ -711,21 +710,21 @@ fileDoc ext mdl = do
 --   dt is the date
 --   fl is the file
 docMod
-  :: (BlockCommentSym r stmt, RenderFile r file mod stmt)
+  :: (BlockCommentSym stmt, RenderFile file mod stmt)
   => ModuleDocRenderer
   -> String
   -> String
   -> String
   -> [String]
   -> String
-  -> FS (r file)
-  -> FS (r file)
+  -> FS file
+  -> FS file
 docMod mdr e wm d a dt fl = commentedMod fl (docComment $ mdr wm d a dt . addExt e
   <$> getModuleName)
 
 fileFromData
-  :: (RO.ModuleElim r mod)
-  => (FilePath -> r mod -> r file) -> FilePath -> FS (r mod) -> FS (r file)
+  :: (RO.ModuleElim mod)
+  => (FilePath -> mod -> file) -> FilePath -> FS mod -> FS file
 fileFromData f fpath mdl' = do
   -- Add this file to list of files as long as it is not empty
   mdl <- mdl'

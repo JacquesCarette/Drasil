@@ -1,7 +1,7 @@
 -- | The logic to render MATLAB code is contained in this module.
 module Drasil.GProc.LanguageRenderer.MatlabRenderer (
   -- * MATLAB Code Configuration -- defines syntax of all MATLAB code
-  MatlabCode(..), mlProg, mlName, mlVersion
+  mlProg, mlName, mlVersion
 ) where
 
 import Drasil.Shared.InterfaceCommon (Label, BodySym(..), BlockSym(..),
@@ -66,9 +66,8 @@ import Drasil.Shared.LanguageRenderer.Constructors (unOpPrec,
   mkStateVar, compEqualPrec, typeUnExpr, typeBinExpr)
 import Drasil.Shared.LanguageRenderer (listSep', valueList, intValue, binderList)
 import Drasil.Shared.LanguageRenderer.LanguagePolymorphic (OptionalSpace(..))
-import Drasil.Shared.Helpers (toCode, toState, onCodeValue, onStateValue,
-  onCodeList, onStateList, on2CodeValues, on2StateValues, emptyIfEmpty, vibcat,
-  getInnerType)
+import Drasil.Shared.Helpers (toState, onStateValue, onStateList, on2StateValues,
+  emptyIfEmpty, vibcat, getInnerType)
 import Drasil.Shared.State (MS, VS, FS, lensGStoFS, lensFStoMS, lensMStoVS,
   revFiles, setFileType, setModuleName, getMainDoc, currParameters)
 
@@ -86,15 +85,6 @@ import qualified Prelude as P ((<>))
 import Text.PrettyPrint.HughesPJ (Doc, empty, isEmpty, text, (<>), (<+>), vcat,
   hcat, parens, brackets, braces, equals, quotes, punctuate, render)
 
-newtype MatlabCode a = MLC {unMLC :: a} deriving Functor
-
-instance Applicative MatlabCode where
-  pure = MLC
-  (MLC f) <*> (MLC x) = MLC (f x)
-
-instance Monad MatlabCode where
-  MLC x >>= f = f x
-
 newtype MatlabProg = MLProg {mlProg :: ProgData}
 newtype MatlabFile = MLFile {mlFile :: FileData}
 newtype MatlabMod = MLMod {mlMod  :: ModData}
@@ -110,54 +100,54 @@ newtype MatlabVal = MLVal {mlVal :: ValData}
 newtype MatlabBinder = MLBind {mlBind :: BinderD}
 newtype MatlabType = MLType {mlType :: TypeData}
 
-instance ProcProg MatlabCode MatlabProg MatlabFile MatlabMod MatlabMethod MatlabVisibility MatlabParam MatlabBody MatlabBlock MatlabStatement MatlabVar MatlabScope MatlabVal MatlabBinder MatlabType
+instance ProcProg MatlabProg MatlabFile MatlabMod MatlabMethod MatlabVisibility MatlabParam MatlabBody MatlabBlock MatlabStatement MatlabVar MatlabScope MatlabVal MatlabBinder MatlabType
 
-instance ProgramSym MatlabCode MatlabProg MatlabFile where
+instance ProgramSym MatlabProg MatlabFile where
   prog n st files = do
     fs <- mapM (zoom lensGStoFS) files
     modify revFiles
-    pure $ onCodeList (MLProg . progD n st) (fmap (fmap mlFile) fs)
+    pure $ (MLProg . progD n st) (fmap mlFile fs)
 
-instance CommonRenderSym MatlabCode MatlabMethod MatlabVisibility MatlabParam MatlabBody MatlabBlock MatlabStatement MatlabVar MatlabScope MatlabVal MatlabBinder MatlabType
-instance ProcRenderSym MatlabCode MatlabFile MatlabMod MatlabMethod MatlabVisibility MatlabParam MatlabBody MatlabBlock MatlabStatement MatlabVar MatlabScope MatlabVal MatlabBinder MatlabType
+instance CommonRenderSym MatlabMethod MatlabVisibility MatlabParam MatlabBody MatlabBlock MatlabStatement MatlabVar MatlabScope MatlabVal MatlabBinder MatlabType
+instance ProcRenderSym MatlabFile MatlabMod MatlabMethod MatlabVisibility MatlabParam MatlabBody MatlabBlock MatlabStatement MatlabVar MatlabScope MatlabVal MatlabBinder MatlabType
 
-instance FileSym MatlabCode MatlabFile MatlabMod where
+instance FileSym MatlabFile MatlabMod where
   fileDoc m = do
     modify (setFileType Combined)
     A.fileDoc mlExt m
   docMod = A.docMod mlExt
 
-instance RenderFile MatlabCode MatlabFile MatlabMod MatlabStatement where
+instance RenderFile MatlabFile MatlabMod MatlabStatement where
   commentedMod fl' cmt' = do
     fl <- fl'
-    pure . MLFile . R.commentedMod (mlFile $ unMLC fl) <$> cmt'
-  fileFromData = A.fileFromData (onCodeValue . (\f -> MLFile . fileD f . mlMod))
+    MLFile . R.commentedMod (mlFile fl) <$> cmt'
+  fileFromData = A.fileFromData (\f -> MLFile . fileD f . mlMod)
 
-instance ImportSym MatlabCode MatlabStatement where
-  langImport _ = toCode $ MLStmt (empty, Empty)
-  modImport _ = toCode $ MLStmt (empty, Empty)
+instance ImportSym MatlabStatement where
+  langImport _ = MLStmt (empty, Empty)
+  modImport _ = MLStmt (empty, Empty)
 
-instance BodySym MatlabCode MatlabBody MatlabBlock where
-  body = onStateList (onCodeList (MLBody . R.body . fmap mlBlock))
+instance BodySym MatlabBody MatlabBlock where
+  body = onStateList (MLBody . R.body . fmap mlBlock)
   addComments s = onStateValue
-    (onCodeValue (MLBody . R.addComments s mlCmtStart . mlBody))
+    (MLBody . R.addComments s mlCmtStart . mlBody)
 
-instance RenderBody MatlabCode MatlabBody where
-  multiBody = fmap (fmap MLBody) . G.multiBody
+instance RenderBody MatlabBody where
+  multiBody = fmap MLBody . G.multiBody
 
-instance BodyElim MatlabCode MatlabBody where
-  body = mlBody . unMLC
+instance BodyElim MatlabBody where
+  body = mlBody
 
-instance BlockSym MatlabCode MatlabBlock MatlabStatement where
-  block = fmap (fmap MLBlock) . G.block
+instance BlockSym MatlabBlock MatlabStatement where
+  block = fmap MLBlock . G.block
 
-instance RenderBlock MatlabCode MatlabBlock where
-  multiBlock = fmap (fmap MLBlock) . G.multiBlock
+instance RenderBlock MatlabBlock where
+  multiBlock = fmap MLBlock . G.multiBlock
 
-instance BlockElim MatlabCode MatlabBlock where
-  block = mlBlock . unMLC
+instance BlockElim MatlabBlock where
+  block = mlBlock
 
-instance TypeSym MatlabCode MatlabType where
+instance TypeSym MatlabType where
   bool = mlTy Boolean "logical"
   int = mlTy Integer "int"
   float = mlTy Float "double"
@@ -174,55 +164,55 @@ instance TypeSym MatlabCode MatlabType where
   funcType = CS.funcType
   void = mlTy Void "void"
 
-instance TypeElim MatlabCode MatlabType where
-  getCodeType = cType . mlType . unMLC
+instance TypeElim MatlabType where
+  getCodeType = cType . mlType
 
-instance TypeString MatlabCode MatlabType where
-  getTypeString = typeString . mlType . unMLC
+instance TypeString MatlabType where
+  getTypeString = typeString . mlType
 
-instance InternalTypeElim MatlabCode MatlabType where
-  type' = typeDoc . mlType . unMLC
+instance InternalTypeElim MatlabType where
+  type' = typeDoc . mlType
 
-instance RenderType MatlabCode MatlabType where
+instance RenderType MatlabType where
   multiType ts = do
     typs <- sequence ts
     let mt = intercalate ", " $ fmap getTypeString typs
     typeFromData Void mt (text mt)
-  typeFromData t s d = pure $ pure $ MLType $ td t s d
+  typeFromData t s d = pure $ MLType $ td t s d
 
-instance ScopeSym MatlabCode MatlabScope where
-  global = pure $ MLScp $ sd Global
+instance ScopeSym MatlabScope where
+  global = MLScp $ sd Global
   mainFn = global
-  local = fmap MLScp G.local
+  local = MLScp G.local
 
-instance ScopeElim MatlabCode MatlabScope where
-  scopeData = unMLC
+instance ScopeElim MatlabScope where
+  scopeData = id
 
-instance VariableSym MatlabCode MatlabVar MatlabType where
+instance VariableSym MatlabVar MatlabType where
   var = G.var
   constant = var
   extVar = CS.extVar
 
-instance VariableElim MatlabCode MatlabVar MatlabType where
-  variableName = varName . mlVar . unMLC
-  variableType = onCodeValue (MLType . varType . mlVar)
+instance VariableElim MatlabVar MatlabType where
+  variableName = varName . mlVar
+  variableType = MLType . varType . mlVar
 
-instance InternalVarElim MatlabCode MatlabVar where
-  variableBind = varBind . mlVar . unMLC
-  variable = varDoc . mlVar . unMLC
+instance InternalVarElim MatlabVar where
+  variableBind = varBind . mlVar
+  variable = varDoc . mlVar
 
-instance RenderVariable MatlabCode MatlabVar MatlabType where
+instance RenderVariable MatlabVar MatlabType where
   varFromData b n t' d = do
     t <- t'
-    toState $ on2CodeValues (MLVar .: vard b n) (fmap mlType t) (toCode d)
+    toState $ (MLVar .: vard b n) (mlType t) d
 
-instance ValueSym MatlabCode MatlabVal MatlabType where
-  valueType v = MLType . valType . mlVal <$> v
+instance ValueSym MatlabVal MatlabType where
+  valueType = MLType . valType . mlVal
 
-instance Argument MatlabCode MatlabVal where
+instance Argument MatlabVal where
   pointerArg = id
 
-instance Literal MatlabCode MatlabVal MatlabType where
+instance Literal MatlabVal MatlabType where
   litTrue = C.litTrue
   litFalse = C.litFalse
   litChar = G.litChar quotes
@@ -234,19 +224,19 @@ instance Literal MatlabCode MatlabVal MatlabType where
   litList = mlLitList
   litSet = CP.litSet id brackets
 
-instance MathConstant MatlabCode MatlabVal where
+instance MathConstant MatlabVal where
   pi = mkStateVal double (text "pi")
 
-instance VariableValue MatlabCode MatlabVar MatlabVal where
+instance VariableValue MatlabVar MatlabVal where
   valueOf = G.valueOf
 
-instance CommandLineArgs MatlabCode MatlabVal where
+instance CommandLineArgs MatlabVal where
   -- Args come in through the entry function's varargin (1-based, cell-indexed).
   arg n = mlArg (litInt (n + 1))
   argsList = mkStateVal (arrayType string) (text "varargin")
   argExists = CP.argExists
 
-instance NumericExpression MatlabCode MatlabVal where
+instance NumericExpression MatlabVal where
   (#~) = unExpr' G.negateOp
   (#/^) = unExpr $ unOpPrec R.sqrt
   (#|) = unExpr $ unOpPrec R.abs
@@ -271,12 +261,12 @@ instance NumericExpression MatlabCode MatlabVal where
   floor = unExpr $ unOpPrec R.floor
   ceil = unExpr $ unOpPrec R.ceil
 
-instance BooleanExpression MatlabCode MatlabVal where
+instance BooleanExpression MatlabVal where
   (?!) = typeUnExpr (unOpPrec "~") bool
   (?&&) = typeBinExpr C.andOp bool
   (?||) = typeBinExpr C.orOp bool
 
-instance Comparison MatlabCode MatlabVal where
+instance Comparison MatlabVal where
   (?<) = typeBinExpr G.lessOp bool
   (?<=) = typeBinExpr G.lessEqualOp bool
   (?>) = typeBinExpr G.greaterOp bool
@@ -284,7 +274,7 @@ instance Comparison MatlabCode MatlabVal where
   (?==) = mlEqOp False
   (?!=) = mlEqOp True
 
-instance ValueExpression MatlabCode MatlabVar MatlabVal MatlabBinder MatlabType where
+instance ValueExpression MatlabVar MatlabVal MatlabBinder MatlabType where
   inlineIf = mlInlineIf
   funcAppMixedArgs = G.funcAppMixedArgs
   extFuncAppMixedArgs _ = G.funcAppMixedArgs
@@ -292,7 +282,7 @@ instance ValueExpression MatlabCode MatlabVar MatlabVal MatlabBinder MatlabType 
   lambda = G.lambda mlLambda
   notNull v = (?!) $ funcApp "isempty" bool [v]
 
-instance RenderValue MatlabCode MatlabVar MatlabVal MatlabType where
+instance RenderValue MatlabVar MatlabVal MatlabType where
   inputFunc = funcApp "input" string [litString "", litString "s"]
   printFunc = mlPrintFunc
   printLnFunc = mlPrintFunc
@@ -302,55 +292,55 @@ instance RenderValue MatlabCode MatlabVar MatlabVal MatlabType where
   call = G.call equals
   valFromData p i t' d = do
     t <- t'
-    toState $ on2CodeValues (MLVal .: vd p i) (fmap mlType t) (toCode d)
+    toState $ (MLVal .: vd p i) (mlType t) d
 
-instance ValueElim MatlabCode MatlabVal where
-  valuePrec = valPrec . mlVal . unMLC
-  valueInt = valInt . mlVal . unMLC
-  value = val . mlVal . unMLC
+instance ValueElim MatlabVal where
+  valuePrec = valPrec . mlVal
+  valueInt = valInt . mlVal
+  value = val . mlVal
 
-instance IndexTranslator MatlabCode MatlabVal where
+instance IndexTranslator MatlabVal where
   intToIndex = CP.intToIndex'
   indexToInt = CP.indexToInt'
 
-instance Reference MatlabCode MatlabVal where
+instance Reference MatlabVal where
   makeRef = id
   maybeDeref = id
 
-instance Array MatlabCode MatlabVar MatlabVal where
+instance Array MatlabVar MatlabVal where
   arrayElem = mlArrayElem
   arrayLength = listSize
   arrayCopy = id
 
-instance List MatlabCode MatlabVal where
+instance List MatlabVal where
   listSize = CS.listSize "length"   -- length(v)
-  listAccess = G.listAccess unMLC
+  listAccess = G.listAccess
   listAccessFromEnd v n = do
     v' <- v
     n' <- n
     let t = innerType $ pure $ valueType v'
-        innerCt = getInnerType $ cType $ unMLC $ mlType <$> valueType v'
+        innerCt = getInnerType $ cType $ mlType $ valueType v'
         idx = case RC.valueInt n' of
           Just 0  -> text "end"
           _       -> text "end" <+> text "-" <+> RC.value n'
     mkStateVal t (RC.value v' <> mlCellWrap innerCt idx)
   indexOf lst v = funcApp "find" int [lst ?== v, litInt 1] #- litInt 1
 
-instance ListStatement MatlabCode MatlabStatement MatlabVal where
+instance ListStatement MatlabStatement MatlabVal where
   listAdd = mlListAdd
   listAppend lst = listSet lst (listSize lst)
   listSet = mlListSet
 
-instance Set MatlabCode MatlabVal where
+instance Set MatlabVal where
   contains s e = funcApp "ismember" bool [e, s]
   setAdd s e = funcApp "union" void [s, litList int [e]]
   setRemove s e = funcApp "setdiff" void [s, litList int [e]]
   setUnion a b = funcApp "union" void [a, b]
 
-instance NativeVectorType MatlabCode MatlabType where
+instance NativeVectorType MatlabType where
   vecType = listType
 
-instance NativeVector MatlabCode MatlabVal MatlabType where
+instance NativeVector MatlabVal MatlabType where
   litVec = litList
   vecScale = binExpr G.multOp           -- s * v
   vecAdd   = binExpr G.plusOp           -- a + b
@@ -359,71 +349,71 @@ instance NativeVector MatlabCode MatlabVal MatlabType where
   vecMag a = funcApp "norm" double [a]       -- norm(a)
   vecUnit a = a #/ vecMag a                  -- a / norm(a)
 
-instance InternalList MatlabCode MatlabBlock MatlabVar MatlabVal where
+instance InternalList MatlabBlock MatlabVar MatlabVal where
   listSlice' = M.listSlice
 
-instance InternalListFunc MatlabCode MatlabVal MatlabType where
+instance InternalListFunc MatlabVal MatlabType where
   listAccessFunc t v = do
     t' <- t
     iv <- intValue v
-    funcFromData (mlListAccessFunc (cType (mlType $ unMLC t')) iv) (pure t')
+    funcFromData (mlListAccessFunc (cType (mlType t')) iv) (pure t')
 
-mlListAccessFunc :: CodeType -> MatlabCode MatlabVal -> Doc
+mlListAccessFunc :: CodeType -> MatlabVal -> Doc
 mlListAccessFunc ct v = mlCellWrap ct $ RC.value v
 
 mlCellWrap :: CodeType -> Doc -> Doc
 mlCellWrap String = braces
 mlCellWrap _      = parens
 
-instance BinderSym MatlabCode MatlabBinder MatlabType where
-  binder nm tp = fmap (MLBind . bindFormD nm) <$> fmap (fmap mlType) tp
+instance BinderSym MatlabBinder MatlabType where
+  binder nm tp = (MLBind . bindFormD nm) <$> fmap mlType tp
 
-instance BinderElim MatlabCode MatlabBinder MatlabType where
-  binderName = bindName . mlBind . unMLC
-  binderType = onCodeValue (MLType . bindType . mlBind)
+instance BinderElim MatlabBinder MatlabType where
+  binderName = bindName . mlBind
+  binderType = MLType . bindType . mlBind
 
-instance InternalBinderElim MatlabCode MatlabBinder where
-  binderElim = text . bindName . mlBind . unMLC
+instance InternalBinderElim MatlabBinder where
+  binderElim = text . bindName . mlBind
 
-instance RenderFunction MatlabCode MatlabType where
-  funcFromData d = onStateValue $ onCodeValue ((`fd` d) . mlType)
+instance RenderFunction MatlabType where
+  funcFromData d = onStateValue $ (`fd` d) . mlType
 
-instance FunctionElim MatlabCode MatlabType where
-  functionType = onCodeValue (MLType . fType)
+instance FunctionElim MatlabType where
+  functionType = MLType . fType
 
-instance InternalAssignStmt MatlabCode MatlabStatement MatlabVar MatlabVal where
+instance InternalAssignStmt MatlabStatement MatlabVar MatlabVal where
   multiAssign = CP.multiAssign brackets
 
-instance InternalIOStmt MatlabCode MatlabStatement MatlabVal where
+instance InternalIOStmt MatlabStatement MatlabVal where
   printSt = mlPrint
 
-instance InternalControlStmt MatlabCode MatlabStatement MatlabVal where
+instance InternalControlStmt MatlabStatement MatlabVal where
   multiReturn = CP.multiReturn id
 
-instance RenderStatement MatlabCode MatlabStatement where
+instance RenderStatement MatlabStatement where
   loopStmt s' = do
     s <- s'
     stmtFromData (preStatement s) Empty
 
-instance StatementElim MatlabCode MatlabStatement where
+instance StatementElim MatlabStatement where
   statement = C.statement
-  preStatement = fst . mlStmt . unMLC
+  preStatement = fst . mlStmt
 
-instance StatementTerm MatlabCode MatlabStatement where
-  statementTerm = snd .  mlStmt .unMLC
+instance StatementTerm MatlabStatement where
+  statementTerm = snd .  mlStmt
 
-instance EmptyStatement MatlabCode MatlabStatement where
+instance EmptyStatement MatlabStatement where
   emptyStmt = stmtFromData empty Empty
 
-instance MultiStatement MatlabCode MatlabStatement where
-  multi = onStateList (onCodeList (MLStmt . R.multiStmt . fmap mlStmt))
+instance MultiStatement MatlabStatement where
+  multi = onStateList (MLStmt . R.multiStmt . fmap mlStmt)
 
-instance ValueStatement MatlabCode MatlabStatement MatlabVal where
+instance ValueStatement MatlabStatement MatlabVal where
   valStmt v' = do
     v <- zoom lensMStoVS v'
     stmtFromData (RC.value v) Semi
 
-instance AssignStatement MatlabCode MatlabStatement MatlabVar MatlabVal where
+instance AssignStatement MatlabStatement MatlabVar MatlabVal where
   assign vr' v' = do
     vr <- zoom lensMStoVS vr'
     v <- zoom lensMStoVS v'
@@ -433,9 +423,9 @@ instance AssignStatement MatlabCode MatlabStatement MatlabVar MatlabVal where
   (&++) = M.increment1
   (&--) = M.decrement1
 
-instance DeclStatement MatlabCode MatlabBody MatlabStatement MatlabVar MatlabScope MatlabVal where
-  varDec v scp = CS.varDecDef (mlScp . unMLC) v scp Nothing
-  varDecDef v scp e = CS.varDecDef (mlScp . unMLC) v scp (Just e)
+instance DeclStatement MatlabBody MatlabStatement MatlabVar MatlabScope MatlabVal where
+  varDec v scp = CS.varDecDef (mlScp) v scp Nothing
+  varDecDef v scp e = CS.varDecDef (mlScp) v scp (Just e)
   setDec = varDec
   setDecDef = varDecDef
   listDec _ = mlListDec
@@ -445,54 +435,54 @@ instance DeclStatement MatlabCode MatlabBody MatlabStatement MatlabVar MatlabSco
   constDecDef = varDecDef
   funcDecDef vr' scp ps b = do
     vr <- zoom lensMStoVS vr'
-    G.varDecInit (mlScp . unMLC) vr scp
+    G.varDecInit (mlScp) vr scp
     s <- M.get
     f <- function (variableName vr) private (pure $ variableType vr) (param <$> ps) b
     modify (L.set currParameters (s ^. currParameters))
     stmtFromData (RC.method f) Empty
 
-instance PrintConsole MatlabCode MatlabStatement MatlabVal where
+instance PrintConsole MatlabStatement MatlabVal where
   print = G.print False Nothing printFunc
   printLn = G.print True Nothing printLnFunc
   printStr = G.print False Nothing printFunc . litString
   printStrLn = G.print True Nothing printLnFunc . litString
 
-instance ReadConsole MatlabCode MatlabStatement MatlabVar where
+instance ReadConsole MatlabStatement MatlabVar where
   getInput = mlInput inputFunc
   discardInput = valStmt inputFunc
 
-instance FileHandling MatlabCode MatlabStatement MatlabVar MatlabVal where
+instance FileHandling MatlabStatement MatlabVar MatlabVal where
   openFileR f n = f &= funcApp "fopen" infile [n, litString "r"]
   openFileW f n = f &= funcApp "fopen" outfile [n, litString "w"]
   openFileA f n = f &= funcApp "fopen" outfile [n, litString "a"]
   closeFile f = valStmt $ funcApp "fclose" void [f]
 
-instance PrintFile MatlabCode MatlabStatement MatlabVal where
+instance PrintFile MatlabStatement MatlabVal where
   printFile f = G.print False (Just f) printFunc
   printFileLn f = G.print True (Just f) printLnFunc
   printFileStr f = printFile f . litString
   printFileStrLn f = printFileLn f . litString
 
-instance ReadFile MatlabCode MatlabStatement MatlabVar MatlabVal where
+instance ReadFile MatlabStatement MatlabVar MatlabVal where
   getFileInput f = mlInput (mlReadLine f)
   discardFileInput f = valStmt (mlReadLine f)
   getFileInputLine = getFileInput
   discardFileLine = discardFileInput
   getFileInputAll = mlReadAllLines
 
-instance StringStatement MatlabCode MatlabStatement MatlabVar MatlabVal where
+instance StringStatement MatlabStatement MatlabVar MatlabVal where
   stringSplit d vnew s = vnew &= funcApp "strsplit" (listType string) [s, litString [d]]
   stringListVals = M.stringListVals
   stringListLists = M.stringListLists
 
-instance FuncAppStatement MatlabCode MatlabStatement MatlabVar MatlabVal where
+instance FuncAppStatement MatlabStatement MatlabVar MatlabVal where
   inOutCall = CP.inOutCall funcApp
   extInOutCall m = CP.inOutCall (extFuncApp m)
 
-instance CommentStatement MatlabCode MatlabStatement where
+instance CommentStatement MatlabStatement where
   comment c = stmtFromData (R.comment c mlCmtStart) Empty
 
-instance ControlStatement MatlabCode MatlabBody MatlabStatement MatlabVar MatlabVal where
+instance ControlStatement MatlabBody MatlabStatement MatlabVar MatlabVal where
   break = stmtFromData R.break Empty
   continue = stmtFromData R.continue Empty
   -- MATLAB has no `return <expr>`: a function returns by assigning its named
@@ -540,35 +530,35 @@ instance ControlStatement MatlabCode MatlabBody MatlabStatement MatlabVar Matlab
     stmtFromData (mlTryCatch try catch) Empty
   assert cond errMsg = valStmt $ funcApp "assert" void [cond, errMsg]
 
-instance VisibilitySym MatlabCode MatlabVisibility where
-  private = pure $ MLVis empty
-  public = pure $ MLVis empty
+instance VisibilitySym MatlabVisibility where
+  private = MLVis empty
+  public = MLVis empty
 
-instance RenderVisibility MatlabCode MatlabVisibility where
-  visibilityFromData _ = toCode . MLVis
+instance RenderVisibility MatlabVisibility where
+  visibilityFromData _ = MLVis
 
-instance VisibilityElim MatlabCode MatlabVisibility where
-  visibility = mlVis . unMLC
+instance VisibilityElim MatlabVisibility where
+  visibility = mlVis
 
-instance MethodTypeSym MatlabCode MatlabType where
+instance MethodTypeSym MatlabType where
   mType = zoom lensMStoVS
 
-instance ParameterSym MatlabCode MatlabParam MatlabVar where
+instance ParameterSym MatlabParam MatlabVar where
   -- A MATLAB parameter is just the variable name.
   param = G.param mlParam'
   pointerParam = param
 
-instance RenderParam MatlabCode MatlabParam MatlabVar where
+instance RenderParam MatlabParam MatlabVar where
   paramFromData v' d = do
     v <- zoom lensMStoVS v'
-    pure $ on2CodeValues (MLParam .: pd) (fmap mlVar v) (toCode d)
+    pure $ (MLParam .: pd) (mlVar v) d
 
-instance ParamElim MatlabCode MatlabParam MatlabType where
-  parameterName = variableName . fmap (MLVar . paramVar . mlParam)
-  parameterType = variableType . fmap (MLVar . paramVar . mlParam)
-  parameter = paramDoc . mlParam . unMLC
+instance ParamElim MatlabParam MatlabType where
+  parameterName = variableName . MLVar . paramVar . mlParam
+  parameterType = variableType . MLVar . paramVar . mlParam
+  parameter = paramDoc . mlParam
 
-instance MethodSym MatlabCode MatlabMethod MatlabVisibility MatlabParam MatlabBody MatlabVar MatlabType where
+instance MethodSym MatlabMethod MatlabVisibility MatlabParam MatlabBody MatlabVar MatlabType where
   docMain = mainFunction
   function = A.function
   mainFunction = CP.mainBody
@@ -581,56 +571,56 @@ instance MethodSym MatlabCode MatlabMethod MatlabVisibility MatlabParam MatlabBo
     pms  <- mapM param (both P.<> ins)
     rets <- mapM (zoom lensMStoVS) (both P.<> outs)
     bod  <- b
-    pure $ pure $ MLMthd $ mthd n $ mlFuncDoc n (RC.variable <$> rets) pms (RC.body bod)
+    pure $  MLMthd $ mthd n $ mlFuncDoc n (RC.variable <$> rets) pms (RC.body bod)
   docInOutFunc n s = CP.docInOutFunc' CP.functionDoc (inOutFunc n s)
 
-instance RenderMethod MatlabCode MatlabMethod MatlabStatement where
+instance RenderMethod MatlabMethod MatlabStatement where
   commentedFunc cmt' f' = do
     f <- f'
     cmt <- cmt'
-    pure $ pure $ MLMthd $ updateMthd (mlMethod $ unMLC f) (R.commentedItem (statement cmt))
-  mthdFromData _ d = pure $ pure $ MLMthd $ mthd "" d
+    pure $ MLMthd $ updateMthd (mlMethod f) (R.commentedItem (statement cmt))
+  mthdFromData _ d = pure $ MLMthd $ mthd "" d
 
-instance ProcRenderMethod MatlabCode MatlabMethod MatlabVisibility MatlabParam MatlabBody MatlabType where
+instance ProcRenderMethod MatlabMethod MatlabVisibility MatlabParam MatlabBody MatlabType where
   intFunc _ n _ t ps b = do
     pms <- sequence ps
     tp  <- t
     bod <- b
-    let outs = [text mlRet | cType (mlType $ unMLC tp) /= Void]
-    pure $ pure $ MLMthd $ mthd n $ mlFuncDoc n outs pms (RC.body bod)
+    let outs = [text mlRet | cType (mlType tp) /= Void]
+    pure $ MLMthd $ mthd n $ mlFuncDoc n outs pms (RC.body bod)
 
-instance MethodElim MatlabCode MatlabMethod where
-  method = mthdDoc . mlMethod . unMLC
+instance MethodElim MatlabMethod where
+  method = mthdDoc . mlMethod
 
-instance ModuleSym MatlabCode MatlabMod MatlabMethod where
+instance ModuleSym MatlabMod MatlabMethod where
   buildModule n _ fs = modFromData n (do
     fns <- mapM (zoom lensFStoMS) fs
     entryFn <- mlMainFunc n
     let fnDocs = vibcat (RC.method <$> fns)
         content = vibcat (filter (not . isEmpty) [entryFn, fnDocs])
     case fns of
-      (f:_) | isEmpty entryFn -> modify (setModuleName (mthdName (mlMethod $ unMLC f)))
+      (f:_) | isEmpty entryFn -> modify (setModuleName (mthdName (mlMethod f)))
       _                       -> pure ()
     pure $ emptyIfEmpty content content)
 
-instance RenderMod MatlabCode MatlabMod where
-  modFromData n = A.modFromData n (pure . MLMod . md n)
-  updateModuleDoc f = onCodeValue (MLMod . updateMod f . mlMod)
+instance RenderMod MatlabMod where
+  modFromData n = A.modFromData n (MLMod . md n)
+  updateModuleDoc f = MLMod . updateMod f . mlMod
 
-instance ModuleElim MatlabCode MatlabMod where
-  module' = modDoc . mlMod . unMLC
+instance ModuleElim MatlabMod where
+  module' = modDoc . mlMod
 
-instance BlockCommentSym MatlabCode MatlabStatement where
-  blockComment lns = toCode $ mlLineCmt lns
-  docComment = onStateValue (toCode . mlLineCmt)
+instance BlockCommentSym MatlabStatement where
+  blockComment lns = mlLineCmt lns
+  docComment = onStateValue mlLineCmt
 
 -- convenience
 mlName, mlVersion :: String
 mlName = "MATLAB"
 mlVersion = "R2024b"
 
-stmtFromData :: Doc -> Terminator -> MS (MatlabCode MatlabStatement)
-stmtFromData d t = pure $ pure $ MLStmt (d, t)
+stmtFromData :: Doc -> Terminator -> MS (MatlabStatement)
+stmtFromData d t = pure $ MLStmt (d, t)
 
 -- | MATLAB source file extension.
 mlExt :: String
@@ -642,19 +632,17 @@ mlRet = "result"
 
 -- | Makes a MATLAB type. Only the 'CodeType' tag is used (internally); the
 --   name is never written out, since MATLAB code has no type annotations.
-mlTy :: CodeType -> String -> VS (MatlabCode MatlabType)
+mlTy :: CodeType -> String -> VS (MatlabType)
 mlTy c s = typeFromData c s (text s)
 
 -- | A MATLAB parameter renders as just the variable name.
-mlParam' :: MatlabCode MatlabVar -> Doc
+mlParam' :: MatlabVar -> Doc
 mlParam' = RC.variable
 
 -- | Renders a MATLAB function: @function [outs] = name(ins) ... end@.
 --   With no outputs the @[outs] =@ part is dropped; with a single output the
 --   brackets are dropped (@function out = name(ins)@).
-mlFuncDoc
-  :: (ParamElim r param typ)
-  => Label -> [Doc] -> [r param] -> Doc -> Doc
+mlFuncDoc :: Label -> [Doc] -> [MatlabParam] -> Doc -> Doc
 mlFuncDoc n outs pms bod =
   vcat [text "function" <+> (retDoc <> text n) <> parens (R.parameterList pms),
         indent bod,
@@ -675,7 +663,7 @@ mlLineCmt lns = MLStmt ((vcat . fmap ((mlCmtStart <+>) . text)) lns, Empty)
 
 -- | A stand-in print function. mlPrint never uses it, but it must be a real
 --   value so the print methods type-check.
-mlPrintFunc :: VS (MatlabCode MatlabVal)
+mlPrintFunc :: VS (MatlabVal)
 mlPrintFunc = mkStateVal void (text "fprintf")
 
 -- | Gets a command-line argument: argv(){n}.
@@ -690,7 +678,7 @@ mlMainFunc n = do
      indent b,
      text "end"]
 
-mlArg :: VS (MatlabCode MatlabVal) -> VS (MatlabCode MatlabVal)
+mlArg :: VS (MatlabVal) -> VS (MatlabVal)
 mlArg n' = do
   n <- n'
   s <- string
@@ -700,7 +688,7 @@ mlArg n' = do
 --   index is translated with 'intToIndex' (which folds constants, e.g. @a(1)@
 --   for index 0, and yields @a(i + 1)@ for a variable @i@).
 mlVecIndex
-  :: VS (MatlabCode MatlabVal) -> VS (MatlabCode MatlabVal) -> VS (MatlabCode MatlabVal)
+  :: VS (MatlabVal) -> VS (MatlabVal) -> VS (MatlabVal)
 mlVecIndex v' i' = do
   v <- v'
   i <- intToIndex i'
@@ -709,28 +697,28 @@ mlVecIndex v' i' = do
 
 -- | A list/vector type. MATLAB never writes types, so only the underlying
 --   'CodeType' matters; arrays and lists share this native vector type.
-mlListType :: VS (MatlabCode MatlabType) -> VS (MatlabCode MatlabType)
+mlListType :: VS (MatlabType) -> VS (MatlabType)
 mlListType t' = do
   t <- t'
   mlTy (List $ getCodeType t) "vector"
 
 -- | A vector literal, rendered as a MATLAB row vector.
 mlLitList
-  :: VS (MatlabCode MatlabType) -> [VS (MatlabCode MatlabVal)] -> VS (MatlabCode MatlabVal)
+  :: VS (MatlabType) -> [VS (MatlabVal)] -> VS (MatlabVal)
 mlLitList t es = do
   elems <- sequence es
   mkStateVal (listType t) (brackets (valueList elems))
 
 -- | Reads one line from a file as text: fgetl(f).
-mlReadLine :: VS (MatlabCode MatlabVal) -> VS (MatlabCode MatlabVal)
+mlReadLine :: VS (MatlabVal) -> VS (MatlabVal)
 mlReadLine f = funcApp "fgetl" string [f]
 
 -- | Reads a value into v. Numbers go through str2double; text is kept as-is.
 --   The type of v says which one to use.
 mlInput
-  :: VS (MatlabCode MatlabVal)
-  -> VS (MatlabCode MatlabVar)
-  -> MS (MatlabCode MatlabStatement)
+  :: VS (MatlabVal)
+  -> VS (MatlabVar)
+  -> MS (MatlabStatement)
 mlInput inSrc v = v &= (v >>= mlInput' . getCodeType . variableType)
   where mlInput' Integer = funcApp "str2double" int [inSrc]
         mlInput' Float   = funcApp "str2double" float [inSrc]
@@ -743,14 +731,14 @@ mlInput inSrc v = v &= (v >>= mlInput' . getCodeType . variableType)
 --   first. (We always use fprintf, so the print-function argument is ignored.)
 mlPrint
   :: Bool
-  -> Maybe (VS (MatlabCode MatlabVal))
-  -> VS (MatlabCode MatlabVal)
-  -> VS (MatlabCode MatlabVal)
-  -> MS (MatlabCode MatlabStatement)
+  -> Maybe (VS (MatlabVal))
+  -> VS (MatlabVal)
+  -> VS (MatlabVal)
+  -> MS (MatlabStatement)
 mlPrint newLn f' _ v' = do
   v  <- zoom lensMStoVS v'
   mf <- traverse (zoom lensMStoVS) f'
-  let fmt = case cType (valType (mlVal $ unMLC v)) of
+  let fmt = case cType (valType (mlVal v)) of
               String -> "%s"
               Char   -> "%c"
               _      -> "%g"
@@ -761,10 +749,10 @@ mlPrint newLn f' _ v' = do
     Semi
 
 mlInlineIf
-  :: VS (MatlabCode MatlabVal)
-  -> VS (MatlabCode MatlabVal)
-  -> VS (MatlabCode MatlabVal)
-  -> VS (MatlabCode MatlabVal)
+  :: VS (MatlabVal)
+  -> VS (MatlabVal)
+  -> VS (MatlabVal)
+  -> VS (MatlabVal)
 mlInlineIf c' v1' v2' = do
   c <- c'
   v1 <- v1'
@@ -774,9 +762,9 @@ mlInlineIf c' v1' v2' = do
     <+> text "+ ~" <> parens (RC.value c) <+> text ".*" <+> parens (RC.value v2)))
 
 mlCast
-  :: VS (MatlabCode MatlabType)
-  -> VS (MatlabCode MatlabVal)
-  -> VS (MatlabCode MatlabVal)
+  :: VS (MatlabType)
+  -> VS (MatlabVal)
+  -> VS (MatlabVal)
 mlCast t' v' = do
   t <- t'
   v <- v'
@@ -795,9 +783,9 @@ mlCast t' v' = do
 
 mlEqOp
   :: Bool
-  -> VS (MatlabCode MatlabVal)
-  -> VS (MatlabCode MatlabVal)
-  -> VS (MatlabCode MatlabVal)
+  -> VS (MatlabVal)
+  -> VS (MatlabVal)
+  -> VS (MatlabVal)
 mlEqOp neg v1' v2' = do
   v1 <- v1'
   v2 <- v2'
@@ -811,21 +799,21 @@ mlEqOp neg v1' v2' = do
                      else typeBinExpr G.equalOp bool (pure v1) (pure v2)
 
 mlListDec
-  :: VS (MatlabCode MatlabVar)
-  -> MatlabCode MatlabScope
-  -> MS (MatlabCode MatlabStatement)
+  :: VS (MatlabVar)
+  -> MatlabScope
+  -> MS (MatlabStatement)
 mlListDec v scp = do
   vr <- zoom lensMStoVS v
   let emptyInit = case getCodeType (variableType vr) of
         List String -> braces empty
         _           -> brackets empty
-  CS.varDecDef unMLC (pure vr) (fmap mlScp scp)
+  CS.varDecDef mlScp (pure vr) scp
     (Just (mkStateVal (toState $ variableType vr) emptyInit))
 
 mlReadAllLines
-  :: VS (MatlabCode MatlabVal)
-  -> VS (MatlabCode MatlabVar)
-  -> MS (MatlabCode MatlabStatement)
+  :: VS (MatlabVal)
+  -> VS (MatlabVar)
+  -> MS (MatlabStatement)
 mlReadAllLines f v = do
   let var_line = var "mlLine" string
       v_line   = valueOf var_line
@@ -841,16 +829,16 @@ mlEnd = text "end"
 mlElseIf = text "elseif"
 
 mlForEach
-  :: (CommonRenderSym r mthd vis param bod block stmt var scope val binder typ)
-  => r var -> r val -> r bod -> Doc
+  :: (CommonRenderSym mthd vis param bod block stmt var scope val binder typ)
+  => var -> val -> bod -> Doc
 mlForEach i lstVar b = vcat [
   text "for" <+> RC.variable i <+> equals <+> RC.value lstVar,
   indent $ RC.body b,
   mlEnd]
 
 mlRange
-  :: (CommonRenderSym r mthd vis param bod block stmt var scope val binder typ)
-  => VS (r val) -> VS (r val) -> VS (r val) -> VS (r val)
+  :: (CommonRenderSym mthd vis param bod block stmt var scope val binder typ)
+  => VS val -> VS val -> VS val -> VS val
 mlRange initv finalv stepv = do
   ini <- initv
   fin <- finalv
@@ -859,8 +847,8 @@ mlRange initv finalv stepv = do
   mkVal d (RC.value ini <> text ":" <> RC.value stp <> text ":" <> RC.value fin)
 
 mlTryCatch
-  :: (CommonRenderSym r mthd vis param bod block stmt var scope val binder typ)
-  => r bod -> r bod -> Doc
+  :: (CommonRenderSym mthd vis param bod block stmt var scope val binder typ)
+  => bod -> bod -> Doc
 mlTryCatch tryB catchB = vcat [
   text "try",
   indent $ RC.body tryB,
@@ -869,9 +857,9 @@ mlTryCatch tryB catchB = vcat [
   mlEnd]
 
 mlArrayElem
-  :: VS (MatlabCode MatlabVal)
-  -> VS (MatlabCode MatlabVal)
-  -> VS (MatlabCode MatlabVar)
+  :: VS (MatlabVal)
+  -> VS (MatlabVal)
+  -> VS (MatlabVar)
 mlArrayElem arr' i' = do
   i <- intToIndex i'
   arr <- arr'
@@ -879,10 +867,10 @@ mlArrayElem arr' i' = do
     (RC.value arr <> parens (RC.value i))
 
 mlListAdd
-  :: VS (MatlabCode MatlabVal)
-  -> VS (MatlabCode MatlabVal)
-  -> VS (MatlabCode MatlabVal)
-  -> MS (MatlabCode MatlabStatement)
+  :: VS (MatlabVal)
+  -> VS (MatlabVal)
+  -> VS (MatlabVal)
+  -> MS (MatlabStatement)
 mlListAdd lst' idx' val' = do
   lst <- zoom lensMStoVS lst'
   idx <- zoom lensMStoVS (intToIndex idx')
@@ -897,10 +885,10 @@ mlListAdd lst' idx' val' = do
      <> text "," <+> lstDoc <> parens (idxDoc <> text ":end")))
 
 mlListSet
-  :: VS (MatlabCode MatlabVal)
-  -> VS (MatlabCode MatlabVal)
-  -> VS (MatlabCode MatlabVal)
-  -> MS (MatlabCode MatlabStatement)
+  :: VS (MatlabVal)
+  -> VS (MatlabVal)
+  -> VS (MatlabVal)
+  -> MS (MatlabStatement)
 mlListSet lst' idx' val' = do
   lst <- zoom lensMStoVS lst'
   idx <- zoom lensMStoVS (intToIndex idx')
@@ -913,6 +901,6 @@ mlListSet lst' idx' val' = do
   lvar &= val'
 
 mlLambda
-  :: (InternalBinderElim r binder, ValueElim r MatlabVal)
-  => [r binder] -> r MatlabVal -> Doc
+  :: (InternalBinderElim binder)
+  => [binder] -> MatlabVal -> Doc
 mlLambda ps ex = text "@" <> parens (binderList ps) <+> RC.value ex

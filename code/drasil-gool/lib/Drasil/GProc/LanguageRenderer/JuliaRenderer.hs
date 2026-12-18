@@ -1,7 +1,7 @@
 -- | The logic to render Julia code is contained in this module
 module Drasil.GProc.LanguageRenderer.JuliaRenderer (
   -- * Julia Code Configuration -- defines syntax of all Julia code
-  JuliaCode(..), jlProg, jlName, jlVersion
+  jlProg, jlName, jlVersion
 ) where
 
 import Drasil.FileHandling.Legacy (indent)
@@ -74,8 +74,8 @@ import Drasil.Shared.AST (FileType(..), fileD, FuncData(..), ModData(..), md,
   updateMod, MethodData(..), mthd, ParamData(..), ProgData(..), TypeData(..), td,
   ValData(..), vd, VarData(..), vard, progD, fd, pd, updateMthd, ScopeTag(..),
   ScopeData(..), sd, BinderD(..), bindFormD, FileData)
-import Drasil.Shared.Helpers (vibcat, toCode, toState, onCodeValue, onStateValue,
-  on2CodeValues, on2StateValues, onCodeList, onStateList, emptyIfEmpty)
+import Drasil.Shared.Helpers (vibcat, toCode, toState, onStateValue,
+  on2StateValues, onStateList, emptyIfEmpty)
 import Drasil.Shared.State (FS, MS, VS, lensGStoFS, revFiles, setFileType,
   lensMStoVS, getModuleImports, addModuleImportVS, getLangImports, getLibImports,
   addLibImportVS, useVarName, getMainDoc, genVarNameIf, setVarScope, getVarScope,
@@ -99,15 +99,6 @@ import qualified Text.PrettyPrint.HughesPJ as D (float)
 jlExt :: String
 jlExt = "jl"
 
-newtype JuliaCode a = JLC {unJLC :: a} deriving Functor
-
-instance Applicative JuliaCode where
-  pure = JLC
-  (JLC f) <*> (JLC x) = JLC (f x)
-
-instance Monad JuliaCode where
-  JLC x >>= f = f x
-
 newtype JuliaProg = JLProg {jlProg :: ProgData}
 newtype JuliaFile = JLFile {jlFile :: FileData}
 newtype JuliaMod = JLMod {jlMod  :: ModData}
@@ -123,59 +114,59 @@ newtype JuliaVal = JLVal {jlVal :: ValData}
 newtype JuliaBinder = JLBind {jlBind :: BinderD}
 newtype JuliaType = JLType {jlType :: TypeData}
 
-instance ProcProg JuliaCode JuliaProg JuliaFile JuliaMod JuliaMethod JuliaVisibility JuliaParam JuliaBody JuliaBlock JuliaStatement JuliaVar JuliaScope JuliaVal JuliaBinder JuliaType
+instance ProcProg JuliaProg JuliaFile JuliaMod JuliaMethod JuliaVisibility JuliaParam JuliaBody JuliaBlock JuliaStatement JuliaVar JuliaScope JuliaVal JuliaBinder JuliaType
 
-instance ProgramSym JuliaCode JuliaProg JuliaFile where
+instance ProgramSym JuliaProg JuliaFile where
   prog n st files = do
     fs <- mapM (zoom lensGStoFS) files
     modify revFiles
-    pure $ onCodeList (JLProg . progD n st) (fmap (fmap jlFile) fs)
+    pure $ (JLProg . progD n st) (fmap jlFile fs)
 
-instance CommonRenderSym JuliaCode JuliaMethod JuliaVisibility JuliaParam JuliaBody JuliaBlock JuliaStatement JuliaVar JuliaScope JuliaVal JuliaBinder JuliaType
-instance ProcRenderSym JuliaCode JuliaFile JuliaMod JuliaMethod JuliaVisibility JuliaParam JuliaBody JuliaBlock JuliaStatement JuliaVar JuliaScope JuliaVal JuliaBinder JuliaType
+instance CommonRenderSym JuliaMethod JuliaVisibility JuliaParam JuliaBody JuliaBlock JuliaStatement JuliaVar JuliaScope JuliaVal JuliaBinder JuliaType
+instance ProcRenderSym JuliaFile JuliaMod JuliaMethod JuliaVisibility JuliaParam JuliaBody JuliaBlock JuliaStatement JuliaVar JuliaScope JuliaVal JuliaBinder JuliaType
 
-instance FileSym JuliaCode JuliaFile JuliaMod where
+instance FileSym JuliaFile JuliaMod where
   fileDoc m = do
     modify (setFileType Combined)
     A.fileDoc jlExt m
   docMod = A.docMod jlExt
 
-instance RenderFile JuliaCode JuliaFile JuliaMod JuliaStatement where
+instance RenderFile JuliaFile JuliaMod JuliaStatement where
   commentedMod fl' cmt' = do
     fl <- fl'
-    pure . JLFile . R.commentedMod (jlFile $ unJLC fl) <$> cmt'
+    JLFile . R.commentedMod (jlFile fl) <$> cmt'
 
-  fileFromData = A.fileFromData (fmap . (\f -> JLFile . fileD f . jlMod))
+  fileFromData = A.fileFromData (\f -> JLFile . fileD f . jlMod)
 
-instance ImportSym JuliaCode JuliaStatement where
+instance ImportSym JuliaStatement where
   langImport n = let modName = text n
-    in pure $ JLStmt $ importLabel <+> modName
+    in JLStmt $ importLabel <+> modName
   modImport n = let modName = text n
                     fileName = text $ n P.<> ('.' : jlExt)
-    in pure $ JLStmt $ vcat [includeLabel <> parens (doubleQuotes fileName),
+    in JLStmt $ vcat [includeLabel <> parens (doubleQuotes fileName),
                       importLabel <+> text "." <> modName]
 
-instance BodySym JuliaCode JuliaBody JuliaBlock where
-  body = onStateList (onCodeList (JLBody . R.body . fmap jlBlock))
+instance BodySym JuliaBody JuliaBlock where
+  body = onStateList (JLBody . R.body . fmap jlBlock)
 
-  addComments s = fmap (fmap (JLBody . R.addComments s jlCmtStart . jlBody))
+  addComments s = fmap (JLBody . R.addComments s jlCmtStart . jlBody)
 
-instance RenderBody JuliaCode JuliaBody where
-  multiBody = fmap (fmap JLBody) . G.multiBody
+instance RenderBody JuliaBody where
+  multiBody = fmap JLBody . G.multiBody
 
-instance BodyElim JuliaCode JuliaBody where
-  body = jlBody . unJLC
+instance BodyElim JuliaBody where
+  body = jlBody
 
-instance BlockSym JuliaCode JuliaBlock JuliaStatement where
-  block = fmap (fmap JLBlock) . G.block
+instance BlockSym JuliaBlock JuliaStatement where
+  block = fmap JLBlock . G.block
 
-instance RenderBlock JuliaCode JuliaBlock where
-  multiBlock = fmap (fmap JLBlock) . G.multiBlock
+instance RenderBlock JuliaBlock where
+  multiBlock = fmap JLBlock . G.multiBlock
 
-instance BlockElim JuliaCode JuliaBlock where
-  block = jlBlock . unJLC
+instance BlockElim JuliaBlock where
+  block = jlBlock
 
-instance TypeSym JuliaCode JuliaType where
+instance TypeSym JuliaType where
   bool = CS.bool
   int = jlIntType
   float = jlFloatType
@@ -192,55 +183,55 @@ instance TypeSym JuliaCode JuliaType where
   funcType = CS.funcType
   void = jlVoidType
 
-instance TypeElim JuliaCode JuliaType where
-  getCodeType = cType . jlType . unJLC
+instance TypeElim JuliaType where
+  getCodeType = cType . jlType
 
-instance TypeString JuliaCode JuliaType where
-  getTypeString = typeString . jlType . unJLC
+instance TypeString JuliaType where
+  getTypeString = typeString . jlType
 
-instance InternalTypeElim JuliaCode JuliaType where
-  type' = typeDoc . jlType . unJLC
+instance InternalTypeElim JuliaType where
+  type' = typeDoc . jlType
 
-instance RenderType JuliaCode JuliaType where
+instance RenderType JuliaType where
   multiType ts = do
     typs <- sequence ts
     let mt = jlTuple $ getTypeString <$> typs
     typeFromData Void mt (text mt)
-  typeFromData t s d = pure $ pure $ JLType $ td t s d
+  typeFromData t s d = pure $ JLType $ td t s d
 
-instance ScopeSym JuliaCode JuliaScope where
-  global = pure $ JLScp $ sd Global
+instance ScopeSym JuliaScope where
+  global = JLScp $ sd Global
   mainFn = global
-  local = fmap JLScp G.local
+  local = JLScp G.local
 
-instance ScopeElim JuliaCode JuliaScope where
-  scopeData = unJLC
+instance ScopeElim JuliaScope where
+  scopeData = id
 
-instance VariableSym JuliaCode JuliaVar JuliaType where
+instance VariableSym JuliaVar JuliaType where
   var = G.var
   constant = var
   extVar l n t = modify (addModuleImportVS l) >> CS.extVar l n t
 
-instance VariableElim JuliaCode JuliaVar JuliaType where
-  variableName = varName . jlVar . unJLC
-  variableType = onCodeValue (JLType . varType . jlVar)
+instance VariableElim JuliaVar JuliaType where
+  variableName = varName . jlVar
+  variableType = JLType . varType . jlVar
 
-instance InternalVarElim JuliaCode JuliaVar where
-  variableBind = varBind . jlVar . unJLC
-  variable = varDoc . jlVar . unJLC
+instance InternalVarElim JuliaVar where
+  variableBind = varBind . jlVar
+  variable = varDoc . jlVar
 
-instance RenderVariable JuliaCode JuliaVar JuliaType where
+instance RenderVariable JuliaVar JuliaType where
   varFromData b n t' d = do
     t <- t'
-    toState $ on2CodeValues (JLVar .: vard b n) (fmap jlType t) (toCode d)
+    toState $ (JLVar .: vard b n) (jlType t) d
 
-instance ValueSym JuliaCode JuliaVal JuliaType where
-  valueType = fmap (JLType . valType . jlVal)
+instance ValueSym JuliaVal JuliaType where
+  valueType = JLType . valType . jlVal
 
-instance Argument JuliaCode JuliaVal where
+instance Argument JuliaVal where
   pointerArg = id
 
-instance Literal JuliaCode JuliaVal JuliaType where
+instance Literal JuliaVal JuliaType where
   litTrue = C.litTrue
   litFalse = C.litFalse
   litChar = G.litChar quotes
@@ -252,19 +243,19 @@ instance Literal JuliaCode JuliaVal JuliaType where
   litList = jlLitList
   litSet = CP.litSet (text "Set" <>) (parens . brackets)
 
-instance MathConstant JuliaCode JuliaVal where
-  pi :: VS (JuliaCode JuliaVal)
+instance MathConstant JuliaVal where
+  pi :: VS (JuliaVal)
   pi = mkStateVal double jlPi
 
-instance VariableValue JuliaCode JuliaVar JuliaVal where
+instance VariableValue JuliaVar JuliaVal where
   valueOf = G.valueOf
 
-instance CommandLineArgs JuliaCode JuliaVal where
+instance CommandLineArgs JuliaVal where
   arg n = G.arg (litInt $ n+1) argsList
   argsList = G.argsList jlArgs
   argExists = CP.argExists
 
-instance NumericExpression JuliaCode JuliaVal where
+instance NumericExpression JuliaVal where
   (#~) = unExpr' G.negateOp
   (#/^) = unExpr $ jlUnaryMath R.sqrt
   (#|) = unExpr $ jlUnaryMath R.abs
@@ -296,12 +287,12 @@ instance NumericExpression JuliaCode JuliaVal where
   floor = unExpr $ jlUnaryMath R.floor
   ceil = unExpr $ jlUnaryMath R.ceil
 
-instance BooleanExpression JuliaCode JuliaVal where
+instance BooleanExpression JuliaVal where
   (?!) = typeUnExpr C.notOp bool
   (?&&) = typeBinExpr C.andOp bool
   (?||) = typeBinExpr C.orOp bool
 
-instance Comparison JuliaCode JuliaVal where
+instance Comparison JuliaVal where
   (?<) = typeBinExpr G.lessOp bool
   (?<=) = typeBinExpr G.lessEqualOp bool
   (?>) = typeBinExpr G.greaterOp bool
@@ -309,7 +300,7 @@ instance Comparison JuliaCode JuliaVal where
   (?==) = typeBinExpr G.equalOp bool
   (?!=) = typeBinExpr G.notEqualOp bool
 
-instance ValueExpression JuliaCode JuliaVar JuliaVal JuliaBinder JuliaType where
+instance ValueExpression JuliaVar JuliaVal JuliaBinder JuliaType where
   inlineIf = C.inlineIf
 
   funcAppMixedArgs = G.funcAppMixedArgs
@@ -324,7 +315,7 @@ instance ValueExpression JuliaCode JuliaVar JuliaVal JuliaBinder JuliaType where
 
   notNull = CP.notNull jlNull
 
-instance RenderValue JuliaCode JuliaVar JuliaVal JuliaType where
+instance RenderValue JuliaVar JuliaVal JuliaType where
   inputFunc = mkStateVal string (jlReadLine <> parens empty)
   printFunc = mkStateVal void jlPrintFunc
   printLnFunc = mkStateVal void jlPrintLnFunc
@@ -337,31 +328,31 @@ instance RenderValue JuliaCode JuliaVar JuliaVal JuliaType where
 
   valFromData p i t' d = do
     t <- t'
-    toState $ on2CodeValues (JLVal .: vd p i) (fmap jlType t) (toCode d)
+    toState $ (JLVal .: vd p i) (jlType t) d
 
-instance ValueElim JuliaCode JuliaVal where
-  valuePrec = valPrec . jlVal . unJLC
-  valueInt = valInt . jlVal . unJLC
-  value = val . jlVal . unJLC
+instance ValueElim JuliaVal where
+  valuePrec = valPrec . jlVal
+  valueInt = valInt . jlVal
+  value = val . jlVal
 
-instance IndexTranslator JuliaCode JuliaVal where
+instance IndexTranslator JuliaVal where
   intToIndex = CP.intToIndex'
   indexToInt = CP.indexToInt'
 
-instance Reference JuliaCode JuliaVal where
+instance Reference JuliaVal where
   makeRef = id
   maybeDeref = id
 
-instance Array JuliaCode JuliaVar JuliaVal where
+instance Array JuliaVar JuliaVal where
   arrayElem = A.arrayElem
   arrayLength = listSize
   arrayCopy arr = let
     arrTp = onStateValue valueType arr
     in funcApp "copy" arrTp [arr]
 
-instance List JuliaCode JuliaVal where
+instance List JuliaVal where
   listSize = CS.listSize jlListSize
-  listAccess = G.listAccess unJLC
+  listAccess = G.listAccess
   listAccessFromEnd v n = do
     v' <- v
     n' <- n
@@ -372,90 +363,90 @@ instance List JuliaCode JuliaVal where
     mkStateVal t (RC.value v' <> brackets idx)
   indexOf = jlIndexOf
 
-instance ListStatement JuliaCode JuliaStatement JuliaVal where
+instance ListStatement JuliaStatement JuliaVal where
   listAdd = A.listAdd jlListAdd
   listAppend = A.listAppend jlListAppend
   listSet = CP.listSet
 
-instance Set JuliaCode JuliaVal where
+instance Set JuliaVal where
   contains s e = funcApp "in" bool [e, s]
   setAdd s e = funcApp "push!" void [s, e]
   setRemove s e = funcApp "delete!" void [s, e]
   setUnion a b = funcApp "union!" void [a, b]
 
-instance NativeVectorType JuliaCode JuliaType where
+instance NativeVectorType JuliaType where
   vecType = listType
 
-instance NativeVector JuliaCode JuliaVal JuliaType where
+instance NativeVector JuliaVal JuliaType where
   litVec = litList
   vecScale = binExpr G.multOp
   vecAdd   = binExpr G.plusOp
-  vecIndex = G.listAccess unJLC
+  vecIndex = G.listAccess
   vecDot a b = libFuncApp "LinearAlgebra" "dot" double [a, b]
   vecMag a   = libFuncApp "LinearAlgebra" "norm" double [a]
   vecUnit a  = a #/ vecMag a
 
-instance InternalList JuliaCode JuliaBlock JuliaVar JuliaVal where
+instance InternalList JuliaBlock JuliaVar JuliaVal where
   listSlice' b e s vn vo = jlListSlice vn vo b e (fromMaybe (litInt 1) s)
 
-instance InternalListFunc JuliaCode JuliaVal JuliaType where
+instance InternalListFunc JuliaVal JuliaType where
   listAccessFunc = CS.listAccessFunc
 
-instance BinderSym JuliaCode JuliaBinder JuliaType where
-  binder nm tp = fmap (JLBind . bindFormD nm) <$> fmap (fmap jlType) tp
+instance BinderSym JuliaBinder JuliaType where
+  binder nm tp = (JLBind . bindFormD nm) <$> fmap jlType tp
 
-instance BinderElim JuliaCode JuliaBinder JuliaType where
-  binderName = bindName . jlBind . unJLC
-  binderType = onCodeValue (JLType . bindType . jlBind)
+instance BinderElim JuliaBinder JuliaType where
+  binderName = bindName . jlBind
+  binderType = JLType . bindType . jlBind
 
-instance InternalBinderElim JuliaCode JuliaBinder where
-  binderElim = text . bindName . jlBind . unJLC
+instance InternalBinderElim JuliaBinder where
+  binderElim = text . bindName . jlBind
 
-instance RenderFunction JuliaCode JuliaType where
-  funcFromData d = onStateValue $ onCodeValue ((`fd` d) . jlType)
+instance RenderFunction JuliaType where
+  funcFromData d = onStateValue $ (`fd` d) . jlType
 
-instance FunctionElim JuliaCode JuliaType where
-  functionType = onCodeValue (JLType . fType)
+instance FunctionElim JuliaType where
+  functionType = JLType . fType
 
-instance InternalAssignStmt JuliaCode JuliaStatement JuliaVar JuliaVal where
+instance InternalAssignStmt JuliaStatement JuliaVar JuliaVal where
   multiAssign = CP.multiAssign id
 
-instance InternalIOStmt JuliaCode JuliaStatement JuliaVal where
+instance InternalIOStmt JuliaStatement JuliaVal where
   printSt = jlPrint
 
-instance InternalControlStmt JuliaCode JuliaStatement JuliaVal where
+instance InternalControlStmt JuliaStatement JuliaVal where
   multiReturn = CP.multiReturn id
 
-instance RenderStatement JuliaCode JuliaStatement where
+instance RenderStatement JuliaStatement where
   loopStmt s' = do
     s <- s'
     stmtFromData (preStatement s)
 
-instance StatementElim JuliaCode JuliaStatement where
+instance StatementElim JuliaStatement where
   statement = preStatement
-  preStatement = jlStmt . unJLC
+  preStatement = jlStmt
 
-instance EmptyStatement JuliaCode JuliaStatement where
+instance EmptyStatement JuliaStatement where
   emptyStmt = stmtFromData empty
 
-instance MultiStatement JuliaCode JuliaStatement where
-  multi = onStateList (onCodeList (JLStmt . vcat . fmap jlStmt))
+instance MultiStatement JuliaStatement where
+  multi = onStateList (JLStmt . vcat . fmap jlStmt)
 
-instance ValueStatement JuliaCode JuliaStatement JuliaVal where
+instance ValueStatement JuliaStatement JuliaVal where
   valStmt v' = do
     v <- zoom lensMStoVS v'
     stmtFromData (RC.value v)
 
-instance AssignStatement JuliaCode JuliaStatement JuliaVar JuliaVal where
+instance AssignStatement JuliaStatement JuliaVar JuliaVal where
   assign = jlAssign
   (&-=) = jlSubAssign
   (&+=) = jlIncrement
   (&++) = M.increment1
   (&--) = M.decrement1
 
-instance DeclStatement JuliaCode JuliaBody JuliaStatement JuliaVar JuliaScope JuliaVal where
-  varDec v scp = CS.varDecDef (jlScp . unJLC) v scp Nothing
-  varDecDef v scp e = CS.varDecDef (jlScp . unJLC) v scp (Just e)
+instance DeclStatement JuliaBody JuliaStatement JuliaVar JuliaScope JuliaVal where
+  varDec v scp = CS.varDecDef (jlScp) v scp Nothing
+  varDecDef v scp e = CS.varDecDef (jlScp) v scp (Just e)
   setDec = varDec
   setDecDef = varDecDef
   listDec _ = CP.listDec
@@ -465,54 +456,54 @@ instance DeclStatement JuliaCode JuliaBody JuliaStatement JuliaVar JuliaScope Ju
   constDecDef = jlConstDecDef
   funcDecDef vr' scp ps b = do
     vr <- zoom lensMStoVS vr'
-    G.varDecInit (jlScp . unJLC) vr scp
+    G.varDecInit (jlScp) vr scp
     s <- M.get
     f <- function (variableName vr) private (pure $ variableType vr) (param <$> ps) b
     modify (L.set currParameters (s ^. currParameters))
     stmtFromData (RC.method f)
 
-instance PrintConsole JuliaCode JuliaStatement JuliaVal where
+instance PrintConsole JuliaStatement JuliaVal where
   print      = jlOut False Nothing printFunc
   printLn    = jlOut True  Nothing printLnFunc
   printStr   = jlOut False Nothing printFunc   . litString
   printStrLn = jlOut True  Nothing printLnFunc . litString
 
-instance ReadConsole JuliaCode JuliaStatement JuliaVar where
+instance ReadConsole JuliaStatement JuliaVar where
   getInput = jlInput inputFunc
   discardInput = valStmt inputFunc
 
-instance FileHandling JuliaCode JuliaStatement JuliaVar JuliaVal where
+instance FileHandling JuliaStatement JuliaVar JuliaVal where
   openFileR f n = f &= CP.openFileR' n
   openFileW f n = f &= CP.openFileW' n
   openFileA f n = f &= CP.openFileA' n
   closeFile f = valStmt $ funcApp jlCloseFunc void [f]
 
-instance PrintFile JuliaCode JuliaStatement JuliaVal where
+instance PrintFile JuliaStatement JuliaVal where
   printFile f      = jlOut False (Just f) printFunc
   printFileLn f    = jlOut True (Just f) printLnFunc
   printFileStr f   = printFile   f . litString
   printFileStrLn f = printFileLn f . litString
 
-instance ReadFile JuliaCode JuliaStatement JuliaVar JuliaVal where
+instance ReadFile JuliaStatement JuliaVar JuliaVal where
   getFileInput f = jlInput (readLine f)
   discardFileInput f = valStmt (readLine f)
   getFileInputLine = getFileInput
   discardFileLine = discardFileInput
   getFileInputAll f v = v &= readLines f
 
-instance StringStatement JuliaCode JuliaStatement JuliaVar JuliaVal where
+instance StringStatement JuliaStatement JuliaVar JuliaVal where
   stringSplit d vnew s = vnew &= funcApp jlSplit (listType string) [s, litString [d]]
   stringListVals = M.stringListVals
   stringListLists = M.stringListLists
 
-instance FuncAppStatement JuliaCode JuliaStatement JuliaVar JuliaVal where
+instance FuncAppStatement JuliaStatement JuliaVar JuliaVal where
   inOutCall = CP.inOutCall funcApp
   extInOutCall m = CP.inOutCall (extFuncApp m)
 
-instance CommentStatement JuliaCode JuliaStatement where
+instance CommentStatement JuliaStatement where
   comment c = stmtFromData (R.comment c jlCmtStart)
 
-instance ControlStatement JuliaCode JuliaBody JuliaStatement JuliaVar JuliaVal where
+instance ControlStatement JuliaBody JuliaStatement JuliaVar JuliaVal where
   break = stmtFromData R.break
   continue = stmtFromData R.continue
   returnStmt v' = do
@@ -551,35 +542,35 @@ instance ControlStatement JuliaCode JuliaBody JuliaStatement JuliaVar JuliaVal w
     errMsg <- zoom lensMStoVS errorMessage
     stmtFromData (jlAssert cond errMsg)
 
-instance VisibilitySym JuliaCode JuliaVisibility where
+instance VisibilitySym JuliaVisibility where
 
-  private = toCode $ JLVis empty -- Julia doesn't have private/public members
-  public = toCode $ JLVis empty
+  private = JLVis empty -- Julia doesn't have private/public members
+  public = JLVis empty
 
-instance RenderVisibility JuliaCode JuliaVisibility where
-  visibilityFromData _ = toCode . JLVis
+instance RenderVisibility JuliaVisibility where
+  visibilityFromData _ = JLVis
 
-instance VisibilityElim JuliaCode JuliaVisibility where
-  visibility = jlVis . unJLC
+instance VisibilityElim JuliaVisibility where
+  visibility = jlVis
 
-instance MethodTypeSym JuliaCode JuliaType where
+instance MethodTypeSym JuliaType where
   mType = zoom lensMStoVS
 
-instance ParameterSym JuliaCode JuliaParam JuliaVar where
+instance ParameterSym JuliaParam JuliaVar where
   param = G.param jlParam'
   pointerParam = param
 
-instance RenderParam JuliaCode JuliaParam JuliaVar where
+instance RenderParam JuliaParam JuliaVar where
   paramFromData v' d = do
     v <- zoom lensMStoVS v'
-    toState $ on2CodeValues (JLParam .: pd) (fmap jlVar v) (toCode d)
+    toState $ (JLParam .: pd) (jlVar v) d
 
-instance ParamElim JuliaCode JuliaParam JuliaType where
-  parameterName = variableName . onCodeValue (JLVar . paramVar . jlParam)
-  parameterType = variableType . onCodeValue (JLVar . paramVar . jlParam)
-  parameter = paramDoc . jlParam . unJLC
+instance ParamElim JuliaParam JuliaType where
+  parameterName = variableName . JLVar . paramVar . jlParam
+  parameterType = variableType . JLVar . paramVar . jlParam
+  parameter = paramDoc . jlParam
 
-instance MethodSym JuliaCode JuliaMethod JuliaVisibility JuliaParam JuliaBody JuliaVar JuliaType where
+instance MethodSym JuliaMethod JuliaVisibility JuliaParam JuliaBody JuliaVar JuliaType where
   docMain = mainFunction
   function = A.function
   mainFunction = CP.mainBody
@@ -588,44 +579,44 @@ instance MethodSym JuliaCode JuliaMethod JuliaVisibility JuliaParam JuliaBody Ju
   inOutFunc n s = CP.inOutFunc (function n s)
   docInOutFunc n s = CP.docInOutFunc' CP.functionDoc (inOutFunc n s)
 
-instance RenderMethod JuliaCode JuliaMethod JuliaStatement where
+instance RenderMethod JuliaMethod JuliaStatement where
   commentedFunc cmt m = on2StateValues
-    (on2CodeValues (JLMthd .: updateMthd))
-    (fmap (fmap jlMthd) m)
-    (onStateValue (onCodeValue R.commentedItem) (fmap (fmap jlStmt) cmt))
-  mthdFromData _ d = pure $ pure $ JLMthd $ mthd "" d
+    (JLMthd .: updateMthd)
+    (fmap jlMthd m)
+    (onStateValue R.commentedItem (fmap jlStmt cmt))
+  mthdFromData _ d = pure $ JLMthd $ mthd "" d
 
-instance ProcRenderMethod JuliaCode JuliaMethod JuliaVisibility JuliaParam JuliaBody JuliaType where
+instance ProcRenderMethod JuliaMethod JuliaVisibility JuliaParam JuliaBody JuliaType where
   intFunc _ n _ _ ps b = do
     pms <- sequence ps
-    toCode . JLMthd . mthd n . jlIntFunc n pms <$> b
+    JLMthd . mthd n . jlIntFunc n pms <$> b
 
-instance MethodElim JuliaCode JuliaMethod where
-  method = mthdDoc . jlMthd . unJLC
+instance MethodElim JuliaMethod where
+  method = mthdDoc . jlMthd
 
-instance ModuleSym JuliaCode JuliaMod JuliaMethod where
+instance ModuleSym JuliaMod JuliaMethod where
   buildModule n is fs = jlModContents n is fs <&>
     updateModuleDoc (\m -> emptyIfEmpty m (vibcat [jlModStart n, m, jlEnd]))
 
-instance RenderMod JuliaCode JuliaMod where
-  modFromData n = A.modFromData n (pure . JLMod . md n)
-  updateModuleDoc f = onCodeValue (JLMod . updateMod f . jlMod)
+instance RenderMod JuliaMod where
+  modFromData n = A.modFromData n (JLMod . md n)
+  updateModuleDoc f = JLMod . updateMod f . jlMod
 
-instance ModuleElim JuliaCode JuliaMod where
-  module' = modDoc . jlMod . unJLC
+instance ModuleElim JuliaMod where
+  module' = modDoc . jlMod
 
-instance BlockCommentSym JuliaCode JuliaStatement where
-  blockComment lns = pure $ JLStmt $ R.blockCmt lns jlBlockCmtStart jlBlockCmtEnd
+instance BlockCommentSym JuliaStatement where
+  blockComment lns = JLStmt $ R.blockCmt lns jlBlockCmtStart jlBlockCmtEnd
   docComment = fmap
-    (\lns -> pure $ JLStmt $ R.docCmt lns jlDocCmtStart jlDocCmtEnd)
+    (\lns -> JLStmt $ R.docCmt lns jlDocCmtStart jlDocCmtEnd)
 
 -- convenience
 jlName, jlVersion :: String
 jlName = "Julia"
 jlVersion = "1.10.3"
 
-stmtFromData :: Doc -> MS (JuliaCode JuliaStatement)
-stmtFromData = pure . pure . JLStmt
+stmtFromData :: Doc -> MS (JuliaStatement)
+stmtFromData = pure . JLStmt
 
 -- Concrete versions of each Julia datatype
 jlIntConc, jlFloatConc, jlDoubleConc, jlCharConc, jlStringConc, jlListConc,
@@ -641,13 +632,13 @@ jlFile' = "IOStream"
 jlVoid = "Nothing"
 
 -- The only consistent way of creating floats is by casting
-jlLitFloat :: (RenderValue r var val typ, TypeSym r typ) => Float -> VS (r val)
+jlLitFloat :: (RenderValue var val typ, TypeSym typ) => Float -> VS val
 jlLitFloat f = mkStateVal float (text jlFloatConc <> parens (D.float f))
 
 jlLitList
-  :: VS (JuliaCode JuliaType)
-  -> [VS (JuliaCode JuliaVal)]
-  -> VS (JuliaCode JuliaVal)
+  :: VS (JuliaType)
+  -> [VS (JuliaVal)]
+  -> VS (JuliaVal)
 jlLitList t' es = do
   t <- t'
   let lt' = listType t'
@@ -655,9 +646,9 @@ jlLitList t' es = do
   let typeDec = if null es then type' t else empty
   mkStateVal lt' (typeDec <> brackets (valueList elems))
 
-jlCast :: VS (JuliaCode JuliaType)
-  -> VS (JuliaCode JuliaVal)
-  -> VS (JuliaCode JuliaVal)
+jlCast :: VS (JuliaType)
+  -> VS (JuliaVal)
+  -> VS (JuliaVal)
 jlCast t' v' = do
   t <- t'
   v <- v'
@@ -679,9 +670,9 @@ jlCast t' v' = do
   mkVal t (jlCast' vTp tTp vDoc tDoc)
 
 jlAssign
-  :: VS (JuliaCode JuliaVar)
-  -> VS (JuliaCode JuliaVal)
-  -> MS (JuliaCode JuliaStatement)
+  :: VS (JuliaVar)
+  -> VS (JuliaVal)
+  -> MS (JuliaStatement)
 jlAssign vr' v' = do
   vr <- zoom lensMStoVS vr'
   v <- zoom lensMStoVS v'
@@ -689,9 +680,9 @@ jlAssign vr' v' = do
   stmtFromData (jlGlobalDec (JLScp scpData) <+> R.assign vr v)
 
 jlSubAssign
-  :: VS (JuliaCode JuliaVar)
-  -> VS (JuliaCode JuliaVal)
-  -> MS (JuliaCode JuliaStatement)
+  :: VS (JuliaVar)
+  -> VS (JuliaVal)
+  -> MS (JuliaStatement)
 jlSubAssign vr' v' = do
   vr <- zoom lensMStoVS vr'
   v <- zoom lensMStoVS v'
@@ -699,9 +690,9 @@ jlSubAssign vr' v' = do
   stmtFromData (jlGlobalDec (JLScp scpData) <+> R.subAssign vr v)
 
 jlIncrement
-  :: VS (JuliaCode JuliaVar)
-  -> VS (JuliaCode JuliaVal)
-  -> MS (JuliaCode JuliaStatement)
+  :: VS (JuliaVar)
+  -> VS (JuliaVal)
+  -> MS (JuliaStatement)
 jlIncrement vr' v'= do
   vr <- zoom lensMStoVS vr'
   v <- zoom lensMStoVS v'
@@ -715,10 +706,10 @@ jlGlobal :: Doc
 jlGlobal = text "global"
 
 jlConstDecDef
-  :: VS (JuliaCode JuliaVar)
-  -> JuliaCode JuliaScope
-  -> VS (JuliaCode JuliaVal)
-  -> MS (JuliaCode JuliaStatement)
+  :: VS (JuliaVar)
+  -> JuliaScope
+  -> VS (JuliaVal)
+  -> MS (JuliaStatement)
 jlConstDecDef v' scp def' = do
   let scpData = scopeData scp
   v <- zoom lensMStoVS v'
@@ -737,17 +728,17 @@ jlListAbsdex = "findfirst"
 
 jlIndexOf
   ::
-    ( ValueSym r val typ
-    , IndexTranslator r val
-    , ValueExpression r var val binder typ
-    , BinderSym r binder typ
-    , VariableSym r var typ
-    , VariableValue r var val
-    , Comparison r val
+    ( ValueSym val typ
+    , IndexTranslator val
+    , ValueExpression var val binder typ
+    , BinderSym binder typ
+    , VariableSym var typ
+    , VariableValue var val
+    , Comparison val
     )
-  => VS (r val)
-  -> VS (r val)
-  -> VS (r val)
+  => VS val
+  -> VS val
+  -> VS val
 jlIndexOf l v = do
   v' <- v
   let t = toCode $ valueType v'
@@ -757,12 +748,12 @@ jlIndexOf l v = do
 -- List slicing in Julia.  See HelloWorld.jl to see the full suite of
 -- possible outputs of this function.
 jlListSlice
-  :: VS (JuliaCode JuliaVar)
-  -> VS (JuliaCode JuliaVal)
-  -> Maybe (VS (JuliaCode JuliaVal))
-  -> Maybe (VS (JuliaCode JuliaVal))
-  -> VS (JuliaCode JuliaVal)
-  -> MS (JuliaCode JuliaBlock)
+  :: VS (JuliaVar)
+  -> VS (JuliaVal)
+  -> Maybe (VS (JuliaVal))
+  -> Maybe (VS (JuliaVal))
+  -> VS (JuliaVal)
+  -> MS (JuliaBlock)
 jlListSlice vn vo beg end step = do
 
   vnew <- zoom lensMStoVS vn
@@ -812,13 +803,13 @@ jlListSlice vn vo beg end step = do
     ]
 
 jlListSlice'
-  :: VS (JuliaCode JuliaVar)
-  -> VS (JuliaCode JuliaVal)
-  -> VS (JuliaCode JuliaVal)
-  -> VS (JuliaCode JuliaVal)
-  -> VS (JuliaCode JuliaVal)
+  :: VS (JuliaVar)
+  -> VS (JuliaVal)
+  -> VS (JuliaVal)
+  -> VS (JuliaVal)
+  -> VS (JuliaVal)
   -> Maybe Integer
-  -> MS (JuliaCode JuliaStatement)
+  -> MS (JuliaStatement)
 jlListSlice' vn vo beg end step mStep = do
   vold  <- zoom lensMStoVS vo
   beg'  <- zoom lensMStoVS beg
@@ -832,10 +823,10 @@ jlListSlice' vn vo beg end step mStep = do
 
 -- Other functionality
 jlRange
-  :: VS (JuliaCode JuliaVal)
-  -> VS (JuliaCode JuliaVal)
-  -> VS (JuliaCode JuliaVal)
-  -> VS (JuliaCode JuliaVal)
+  :: VS (JuliaVal)
+  -> VS (JuliaVal)
+  -> VS (JuliaVal)
+  -> VS (JuliaVal)
 jlRange initv finalv stepv = do
   t <- listType int
   iv <- initv
@@ -888,8 +879,8 @@ jlSpace = OSpace {oSpace = empty}
 
 -- | Creates a for-each loop in Julia
 jlForEach
-  :: (BodyElim r bod, InternalVarElim r var, ValueElim r val)
-  => r var -> r val -> r bod -> Doc
+  :: (BodyElim bod, InternalVarElim var, ValueElim val)
+  => var -> val -> bod -> Doc
 jlForEach i lstVar b = vcat [
   forLabel <+> RC.variable i <+> inLabel <+> RC.value lstVar,
   indent $ RC.body b,
@@ -897,7 +888,7 @@ jlForEach i lstVar b = vcat [
 
 -- | Creates the contents of a module in Julia
 jlModContents
-  :: Label -> [Label] -> [MS (JuliaCode JuliaMethod)] -> FS (JuliaCode JuliaMod)
+  :: Label -> [Label] -> [MS (JuliaMethod)] -> FS (JuliaMod)
 jlModContents n is = A.buildModule n (do
   lis <- getLangImports
   libis <- getLibImports
@@ -907,7 +898,7 @@ jlModContents n is = A.buildModule n (do
     vcat (statement . li <$> sort (is P.<> libis)),
     vcat (statement . mi <$> mis)])
   (do getMainDoc)
-  where mi, li :: Label -> JuliaCode JuliaStatement
+  where mi, li :: Label -> JuliaStatement
         mi = modImport
         li = langImport
 
@@ -915,23 +906,23 @@ jlModContents n is = A.buildModule n (do
 -- | Creates a function.  n is function name, pms is list of parameters, and
 --   bod is body.
 jlIntFunc
-  :: (BodyElim r bod, ParamElim r param typ)
-  => Label -> [r param] -> r bod -> Doc
+  :: (BodyElim bod, ParamElim param typ)
+  => Label -> [param] -> bod -> Doc
 jlIntFunc n pms bod = do
   vcat [jlFunc <+> text n <> parens (parameterList pms),
         indent $ RC.body bod,
         jlEnd]
 
 jlLambda
-  :: (InternalBinderElim r binder, ValueElim r val)
-  => [r binder] -> r val -> Doc
+  :: (InternalBinderElim binder, ValueElim val)
+  => [binder] -> val -> Doc
 jlLambda ps ex = binderList ps <+> arrow <+> RC.value ex
 
 -- Exceptions
-jlThrow :: JuliaCode JuliaVal -> Doc
+jlThrow :: JuliaVal -> Doc
 jlThrow errMsg = jlThrowLabel <> parens (RC.value errMsg)
 
-jlTryCatch :: (BodyElim r bod) => r bod -> r bod -> Doc
+jlTryCatch :: (BodyElim bod) => bod -> bod -> Doc
 jlTryCatch tryB catchB = vcat [
   tryLabel,
   indent $ RC.body tryB,
@@ -947,7 +938,7 @@ includeLabel = text "include"
 importLabel = text "import"
 
 -- Assertions
-jlAssert :: (ValueElim r val) => r val -> r val -> Doc
+jlAssert :: (ValueElim val) => val -> val -> Doc
 jlAssert condition errorMessage = vcat [
   text "@assert" <+> RC.value condition <+> RC.value errorMessage
   ]
@@ -960,48 +951,48 @@ jlBegin      = text "begin"
 jlEnd        = text "end"
 jlThrowLabel = text "error" -- TODO: this hints at an underdeveloped exception system
 
-jlParam' :: JuliaCode JuliaVar -> Doc
+jlParam' :: JuliaVar -> Doc
 jlParam' v = RC.variable v <> jlType' <> type' (variableType v)
 
 -- Type names specific to Julia (there's a lot of them)
-jlIntType :: (RenderType r typ) => VS (r typ)
+jlIntType :: (RenderType typ) => VS typ
 jlIntType = typeFromData Integer jlIntConc (text jlIntConc)
 
-jlFloatType :: (RenderType r typ) => VS (r typ)
+jlFloatType :: (RenderType typ) => VS typ
 jlFloatType = typeFromData Float jlFloatConc (text jlFloatConc)
 
-jlDoubleType :: (RenderType r typ) => VS (r typ)
+jlDoubleType :: (RenderType typ) => VS typ
 jlDoubleType = typeFromData Double jlDoubleConc (text jlDoubleConc)
 
-jlCharType :: (RenderType r typ) => VS (r typ)
+jlCharType :: (RenderType typ) => VS typ
 jlCharType = typeFromData Char jlCharConc (text jlCharConc)
 
-jlStringType :: (RenderType r typ) => VS (r typ)
+jlStringType :: (RenderType typ) => VS typ
 jlStringType = typeFromData String jlStringConc (text jlStringConc)
 
-jlInfileType :: (RenderType r typ) => VS (r typ)
+jlInfileType :: (RenderType typ) => VS typ
 jlInfileType = typeFromData InFile jlFile' (text jlFile')
 
-jlOutfileType :: (RenderType r typ) => VS (r typ)
+jlOutfileType :: (RenderType typ) => VS typ
 jlOutfileType = typeFromData OutFile jlFile' (text jlFile')
 
 jlListType
-  :: (TypeElim r typ, TypeString r typ, RenderType r typ)
-  => VS (r typ) -> VS (r typ)
+  :: (TypeElim typ, TypeString typ, RenderType typ)
+  => VS typ -> VS typ
 jlListType t' = do
   t <- t'
   let typeName = jlListConc P.<> "{" P.<> getTypeString t P.<> "}"
   typeFromData (List $ getCodeType t) typeName (text typeName)
 
 jlSetType
-  :: (TypeElim r typ, TypeString r typ, RenderType r typ)
-  => VS (r typ) -> VS (r typ)
+  :: (TypeElim typ, TypeString typ, RenderType typ)
+  => VS typ -> VS typ
 jlSetType t' = do
   t <- t'
   let typeName = jlSetConc P.<> "{" P.<> getTypeString t P.<> "}"
   typeFromData (Set $ getCodeType t) typeName (text typeName)
 
-jlVoidType :: (RenderType r typ) => VS (r typ)
+jlVoidType :: (RenderType typ) => VS typ
 jlVoidType = typeFromData Void jlVoid (text jlVoid)
 
 jlNull :: Label
@@ -1016,10 +1007,10 @@ jlModStart n = jlMod' <+> text n
 -- IO
 jlPrint
   :: Bool
-  -> Maybe (VS (JuliaCode JuliaVal))
-  -> VS (JuliaCode JuliaVal)
-  -> VS (JuliaCode JuliaVal)
-  -> MS (JuliaCode JuliaStatement)
+  -> Maybe (VS (JuliaVal))
+  -> VS (JuliaVal)
+  -> VS (JuliaVal)
+  -> MS (JuliaStatement)
 -- Printing to console
 jlPrint _ f' p' v' = do
   f <- zoom lensMStoVS $ fromMaybe (mkStateVal void empty) f' -- The file to print to
@@ -1031,35 +1022,35 @@ jlPrint _ f' p' v' = do
 -- jlPrint can handle lists, so don't use G.print for lists
 jlOut
   ::
-    ( BodySym r bod block
-    , BlockSym r block stmt
-    , TypeSym r typ
-    , ValueSym r val typ
-    , Literal r val typ
-    , NumericExpression r val
-    , Comparison r val
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , VariableValue r var val
-    , List r val
-    , MultiStatement r stmt
-    , DeclStatement r bod stmt var scope val
-    , AssignStatement r stmt var val
-    , ControlStatement r bod stmt var val
-    , PrintConsole r stmt val
-    , PrintFile r stmt val
-    , TypeElim r typ
-    , InternalIOStmt r stmt val
+    ( BodySym bod block
+    , BlockSym block stmt
+    , TypeSym typ
+    , ValueSym val typ
+    , Literal val typ
+    , NumericExpression val
+    , Comparison val
+    , ScopeSym scope
+    , VariableSym var typ
+    , VariableValue var val
+    , List val
+    , MultiStatement stmt
+    , DeclStatement bod stmt var scope val
+    , AssignStatement stmt var val
+    , ControlStatement bod stmt var val
+    , PrintConsole stmt val
+    , PrintFile stmt val
+    , TypeElim typ
+    , InternalIOStmt stmt val
     )
-  => Bool -> Maybe (VS (r val)) -> VS (r val) -> VS (r val) -> MS (r stmt)
+  => Bool -> Maybe (VS val) -> VS val -> VS val -> MS stmt
 jlOut newLn f printFn v = zoom lensMStoVS v >>= jlOut' . getCodeType . valueType
   where jlOut' (List _) = printSt newLn f printFn v
         jlOut' _ = G.print newLn f printFn v
 
 jlInput
-  :: VS (JuliaCode JuliaVal)
-  -> VS (JuliaCode JuliaVar)
-  -> MS (JuliaCode JuliaStatement)
+  :: VS (JuliaVal)
+  -> VS (JuliaVar)
+  -> MS (JuliaStatement)
 jlInput inSrc v = v &= (v >>= jlInput' . getCodeType . variableType)
   where jlInput' Integer = jlParse jlIntConc int inSrc
         jlInput' Float = jlParse jlFloatConc float inSrc
@@ -1070,8 +1061,8 @@ jlInput inSrc v = v &= (v >>= jlInput' . getCodeType . variableType)
         jlInput' _ = error "Attempt to read a value of unreadable type"
 
 readLine, readLines
-  :: (TypeSym r typ, ValueExpression r var val binder typ)
-  => VS (r val) -> VS (r val)
+  :: (TypeSym typ, ValueExpression var val binder typ)
+  => VS val -> VS val
 readLine f = funcApp jlReadLineFunc string [f]
 readLines f = funcApp jlReadLinesFunc (listType string) [f]
 
@@ -1088,11 +1079,11 @@ jlArgs = "ARGS"
 
 jlParse
   ::
-    ( TypeSym r typ
-    , RenderValue r var val typ
-    , ValueExpression r var val binder typ
+    ( TypeSym typ
+    , RenderValue var val typ
+    , ValueExpression var val binder typ
     )
-  => Label -> VS (r typ) -> VS (r val) -> VS (r val)
+  => Label -> VS typ -> VS val -> VS val
 jlParse tl tp v = let
   typeLabel = mkStateVal void (text tl)
   in funcApp jlParseFunc tp [typeLabel, v]

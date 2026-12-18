@@ -20,18 +20,18 @@ import Text.PrettyPrint.HughesPJ (Doc, (<+>), (<>), vcat, text, lbrace, rbrace,
 
 renderMethod
   ::
-    ( RC.BodyElim r bod
-    , ParamElim r param typ
-    , PermElim r attch
-    , InternalTypeElim r typ
-    , VisibilityElim r vis
+    ( RC.BodyElim bod
+    , ParamElim param typ
+    , PermElim attch
+    , InternalTypeElim typ
+    , VisibilityElim vis
     )
   => String
-  -> r vis
-  -> r attch
-  -> r typ
-  -> [r param]
-  -> r bod
+  -> vis
+  -> attch
+  -> typ
+  -> [param]
+  -> bod
   -> Doc
 renderMethod n s p t ps b = vcat [
   visibility s <+> perm p <+> type' t <+> text n <>
@@ -40,18 +40,18 @@ renderMethod n s p t ps b = vcat [
   rbrace]
 
 renderListDec
-  :: (InternalTypeElim r typ, ValueElim r val, VariableElim r var typ)
-  => r var -> r val -> Doc
+  :: (InternalTypeElim typ, ValueElim val, VariableElim var typ)
+  => var -> val -> Doc
 renderListDec v n = space <> equals <+> new' <+> type' (variableType v)
   <> parens (value n)
 
 renderConstDecDef
   ::
-    ( InternalVarElim r var
-    , InternalTypeElim r typ
-    , ValueElim r val
-    , VariableElim r var typ
+    ( InternalVarElim var
+    , InternalTypeElim typ
+    , ValueElim val
+    , VariableElim var typ
     )
-  => r var -> r val -> Doc
+  => var -> val -> Doc
 renderConstDecDef v def = constDec' <+> type' (variableType v) <+>
   variable v <+> equals <+> value def

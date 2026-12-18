@@ -1,7 +1,7 @@
 -- | The logic to render Python code is contained in this module
 module Drasil.GOOL.LanguageRenderer.PythonRenderer (
   -- * Python Code Configuration -- defines syntax of all Python code
-  PythonCode(..), pyProg, pyName, pyVersion
+  pyProg, pyName, pyVersion
 ) where
 
 import Drasil.FileHandling.Legacy (blank, indent)
@@ -74,9 +74,8 @@ import Drasil.Shared.AST (FileType(..), fileD, FuncData(..), fd, ModData(..), md
   updateMod, MethodData(..), mthd, updateMthd, ParamData(..), pd, ProgData(..),
   progD, TypeData(..), td, ValData(..), vd, VarData(..), vard, BinderD(..),
   bindFormD, AttachmentTag(..), AttachmentData(..), ad, FileData, ScopeData)
-import Drasil.Shared.Helpers (vibcat, emptyIfEmpty, toCode, toState, onCodeValue,
-  onStateValue, on2CodeValues, on2StateValues, onCodeList, onStateList,
-  on2StateWrapped)
+import Drasil.Shared.Helpers (vibcat, emptyIfEmpty, toState, onStateValue,
+  on2StateValues, onStateList, on2StateWrapped)
 import Drasil.Shared.State (MS, VS, lensGStoFS, lensMStoVS, lensVStoMS, revFiles,
   addLangImportVS, getLangImports, addLibImportVS, getLibImports, addModuleImport,
   addModuleImportVS, getModuleImports, setFileType, getClassName, setCurrMain,
@@ -104,18 +103,6 @@ import qualified Drasil.Shared.LanguageRenderer.Common as CS
 pyExt :: String
 pyExt = "py"
 
-newtype PythonCode a = PC {unPC :: a}
-
-instance Functor PythonCode where
-  fmap f (PC x) = PC (f x)
-
-instance Applicative PythonCode where
-  pure = PC
-  (PC f) <*> (PC x) = PC (f x)
-
-instance Monad PythonCode where
-  PC x >>= f = f x
-
 newtype PythonProg = PyP {pyProg :: ProgData}
 newtype PythonFile = PF {pyFile :: FileData}
 newtype PythonMod = PMod {pyMod  :: ModData}
@@ -134,65 +121,65 @@ newtype PythonVal = PVal {pyVal :: ValData}
 newtype PythonBinder = PBind {pyBind :: BinderD}
 newtype PythonType = PType {pyType :: TypeData}
 
-instance OOProg PythonCode PythonProg PythonFile PythonMod PythonClass PythonStateVar PythonMethod PythonAttachment PythonVisibility PythonParam PythonBody PythonBlock PythonStatement PythonVar PythonScope PythonVal PythonBinder PythonType
+instance OOProg PythonProg PythonFile PythonMod PythonClass PythonStateVar PythonMethod PythonAttachment PythonVisibility PythonParam PythonBody PythonBlock PythonStatement PythonVar PythonScope PythonVal PythonBinder PythonType
 
-instance ProgramSym PythonCode PythonProg PythonFile where
+instance ProgramSym PythonProg PythonFile where
   prog n st files = do
     fs <- mapM (zoom lensGStoFS) files
     modify revFiles
-    pure $ onCodeList (PyP . progD n st) (fmap (fmap pyFile) fs)
+    pure $ (PyP . progD n st) (fmap pyFile fs)
 
-instance CommonRenderSym PythonCode PythonMethod PythonVisibility PythonParam PythonBody PythonBlock PythonStatement PythonVar PythonScope PythonVal PythonBinder PythonType
-instance OORenderSym PythonCode PythonFile PythonMod PythonClass PythonStateVar PythonMethod PythonAttachment PythonVisibility PythonParam PythonBody PythonBlock PythonStatement PythonVar PythonScope PythonVal PythonBinder PythonType
+instance CommonRenderSym PythonMethod PythonVisibility PythonParam PythonBody PythonBlock PythonStatement PythonVar PythonScope PythonVal PythonBinder PythonType
+instance OORenderSym PythonFile PythonMod PythonClass PythonStateVar PythonMethod PythonAttachment PythonVisibility PythonParam PythonBody PythonBlock PythonStatement PythonVar PythonScope PythonVal PythonBinder PythonType
 
-instance FileSym PythonCode PythonFile PythonMod where
+instance FileSym PythonFile PythonMod where
   fileDoc m = do
     modify (setFileType Combined)
     G.fileDoc pyExt m
 
   docMod = CP.doxMod pyExt
 
-instance RenderFile PythonCode PythonFile PythonMod PythonStatement where
+instance RenderFile PythonFile PythonMod PythonStatement where
   commentedMod fl' cmt' = do
     fl <- fl'
-    pure . PF . R.commentedMod (pyFile $ unPC fl) <$> cmt'
+    PF . R.commentedMod (pyFile fl) <$> cmt'
 
-  fileFromData = G.fileFromData (fmap . (\f -> PF . fileD f . pyMod))
+  fileFromData = G.fileFromData (\f -> PF . fileD f . pyMod)
 
-instance ImportSym PythonCode PythonStatement where
-  langImport n = toCode $ PStmt $ importLabel <+> text n
+instance ImportSym PythonStatement where
+  langImport n = PStmt $ importLabel <+> text n
   modImport = langImport
 
-instance AttachmentSym PythonCode PythonAttachment where
-  classLevel = pure $ PAttch $ ad ClassLevel empty
-  instanceLevel = pure $ PAttch $ ad InstanceLevel R.instanceLevel
+instance AttachmentSym PythonAttachment where
+  classLevel = PAttch $ ad ClassLevel empty
+  instanceLevel = PAttch $ ad InstanceLevel R.instanceLevel
 
-instance PermElim PythonCode PythonAttachment where
-  perm = attachmentDoc . pyAttachment . unPC
-  binding = attachment . pyAttachment . unPC
+instance PermElim PythonAttachment where
+  perm = attachmentDoc . pyAttachment
+  binding = attachment . pyAttachment
 
-instance BodySym PythonCode PythonBody PythonBlock where
-  body = onStateList (onCodeList (PBody . R.body . fmap pyBlock))
+instance BodySym PythonBody PythonBlock where
+  body = onStateList (PBody . R.body . fmap pyBlock)
 
   addComments s = onStateValue
-    (onCodeValue (PBody . R.addComments s pyCommentStart . pyBody))
+    (PBody . R.addComments s pyCommentStart . pyBody)
 
-instance RenderBody PythonCode PythonBody where
-  multiBody = fmap (fmap PBody) . G.multiBody
+instance RenderBody PythonBody where
+  multiBody = fmap PBody . G.multiBody
 
-instance BodyElim PythonCode PythonBody where
-  body = pyBody . unPC
+instance BodyElim PythonBody where
+  body = pyBody
 
-instance BlockSym PythonCode PythonBlock PythonStatement where
-  block = fmap (fmap PBlock) . G.block
+instance BlockSym PythonBlock PythonStatement where
+  block = fmap PBlock . G.block
 
-instance RenderBlock PythonCode PythonBlock where
-  multiBlock = fmap (fmap PBlock) . G.multiBlock
+instance RenderBlock PythonBlock where
+  multiBlock = fmap PBlock . G.multiBlock
 
-instance BlockElim PythonCode PythonBlock where
-  block = pyBlock . unPC
+instance BlockElim PythonBlock where
+  block = pyBlock
 
-instance TypeSym PythonCode PythonType where
+instance TypeSym PythonType where
   bool = typeFromData Boolean "" empty
   int = CP.int
   float = error pyFloatError
@@ -209,36 +196,36 @@ instance TypeSym PythonCode PythonType where
   funcType = CS.funcType
   void = typeFromData Void pyVoid (text pyVoid)
 
-instance OOTypeSym PythonCode PythonType where
+instance OOTypeSym PythonType where
   obj = G.obj
 
-instance TypeElim PythonCode PythonType where
-  getCodeType = cType . pyType . unPC
+instance TypeElim PythonType where
+  getCodeType = cType . pyType
 
-instance RenderType PythonCode PythonType where
+instance RenderType PythonType where
   multiType _ = typeFromData Void "" empty
-  typeFromData t s d = toState $ toCode $ PType $ td t s d
+  typeFromData t s d = toState $ PType $ td t s d
 
-instance TypeString PythonCode PythonType where
-  getTypeString = typeString . pyType . unPC
+instance TypeString PythonType where
+  getTypeString = typeString . pyType
 
-instance InternalTypeElim PythonCode PythonType where
-  type' = typeDoc . pyType . unPC
+instance InternalTypeElim PythonType where
+  type' = typeDoc . pyType
 
-instance ScopeSym PythonCode PythonScope where
-  global = fmap PScp CP.global
+instance ScopeSym PythonScope where
+  global = PScp CP.global
   mainFn = global
-  local = fmap PScp G.local
+  local = PScp G.local
 
-instance ScopeElim PythonCode PythonScope where
-  scopeData = unPC
+instance ScopeElim PythonScope where
+  scopeData = id
 
-instance VariableSym PythonCode PythonVar PythonType where
+instance VariableSym PythonVar PythonType where
   var          = G.var
   constant n   = var $ toConstName n
   extVar l n t = modify (addModuleImportVS l) >> CS.extVar l n t
 
-instance OOVariableSym PythonCode PythonVar PythonVal PythonType where
+instance OOVariableSym PythonVar PythonVal PythonType where
   classVar = G.classVar
   classConst n t = mkClassVar n t (R.var (toConstName n))
   classVarAccess = CP.classVarAccess R.classVarAccess
@@ -247,29 +234,29 @@ instance OOVariableSym PythonCode PythonVar PythonVal PythonType where
     CP.classVarAccess pyClassVarAccess (toState t) v) c getClassMap
   instanceVarAccess = G.instanceVarAccess
 
-instance SelfSym PythonCode PythonVar where
+instance SelfSym PythonVar where
   self = zoom lensVStoMS getClassName >>= (\l -> mkStateVar pySelf (obj l) (text pySelf))
 
-instance VariableElim PythonCode PythonVar PythonType where
-  variableName = varName . pyVar . unPC
-  variableType = onCodeValue (PType . varType . pyVar)
+instance VariableElim PythonVar PythonType where
+  variableName = varName . pyVar
+  variableType = PType . varType . pyVar
 
-instance InternalVarElim PythonCode PythonVar where
-  variableBind = varBind . pyVar . unPC
-  variable = varDoc . pyVar . unPC
+instance InternalVarElim PythonVar where
+  variableBind = varBind . pyVar
+  variable = varDoc . pyVar
 
-instance RenderVariable PythonCode PythonVar PythonType where
+instance RenderVariable PythonVar PythonType where
   varFromData b n t' d = do
     t <- t'
-    toState $ on2CodeValues (PVar .: vard b n) (fmap pyType t) (toCode d)
+    toState $ (PVar .: vard b n) (pyType t) d
 
-instance ValueSym PythonCode PythonVal PythonType where
-  valueType = onCodeValue (PType . valType . pyVal)
+instance ValueSym PythonVal PythonType where
+  valueType = PType . valType . pyVal
 
-instance Argument PythonCode PythonVal where
+instance Argument PythonVal where
   pointerArg = id
 
-instance Literal PythonCode PythonVal PythonType where
+instance Literal PythonVal PythonType where
   litTrue = mkStateVal bool pyTrue
   litFalse = mkStateVal bool pyFalse
   litChar = G.litChar quotes
@@ -281,20 +268,20 @@ instance Literal PythonCode PythonVal PythonType where
   litSet = CP.litArray braces
   litList = litArray
 
-instance MathConstant PythonCode PythonVal where
+instance MathConstant PythonVal where
   pi = addmathImport $ mkStateVal double pyPi
 
-instance VariableValue PythonCode PythonVar PythonVal where
+instance VariableValue PythonVar PythonVal where
   valueOf = G.valueOf
 
-instance CommandLineArgs PythonCode PythonVal where
+instance CommandLineArgs PythonVal where
   arg n = G.arg (litInt $ n+1) argsList
   argsList = do
     modify (addLangImportVS pySys)
     G.argsList $ pySys `access` argv
   argExists = CP.argExists
 
-instance NumericExpression PythonCode PythonVal where
+instance NumericExpression PythonVal where
   (#~) = unExpr' G.negateOp
   (#/^) = unExpr pySqrtOp
   (#|) = unExpr pyAbsOp
@@ -326,12 +313,12 @@ instance NumericExpression PythonCode PythonVal where
   floor = unExpr pyFloorOp
   ceil = unExpr pyCeilOp
 
-instance BooleanExpression PythonCode PythonVal where
+instance BooleanExpression PythonVal where
   (?!) = typeUnExpr pyNotOp bool
   (?&&) = typeBinExpr (andPrec pyAnd) bool
   (?||) = typeBinExpr (orPrec pyOr) bool
 
-instance Comparison PythonCode PythonVal where
+instance Comparison PythonVal where
   (?<) = typeBinExpr G.lessOp bool
   (?<=) = typeBinExpr G.lessEqualOp bool
   (?>) = typeBinExpr G.greaterOp bool
@@ -339,7 +326,7 @@ instance Comparison PythonCode PythonVal where
   (?==) = typeBinExpr G.equalOp bool
   (?!=) = typeBinExpr G.notEqualOp bool
 
-instance ValueExpression PythonCode PythonVar PythonVal PythonBinder PythonType where
+instance ValueExpression PythonVar PythonVal PythonBinder PythonType where
   inlineIf = pyInlineIf
 
   funcAppMixedArgs = G.funcAppMixedArgs
@@ -354,7 +341,7 @@ instance ValueExpression PythonCode PythonVar PythonVal PythonBinder PythonType 
 
   notNull = CP.notNull pyNull
 
-instance OOValueExpression PythonCode PythonVar PythonVal PythonType where
+instance OOValueExpression PythonVar PythonVal PythonType where
   newObjMixedArgs = G.newObjMixedArgs ""
   extNewObjMixedArgs l tp ps ns = do
     modify (addModuleImportVS l)
@@ -363,7 +350,7 @@ instance OOValueExpression PythonCode PythonVar PythonVal PythonType where
     modify (addLibImportVS l)
     pyExtNewObjMixedArgs l tp ps ns
 
-instance RenderValue PythonCode PythonVar PythonVal PythonType where
+instance RenderValue PythonVar PythonVal PythonType where
   inputFunc = mkStateVal string pyInputFunc
   printFunc = mkStateVal void pyPrintFunc
   printLnFunc = mkStateVal void empty
@@ -377,116 +364,116 @@ instance RenderValue PythonCode PythonVar PythonVal PythonType where
 
   valFromData p i t' d = do
     t <- t'
-    toState $ on2CodeValues (PVal .: vd p i) (fmap pyType t) (toCode d)
+    toState $ (PVal .: vd p i) (pyType t) d
 
-instance ValueElim PythonCode PythonVal where
-  valuePrec = valPrec . pyVal . unPC
-  valueInt = valInt . pyVal . unPC
-  value = val . pyVal . unPC
+instance ValueElim PythonVal where
+  valuePrec = valPrec . pyVal
+  valueInt = valInt . pyVal
+  value = val . pyVal
 
-instance InternalValueExp PythonCode PythonVar PythonVal PythonType where
+instance InternalValueExp PythonVar PythonVal PythonType where
   objMethodCallMixedArgs' = G.objMethodCall
   classMethodCallMixedArgs' = CG.classMethodCall
 
-instance OOFunctionSym PythonCode PythonVal PythonType where
+instance OOFunctionSym PythonVal PythonType where
   func = G.func
   objAccess vl f' = do
     f <- f'
-    G.objAccess vl (pure $ unPC f)
+    G.objAccess vl (pure f)
 
-instance GetSet PythonCode PythonVar PythonVal where
+instance GetSet PythonVar PythonVal where
   get = G.get
   set = G.set
 
-instance IndexTranslator PythonCode PythonVal where
+instance IndexTranslator PythonVal where
   intToIndex = CP.intToIndex
   indexToInt = CP.indexToInt
 
-instance Reference PythonCode PythonVal where
+instance Reference PythonVal where
   makeRef = id
   maybeDeref = id
 
-instance Array PythonCode PythonVar PythonVal where
+instance Array PythonVar PythonVal where
   arrayElem = G.arrayElem
   arrayLength = listSize
   arrayCopy arr = let
     arrTp = onStateValue valueType arr
     in objMethodCall arrTp arr "copy" []
 
-instance List PythonCode PythonVal where
+instance List PythonVal where
   listSize = CS.listSize pyListSize
-  listAccess = G.listAccess unPC
+  listAccess = G.listAccess
   listAccessFromEnd v n = listAccess v (G.smartAdd n (litInt 1) #~)
   indexOf = CP.indexOf pyIndex
 
-instance ListStatement PythonCode PythonStatement PythonVal where
+instance ListStatement PythonStatement PythonVal where
   listAdd = CG.listAdd pyInsert
   listAppend = CG.listAppend pyAppendFunc
   listSet = CP.listSet
 
-instance Set PythonCode PythonVal where
+instance Set PythonVal where
   contains a b = typeBinExpr (inPrec pyIn) bool b a
   setAdd = CP.setMethodCall pyAdd
   setRemove = CP.setMethodCall pyRemove
   setUnion = CP.setMethodCall pyUnion
 
-instance InternalList PythonCode PythonBlock PythonVar PythonVal where
+instance InternalList PythonBlock PythonVar PythonVal where
   listSlice' b e s vn vo = pyListSlice vn vo (getVal b) (getVal e) (getVal s)
     where getVal = fromMaybe (mkStateVal void empty)
 
-instance InternalGetSet PythonCode PythonVar PythonVal PythonType where
+instance InternalGetSet PythonVar PythonVal PythonType where
   getFunc = G.getFunc
   setFunc = G.setFunc
 
-instance InternalListFunc PythonCode PythonVal PythonType where
+instance InternalListFunc PythonVal PythonType where
   listAccessFunc = CS.listAccessFunc
 
-instance BinderSym PythonCode PythonBinder PythonType where
-  binder nm tp = onCodeValue (PBind . bindFormD nm) <$> fmap (fmap pyType) tp
+instance BinderSym PythonBinder PythonType where
+  binder nm tp = (PBind . bindFormD nm) <$> fmap pyType tp
 
-instance BinderElim PythonCode PythonBinder PythonType where
-  binderName = bindName . pyBind . unPC
-  binderType = onCodeValue (PType . bindType . pyBind)
+instance BinderElim PythonBinder PythonType where
+  binderName = bindName . pyBind
+  binderType = PType . bindType . pyBind
 
-instance InternalBinderElim PythonCode PythonBinder where
-  binderElim = text . bindName . pyBind . unPC
+instance InternalBinderElim PythonBinder where
+  binderElim = text . bindName . pyBind
 
-instance RenderFunction PythonCode PythonType where
-  funcFromData d = onStateValue (onCodeValue ((`fd` d) . pyType))
+instance RenderFunction PythonType where
+  funcFromData d = onStateValue ((`fd` d) . pyType)
 
-instance FunctionElim PythonCode PythonType where
-  functionType = onCodeValue (PType . fType)
+instance FunctionElim PythonType where
+  functionType = PType . fType
 
-instance InternalAssignStmt PythonCode PythonStatement PythonVar PythonVal where
+instance InternalAssignStmt PythonStatement PythonVar PythonVal where
   multiAssign = CP.multiAssign id
 
-instance InternalIOStmt PythonCode PythonStatement PythonVal where
+instance InternalIOStmt PythonStatement PythonVal where
   printSt = pyPrint
 
-instance InternalControlStmt PythonCode PythonStatement PythonVal where
+instance InternalControlStmt PythonStatement PythonVal where
   multiReturn = CP.multiReturn id
 
-instance RenderStatement PythonCode PythonStatement where
+instance RenderStatement PythonStatement where
   loopStmt s' = do
     s <- s'
     stmtFromData (preStatement s)
 
-instance StatementElim PythonCode PythonStatement where
+instance StatementElim PythonStatement where
   statement = preStatement
-  preStatement = pyStmt . unPC
+  preStatement = pyStmt
 
-instance EmptyStatement PythonCode PythonStatement where
+instance EmptyStatement PythonStatement where
   emptyStmt = stmtFromData empty
 
-instance MultiStatement PythonCode PythonStatement where
-  multi = onStateList (onCodeList (PStmt . vcat . fmap pyStmt))
+instance MultiStatement PythonStatement where
+  multi = onStateList (PStmt . vcat . fmap pyStmt)
 
-instance ValueStatement PythonCode PythonStatement PythonVal where
+instance ValueStatement PythonStatement PythonVal where
   valStmt v' = do
     v <- zoom lensMStoVS v'
     stmtFromData (RC.value v)
 
-instance AssignStatement PythonCode PythonStatement PythonVar PythonVal where
+instance AssignStatement PythonStatement PythonVar PythonVal where
   assign vr' v' = do
     vr <- zoom lensMStoVS vr'
     v <- zoom lensMStoVS v'
@@ -502,9 +489,9 @@ instance AssignStatement PythonCode PythonStatement PythonVar PythonVal where
   (&++) = M.increment1
   (&--) = M.decrement1
 
-instance DeclStatement PythonCode PythonBody PythonStatement PythonVar PythonScope PythonVal where
-  varDec v scp = CS.varDecDef (pyScp . unPC) v scp Nothing
-  varDecDef v scp e = CS.varDecDef (pyScp . unPC) v scp (Just e)
+instance DeclStatement PythonBody PythonStatement PythonVar PythonScope PythonVal where
+  varDec v scp = CS.varDecDef pyScp v scp Nothing
+  varDecDef v scp e = CS.varDecDef pyScp v scp (Just e)
   setDec = varDec
   setDecDef = varDecDef
   listDec _ = CP.listDec
@@ -521,65 +508,65 @@ instance DeclStatement PythonCode PythonBody PythonStatement PythonVar PythonSco
       else error "Cannot safely capitalize constant."
   funcDecDef vr' scp ps b = do
     vr <- zoom lensMStoVS vr'
-    G.varDecInit (pyScp . unPC) vr scp
+    G.varDecInit pyScp vr scp
     s <- M.get
     f <- function (variableName vr) private (pure $ variableType vr) (param <$> ps) b
     modify (L.set currParameters (s ^. currParameters))
     stmtFromData (RC.method f)
 
-instance OODeclStatement PythonCode PythonStatement PythonVar PythonScope PythonVal where
+instance OODeclStatement PythonStatement PythonVar PythonScope PythonVal where
   objDecDef = varDecDef
   objDecNew = G.objDecNew
   extObjDecNew lib v scp vs = do
     modify (addModuleImport lib)
     varDecDef v scp (extNewObj lib (onStateValue variableType v) vs)
 
-instance PrintConsole PythonCode PythonStatement PythonVal where
+instance PrintConsole PythonStatement PythonVal where
   print      = pyOut False Nothing printFunc
   printLn    = pyOut True  Nothing printFunc
   printStr   = print   . litString
   printStrLn = printLn . litString
 
-instance ReadConsole PythonCode PythonStatement PythonVar where
+instance ReadConsole PythonStatement PythonVar where
   getInput = pyInput inputFunc
   discardInput = valStmt inputFunc
 
-instance FileHandling PythonCode PythonStatement PythonVar PythonVal where
+instance FileHandling PythonStatement PythonVar PythonVal where
   openFileR f n = f &= CP.openFileR' n
   openFileW f n = f &= CP.openFileW' n
   openFileA f n = f &= CP.openFileA' n
   closeFile = G.closeFile pyClose
 
-instance ReadFile PythonCode PythonStatement PythonVar PythonVal where
+instance ReadFile PythonStatement PythonVar PythonVal where
   getFileInput f = pyInput (readline f)
   discardFileInput f = valStmt (readline f)
   getFileInputLine = getFileInput
   discardFileLine = CP.discardFileLine pyReadline
   getFileInputAll f v = v &= readlines f
 
-instance PrintFile PythonCode PythonStatement PythonVal where
+instance PrintFile PythonStatement PythonVal where
   printFile f      = pyOut False (Just f) printFunc
   printFileLn f    = pyOut True  (Just f) printFunc
   printFileStr f   = printFile f   . litString
   printFileStrLn f = printFileLn f . litString
 
-instance StringStatement PythonCode PythonStatement PythonVar PythonVal where
+instance StringStatement PythonStatement PythonVar PythonVal where
   stringSplit d vnew s = assign vnew (objAccess s (splitFunc d))
 
   stringListVals = M.stringListVals
   stringListLists = M.stringListLists
 
-instance FuncAppStatement PythonCode PythonStatement PythonVar PythonVal where
+instance FuncAppStatement PythonStatement PythonVar PythonVal where
   inOutCall = CP.inOutCall funcApp
   extInOutCall m = CP.inOutCall (extFuncApp m)
 
-instance OOFuncAppStatement PythonCode PythonStatement PythonVar PythonVal where
+instance OOFuncAppStatement PythonStatement PythonVar PythonVal where
   selfInOutCall = CP.inOutCall selfMethodCall
 
-instance CommentStatement PythonCode PythonStatement where
+instance CommentStatement PythonStatement where
   comment c = stmtFromData (R.comment c pyCommentStart)
 
-instance ControlStatement PythonCode PythonBody PythonStatement PythonVar PythonVal where
+instance ControlStatement PythonBody PythonStatement PythonVar PythonVal where
   break = stmtFromData R.break
   continue = stmtFromData R.continue
 
@@ -624,43 +611,43 @@ instance ControlStatement PythonCode PythonBody PythonStatement PythonVar Python
       errMsg <- zoom lensMStoVS errorMessage
       stmtFromData (pyAssert cond errMsg)
 
-instance ObserverPattern PythonCode PythonStatement PythonType where
+instance ObserverPattern PythonStatement PythonType where
   notifyObservers = M.notifyObservers'
 
-instance StrategyPattern PythonCode PythonBody PythonBlock PythonVar PythonVal where
-  runStrategy = fmap (fmap PBlock) .:: M.runStrategy
+instance StrategyPattern PythonBody PythonBlock PythonVar PythonVal where
+  runStrategy = fmap PBlock .:: M.runStrategy
 
-instance VisibilitySym PythonCode PythonVisibility where
-  private = toCode $ PVis empty
-  public = toCode $ PVis empty
+instance VisibilitySym PythonVisibility where
+  private = PVis empty
+  public = PVis empty
 
-instance RenderVisibility PythonCode PythonVisibility where
-  visibilityFromData _ = toCode . PVis
+instance RenderVisibility PythonVisibility where
+  visibilityFromData _ = PVis
 
-instance VisibilityElim PythonCode PythonVisibility where
-  visibility = pyVis . unPC
+instance VisibilityElim PythonVisibility where
+  visibility = pyVis
 
-instance MethodTypeSym PythonCode PythonType where
+instance MethodTypeSym PythonType where
   mType = zoom lensMStoVS
 
-instance OOMethodTypeSym PythonCode PythonType where
+instance OOMethodTypeSym PythonType where
   construct = G.construct
 
-instance ParameterSym PythonCode PythonParam PythonVar where
+instance ParameterSym PythonParam PythonVar where
   param = G.param RC.variable
   pointerParam = param
 
-instance RenderParam PythonCode PythonParam PythonVar where
+instance RenderParam PythonParam PythonVar where
   paramFromData v' d = do
     v <- zoom lensMStoVS v'
-    toState $ on2CodeValues (PParam .: pd) (fmap pyVar v) (toCode d)
+    toState $ (PParam .: pd) (pyVar v) d
 
-instance ParamElim PythonCode PythonParam PythonType where
-  parameterName = variableName . onCodeValue (PVar . paramVar . pyParam)
-  parameterType = variableType . onCodeValue (PVar . paramVar . pyParam)
-  parameter = paramDoc . pyParam . unPC
+instance ParamElim PythonParam PythonType where
+  parameterName = variableName . (PVar . paramVar . pyParam)
+  parameterType = variableType . (PVar . paramVar . pyParam)
+  parameter = paramDoc . pyParam
 
-instance MethodSym PythonCode PythonMethod PythonVisibility PythonParam PythonBody PythonVar PythonType where
+instance MethodSym PythonMethod PythonVisibility PythonParam PythonBody PythonVar PythonType where
   docMain = mainFunction
   function = G.function
   mainFunction = CP.mainBody
@@ -669,7 +656,7 @@ instance MethodSym PythonCode PythonMethod PythonVisibility PythonParam PythonBo
   inOutFunc n s = CP.inOutFunc (function n s)
   docInOutFunc n s = CP.docInOutFunc' functionDox (inOutFunc n s)
 
-instance OOMethodSym PythonCode PythonMethod PythonAttachment PythonVisibility PythonParam PythonBody PythonVar PythonVal PythonType where
+instance OOMethodSym PythonMethod PythonAttachment PythonVisibility PythonParam PythonBody PythonVar PythonVal PythonType where
   method = G.method
   getMethod = G.getMethod
   setMethod = G.setMethod
@@ -678,40 +665,40 @@ instance OOMethodSym PythonCode PythonMethod PythonAttachment PythonVisibility P
   inOutMethod n s p = CP.inOutFunc (method n s p)
   docInOutMethod n s p = CP.docInOutFunc' functionDox (inOutMethod n s p)
 
-instance RenderMethod PythonCode PythonMethod PythonStatement where
+instance RenderMethod PythonMethod PythonStatement where
   commentedFunc cmt m = on2StateValues
-    (on2CodeValues (PMthd .: updateMthd))
-    (fmap (fmap pyMthd) m)
-    (onStateValue (onCodeValue R.commentedItem) (fmap (fmap pyStmt) cmt))
+    (PMthd .: updateMthd)
+    (fmap (pyMthd) m)
+    (onStateValue R.commentedItem (fmap pyStmt cmt))
 
-  mthdFromData _ d = toState $ toCode $ PMthd $ mthd "" d
+  mthdFromData _ d = toState $ PMthd $ mthd "" d
 
-instance OORenderMethod PythonCode PythonMethod PythonAttachment PythonVisibility PythonParam PythonBody PythonType where
+instance OORenderMethod PythonMethod PythonAttachment PythonVisibility PythonParam PythonBody PythonType where
   intMethod m n _ a _ ps b = do
     modify (if m then setCurrMain else id)
     sl <- zoom lensMStoVS self
     pms <- sequence ps
-    toCode . PMthd . mthd n . pyMethod n a sl pms <$> b
+    PMthd . mthd n . pyMethod n a sl pms <$> b
   intFunc m n _ _ _ ps b = do
     modify (if m then setCurrMain else id)
     bd <- b
     pms <- sequence ps
-    pure $ toCode $ PMthd $ mthd n $ pyFunction n pms bd
+    pure $ PMthd $ mthd n $ pyFunction n pms bd
   destructor _ = error $ CP.destructorError pyName
 
-instance MethodElim PythonCode PythonMethod where
-  method = mthdDoc . pyMthd . unPC
+instance MethodElim PythonMethod where
+  method = mthdDoc . pyMthd
 
-instance StateVarSym PythonCode PythonStateVar PythonAttachment PythonVisibility PythonVar PythonVal where
-  stateVar _ _ _ = toState (toCode $ PSV empty)
-  stateVarDef = fmap (fmap PSV) .:: CP.stateVarDef
-  constVar = fmap (fmap PSV) .:. CP.constVar (RC.perm
-    (classLevel :: PythonCode PythonAttachment))
+instance StateVarSym PythonStateVar PythonAttachment PythonVisibility PythonVar PythonVal where
+  stateVar _ _ _ = toState (PSV empty)
+  stateVarDef = fmap PSV .:: CP.stateVarDef
+  constVar = fmap PSV .:. CP.constVar (RC.perm
+    (classLevel :: PythonAttachment))
 
-instance StateVarElim PythonCode PythonStateVar where
-  stateVar = pyStateVar . unPC
+instance StateVarElim PythonStateVar where
+  stateVar = pyStateVar
 
-instance ClassSym PythonCode PythonClass PythonStateVar PythonMethod where
+instance ClassSym PythonClass PythonStateVar PythonMethod where
   buildClass par sVars cstrs = if length cstrs <= 1
                                   then G.buildClass pyInherit par sVars cstrs
                                   else error pyMultCstrsError
@@ -726,38 +713,38 @@ instance ClassSym PythonCode PythonClass PythonStateVar PythonMethod where
 
   docClass = CP.doxClass
 
-instance RenderClass PythonCode PythonClass PythonStateVar PythonMethod PythonVisibility PythonStatement where
-  intClass = fmap (fmap PCl) .::: CP.intClass pyClass
-  commentedClass = fmap (fmap PCl) .: G.commentedClass
+instance RenderClass PythonClass PythonStateVar PythonMethod PythonVisibility PythonStatement where
+  intClass = fmap PCl .::: CP.intClass pyClass
+  commentedClass = fmap PCl .: G.commentedClass
 
-instance ClassElim PythonCode PythonClass where
-  class' = pyCls . unPC
+instance ClassElim PythonClass where
+  class' = pyCls
 
-instance ModuleSym PythonCode PythonMod PythonClass PythonMethod where
+instance ModuleSym PythonMod PythonClass PythonMethod where
   buildModule n is = CP.buildModule n (do
     lis <- getLangImports
     libis <- getLibImports
     mis <- getModuleImports
     pure $ vibcat [
       vcat (statement .
-        (langImport :: Label -> PythonCode PythonStatement) <$> lis),
+        (langImport :: Label -> PythonStatement) <$> lis),
       vcat (statement .
-        (langImport :: Label -> PythonCode PythonStatement) <$> sort (is P.<>
+        (langImport :: Label -> PythonStatement) <$> sort (is P.<>
         libis)),
       vcat (statement .
-        (modImport :: Label -> PythonCode PythonStatement) <$> mis)])
+        (modImport :: Label -> PythonStatement) <$> mis)])
     (pure empty) getMainDoc
 
-instance RenderMod PythonCode PythonMod where
-  modFromData n = G.modFromData n (toCode . PMod . md n)
-  updateModuleDoc f = onCodeValue (PMod . updateMod f . pyMod)
+instance RenderMod PythonMod where
+  modFromData n = G.modFromData n (PMod . md n)
+  updateModuleDoc f = PMod . updateMod f . pyMod
 
-instance ModuleElim PythonCode PythonMod where
-  module' = modDoc . pyMod . unPC
+instance ModuleElim PythonMod where
+  module' = modDoc . pyMod
 
-instance BlockCommentSym PythonCode PythonStatement where
-  blockComment lns = pure $ PStmt $ pyBlockComment lns pyCommentStart
-  docComment = onStateValue (\lns -> pure $ PStmt $ pyDocComment lns pyDocCommentStart
+instance BlockCommentSym PythonStatement where
+  blockComment lns = PStmt $ pyBlockComment lns pyCommentStart
+  docComment = onStateValue (\lns -> PStmt $ pyDocComment lns pyDocCommentStart
     pyCommentStart)
 
 -- convenience
@@ -768,8 +755,8 @@ pyName, pyVersion :: String
 pyName = "Python"
 pyVersion = "3.5.1"
 
-stmtFromData :: Doc -> MS (PythonCode PythonStatement)
-stmtFromData = toState . toCode . PStmt
+stmtFromData :: Doc -> MS (PythonStatement)
+stmtFromData = toState . PStmt
 
 pyInt, pyDouble, pyString, pyVoid :: String
 pyInt = "int"
@@ -890,39 +877,37 @@ addmathImport = (>>) $ modify (addLangImportVS pyMath)
 mathFunc :: String -> VSOp
 mathFunc = addmathImport . unOpPrec . access pyMath
 
-splitFunc
-  :: (TypeSym r typ, Literal r val typ, OOFunctionSym r val typ)
-  => Char -> VS (r FuncData)
-splitFunc d = func pySplit (listType string) [litString [d]]
+splitFunc :: Char -> VS FuncData
+splitFunc d = func pySplit (listType (string @(PythonType))) [litString [d]]
 
 readline, readlines
-  :: (TypeSym r typ, InternalValueExp r var val typ)
-  => VS (r val) -> VS (r val)
+  :: (TypeSym typ, InternalValueExp var val typ)
+  => VS val -> VS val
 readline f = objMethodCall string f pyReadline []
 readlines f = objMethodCall (listType string) f pyReadlines []
 
 readInt, readDouble
-  :: (TypeSym r typ, ValueExpression r var val binder typ)
-  => VS (r val) -> VS (r val)
+  :: (TypeSym typ, ValueExpression var val binder typ)
+  => VS val -> VS val
 readInt inSrc = funcApp pyInt int [inSrc]
 readDouble inSrc = funcApp pyDouble double [inSrc]
 
 readString
-  :: (TypeSym r typ, InternalValueExp r var val typ)
-  => VS (r val) -> VS (r val)
+  :: (TypeSym typ, InternalValueExp var val typ)
+  => VS val -> VS val
 readString inSrc = objMethodCall string inSrc pyRstrip []
 
 range
-  :: (TypeSym r typ, ValueExpression r var val binder typ)
-  => VS (r val) -> VS (r val) -> VS (r val) -> VS (r val)
+  :: (TypeSym typ, ValueExpression var val binder typ)
+  => VS val -> VS val -> VS val -> VS val
 range initv finalv stepv = funcApp pyRange (listType int) [initv, finalv, stepv]
 
 pyClassVarAccess :: Doc -> Doc -> Doc
 pyClassVarAccess c v = c <> dot <> c <> dot <> v
 
 pyInlineIf
-  :: (RenderValue r var val typ, ValueElim r val, ValueSym r val typ)
-  => VS (r val) -> VS (r val) -> VS (r val) -> VS (r val)
+  :: (RenderValue var val typ, ValueElim val, ValueSym val typ)
+  => VS val -> VS val -> VS val -> VS val
 pyInlineIf c' v1' v2' = do
   c <- c'
   v1 <- v1'
@@ -931,30 +916,30 @@ pyInlineIf c' v1' v2' = do
     (RC.value v1 <+> ifLabel <+> RC.value c <+> elseLabel <+> RC.value v2)
 
 pyLambda
-  :: (InternalBinderElim r binder, ValueElim r val)
-  => [r binder] -> r val -> Doc
+  :: (InternalBinderElim binder, ValueElim val)
+  => [binder] -> val -> Doc
 pyLambda ps ex = pyLambdaDec <+> binderList ps <> colon <+> RC.value ex
 
-pyStringType :: (RenderType r typ) => VS (r typ)
+pyStringType :: (RenderType typ) => VS typ
 pyStringType = typeFromData String pyString (text pyString)
 
 pyExtNewObjMixedArgs
-  :: (RenderValue r var val typ, TypeString r typ)
-  => Library -> MixedCtorCall r var val typ
+  :: (RenderValue var val typ, TypeString typ)
+  => Library -> MixedCtorCall var val typ
 pyExtNewObjMixedArgs l tp vs ns = tp >>= (\t -> call (Just l) Nothing
   (getTypeString t) (pure t) vs ns)
 
 pyPrint
   :: Bool
-  -> Maybe (VS (PythonCode PythonVal))
-  -> VS (PythonCode PythonVal)
-  -> VS (PythonCode PythonVal)
-  -> MS (PythonCode PythonStatement)
+  -> Maybe (VS (PythonVal))
+  -> VS (PythonVal)
+  -> VS (PythonVal)
+  -> MS (PythonStatement)
 pyPrint newLn f' p' v' = do
     f <- zoom lensMStoVS $ fromMaybe (mkStateVal void empty) f'
     prf <- zoom lensMStoVS p'
     v <- zoom lensMStoVS v'
-    s <- zoom lensMStoVS (litString "" :: VS (PythonCode PythonVal))
+    s <- zoom lensMStoVS (litString "" :: VS (PythonVal))
     let nl = if newLn then empty else listSep' <> text "end" <> equals <>
                RC.value s
         fl = emptyIfEmpty (RC.value f) $ listSep' <> text "file" <> equals
@@ -963,35 +948,35 @@ pyPrint newLn f' p' v' = do
 
 pyOut
   ::
-    ( BodySym r bod block
-    , BlockSym r block stmt
-    , TypeSym r typ
-    , ValueSym r val typ
-    , Literal r val typ
-    , NumericExpression r val
-    , Comparison r val
-    , VariableSym r var typ
-    , VariableValue r var val
-    , List r val
-    , ScopeSym r scope
-    , MultiStatement r stmt
-    , DeclStatement r bod stmt var scope val
-    , AssignStatement r stmt var val
-    , ControlStatement r bod stmt var val
-    , PrintConsole r stmt val
-    , PrintFile r stmt val
-    , InternalIOStmt r stmt val
-    , TypeElim r typ
+    ( BodySym bod block
+    , BlockSym block stmt
+    , TypeSym typ
+    , ValueSym val typ
+    , Literal val typ
+    , NumericExpression val
+    , Comparison val
+    , VariableSym var typ
+    , VariableValue var val
+    , List val
+    , ScopeSym scope
+    , MultiStatement stmt
+    , DeclStatement bod stmt var scope val
+    , AssignStatement stmt var val
+    , ControlStatement bod stmt var val
+    , PrintConsole stmt val
+    , PrintFile stmt val
+    , InternalIOStmt stmt val
+    , TypeElim typ
     )
-  => Bool -> Maybe (VS (r val)) -> VS (r val) -> VS (r val) -> MS (r stmt)
+  => Bool -> Maybe (VS val) -> VS val -> VS val -> MS stmt
 pyOut newLn f printFn v = zoom lensMStoVS v >>= pyOut' . getCodeType . valueType
   where pyOut' (List _) = printSt newLn f printFn v
         pyOut' _ = G.print newLn f printFn v
 
 pyInput
-  :: VS (PythonCode PythonVal)
-  -> VS (PythonCode PythonVar)
-  -> MS (PythonCode PythonStatement)
+  :: VS (PythonVal)
+  -> VS (PythonVar)
+  -> MS (PythonStatement)
 pyInput inSrc v = v &= (v >>= pyInput' . getCodeType . variableType)
   where pyInput' Integer = readInt inSrc
         pyInput' Float = readDouble inSrc
@@ -1001,54 +986,54 @@ pyInput inSrc v = v &= (v >>= pyInput' . getCodeType . variableType)
         pyInput' Char = inSrc
         pyInput' _ = error "Attempt to read a value of unreadable type"
 
-pyThrow :: PythonCode PythonVal -> Doc
+pyThrow :: PythonVal -> Doc
 pyThrow errMsg = pyRaise <+> exceptionObj' <> parens (RC.value errMsg)
 
 pyForEach
-  :: (BodyElim r bod, InternalVarElim r var, ValueElim r val)
-  => r var -> r val -> r bod -> Doc
+  :: (BodyElim bod, InternalVarElim var, ValueElim val)
+  => var -> val -> bod -> Doc
 pyForEach i lstVar b = vcat [
   forLabel <+> RC.variable i <+> inLabel <+> RC.value lstVar <> colon,
   indent $ RC.body b]
 
-pyWhile :: (BodyElim r bod, ValueElim r val) => r val -> r bod -> Doc
+pyWhile :: (BodyElim bod, ValueElim val) => val -> bod -> Doc
 pyWhile v b = vcat [
   whileLabel <+> RC.value v <> colon,
   indent $ RC.body b]
 
-pyTryCatch :: (BodyElim r bod) => r bod -> r bod -> Doc
+pyTryCatch :: (BodyElim bod) => bod -> bod -> Doc
 pyTryCatch tryB catchB = vcat [
   tryLabel <> colon,
   indent $ RC.body tryB,
   pyExcept <+> exceptionObj' <> colon,
   indent $ RC.body catchB]
 
-pyAssert :: (ValueElim r val) => r val -> r val -> Doc
+pyAssert :: (ValueElim val) => val -> val -> Doc
 pyAssert condition message = text "assert" <+> RC.value condition <> comma <+> RC.value message
 
 pyListSlice
-  :: (InternalVarElim r var, Monad r, ValueElim r val)
-  => VS (r var)
-  -> VS (r val)
-  -> VS (r val)
-  -> VS (r val)
-  -> VS (r val)
-  -> MS (r PythonBlock)
+  :: (InternalVarElim var, ValueElim val)
+  => VS var
+  -> VS val
+  -> VS val
+  -> VS val
+  -> VS val
+  -> MS PythonBlock
 pyListSlice vn vo beg end step = zoom lensMStoVS $ do
   vnew <- vn
   vold <- vo
   b <- beg
   e <- end
   s <- step
-  pure $ toCode $ PBlock $ RC.variable vnew <+> equals <+> RC.value vold <>
+  pure $ PBlock $ RC.variable vnew <+> equals <+> RC.value vold <>
     brackets (RC.value b <> colon <> RC.value e <> colon <> RC.value s)
 
 pyMethod
   :: Label
-  -> PythonCode PythonAttachment
-  -> PythonCode PythonVar
-  -> [PythonCode PythonParam]
-  -> PythonCode PythonBody
+  -> PythonAttachment
+  -> PythonVar
+  -> [PythonParam]
+  -> PythonBody
   -> Doc
 pyMethod n attch slf ps b = let
      decorator = case binding attch of
@@ -1066,7 +1051,7 @@ pyMethod n attch slf ps b = let
        indent bodyD]
 
 pyFunction
-  :: (BodyElim r bod, ParamElim r param typ) => Label -> [r param] -> r bod -> Doc
+  :: (BodyElim bod, ParamElim param typ) => Label -> [param] -> bod -> Doc
 pyFunction n ps b = vcat [
   pyDef <+> text n <> parens (parameterList ps) <> colon,
   indent bodyD]
@@ -1085,11 +1070,11 @@ pyClass n pn s vs fs = vcat [
 pyMultCstrsError :: String
 pyMultCstrsError = "Python classes cannot have multiple constructors"
 
-pyInherit :: (Monad r) => Maybe Label -> r ParentSpec
-pyInherit n = toCode $ maybe empty (parens . text) n
+pyInherit :: Maybe Label -> ParentSpec
+pyInherit n = maybe empty (parens . text) n
 
-pyImplements :: (Monad r) => [Label] -> r ParentSpec
-pyImplements is = toCode $ parens (text $ intercalate listSep is)
+pyImplements :: [Label] -> ParentSpec
+pyImplements is = parens (text $ intercalate listSep is)
 
 pyBlockComment :: [String] -> Doc -> Doc
 pyBlockComment lns cmt = vcat $ (<+>) cmt . text <$> lns

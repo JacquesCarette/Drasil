@@ -11,7 +11,7 @@ module Theory.Drasil (
   -- * Data Definitions
   , DataDefinition
   , ddE, ddENoRefs
-  , ddME, ddMENoRefs
+  , ddMENoRefs
   , qdFromDD, qdEFromDD
   -- * General Definitions
   , GenDefn
@@ -44,7 +44,7 @@ import Theory.Drasil.Classes (HasInputs(..), HasOutput(..))
 import Theory.Drasil.Components.Derivation (
   Derivation(Derivation), mkDeriv, mkDerivName, mkDerivNoHeader, MayHaveDerivation(derivations))
 import Theory.Drasil.ConstraintSet (ConstraintSet, mkConstraintSet)
-import Theory.Drasil.DataDefinition (ddMENoRefs, ddME, ddENoRefs, ddE,
+import Theory.Drasil.DataDefinition (ddMENoRefs, ddENoRefs, ddE,
   DataDefinition, qdFromDD, qdEFromDD)
 import Theory.Drasil.DifferentialModel (
   DifferentialModel(..), ODESolverFormat(..), InitialValueProblem(..),

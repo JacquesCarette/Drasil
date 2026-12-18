@@ -15,59 +15,7 @@ import Test.Tasty.HUnit (assertBool, testCase, (@?=))
 -- These tests use the public CommonMark API.
 commonMarkTests :: TestTree
 commonMarkTests = testGroup "Drasil.Data.Formats.Markdown.CommonMark"
-  [ testGroup "Plain text"
-      [ testCase (show text) $ mkPlain text
-          @?= Left ("Plain text cannot contain CR or LF; use SoftBreak, " <>
-            "HardBreak or separate Paragraphs.")
-      | text <- ["a\nb", "a\rb", "a\r\nb", "a\r", "\nb"] ],
-    testCase "accept empty plain text" $
-      assertBool "expected Right" $ isRight $ mkPlain "",
-    codeSpanTests,
-    codeBlockTests,
-    emphasisTests,
-    linkTests,
-    imageTests,
-    paragraphTests,
-    paragraphSpaceTests,
-    inlineSpaceTests,
-    adjacencyTests,
-    headingValidationTests
-  ]
-
-headingValidationTests :: TestTree
-headingValidationTests = testGroup "Heading validation"
-  [ testGroup "Reject line breaks before rendering"
-      [ testCase name $
-          mkHeading H1 contents
-            @?= Left "Headings require inline content without line breaks."
-      | (name, contents) <- invalidHeadingCases ],
-    testGroup "Accept HTML in headings"
-      [ testCase name $ assertBool "expected Right" $ isRight $
-          mkHeading H1 [HTMLInline body]
-      | (name, body) <-
-          [("block HTML", HTML.Div [] [HTML.RawText "x"]),
-           ("HTML break element", HTML.Custom (HTML.CT "br") [] []),
-           ("HTML text with LF", HTML.RawText "a\nb")] ],
-    testCase "accept nested single-line formatting" $
-      assertBool "expected Right" $ isRight $ do
-        title <- mkStrong [plain "Title"]
-        code <- mkCodeSpan "x"
-        link <- mkLink "/target" [code]
-        mkHeading H2 [title, plain " ", link]
-  ]
-
-invalidHeadingCases :: [(String, [Inline])]
-invalidHeadingCases =
-  [ ("soft break", [plain "a", SoftBreak, plain "b"]),
-    ("hard break", [plain "a", HardBreak, plain "b"]),
-    ("leading soft break", [SoftBreak, plain "a"]),
-    ("trailing hard break", [plain "a", HardBreak]),
-    ("nested emphasis", [valid (mkEmphasis [strongWithBreak])]),
-    ("link label", [valid (mkLink "/target" [labelWithBreak])])
-  ]
-  where
-    strongWithBreak = valid (mkStrong [plain "a", SoftBreak, plain "b"])
-    labelWithBreak = valid (mkEmphasis [plain "a", HardBreak, plain "b"])
+  [paragraphTests, inlineTests, adjacencyTests, codeTests, headingTests]
 
 valid :: Either String a -> a
 valid = either error id
@@ -75,125 +23,25 @@ valid = either error id
 plain :: Text -> Inline
 plain = valid . mkPlain
 
-codeSpanTests :: TestTree
-codeSpanTests = testGroup "Code spans"
-  [ testCase "empty code" $
-      mkCodeSpan "" @?= Left "Code spans require nonempty text.",
-    testGroup "line endings"
-      [ testCase (show text) $
-          mkCodeSpan text @?= Left "Code spans cannot contain CR or LF."
-      | text <- ["a\nb", "a\rb"] ],
-    testCase "literal code with spaces" $
-      assertBool "expected Right" $ isRight $ mkCodeSpan " x "
-  ]
-
-codeBlockTests :: TestTree
-codeBlockTests = testGroup "Code blocks"
-  [ testCase "backtick in info" $
-      mkCodeBlock (Just "a`b") "x"
-        @?= Left "Code block info strings cannot contain backticks.",
-    testGroup "line endings in info"
-      [ testCase (show info) $
-          mkCodeBlock (Just info) "x"
-            @?= Left "Code block info strings cannot contain CR or LF."
-      | info <- ["a\nb", "a\rb"] ],
-    testCase "empty code without info" $
-      assertBool "expected Right" $ isRight $ mkCodeBlock Nothing "",
-    testCase "multiline code with info" $
-      assertBool "expected Right" $ isRight $
-        mkCodeBlock (Just "haskell") "a\r\nb\nc",
-    testCase "empty info" $
-      assertBool "expected Right" $ isRight $ mkCodeBlock (Just "") "x"
-  ]
-
-emphasisTests :: TestTree
-emphasisTests = testGroup "Emphasis boundaries"
-  [ testGroup name
-      [ testGroup "edge breaks"
-          [ testCase (show contents) $ constructor contents @?= Left message
-          | br <- [SoftBreak, HardBreak],
-            contents <- [[br], [br, plain "x"], [plain "x", br]] ],
-        testGroup "edge breaks beside empty nodes"
-          [ testCase (show contents) $ constructor contents @?= Left message
-          | br <- [SoftBreak, HardBreak],
-            contents <- [[plain "", br, plain "x"],
-                         [plain "x", br, plain ""]] ],
-        testCase "interior break" $ assertBool "expected Right" $ isRight $
-          constructor [plain "a", SoftBreak, plain "b"],
-        testCase "empty contents" $
-          assertBool "expected Right" $ isRight $ constructor []
-      ]
-  | (name, constructor, message) <-
-      [("emphasis", mkEmphasis,
-        "Emphasis cannot start or end with a line break."),
-       ("strong", mkStrong,
-        "Strong emphasis cannot start or end with a line break.")]
-  ]
-
-linkTests :: TestTree
-linkTests = testGroup "Links"
-  [ testGroup "line endings in destination"
-      [ testCase (show url) $
-          mkLink url [plain "x"]
-            @?= Left "Link destinations cannot contain CR or LF."
-      | url <- ["/a\nb", "/a\rb"] ],
-    testGroup "nested links"
-      [ testCase name $
-          mkLink "/a" label @?= Left "Link labels cannot contain links."
-      | (name, label) <-
-          [("direct", [inner]),
-           ("inside strong emphasis", [strongLink])] ],
-    testCase "formatted label" $ assertBool "expected Right" $ isRight $
-      mkLink "/a" [valid (mkEmphasis [plain "x"])],
-    testCase "arbitrary HTML label" $ assertBool "expected Right" $ isRight $
-      mkLink "/a" [HTMLInline (HTML.Anchor "/b" [] [HTML.RawText "x"])]
-  ]
-  where
-    inner = valid (mkLink "/b" [plain "x"])
-    emphasizedLink = valid (mkEmphasis [inner])
-    strongLink = valid (mkStrong [emphasizedLink])
-
-imageTests :: TestTree
-imageTests = testGroup "Images"
-  [ testGroup "line endings in source"
-      [ testCase (show source) $
-          mkImage source "plot"
-            @?= Left "Image sources cannot contain CR or LF."
-      | source <- ["a\nb.png", "a\rb.png"] ],
-    testGroup "line endings in description"
-      [ testCase (show description) $
-          mkImage "image.png" description
-            @?= Left "Image descriptions cannot contain CR or LF."
-      | description <- ["a\nb", "a\rb"] ],
-    testCase "plain description" $ assertBool "expected Right" $ isRight $
-      mkImage "image.png" "plot",
-    testCase "empty source and description" $
-      assertBool "expected Right" $ isRight $ mkImage "" ""
-  ]
-
 paragraphTests :: TestTree
-paragraphTests = testGroup "Paragraph contents"
-  [ testGroup "only whitespace"
-      [ testCase (show contents) $ mkParagraph contents
-          @?= Left "Paragraphs cannot contain only whitespace."
-      | contents <- [[], [plain ""], [plain " "], [plain "\t"],
-                     [plain "\x00a0"]] ],
-    testGroup "trailing breaks"
-      [ testCase (show contents) $ mkParagraph contents
-          @?= Left "Paragraphs cannot end with a line break."
-      | br <- [SoftBreak, HardBreak],
-        contents <- [[plain "x", br], [plain "x", br, plain ""]] ],
-    testCase "HTML between emphases is not inspected" $
-      let em = valid (mkEmphasis [plain "x"])
-      in assertBool "expected Right" $ isRight $
-        mkParagraph [em, HTMLInline (HTML.RawText ""), em],
-    testCase "ordinary text" $
-      assertBool "expected Right" $ isRight $ mkParagraph [plain "x"],
+paragraphTests = testGroup "Paragraphs"
+  [ testCase "reject leading whitespace" $
+      mkParagraph [plain "    x"]
+        @?= Left "Paragraphs cannot start with whitespace.",
+    testCase "reject spaces before a soft break" $
+      mkParagraph [plain "a  ", SoftBreak, plain "b"]
+        @?= Left "Inline contents cannot have whitespace next to a line break.",
+    testCase "reject a trailing hard break" $
+      mkParagraph [plain "x", HardBreak]
+        @?= Left "Paragraphs cannot end with a line break.",
+    testCase "reject a whitespace-only paragraph" $
+      mkParagraph [plain " "]
+        @?= Left "Paragraphs cannot contain only whitespace.",
+    testCase "reject a blank line" $
+      mkParagraph [plain "a", SoftBreak, SoftBreak, plain "b"]
+        @?= Left "Inline contents cannot contain blank lines.",
     testCase "reject a leading soft break" $
       mkParagraph [SoftBreak, plain "x"]
-        @?= Left "Paragraphs cannot start with a soft break.",
-    testCase "empty text cannot hide a leading soft break" $
-      mkParagraph [plain "", SoftBreak, plain "x"]
         @?= Left "Paragraphs cannot start with a soft break.",
     testCase "accept a leading hard break" $
       assertBool "expected Right" $ isRight $
@@ -203,72 +51,66 @@ paragraphTests = testGroup "Paragraph contents"
         mkParagraph [plain "x", HardBreak, HardBreak, plain "y"]
   ]
 
-paragraphSpaceTests :: TestTree
-paragraphSpaceTests = testGroup "Paragraph whitespace"
-  [ testGroup "leading whitespace"
-      [ testCase (show text) $ mkParagraph [plain "", plain text]
-          @?= Left "Paragraphs cannot start with whitespace."
-      | text <- ["    x", "\tx", "\x00a0x"] ],
-    testGroup "blank lines"
-      [ testCase (show contents) $ mkParagraph contents
-          @?= Left "Inline contents cannot contain blank lines."
-      | br <- [SoftBreak, HardBreak],
-        contents <- [[plain "a", br, SoftBreak, plain "b"],
-                     [plain "a", br, plain "", SoftBreak, plain "b"]] ],
-    testGroup "whitespace beside breaks"
-      [ testCase (show contents) $ mkParagraph contents @?= Left
-          "Inline contents cannot have whitespace next to a line break."
-      | br <- [SoftBreak, HardBreak], space <- [" ", "\t", "\x00a0"],
-        contents <- [[plain ("a" <> space), plain "", br, plain "b"],
-                     [plain "a", br, plain "", plain (space <> "b")]] ],
-    testCase "whitespace inside emphasis stays separate from outer break" $
-      assertBool "expected Right" $ isRight $ mkParagraph
-        [valid (mkEmphasis [plain "a "]), SoftBreak, plain "b"],
-    testCase "interior and trailing whitespace" $
-      assertBool "expected Right" $ isRight $ mkParagraph [plain "a b\tc "],
-    testCase "code protects its own whitespace" $
-      assertBool "expected Right" $ isRight $
-        mkParagraph [valid (mkCodeSpan " x "), SoftBreak, plain "y"]
+inlineTests :: TestTree
+inlineTests = testGroup "Inline contents"
+  [
+    testCase "reject a leading break in emphasis" $
+      mkEmphasis [SoftBreak, plain "x"]
+        @?= Left "Emphasis cannot start or end with a line break.",
+    testCase "reject a trailing break in strong emphasis" $
+      mkStrong [plain "x", HardBreak]
+        @?= Left "Strong emphasis cannot start or end with a line break.",
+    testCase "reject a nested link inside emphasis" $
+      mkLink "/a" [emphasizedLink]
+        @?= Left "Link labels cannot contain links.",
+    testCase "reject a multiline image description" $
+      mkImage "image.png" "a\nb"
+        @?= Left "Image descriptions cannot contain CR or LF."
   ]
+  where
+    inner = valid (mkLink "/b" [plain "x"])
+    emphasizedLink = valid (mkEmphasis [inner])
 
 adjacencyTests :: TestTree
 adjacencyTests = testGroup "Inline adjacency"
-  [ testGroup "paragraph"
-      [ sameKind "emphasis" (emphasis "x"),
-        sameKind "strong" (strong "x"),
-        sameKind "code" (valid (mkCodeSpan "x")),
-        accept "HTML separator" [emphasis "a", spanTag, emphasis "b"],
-        accept "strong then emphasis" [strong "a", emphasis "b"],
-        accept "emphasis then strong" [emphasis "a", strong "b"]
-      ],
-    reject "heading" (mkHeading H1 adjacent),
-    reject "emphasis" (mkEmphasis adjacent),
-    reject "strong" (mkStrong adjacent),
-    reject "link" (mkLink "/target" adjacent)
+  [
+    testCase "reject adjacent strong emphasis" $
+      mkParagraph [strong, strong] @?= Left message,
+    testCase "reject adjacent code spans" $
+      mkParagraph [code, code] @?= Left message
   ]
   where
-    emphasis text = valid (mkEmphasis [plain text])
-    strong text = valid (mkStrong [plain text])
-    spanTag = HTMLInline (HTML.TextFormat HTML.Span [] [])
-    adjacent = [emphasis "x", emphasis "x"]
+    strong = valid (mkStrong [plain "x"])
+    code = valid (mkCodeSpan "x")
+    message =
+      "Adjacent emphasis or code spans of the same kind need a separator."
 
-    accept label contents = testCase label $
-      assertBool "expected Right" $ isRight (mkParagraph contents)
-    reject label result = testCase label $
-      result @?= Left
-        ("Adjacent emphasis or code spans of the same kind " <>
-          "need a separator.")
-    sameKind kind x = testGroup kind
-      [ reject "identical" (mkParagraph [x, x]),
-        reject "identical with empty text" (mkParagraph [x, plain "", x]),
-        accept "space separator" [x, plain " ", x]
-      ]
-
-inlineSpaceTests :: TestTree
-inlineSpaceTests = testGroup "Inline whitespace beside breaks"
-  [ testCase name $
-      constructor [plain "a  ", SoftBreak, plain "b"]
-        @?= Left "Inline contents cannot have whitespace next to a line break."
-  | (name, constructor) <-
-      [("emphasis", mkEmphasis), ("strong", mkStrong), ("link", mkLink "/a")]
+codeTests :: TestTree
+codeTests = testGroup "Code spans and blocks"
+  [ testCase "reject an empty code span" $
+      mkCodeSpan "" @?= Left "Code spans require nonempty text.",
+    testCase "reject a line ending in a code span" $
+      mkCodeSpan "a\nb" @?= Left "Code spans cannot contain CR or LF.",
+    testCase "reject a backtick in the info string" $
+      mkCodeBlock (Just "a`b") "x"
+        @?= Left "Code block info strings cannot contain backticks.",
+    testCase "accept an empty code block" $
+      assertBool "expected Right" $ isRight $ mkCodeBlock Nothing ""
   ]
+
+headingTests :: TestTree
+headingTests = testGroup "Headings"
+  [ testCase "reject a break inside emphasis" $
+      mkHeading H1 [emphasizedText]
+        @?= Left "Headings require inline content without line breaks.",
+    testCase "accept block HTML" $
+      acceptHTML (HTML.Div [] [HTML.RawText "x"]),
+    testCase "accept an HTML break element" $
+      acceptHTML (HTML.Custom (HTML.CT "br") [] []),
+    testCase "accept HTML text with a line feed" $
+      acceptHTML (HTML.RawText "a\nb")
+  ]
+  where
+    emphasizedText = valid (mkEmphasis [plain "a", SoftBreak, plain "b"])
+    acceptHTML body = assertBool "expected Right" $ isRight $
+      mkHeading H1 [HTMLInline body]

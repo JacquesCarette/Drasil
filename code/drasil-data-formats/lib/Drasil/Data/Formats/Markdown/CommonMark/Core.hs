@@ -19,10 +19,13 @@ module Drasil.Data.Formats.Markdown.CommonMark.Core
     mkParagraph,
     mkCommonMark,
     mkHeading,
+    -- * Internal
+    withTextBreaks,
   )
 where
 
 import Data.Char (isSpace)
+import Data.List (intersperse)
 import Data.List.NonEmpty (NonEmpty)
 import Data.Text (Text)
 import Data.Text qualified as T
@@ -75,9 +78,9 @@ newtype ListItem
 
 -- | An inline CommonMark node.
 data Inline
-  = -- | Plain text without CR or LF. Use 'mkPlain' to validate it.
+  = -- | Nonempty plain text. Use 'mkPlain' to validate it.
     Plain
-      Text -- ^ Single-line text to escape when rendered.
+      Text -- ^ Text to escape when rendered; a line ending is a soft break.
   | -- | Emphasized contents. Use 'mkEmphasis' to validate them.
     Emphasis
       [Inline] -- ^ Inline contents to emphasize.
@@ -104,14 +107,13 @@ data Inline
       HTML.HTMLBody -- ^ HTML body node placed inline.
   deriving (Eq, Show)
 
--- | Create plain text without CR or LF. Use 'SoftBreak', 'HardBreak'
--- or separate paragraphs for line breaks.
-mkPlain :: Text -- ^ Single-line text, which may be empty.
+-- | Create nonempty plain text. A line ending inside the text counts as
+-- a 'SoftBreak', so the rules about breaks apply to it as well.
+mkPlain :: Text -- ^ Nonempty text.
         -> Either String Inline
 mkPlain text
-  | isSingleLine text = Right (Plain text)
-  | otherwise = Left ("Plain text cannot contain CR or LF; use SoftBreak, " <>
-      "HardBreak or separate Paragraphs.")
+  | T.null text = Left "Plain text cannot be empty."
+  | otherwise = Right (Plain text)
 
 -- | Markdown has no empty code span and turns line endings into spaces.
 mkCodeSpan :: Text -- ^ Nonempty single-line code.
@@ -134,7 +136,7 @@ mkCodeBlock info text
   | otherwise = Right (CodeBlock info text)
 
 -- | Create emphasis. A break at either end prevents the markers from
--- delimiting the text. Empty plain text cannot hide a break.
+-- delimiting the text.
 mkEmphasis :: [Inline] -- ^ Contents may be empty or include interior breaks.
            -> Either String Inline
 mkEmphasis contents
@@ -151,7 +153,7 @@ mkStrong contents
   | otherwise = Strong <$> checkInlines contents
 
 hasEdgeBreak :: [Inline] -> Bool
-hasEdgeBreak contents = case nonemptyInlines contents of
+hasEdgeBreak contents = case withTextBreaks contents of
   [] -> False
   first : rest -> isBreak first || endsWithBreak rest
 
@@ -210,27 +212,35 @@ mkParagraph contents
       Left "Paragraphs cannot start with a soft break."
   | otherwise = Paragraph <$> checkInlines contents
   where
-    nodes = nonemptyInlines contents
+    nodes = withTextBreaks contents
     isOnlyWhitespace (Plain text) = T.all isSpace text
     isOnlyWhitespace _ = False
 
-nonemptyInlines :: [Inline] -> [Inline]
-nonemptyInlines = filter isNonempty
+-- | Show each line ending inside plain text as a 'SoftBreak', so one
+-- set of rules covers both ways to write a break.
+withTextBreaks :: [Inline] -> [Inline]
+withTextBreaks = concatMap splitPlain
   where
-    isNonempty (Plain text) = not (T.null text)
-    isNonempty _ = True
+    splitPlain (Plain text) = filter (/= Plain T.empty) $
+      intersperse SoftBreak (Plain <$> T.split (== '\n') (lfOnly text))
+    splitPlain node = [node]
+    -- CRLF is one line ending, and so is a CR alone.
+    lfOnly = T.map crToLf . T.replace (T.pack "\r\n") (T.pack "\n")
+    crToLf '\r' = '\n'
+    crToLf char = char
 
 startsWithSpace :: Inline -> Bool
-startsWithSpace (Plain text) = T.any isSpace (T.take 1 text)
+startsWithSpace (Plain text) | Just (char, _) <- T.uncons text = isSpace char
 startsWithSpace _ = False
 
 endsWithSpace :: Inline -> Bool
-endsWithSpace (Plain text) = T.any isSpace (T.takeEnd 1 text)
+endsWithSpace (Plain text) | Just (_, char) <- T.unsnoc text = isSpace char
 endsWithSpace _ = False
 
--- | Check neighbouring nodes without changing the original contents.
--- Matching delimiters can merge, and whitespace can turn a soft break
--- into a hard break.
+-- | Reject neighbouring nodes that Markdown would read differently.
+-- This only checks; valid contents are returned unchanged.
+-- Printed side by side, two emphases read as one (@*a**b*@), and two
+-- spaces before a soft break read as a hard break.
 checkInlines :: [Inline] -- ^ Inline contents in source order.
              -> Either String [Inline]
 checkInlines contents
@@ -242,7 +252,7 @@ checkInlines contents
       Left "Inline contents cannot have whitespace next to a line break."
   | otherwise = Right contents
   where
-    nodes = nonemptyInlines contents
+    nodes = withTextBreaks contents
     neighbours = zip nodes (drop 1 nodes)
 
     isRepeatedDelimiter (Emphasis _, Emphasis _) = True
@@ -282,6 +292,7 @@ instance SingleLine Inline where
   isSingleLine (Emphasis contents) = all isSingleLine contents
   isSingleLine (Strong contents) = all isSingleLine contents
   isSingleLine (Link _ label) = all isSingleLine label
+  isSingleLine (Plain text) = isSingleLine text
   -- Smart constructors check text fields. Embedded HTML is unrestricted.
   isSingleLine _ = True
 

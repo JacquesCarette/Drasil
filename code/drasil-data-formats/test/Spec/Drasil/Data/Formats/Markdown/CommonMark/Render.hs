@@ -80,7 +80,7 @@ describeLayout (HTML.VerticalLayout width) =
 valid :: Either String a -> a
 valid = either error id
 
--- | Internal: Single-line fixture text.
+-- | Internal: Nonempty fixture text.
 plain :: Text -> Inline
 plain = valid . mkPlain
 
@@ -137,7 +137,7 @@ containersDocument = mkCommonMark
     children = OrderedList (oneItem "first child" <> oneItem "second child")
     quote = BlockQuote
       [ paragraph [plain "quoted first", SoftBreak, plain "quoted second"],
-        p "quoted last"
+        p "quoted third\rquoted last"
       ]
 
 -- | Internal: Use the same HTML tree for both layout options.

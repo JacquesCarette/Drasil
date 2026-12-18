@@ -27,7 +27,8 @@ import Data.Text.Lazy qualified as TL
 import Data.Text.Lazy.Builder qualified as Builder
 import Drasil.Data.Formats.HTML qualified as HTML
 import Drasil.Data.Formats.Markdown.CommonMark.Core
-  (Block (..), CommonMark (..), HeadingLevel, Inline (..), ListItem (..))
+  ( Block (..), CommonMark (..), HeadingLevel, Inline (..), ListItem (..),
+    withTextBreaks )
 import Numeric (showHex)
 import Prettyprinter
   ( Doc, SimpleDocStream (..), align, angles, annotate, brackets, column,
@@ -56,10 +57,11 @@ data CommonMarkRenderOptions
   = -- | Configure inline delimiters, code fences and embedded HTML rendering.
     CommonMarkRO
       { -- | Preferred Markdown delimiter for emphasis.
-        -- Use @<em>@ if Markdown markers could change the result.
+        -- The renderer writes @<em>@ instead when the marker
+        -- could be misread.
         emphasisDelimiter :: EmphasisDelimiter,
-        -- | Repeat this delimiter twice for strong emphasis.
-        -- Use @<strong>@ when the markers would be ambiguous.
+        -- | The renderer doubles this delimiter for strong emphasis and
+        -- writes @<strong>@ when the markers could be misread.
         strongDelimiter :: EmphasisDelimiter,
         -- | Fence style for code blocks.
         codeFenceStyle :: CodeFenceStyle,
@@ -86,8 +88,8 @@ newtype CommonMarkAnnotation
   = -- | Mark the beginning of a block quote.
     QuoteAt Int -- ^ Column measured before inserting quote markers.
 
--- | Render a document without a trailing newline. Use explicit break nodes
--- for inline newlines. Heading whitespace is preserved.
+-- | Render a document without a trailing newline. Line endings in plain text
+-- count as 'SoftBreak' nodes.
 --
 -- Keep blank lines out of HTML text and all line breaks out of inline HTML.
 -- A paragraph must not begin with an HTML comment or consist of a lone tag.
@@ -95,8 +97,8 @@ newtype CommonMarkAnnotation
 -- Empty HTML prints nothing, so do not use it to separate two nodes or as
 -- the only content of a list item.
 --
--- Apply 'layoutCommonMark' before passing the text to @file@. Passing this
--- 'Doc' straight to @file@ discards the annotations and every @>@ marker.
+-- Turn the result into text with 'layoutCommonMark'. Renderers that ignore
+-- annotations omit block quote markers.
 renderCommonMark :: CommonMarkRenderOptions -- ^ Rendering options.
                  -> CommonMark -- ^ Document to render.
                  -> Doc CommonMarkAnnotation
@@ -168,11 +170,10 @@ renderHeading level contents
   where
     count = fromEnum level + 1
     hashes = pretty (T.replicate count "#")
-    hasContent (Plain text) = not (T.null text)
     hasContent (HTMLInline body) = nonemptyHTML body
     hasContent _ = True
 
--- | Internal: Empty text before a block tag does not require a wrapper.
+-- | Internal: Only an empty 'HTML.RawText' node counts as empty.
 nonemptyHTML :: HTML.HTMLBody -> Bool
 nonemptyHTML (HTML.RawText text) = not (T.null text)
 nonemptyHTML _ = True
@@ -254,9 +255,10 @@ quoteIndent (start : outer) indent =
       marked = before <> "> "
   in marked <> after
 
--- | Internal: Pass the adjacent nodes along for underscore boundaries.
+-- | Internal: Print each line ending in plain text as a soft break.
+-- Pass every node its neighbours for the underscore check.
 renderInlines :: [Inline] -> CommonMarkDoc ann
-renderInlines = go Nothing
+renderInlines = go Nothing . withTextBreaks
   where
     go _ [] = pure mempty
     go previous (node : remaining) = do
@@ -325,8 +327,7 @@ boundary touching (Just node) = any underscoreBoundary (touching node)
 
 -- | Internal: A combining mark in @की_a_@ keeps the underscores literal.
 -- Only CommonMark whitespace and punctuation separate words here. A symbol
--- counts only in ASCII, because parsers disagree on @€_a_@. Plain text
--- cannot contain CR or LF.
+-- counts only in ASCII, because parsers disagree on @€_a_@.
 underscoreBoundary :: Char -> Bool
 underscoreBoundary c
   | generalCategory c == Space = True
@@ -350,7 +351,7 @@ containsSameKind outer (Strong nodes) = any (containsSameKind outer) nodes
 containsSameKind outer (Link _ nodes) = any (containsSameKind outer) nodes
 containsSameKind _ _ = False
 
--- | Internal: Strong emphasis repeats the selected marker.
+-- | Internal: Render a single emphasis marker.
 delimiterDoc :: EmphasisDelimiter -> Doc ann
 delimiterDoc Asterisk = "*"
 delimiterDoc Underscore = "_"
@@ -383,7 +384,8 @@ escapeDestination = T.concatMap escapeChar
       | c <= ' ' || c == '\DEL' = True
       | otherwise = c `elem` ['<', '>', '\\', '"']
 
--- | Internal: Write one ASCII byte as two hexadecimal digits, e.g. @%0A@.
+-- | Internal: Write one ASCII byte as two hexadecimal digits.
+-- For example, a tab becomes @%09@.
 percentEncode :: Char -> Text
 percentEncode c = "%" <> T.justifyRight 2 '0' digits
   where
@@ -433,8 +435,9 @@ needsCodeSpanPadding = matchTest codeSpanPaddingRegex
 codeSpanPaddingRegex :: Regex
 codeSpanPaddingRegex = makeRegex ("^`|`$|^ .*[^ ].* $" :: Text)
 
--- | Internal: Split only the input code. 'T.lines' consumes the last newline
--- if present, so @x@ and @x\n@ have one line and @x\n\n@ has two.
+-- | Internal: Print the code one line at a time, so list indentation and
+-- quote markers reach every line. 'T.lines' consumes the last newline if
+-- present, so @x@ and @x\n@ have one line and @x\n\n@ has two.
 renderCodeFence :: Maybe Text -> Text -> CommonMarkDoc ann
 renderCodeFence info input = do
   style <- asks codeFenceStyle

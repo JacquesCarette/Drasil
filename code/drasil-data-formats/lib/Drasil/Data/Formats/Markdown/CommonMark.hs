@@ -6,7 +6,6 @@
 -- Inline text cannot have whitespace next to 'SoftBreak' or 'HardBreak'.
 -- Two emphasis nodes, two strong nodes or two code spans need a separator.
 -- A 'SoftBreak' after another break would create a blank line.
--- Empty plain text is ignored when checking these boundaries.
 module Drasil.Data.Formats.Markdown.CommonMark
   ( -- * Document model
     CommonMark,

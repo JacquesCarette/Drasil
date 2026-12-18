@@ -12,6 +12,7 @@
 - > quoted first
   > quoted second
   >
+  > quoted third
   > quoted last
 
 - ***

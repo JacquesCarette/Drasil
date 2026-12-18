@@ -1,12 +1,32 @@
 -- | Defines types used for printing citations.
 module Drasil.Document.Layout.Citation (
   -- * Types
-  Citation(..), CiteField(..), HP(..), CitationKind(..), Month(..), Person(..),
+  BibURLStyle(..), Citation(..), CiteField(..), HP(..), CitationKind(..), Month(..), Person(..),
   -- * Type Aliases
   BibRef, EntryID, People
 ) where
 
 import Drasil.Document.Layout.Spec (Spec)
+
+-- | How a bibliography entry presents the URL of a source published online.
+--
+-- The right choice depends on where the document will be read:
+--
+--   * On paper, readers can only follow a URL they can read, so it must be
+--     written out: 'ExplicitURLs' or 'HyperlinkedTitlesAndExplicitURLs'.
+--   * On a screen, where the title can be hyperlinked: 'HyperlinkedTitles' or
+--     'HyperlinkedTitlesAndExplicitURLs'.
+--
+-- MLA and APA both accept omitting the URL, but only for works read online:
+-- <https://style.mla.org/accessible-links-in-entries/>,
+-- <https://apastyle.apa.org/style-grammar-guidelines/paper-format/accessibility/urls>.
+data BibURLStyle
+  = ExplicitURLs
+    -- ^ Plain title, printed URL.
+  | HyperlinkedTitles
+    -- ^ Title linked to the URL, no printed URL. Good for screen-only documents.
+  | HyperlinkedTitlesAndExplicitURLs
+    -- ^ Title linked to the URL, and printed URL.
 
 -- | A collection of citations.
 type BibRef = [Citation]

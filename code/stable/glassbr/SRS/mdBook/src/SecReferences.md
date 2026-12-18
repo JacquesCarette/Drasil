@@ -2,19 +2,19 @@
 
 <div id="astm2009"></div>
 
-[1]: ASTM. *Standard Practice for Determining Load Resistance of Glass in Buildings*. *Standard E1300-09a*. ASTM International, 2009. <https://www.astm.org>.
+[1]: ASTM. *[Standard Practice for Determining Load Resistance of Glass in Buildings](https://www.astm.org)*. *Standard E1300-09a*. ASTM International, 2009.
 
 <div id="astm2012"></div>
 
-[2]: ASTM. *Standard Specification for Heat-Strengthened and Fully Tempered Flat Glass*. West Conshohocken, PA: ASTM International, 2012. <https://doi.org/10.1520/C1048-12E01>.
+[2]: ASTM. *[Standard Specification for Heat-Strengthened and Fully Tempered Flat Glass](https://doi.org/10.1520/C1048-12E01)*. West Conshohocken, PA: ASTM International, 2012.
 
 <div id="astm2016"></div>
 
-[3]: ASTM. *Standard specification for Flat Glass*. West Conshohocken, PA: ASTM International, 2016. <https://doi.org/10.1520/C1036-16>.
+[3]: ASTM. *[Standard specification for Flat Glass](https://doi.org/10.1520/C1036-16)*. West Conshohocken, PA: ASTM International, 2016.
 
 <div id="beasonEtAl1998"></div>
 
-[4]: Beason, W. Lynn, Kohutek, Terry L., and Bracci, Joseph M. *Basis for ASTME E 1300 Annealed Glass Thickness Selection Charts*. *ASCE Library*. February, 1998. <https://doi.org/10.1061/(ASCE)0733-9445(1998)124:2(215)>.
+[4]: Beason, W. Lynn, Kohutek, Terry L., and Bracci, Joseph M. *[Basis for ASTME E 1300 Annealed Glass Thickness Selection Charts](https://doi.org/10.1061/(ASCE)0733-9445(1998)124:2(215))*. *ASCE Library*. February, 1998.
 
 <div id="campidelli"></div>
 
@@ -26,7 +26,7 @@
 
 <div id="glassBROriginal"></div>
 
-[7]: Krithnan, Nikitha and Smith, W. Spencer. *Software Requirements Specification for GlassBR*. <https://github.com/smiths/caseStudies/tree/master/CaseStudies/glass>.
+[7]: Krithnan, Nikitha and Smith, W. Spencer. *[Software Requirements Specification for GlassBR](https://github.com/smiths/caseStudies/tree/master/CaseStudies/glass)*.
 
 <div id="parnasClements1986"></div>
 
@@ -34,7 +34,7 @@
 
 <div id="smithKoothoor2016"></div>
 
-[9]: Smith, W. Spencer and Koothoor, Nirmitha. "A Document-Driven Method for Certifying Scientific Computing Software for Use in Nuclear Safety Analysis." *Nuclear Engineering and Technology*, vol. 48, no. 2, April, 2016. <http://www.sciencedirect.com/science/article/pii/S1738573315002582>. pp. 404&ndash;418.
+[9]: Smith, W. Spencer and Koothoor, Nirmitha. "[A Document-Driven Method for Certifying Scientific Computing Software for Use in Nuclear Safety Analysis](http://www.sciencedirect.com/science/article/pii/S1738573315002582)." *Nuclear Engineering and Technology*, vol. 48, no. 2, April, 2016. pp. 404&ndash;418.
 
 <div id="smithLai2005"></div>
 
@@ -42,4 +42,4 @@
 
 <div id="smithEtAl2007"></div>
 
-[11]: Smith, W. Spencer, Lai, Lei, and Khedri, Ridha. "Requirements Analysis for Engineering Computation: A Systematic Approach for Improving Software Reliability." *Reliable Computing, Special Issue on Reliable Engineering Computation*, vol. 13, no. 1, February, 2007. <https://doi.org/10.1007/s11155-006-9020-7>. pp. 83&ndash;107.
+[11]: Smith, W. Spencer, Lai, Lei, and Khedri, Ridha. "[Requirements Analysis for Engineering Computation: A Systematic Approach for Improving Software Reliability](https://doi.org/10.1007/s11155-006-9020-7)." *Reliable Computing, Special Issue on Reliable Engineering Computation*, vol. 13, no. 1, February, 2007. pp. 83&ndash;107.

@@ -28,6 +28,10 @@
   \adjustbox{max width=\linewidth}{$#1$}
 }
 \bibliography{bibfile}
+\ExecuteBibliographyOptions{url=false}
+\newbibmacro{linktitle}[1]{\iffieldundef{url}{#1}{\href{\thefield{url}}{#1}}}
+\DeclareFieldFormat{title}{\usebibmacro{linktitle}{\mkbibemph{#1}}}
+\DeclareFieldFormat[article,inbook,incollection,inproceedings,patent,thesis,unpublished]{title}{\usebibmacro{linktitle}{\mkbibquote{#1\isdot}}}
 \title{Software Requirements Specification for Projectile}
 \author{Samuel J. Crawford, Brooks MacLachlan, and W. Spencer Smith}
 \begin{document}
@@ -1235,7 +1239,7 @@ $π$ & ratio of circumference to diameter for any circle & $3.14159265$ & --
 @misc{projectileOriginal,
 author={Crawford, Samuel J. and MacLachlan, Brooks and Smith, W. Spencer},
 title={Software Requirements Specification for Projectile},
-howpublished={\url{https://github.com/smiths/caseStudies/tree/master/CaseStudies/projectile}}}
+url={https://github.com/smiths/caseStudies/tree/master/CaseStudies/projectile}}
 @book{hibbeler2004,
 author={Hibbeler, R. C.},
 title={Engineering Mechanics: Dynamics},
@@ -1266,7 +1270,7 @@ month=apr,
 volume={48},
 number={2},
 pages={404--418},
-howpublished={\url{http://www.sciencedirect.com/science/article/pii/S1738573315002582}}}
+url={http://www.sciencedirect.com/science/article/pii/S1738573315002582}}
 @inproceedings{smithLai2005,
 author={Smith, W. Spencer and Lai, Lei},
 title={A new requirements template for scientific computing},
@@ -1285,23 +1289,23 @@ month=feb,
 volume={13},
 number={1},
 pages={83--107},
-howpublished={\url{https://doi.org/10.1007/s11155-006-9020-7}}}
+url={https://doi.org/10.1007/s11155-006-9020-7}}
 @misc{accelerationWiki,
 author={Wikipedia Contributors},
 title={Acceleration},
-howpublished={\url{https://en.wikipedia.org/wiki/Acceleration}},
+url={https://en.wikipedia.org/wiki/Acceleration},
 month=jun,
 year={2019}}
 @misc{cartesianWiki,
 author={Wikipedia Contributors},
 title={Cartesian coordinate system},
-howpublished={\url{https://en.wikipedia.org/wiki/Cartesian\_coordinate\_system}},
+url={https://en.wikipedia.org/wiki/Cartesian_coordinate_system},
 month=jun,
 year={2019}}
 @misc{velocityWiki,
 author={Wikipedia Contributors},
 title={Velocity},
-howpublished={\url{https://en.wikipedia.org/wiki/Velocity}},
+url={https://en.wikipedia.org/wiki/Velocity},
 month=jun,
 year={2019}}
 \end{filecontents*}

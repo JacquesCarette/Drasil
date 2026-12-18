@@ -9,6 +9,7 @@ import qualified Data.Text as T (pack, show)
 import Drasil.Data.Formats.HTML
 import qualified Drasil.Document.Layout.Internal as AST
 
+import Drasil.Document.Printers.Common (styleBibURLs)
 import Drasil.Document.Printers.HTML.Citation (printBib)
 import Drasil.Document.Printers.HTML.MathJax (mathJax3Url, mathJaxScript, blockEqn)
 import Drasil.Document.Printers.HTML.Spec (printSpec, specToHTML)
@@ -72,7 +73,7 @@ loToHTML _ (AST.Figure r c f wp) =
   where
     attrs = [attr "width" (T.show wp <> "%") | wp /= 100]
     captionText = foldMap printSpec c
-loToHTML _ (AST.Bib bib) = [printBib bib]
+loToHTML _ (AST.Bib bus bib) = [printBib $ styleBibURLs bus bib]
 loToHTML _ AST.Graph {} = []
 loToHTML _ AST.Cell {} = []
 loToHTML _ AST.CodeBlock {} = []

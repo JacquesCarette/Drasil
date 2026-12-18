@@ -28,6 +28,10 @@
   \adjustbox{max width=\linewidth}{$#1$}
 }
 \bibliography{bibfile}
+\ExecuteBibliographyOptions{url=false}
+\newbibmacro{linktitle}[1]{\iffieldundef{url}{#1}{\href{\thefield{url}}{#1}}}
+\DeclareFieldFormat{title}{\usebibmacro{linktitle}{\mkbibemph{#1}}}
+\DeclareFieldFormat[article,inbook,incollection,inproceedings,patent,thesis,unpublished]{title}{\usebibmacro{linktitle}{\mkbibquote{#1\isdot}}}
 \title{Software Requirements Specification for Template}
 \author{Author Name}
 \begin{document}
@@ -324,7 +328,7 @@ month=apr,
 volume={48},
 number={2},
 pages={404--418},
-howpublished={\url{http://www.sciencedirect.com/science/article/pii/S1738573315002582}}}
+url={http://www.sciencedirect.com/science/article/pii/S1738573315002582}}
 @inproceedings{smithLai2005,
 author={Smith, W. Spencer and Lai, Lei},
 title={A new requirements template for scientific computing},
@@ -343,7 +347,7 @@ month=feb,
 volume={13},
 number={1},
 pages={83--107},
-howpublished={\url{https://doi.org/10.1007/s11155-006-9020-7}}}
+url={https://doi.org/10.1007/s11155-006-9020-7}}
 \end{filecontents*}
 \nocite{*}
 \bibstyle{ieeetr}

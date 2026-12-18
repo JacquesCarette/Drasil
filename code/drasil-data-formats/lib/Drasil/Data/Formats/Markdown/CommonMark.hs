@@ -1,4 +1,4 @@
--- | Typed CommonMark documents.
+-- | Typed CommonMark documents and rendering with structured HTML fallbacks.
 --
 -- Use the smart constructors to validate each part, then pass the blocks
 -- to 'mkCommonMark'. Embedded HTML is accepted without inspection.
@@ -25,7 +25,19 @@ module Drasil.Data.Formats.Markdown.CommonMark
     mkParagraph,
     mkCommonMark,
     mkHeading,
+    -- * Rendering
+    renderCommonMark,
+    CommonMarkAnnotation,
+    layoutCommonMark,
+    CommonMarkRenderOptions (..),
+    EmphasisDelimiter (..),
+    CodeFenceStyle (..),
+    defaultCommonMarkRO,
   )
 where
 
 import Drasil.Data.Formats.Markdown.CommonMark.Core
+import Drasil.Data.Formats.Markdown.CommonMark.Render
+  ( CodeFenceStyle (..), CommonMarkRenderOptions (..), EmphasisDelimiter (..),
+    CommonMarkAnnotation, defaultCommonMarkRO, layoutCommonMark,
+    renderCommonMark )

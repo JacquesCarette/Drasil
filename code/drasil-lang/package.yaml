@@ -48,5 +48,6 @@ library:
   - Language.Drasil.Literal.Development
   - Language.Drasil.ModelExpr.Development
   - Language.Drasil.Printers
+  - Language.Drasil.Resolve
   - Language.Drasil.Sentence.Combinators
   - Language.Drasil.ShortHands

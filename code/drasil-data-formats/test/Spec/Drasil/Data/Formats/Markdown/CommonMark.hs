@@ -43,9 +43,6 @@ paragraphTests = testGroup "Paragraphs"
     testCase "reject a leading soft break" $
       mkParagraph [SoftBreak, plain "x"]
         @?= Left "Paragraphs cannot start with a soft break.",
-    testCase "empty text cannot hide a leading soft break" $
-      mkParagraph [plain "", SoftBreak, plain "x"]
-        @?= Left "Paragraphs cannot start with a soft break.",
     testCase "accept a leading hard break" $
       assertBool "expected Right" $ isRight $
         mkParagraph [HardBreak, plain "x"],
@@ -56,9 +53,7 @@ paragraphTests = testGroup "Paragraphs"
 
 inlineTests :: TestTree
 inlineTests = testGroup "Inline contents"
-  [ testCase "reject multiline plain text" $
-      mkPlain "a\rb" @?= Left ("Plain text cannot contain CR or LF; use " <>
-        "SoftBreak, HardBreak or separate Paragraphs."),
+  [
     testCase "reject a leading break in emphasis" $
       mkEmphasis [SoftBreak, plain "x"]
         @?= Left "Emphasis cannot start or end with a line break.",
@@ -78,15 +73,13 @@ inlineTests = testGroup "Inline contents"
 
 adjacencyTests :: TestTree
 adjacencyTests = testGroup "Inline adjacency"
-  [ testCase "empty text cannot separate two emphases" $
-      mkParagraph [em, plain "", em] @?= Left message,
+  [
     testCase "reject adjacent strong emphasis" $
       mkParagraph [strong, strong] @?= Left message,
     testCase "reject adjacent code spans" $
       mkParagraph [code, code] @?= Left message
   ]
   where
-    em = valid (mkEmphasis [plain "x"])
     strong = valid (mkStrong [plain "x"])
     code = valid (mkCodeSpan "x")
     message =

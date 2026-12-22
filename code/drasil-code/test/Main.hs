@@ -11,8 +11,8 @@ import Prelude hiding (return,print,log,exp,sin,cos,tan)
 import Drasil.FileHandling (FileLayout, directory, ps, ps, (</>))
 import Drasil.GOOL (OOProg, Literal, Comparison, GetSet, StrategyPattern,
   ObserverPattern, DeclStatement, ControlStatement, unJC, javaProg, unPC, pyProg,
-  unCSC, csProg, unCPPC, cppProg, unSC, swiftProg, initialState, ProgData(..),
-  headers, sources, mainMod, GOOLState)
+  unCSC, csProg, unCPPSC, cppSProg, unCPPHC, cppHProg, unSC, swiftProg,
+  initialState, ProgData(..), headers, sources, mainMod, GOOLState)
 import qualified Drasil.GOOL as OO (unCI, gsUnwrap, GSProgram)
 import Drasil.GProc (ProcProg, NativeVectorType, NativeVector, unJLC, jlProg,
   unMLC, mlProg)
@@ -90,8 +90,12 @@ genCodeCpp
 genCodeCpp p =
   let
     gs = OO.gsUnwrap $ OO.unCI (evalState p initialState)
-    (p', gs') = runState p gs
-  in genCode' Cpp (cppProg $ unCPPC p') gs'
+    (pSrc, gsSrc) = runState p gs
+    pdSrc = cppSProg $ unCPPSC pSrc
+    (pHdr, _) = runState p gsSrc
+    pdHdr = cppHProg $ unCPPHC pHdr
+    fileInfoState = mkSourceManifest (gsSrc ^. headers) (gsSrc ^. sources) (gsSrc ^. mainMod)
+  in toFileLayout (progMods pdSrc ++ progMods pdHdr) <> [genMakefile Cpp [] Program Nothing fileInfoState (pdSrc {progMods = progMods pdHdr ++ progMods pdSrc})]
 
 gProcTestGroup
   :: String

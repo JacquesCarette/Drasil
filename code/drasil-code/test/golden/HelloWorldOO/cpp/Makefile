@@ -17,7 +17,7 @@ endif
 build: HelloWorld$(TARGET_EXTENSION)
 
 HelloWorld$(TARGET_EXTENSION): HelloWorld.hpp Helper.hpp HelloWorld.cpp Helper.cpp
-	"$(CXX)" HelloWorld.cpp Helper.cpp --std=c++11 -o HelloWorld$(TARGET_EXTENSION)
+	"$(CXX)" Helper.cpp HelloWorld.cpp --std=c++11 -o HelloWorld$(TARGET_EXTENSION)
 
 run: build
 	./HelloWorld$(TARGET_EXTENSION) $(RUNARGS)

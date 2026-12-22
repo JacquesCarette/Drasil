@@ -1,10 +1,8 @@
 #ifndef OOVector_h
 #define OOVector_h
 
-#include <string>
 #include <vector>
 
-using std::string;
 using std::vector;
 
 /** \brief Vectors of doubles and common vector-related operations.

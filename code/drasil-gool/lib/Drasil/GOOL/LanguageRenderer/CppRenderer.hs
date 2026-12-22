@@ -2304,9 +2304,7 @@ instance OOMethodTypeSym CppHdrCode CppHType where
   construct = G.construct
 
 instance ParameterSym CppHdrCode CppHParam CppHVar where
-  param v' = do
-    v <- zoom lensMStoVS v'
-    paramFromData v' (R.param v)
+  param = G.param R.param
   pointerParam v' = do
     v <- zoom lensMStoVS v'
     paramFromData v' (cppPointerParamDoc v)

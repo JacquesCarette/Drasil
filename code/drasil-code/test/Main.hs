@@ -74,9 +74,24 @@ goolTestGroup n p =
     [ goldenTest "java" $ directory [ps|java|] $ genCodeGOOL Java (javaProg . unJC) p,
       goldenTest "python" $ directory [ps|python|] $ genCodeGOOL Python (pyProg . unPC) p,
       goldenTest "csharp" $ directory [ps|csharp|] $ genCodeGOOL CSharp (csProg . unCSC) p,
-      goldenTest "cpp" $ directory [ps|cpp|] $ genCodeGOOL Cpp (cppProg . unCPPC) p,
+      goldenTest "cpp" $ directory [ps|cpp|] $ genCodeCpp p,
       goldenTest "swift" $ directory [ps|swift|] $ genCodeGOOL Swift (swiftProg . unSC) p
     ]
+
+genCodeCpp
+  :: ( forall s prg' file' mod' cls' stvr' mthd' attch' vis' param' bod' block' stmt' var' scope' val' binder' typ'.
+       ( OOProg s prg' file' mod' cls' stvr' mthd' attch' vis' param' bod' block' stmt' var' scope' val' binder' typ'
+       , GetSet s var' val'
+       , StrategyPattern s bod' block' var' val'
+       , ObserverPattern s stmt' typ'
+       ) => OO.GSProgram s prg'
+     )
+  -> [FileLayout]
+genCodeCpp p =
+  let
+    gs = OO.gsUnwrap $ OO.unCI (evalState p initialState)
+    (p', gs') = runState p gs
+  in genCode' Cpp (cppProg $ unCPPC p') gs'
 
 gProcTestGroup
   :: String

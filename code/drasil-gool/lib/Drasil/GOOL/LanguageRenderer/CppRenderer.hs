@@ -1,8 +1,8 @@
 -- | The logic to render C++ code is contained in this module
 module Drasil.GOOL.LanguageRenderer.CppRenderer (
   -- * C++ Code Configuration -- defines syntax of all C++ code
-  CppSrcCode(..), CppHdrCode(..), CppCode(..), unCPPC, cppProg, cppName,
-  cppVersion
+  CppSrcCode(..), CppHdrCode(..), CppCode(..), unCPPC, cppProg, cppSProg,
+  cppHProg, cppName, cppVersion
 ) where
 
 import Drasil.FileHandling.Legacy (blank, indent, indentList)
@@ -1020,7 +1020,7 @@ instance Applicative CppSrcCode where
 instance Monad CppSrcCode where
   CPPSC x >>= f = f x
 
-newtype CppSProg = CppSProg ProgData
+newtype CppSProg = CppSProg {cppSProg :: ProgData}
 newtype CppSFile = CppSFile {cppSFile :: FileData}
 newtype CppSMod = CppSMod {cppSMod  :: ModData}
 newtype CppSClass = CppSClass {cppSClass :: Doc}
@@ -1038,13 +1038,14 @@ newtype CppSVal = CppSVal {cppSVal :: ValData}
 newtype CppSBinder = CppSBind {cppSBind :: BinderD}
 newtype CppSType = CppSType {cppSType :: TypeData}
 
+instance OOProg CppSrcCode CppSProg CppSFile CppSMod CppSClass CppSStateVar CppSMethod CppSAttachment CppSVisibility CppSParam CppSBody CppSBlock CppSStatement CppSVar CppSScope CppSVal CppSBinder CppSType
+instance CommonRenderSym CppSrcCode CppSMethod CppSVisibility CppSParam CppSBody CppSBlock CppSStatement CppSVar CppSScope CppSVal CppSBinder CppSType
+instance OORenderSym CppSrcCode CppSFile CppSMod CppSClass CppSStateVar CppSMethod CppSAttachment CppSVisibility CppSParam CppSBody CppSBlock CppSStatement CppSVar CppSScope CppSVal CppSBinder CppSType
+
 instance ProgramSym CppSrcCode CppSProg CppSFile where
   prog n st = onStateList
     (onCodeList (CppSProg . progD n st)) .
     fmap (zoom lensGStoFS . fmap (fmap cppSFile))
-
-instance CommonRenderSym CppSrcCode CppSMethod CppSVisibility CppSParam CppSBody CppSBlock CppSStatement CppSVar CppSScope CppSVal CppSBinder CppSType
-instance OORenderSym CppSrcCode CppSFile CppSMod CppSClass CppSStateVar CppSMethod CppSAttachment CppSVisibility CppSParam CppSBody CppSBlock CppSStatement CppSVar CppSScope CppSVal CppSBinder CppSType
 
 instance FileSym CppSrcCode CppSFile CppSMod where
   fileDoc m = do
@@ -1798,6 +1799,7 @@ instance Applicative CppHdrCode where
 instance Monad CppHdrCode where
   CPPHC x >>= f = f x
 
+newtype CppHProg = CppHProg {cppHProg :: ProgData}
 newtype CppHFile = CppHFile {cppHFile :: FileData}
 newtype CppHMod = CppHMod {cppHMod  :: ModData}
 newtype CppHClass = CppHClass {cppHClass :: Doc}
@@ -1815,8 +1817,14 @@ newtype CppHVal = CppHVal {cppHVal :: ValData}
 newtype CppHBinder = CppHBind {cppHBind :: BinderD}
 newtype CppHType = CppHType {cppHType :: TypeData}
 
+instance OOProg CppHdrCode CppHProg CppHFile CppHMod CppHClass CppHStateVar CppHMethod CppHAttachment CppHVisibility CppHParam CppHBody CppHBlock CppHStatement CppHVar CppHScope CppHVal CppHBinder CppHType
 instance CommonRenderSym CppHdrCode CppHMethod CppHVisibility CppHParam CppHBody CppHBlock CppHStatement CppHVar CppHScope CppHVal CppHBinder CppHType
 instance OORenderSym CppHdrCode CppHFile CppHMod CppHClass CppHStateVar CppHMethod CppHAttachment CppHVisibility CppHParam CppHBody CppHBlock CppHStatement CppHVar CppHScope CppHVal CppHBinder CppHType
+
+instance ProgramSym CppHdrCode CppHProg CppHFile where
+  prog n st = onStateList
+    (onCodeList (CppHProg . progD n st)) .
+    fmap (zoom lensGStoFS . fmap (fmap cppHFile))
 
 instance FileSym CppHdrCode CppHFile CppHMod where
   fileDoc mdl = do

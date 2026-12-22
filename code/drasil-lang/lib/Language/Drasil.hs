@@ -167,6 +167,10 @@ module Language.Drasil (
   , autoStage, hat, prime, circle, staged, sub, subStr, sup , unicodeConv, upperLeft, vec
   , magOf, deltaOf, smash, numeral, label, variable
 
+  -- * Resolving UIDs
+  -- Language.Drasil.Resolve
+  , toSymbolFor
+
   -- * Type Synonyms
   , ConstQDef, SimpleQDef, ModelQDef
   , PExpr
@@ -214,6 +218,7 @@ import Language.Drasil.Chunk.NamedIdea
 import Language.Drasil.Chunk.UncertainQuantity
 import Language.Drasil.NaturalLanguage.English.NounPhrase
 import Language.Drasil.ReasonableValue (ReasonableValue, rationale, reasV, reasonableValue)
+import Language.Drasil.Resolve (toSymbolFor)
 import Language.Drasil.Nugget.Space (Space(..),
   getActorName, getInnerSpace, HasSpace(..), mkFunction, Primitive)
 import Language.Drasil.Intervals (RealInterval(..), Inclusive(..))

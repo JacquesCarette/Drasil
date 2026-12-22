@@ -1,6 +1,6 @@
 module Main (main) where
 
-import Drasil.Generator.Impl (caseStudyMainSRSWCode)
+import Drasil.Dossier.Generator (caseStudyMainSRSWCode)
 
 import Drasil.GlassBR.Body (mkSRS, si)
 import Drasil.GlassBR.Choices (choices)

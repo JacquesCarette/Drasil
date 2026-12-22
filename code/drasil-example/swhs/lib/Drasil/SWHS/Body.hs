@@ -8,7 +8,7 @@ import Drasil.Database (ChunkDB)
 import Language.Drasil hiding (variable)
 import Language.Drasil.Document hiding (organization)
 import Drasil.SRS
-import Drasil.Generator.Impl (withCommonKnowledge)
+import Drasil.Dossier.Generator (withCommonKnowledge)
 import Theory.Drasil (GenDefn, InstanceModel)
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Development as D

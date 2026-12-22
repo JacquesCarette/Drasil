@@ -3,7 +3,7 @@
 --
 -- Each case study is expected to generate files in a specific pattern that the
 -- main `code/Makefile` expects for (a) testing and (b) website deployment.
-module Drasil.Generator.Impl.CaseStudyVariants
+module Drasil.Dossier.Generator.CaseStudyVariants
   ( caseStudyMainSRS,
     caseStudyMainSRSWCode,
     caseStudyMainSRSWCodeZoo,
@@ -19,7 +19,7 @@ import Drasil.SRS (SRSDecl, SmithEtAlSRS, genSmithEtAlSrs, typeCheckSI)
 import Language.Drasil.Code (Choices)
 import Drasil.System (HasProjectName(..))
 
-import Drasil.Generator.Impl.Code (genCode, genCodeZoo)
+import Drasil.Dossier.Generator.Code (genCode, genCodeZoo)
 
 -- | Internal: Set system locale encoding to UTF-8.
 setSystemLocale :: IO ()

@@ -4,7 +4,7 @@ import Drasil.Database (ChunkDB)
 import Language.Drasil
 import Language.Drasil.Document
 import Drasil.SRS
-import Drasil.Generator.Impl (withCommonKnowledge)
+import Drasil.Dossier.Generator (withCommonKnowledge)
 import qualified Drasil.SRS.Concepts as SRS
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Development as D

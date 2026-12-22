@@ -6,7 +6,7 @@ import Language.Drasil.Document hiding (organization)
 import qualified Language.Drasil.Development as D
 import Theory.Drasil (TheoryModel)
 import Drasil.SRS hiding (genDefns)
-import Drasil.Generator.Impl (withCommonKnowledge)
+import Drasil.Dossier.Generator (withCommonKnowledge)
 import Language.Drasil.Chunk.Concept.NamedCombinators (the)
 import qualified Language.Drasil.Sentence.Combinators as S
 

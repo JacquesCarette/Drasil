@@ -5,7 +5,7 @@ import Language.Drasil
 import qualified Language.Drasil.Development as D
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import Drasil.SRS hiding (constants)
-import Drasil.Generator.Impl (withCommonKnowledge)
+import Drasil.Dossier.Generator (withCommonKnowledge)
 import Theory.Drasil (DataDefinition, GenDefn)
 
 import qualified Drasil.SRS.Concepts as SRS

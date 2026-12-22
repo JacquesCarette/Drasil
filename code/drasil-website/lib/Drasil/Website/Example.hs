@@ -11,7 +11,7 @@ import Language.Drasil.Document
 import Drasil.System (ProjectName, purpose, HasSystemMeta(..), HasProjectName(..))
 import Drasil.SRS (SmithEtAlSRS(..), Format(..))
 import Language.Drasil.Code (Choices(..), Lang(..))
-import Drasil.Generator.Impl (codedHRName, codedDirName)
+import Drasil.Dossier.Generator (codedHRName, codedDirName)
 
 import qualified Drasil.BinaryStar.Body as BSS (si)
 import qualified Drasil.DblPend.Body as DblPend (si)

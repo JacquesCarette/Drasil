@@ -5,13 +5,13 @@ module Drasil.Code.CodeVar (
   CodeVarChunk(..), ccv, obv, CodeFuncChunk(..),  ccf,
   funcPrefix, listToArray, ccObjVar, quantvar, quantfunc,
   -- * Constructors
-  implVar, implVar', implVarAU
+  implVar, implVar', implVarMayUnit
 ) where
 
 import Control.Lens ((^.), view, makeLenses, Lens')
 
 import Drasil.Database (HasUID(uid), UID, (+++), HasChunkRefs(..))
-import Language.Drasil (DefinedQuantityDict, dqdWr, quantAU, quantNoUnit',
+import Language.Drasil (DefinedQuantityDict, dqdWr, quantMayUnit', quantNoUnit',
   MayHaveUnit(getUnit), UnitDefn, Quantity, Idea(getA), NamedIdea(..), Concept,
   Definition(defn), NP, HasSpace(..), Space(..), Stage(..), HasSymbol(symbol),
   Sentence(S), codeOnly, Symbol)
@@ -154,8 +154,8 @@ quantfunc c = CodeFC $ CodeC (dqdWr c) Func
 -- Changes a 'CodeVarChunk'\'s space from 'Vect' to 'Array'.
 listToArray :: CodeVarChunk -> CodeVarChunk
 listToArray c = newSpc (c ^. typ)
-  where newSpc (Vect t) = CodeVC (CodeC (implVarAU (c +++ "_array")
-          (c ^. term) (c ^. defn) (getA c)
+  where newSpc (Vect t) = CodeVC (CodeC (implVarMayUnit (c +++ "_array")
+          (c ^. term) (c ^. defn)
           (Array t) (symbol c Implementation) (getUnit c)) Var) (c ^. obv)
         newSpc _ = c
 
@@ -169,7 +169,7 @@ implVar i ter desc sp sym = quantNoUnit' i ter (S desc) (codeOnly sym) sp
 implVar' :: UID -> NP -> Sentence -> Space -> Symbol -> DefinedQuantityDict
 implVar' i ter desc sp sym = quantNoUnit' i ter desc (codeOnly sym) sp
 
--- | Similar to 'implVarAU but takes a Sentence for the description rather than a String.
-implVarAU :: UID -> NP -> Sentence -> Maybe String -> Space -> Symbol ->
+-- | Similar to 'implVar'', but with an optional unit.
+implVarMayUnit :: UID -> NP -> Sentence -> Space -> Symbol ->
   Maybe UnitDefn -> DefinedQuantityDict
-implVarAU s np desc a t sym = quantAU s np desc a (codeOnly sym) t
+implVarMayUnit s np desc t sym = quantMayUnit' s np desc (codeOnly sym) t

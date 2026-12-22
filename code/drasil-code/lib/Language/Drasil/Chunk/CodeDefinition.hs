@@ -11,7 +11,7 @@ import Language.Drasil
 import Drasil.Code.CodeExpr.Convert (expr, CanGenCode(..))
 import Drasil.Code.CodeExpr.Lang (CodeExpr)
 import Drasil.Code.CodeVar (CodeIdea(..), DefiningCodeExpr(..),
-  CodeChunk(CodeC), VarOrFunc(..), funcPrefix, quantvar, quantfunc, implVarAU)
+  CodeChunk(CodeC), VarOrFunc(..), funcPrefix, quantvar, quantfunc, implVarMayUnit)
 import Language.Drasil.Data.ODEInfo (ODEInfo(..), ODEOptions(..))
 
 -- | The definition may be specialized to use ODEs.
@@ -86,5 +86,5 @@ odeDef info = CD
   ODE
   where
     dv = depVar info
-    odeSolList = implVarAU (dv ^. uid) (dv ^. term) (dv ^. defn)
-      (getA dv) (Vect $ dv ^. typ) (symbol dv Implementation) (getUnit dv)
+    odeSolList = implVarMayUnit (dv ^. uid) (dv ^. term) (dv ^. defn)
+      (Vect $ dv ^. typ) (symbol dv Implementation) (getUnit dv)

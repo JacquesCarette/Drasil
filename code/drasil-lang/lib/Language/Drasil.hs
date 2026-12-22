@@ -79,7 +79,7 @@ module Language.Drasil (
   , mkQuantDef, mkQuantDef', mkQuantDefQd
   , mkFuncDefByQ
   -- Language.Drasil.Chunk.DefinedQuantity
-  , DefinedQuantityDict, quant, quant', quantAU, quantNoUnit, quantNoUnit'
+  , DefinedQuantityDict, quant, quant', quantMayUnit', quantNoUnit, quantNoUnit'
   , dqdWr
   , DefinesQuantity(defLhs)
   -- Language.Drasil.Chunk.UnitDefn

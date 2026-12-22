@@ -6,7 +6,7 @@ module Language.Drasil.Chunk.DefinedQuantity (
   -- * Type classes
   DefinesQuantity(defLhs),
   -- * Constructors
-  quant, quant', quantAU, quantNoUnit, quantNoUnit',
+  quant, quant', quantMayUnit', quantNoUnit, quantNoUnit',
   dqdWr
 ) where
 
@@ -16,7 +16,7 @@ import Drasil.Database (HasChunkRefs(..), HasUID(..), UID)
 import qualified Data.Set as Set
 
 import Language.Drasil.Chunk.NamedIdea (NamedIdea(term), Idea(getA))
-import Language.Drasil.Chunk.Concept (ConceptChunk, cw, cncpt'', cncpt''')
+import Language.Drasil.Chunk.Concept (ConceptChunk, cw, cncpt''')
 import Language.Drasil.Chunk.UnitDefn (UnitDefn, MayHaveUnit(getUnit))
 import Language.Drasil.Classes (Concept, Definition(defn), Quantity)
 import Language.Drasil.Expr.Class (sy)
@@ -99,25 +99,22 @@ quant' ::
   UnitDefn -> DefinedQuantityDict
 quant' u trm def s sp un = DQD u (cncpt''' u trm def) s sp (Just un)
 
--- | Construct a 'DefinedQuantityDict' (/with/ an optional unit, optional
--- abbreviation and a symbol dependent on stage)
-quantAU ::
+-- | Construct a 'DefinedQuantityDict' (/with/ an optional unit and a symbol
+-- dependent on stage)
+quantMayUnit' ::
   -- | The 'UID'.
   UID ->
   -- | The quantity being defined.
   NP ->
   -- | The definition of the quantity.
   Sentence ->
-  -- | The (optional) abbreviation for the quantity.
-  Maybe String ->
   -- | The 'Symbol' used for the quantity, dependent on the 'Stage'.
   (Stage -> Symbol) ->
   -- | The 'Space' of the quantity.
   Space ->
   -- | The (optional) unit of the quantity.
   Maybe UnitDefn -> DefinedQuantityDict
-quantAU u trm def a = DQD u cc
-  where cc = maybe (cncpt''' u trm def) (cncpt'' u trm def) a
+quantMayUnit' u trm def = DQD u (cncpt''' u trm def)
 
 -- | Construct a 'DefinedQuantityDict' (/without/ a unit)
 quantNoUnit ::

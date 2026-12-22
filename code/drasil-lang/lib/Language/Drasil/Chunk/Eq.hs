@@ -22,7 +22,7 @@ import Language.Drasil.Classes (DefiningExpr(defnExpr), Definition(defn),
   Quantity, Concept)
 import Language.Drasil.ExprClasses (Express(express))
 import Language.Drasil.Chunk.DefinedQuantity (DefinedQuantityDict, DefinesQuantity(defLhs),
-  quant', quantNoUnit', quantAU)
+  quant', quantNoUnit', quantMayUnit')
 import Language.Drasil.Expr.Lang (Expr)
 import Language.Drasil.Expr.Class (ExprC(apply, sy, ($=)), syUID)
 import Language.Drasil.Expr.Literal (Literal)
@@ -121,7 +121,7 @@ mkQuantDef' c t = mkQDefSt (c ^. uid) t EmptyS (symbol c) (c ^. typ) (getUnit c)
 mkQuantDefQd :: (Quantity c, MayHaveUnit c) => c -> Sentence -> e -> QDefinition e
 mkQuantDefQd q dfn = QD
   (nsUid "qd" (q ^. uid))
-  (quantAU (q ^. uid) (q ^. term) dfn Nothing (symbol q) (q ^. typ) (getUnit q))
+  (quantMayUnit' (q ^. uid) (q ^. term) dfn (symbol q) (q ^. typ) (getUnit q))
   []
 
 -- | Factored version of 'QDefinition' functions.
@@ -130,7 +130,7 @@ mkFuncDef0 :: (IsChunk f, HasSymbol f Stage, HasSpace f,
   f -> NP -> Sentence -> Maybe UnitDefn -> [i] -> e -> QDefinition e
 mkFuncDef0 f n s u is = QD
   (f ^. uid)
-  (quantAU (f ^. uid) n s Nothing (symbol f) (f ^. typ) u)
+  (quantMayUnit' (f ^. uid) n s (symbol f) (f ^. typ) u)
   ((^. uid) <$> is)
 
 -- | Create a 'QDefinition' function with a symbol, name, term, list of inputs,

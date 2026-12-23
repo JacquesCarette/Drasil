@@ -4,7 +4,7 @@ import Drasil.Database (ChunkDB)
 import Language.Drasil
 import Language.Drasil.Document
 import Drasil.SRS hiding (genDefns)
-import Drasil.Generator (withCommonKnowledge)
+import Drasil.Dossier.Generator (withCommonKnowledge)
 import qualified Language.Drasil.Sentence.Combinators as S
 
 import Data.Drasil.Concepts.Math (ode)

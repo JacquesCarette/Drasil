@@ -1,5 +1,5 @@
 -- | FIXME: This entire module can and should be generalized.
-module Drasil.Generator.Code.ICOSolutionSearch (
+module Drasil.Dossier.Generator.Code.ICOSolutionSearch (
     solveExecOrder
 ) where
 

@@ -5,7 +5,7 @@ import Language.Drasil
 import Language.Drasil.Document
 import qualified Language.Drasil.Development as D
 import Drasil.SRS hiding (constants, genDefns)
-import Drasil.Generator (withCommonKnowledge)
+import Drasil.Dossier.Generator (withCommonKnowledge)
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Drasil.NaturalLanguage.English.NounPhrase.Combinators as NP
 import qualified Language.Drasil.Sentence.Combinators as S

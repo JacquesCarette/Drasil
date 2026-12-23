@@ -16,13 +16,15 @@ import Data.Traversable (fmapDefault, foldMapDefault)
 
 import Drasil.Database (UID, HasChunkRefs(..))
 
-import Language.Drasil.Literal.Class (LiteralC (..))
-import Language.Drasil.Literal.Lang (Literal (..))
-import Language.Drasil.Space (DiscreteDomainDesc, RealInterval(..), Space,
+import Language.Drasil.Expr.Literal.Class (LiteralC (..))
+import Language.Drasil.Expr.Literal (Literal (..))
+import Language.Drasil.Domains (DiscreteDomainDesc, DomainDesc(BoundedDD))
+import Language.Drasil.Intervals (RealInterval(..))
+import Language.Drasil.Nugget.Space (Space,
   assertVector, assertNumericVector, assertNumeric, assertFunction,
   assertNonNatNumVector, assertRealVector, assertEquivNumeric, assertNonNatNumeric,
   assertIndexLike, assertSet, assertReal, assertBoolean)
-import qualified Language.Drasil.Space as S
+import qualified Language.Drasil.Nugget.Space as S
 import Language.Drasil.WellTyped
 
 -- * Expression Types
@@ -227,7 +229,7 @@ instance Pretty VVVBinOp where
   pretty VAdd  = "vector addition"
   pretty VSub  = "vector subtraction"
 
-instance LiteralC Expr where
+instance LiteralC (ExprF a) where
   int = Lit . int
   str = Lit . str
   dbl = Lit . dbl
@@ -472,7 +474,7 @@ instance Typed Expr Space where
       (\ls rs -> "Set contains should only be applied to Set of numeric type. Received `" <> ls <> "` / `" <> rs <> "`.")
     pure S.Boolean
 
-  infer cxt (Operator _ (S.BoundedDD _ _ bot top) body) = do
+  infer cxt (Operator _ (BoundedDD _ _ bot top) body) = do
     botTy <- infer cxt bot
     topTy <- infer cxt top
     bodyTy <- infer cxt body
@@ -501,15 +503,15 @@ instance Typed Expr Space where
     pure S.Boolean
     where
       riTy :: RealInterval Expr Expr -> Either TypeError Space
-      riTy (S.Bounded (_, lx) (_, rx)) = do
+      riTy (Bounded (_, lx) (_, rx)) = do
         lt <- infer cxt lx
         rt <- infer cxt rx
         let msg dir sp = "Bounded real interval " <> dir <> " is not a real number, found: " <> sp <> "."
         assertReal lt (msg "lower bound")
         assertReal rt (msg "upper bound")
         pure S.Real
-      riTy (S.UpTo (_, x)) = infer cxt x
-      riTy (S.UpFrom (_, x)) = infer cxt x
+      riTy (UpTo (_, x)) = infer cxt x
+      riTy (UpFrom (_, x)) = infer cxt x
 
 -- * Traversal
 

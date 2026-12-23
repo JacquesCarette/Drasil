@@ -3,7 +3,6 @@
 -- printing.
 module Language.Drasil.Printing.PrintingInformation (
     PrintingInformation
-  , Notation(..)
   , sysdb, stg, notation
   , piSys
 ) where
@@ -11,11 +10,8 @@ module Language.Drasil.Printing.PrintingInformation (
 import Control.Lens (makeLenses)
 
 import Drasil.Database (ChunkDB)
-import Language.Drasil.Stages (Stage)
-
--- | Notation can be scientific or for engineering.
-data Notation = Scientific
-              | Engineering
+import Language.Drasil.Nugget.Notation (Notation)
+import Language.Drasil.Nugget.Stages (Stage)
 
 -- | Printing information contains a database, a stage, and a printing configuration.
 data PrintingInformation =

@@ -4,12 +4,9 @@ module Language.Drasil.Printing.Expr (expr) where
 import Control.Lens ((^.))
 import Data.List (intersperse)
 
-import Drasil.Database (UID)
-import Language.Drasil.Space (RealInterval(..),
-  DomainDesc(..), DiscreteDomainDesc, Inclusive(..), RTopology(..))
-import Language.Drasil.Literal.Class (LiteralC(int))
-import qualified Language.Drasil.Symbol as S (Symbol(..))
-import Language.Drasil.Symbol (Symbol)
+import Language.Drasil.Intervals (RealInterval(..), Inclusive(..))
+import Language.Drasil.Domains (DomainDesc(..), DiscreteDomainDesc, RTopology(..))
+import Language.Drasil.Expr.Literal.Class (LiteralC(int))
 import Language.Drasil.Expr.Lang (Expr, ArithBinOp(..), AssocArithOper(..),
   AssocBoolOper(..), Completeness(..), EqBinOp(..),
   ExprF(..), LABinOp(..), OrdBinOp(..), UFunc(..),
@@ -17,37 +14,31 @@ import Language.Drasil.Expr.Lang (Expr, ArithBinOp(..), AssocArithOper(..),
   NVVBinOp(..), ESSBinOp(..), ESBBinOp(..))
 import Language.Drasil.Expr.Precedence (eprec, precA, precB, precC)
 import Language.Drasil.Expr.Fold (ExprAlg(..), paraExprF, Sub)
-import Language.Drasil.Literal.Lang (Literal(..))
+import Language.Drasil.Expr.Literal (Literal(..))
+import qualified Language.Drasil.Nugget.Symbol as S (Symbol(..))
+import qualified Language.Drasil.Resolve as Resolve
 
 import qualified Drasil.Document.Layout.Internal as P
-import Language.Drasil.Printing.PrintingInformation (PrintingInformation, notation)
-import Language.Drasil.Printing.ExprCommon (lookupC', parens)
+import Language.Drasil.Printing.PrintingInformation (PrintingInformation, notation, stg, sysdb)
 import Language.Drasil.Printing.Literal (literal)
 import Language.Drasil.Printing.Symbol (symbol)
 
--- | Add the plus sign only when the next term is not a negation.
-addExprFilter :: [P.Expr] -> [P.Expr]
-addExprFilter [] = []
-addExprFilter [x] = [x]
-addExprFilter (x1:P.Row[P.MO P.Neg, x2]:xs) = x1 : addExprFilter (P.Row[P.MO P.Neg, x2] : xs)
-addExprFilter (x:xs) = x : P.MO P.Add : addExprFilter xs
-
 -- | A child expression with its already printed form.
-type PSub = Sub UID P.Expr
+type PSub = Sub S.Symbol P.Expr
 
 -- | Translate Exprs to printable layout AST.
 expr :: Expr -> PrintingInformation -> P.Expr
-expr e sm = paraExprF (exprAlg sm) e
+expr e sm = paraExprF (exprAlg sm) $ Resolve.toSymbol (sm ^. stg) (sm ^. sysdb) e
 
 -- | One handler per kind of expression.
-exprAlg :: PrintingInformation -> ExprAlg UID P.Expr
+exprAlg :: PrintingInformation -> ExprAlg S.Symbol P.Expr
 exprAlg sm = ExprAlg
   { onLit       = \l -> literal l (sm ^. notation)
   , onAssocA    = assocArith sm
   , onAssocB    = \o -> assoc (boolOp o) (precB o)
   , onAssocC    = assoc P.SUnion . precC
-  , onC         = symbol . lookupC' sm
-  , onFCall     = call sm
+  , onC         = symbol
+  , onFCall     = call
   , onCase      = caseRow
   , onMatrix    = \m -> P.Mtx (fmap snd <$> m)
   , onSet       = \_ xs -> P.Set (snd <$> xs)
@@ -60,7 +51,7 @@ exprAlg sm = ExprAlg
   , onEq        = \o a b -> case o of
       Eq  -> bop P.Eq a b
       NEq -> bop P.NEq a b
-  , onLA        = \_ a b -> indx sm a b
+  , onLA        = \_ a b -> indx a b
   , onOrd       = \o a b -> case o of
       Lt  -> bop P.Lt a b
       Gt  -> bop P.Gt a b
@@ -77,7 +68,7 @@ exprAlg sm = ExprAlg
       SRemove -> bop P.SRemove a b
   , onESB       = \SContains a b -> bop P.SContains a b
   , onOperator  = bigOp
-  , onRealI     = renderRealInt . lookupC' sm
+  , onRealI     = renderRealInt
   }
 
 boolOp :: AssocBoolOper -> P.Ops
@@ -86,7 +77,7 @@ boolOp Or  = P.Or
 
 -- | Wrap a printed child in parentheses when its precedence is below the given one.
 fence :: Int -> PSub -> P.Expr
-fence p (e, r) = if eprec e < p then parens r else r
+fence p (e, r) = if eprec e < p then P.parens r else r
 
 -- | Binary operator row.
 bop :: P.Ops -> PSub -> PSub -> P.Expr
@@ -94,7 +85,7 @@ bop o a b = P.Row [snd a, P.MO o, snd b]
 
 -- | Operator applied to one argument in brackets.
 mkCall :: P.Ops -> PSub -> P.Expr
-mkCall o u = P.Row [P.MO o, parens (snd u)]
+mkCall o u = P.Row [P.MO o, P.parens (snd u)]
 
 -- | Common method of converting associative operations into printable layout AST.
 assoc :: P.Ops -> Int -> [PSub] -> P.Expr
@@ -102,7 +93,7 @@ assoc op p xs = P.Row $ intersperse (P.MO op) $ fence p <$> xs
 
 assocArith :: PrintingInformation -> AssocArithOper -> [PSub] -> P.Expr
 assocArith sm o xs = case o of
-  Add -> P.Row $ addExprFilter (fence (precA o) <$> xs)
+  Add -> P.Row $ P.addExprFilter (fence (precA o) <$> xs)
   Mul -> P.Row $ mulRow sm (precA o) xs
 
 -- | Multiplication uses a dot when the next factor is a number.
@@ -116,12 +107,12 @@ mulRow sm p (x:y:rest) = fence p x : P.MO sep : mulRow sm p (y : rest)
       _                -> P.Mul
 mulRow _ p [x] = [fence p x]
 mulRow sm p [] = [fence p (one, expr one sm)]
-  where one = int 1 :: Expr
+  where one = int 1 :: ExprF a
 
-call :: PrintingInformation -> UID -> [PSub] -> P.Expr
-call sm f [x] = P.Row [symbol $ lookupC' sm f, parens $ snd x]
-call sm f ps  = P.Row [symbol $ lookupC' sm f,
-  parens $ P.Row $ intersperse (P.MO P.Comma) (snd <$> ps)]
+call :: S.Symbol -> [PSub] -> P.Expr
+call f [x] = P.Row [symbol f, P.parens $ snd x]
+call f ps  = P.Row [symbol f,
+  P.parens $ P.Row $ intersperse (P.MO P.Comma) (snd <$> ps)]
 
 caseRow :: Completeness -> [(PSub, PSub)] -> P.Expr
 caseRow _ ps
@@ -156,7 +147,7 @@ arith Pow  a b = pow a b
 arith Subt a b = P.Row [snd a, P.MO P.Subt, snd b]
 
 -- | Helper for properly rendering negation of expressions.
-neg' :: Expr -> Bool
+neg' :: ExprF a -> Bool
 neg' (Lit (Dbl _))          = True
 neg' (Lit (Int _))          = True
 neg' (Lit (ExactDbl _))     = True
@@ -171,7 +162,7 @@ neg' _                      = False
 
 -- | Render negated expressions.
 neg :: PSub -> P.Expr
-neg (a, ra) = P.Row [P.MO P.Neg, (if neg' a then id else parens) ra]
+neg (a, ra) = P.Row [P.MO P.Neg, (if neg' a then id else P.parens) ra]
 
 -- | Helper for properly rendering exponents.
 pow :: PSub -> PSub -> P.Expr
@@ -182,11 +173,11 @@ pow (a, ra) (_, rb) = case a of
   ArithBinaryOp Frac _ _ -> inParens
   ArithBinaryOp Pow _ _  -> inParens
   _                   -> P.Row [ra, P.Sup rb]
-  where inParens = P.Row [parens ra, P.Sup rb]
+  where inParens = P.Row [P.parens ra, P.Sup rb]
 
 -- | For printing indexes.
-indx :: PrintingInformation -> PSub -> PSub -> P.Expr
-indx sm (C c, _) i = f (lookupC' sm c)
+indx :: PSub -> PSub -> P.Expr
+indx (C c, _) i = f c
   where
     i' = snd i
     f (S.Corners [] [] [] [b] e) =
@@ -194,7 +185,7 @@ indx sm (C c, _) i = f (lookupC' sm c)
     f a@(S.Variable _) = P.Row [symbol a, P.Sub i']
     f a@(S.Label _)    = P.Row [symbol a, P.Sub i']
     f e                = P.Row [P.Row [symbol e], P.Sub i']
-indx _ a i = P.Row [P.Row [snd a], P.Sub (snd i)]
+indx a i = P.Row [P.Row [snd a], P.Sub (snd i)]
 
 -- | Big operators (sum, integral, product) over a bounded domain.
 bigOp :: AssocArithOper -> DiscreteDomainDesc PSub PSub -> PSub -> P.Expr
@@ -211,7 +202,7 @@ bigOp Mul (BoundedDD _ Continuous _ _) _ =
   error "Printing/Import.hs Product-Integral not implemented."
 
 -- | Print a 'RealInterval'.
-renderRealInt :: Symbol -> RealInterval PSub PSub -> P.Expr
+renderRealInt :: S.Symbol -> RealInterval PSub PSub -> P.Expr
 renderRealInt s (Bounded (Inc,a) (Inc,b)) =
   P.Row [snd a, P.MO P.LEq, symbol s, P.MO P.LEq, snd b]
 renderRealInt s (Bounded (Inc,a) (Exc,b)) =

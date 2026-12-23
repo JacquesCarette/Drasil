@@ -2,6 +2,7 @@
 module Data.Drasil.Equations.Defining.Physics where
 
 import Language.Drasil
+import Drasil.Database (mkUid)
 import qualified Language.Drasil.Sentence.Combinators as S (is, of_, the_ofThe)
 
 import qualified Data.Drasil.Quantities.Physics as QP (acceleration, time,
@@ -32,8 +33,8 @@ velocityQD :: ModelQDef
 velocityQD = mkQuantDef QP.velocity velocityEqn
 
 newtonSLQD :: ModelQDef
-newtonSLQD = fromEqn' "force" (nounPhraseSP "Newton's second law of motion")
-  newtonSLDesc (eqSymb QP.force) Real newtonSLEqn
+newtonSLQD = fromEqnSt' (mkUid "force") (nounPhraseSP "Newton's second law of motion")
+  newtonSLDesc (const (eqSymb QP.force)) Real newtonSLEqn
 
 newtonSLDesc :: Sentence
 newtonSLDesc = foldlSent [S "The net", getTandS QP.force, S "on a",

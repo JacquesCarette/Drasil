@@ -9,6 +9,7 @@ description:         Please see the README on GitHub at <https://github.com/Jacq
 
 language: GHC2024
 default-extensions:
+- OverloadedStrings
 - StrictData
 
 extra-source-files: []

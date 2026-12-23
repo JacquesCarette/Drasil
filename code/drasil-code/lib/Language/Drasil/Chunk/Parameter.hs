@@ -5,7 +5,7 @@ module Language.Drasil.Chunk.Parameter (
 
 import Control.Lens ((^.), makeLenses, view)
 
-import Drasil.Database (HasUID(..), declareHasChunkRefs, Generically(..))
+import Drasil.Database (HasUID(..), HasChunkRefs(..))
 import Language.Drasil hiding (Ref)
 
 import Drasil.Code.CodeVar (CodeIdea(..), CodeChunk)
@@ -17,8 +17,9 @@ data PassBy = Val | Ref
 data ParameterChunk = PC {_pcc :: CodeChunk
                          , passBy :: PassBy}
 makeLenses ''ParameterChunk
-declareHasChunkRefs ''PassBy
-declareHasChunkRefs ''ParameterChunk
+
+instance HasChunkRefs ParameterChunk where
+  chunkRefs (PC cc1 _) = chunkRefs cc1
 
 -- | Finds the 'UID' of the 'CodeChunk' used to make the 'ParameterChunk'.
 instance HasUID      ParameterChunk where uid = pcc . uid

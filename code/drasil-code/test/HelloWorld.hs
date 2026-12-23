@@ -374,7 +374,7 @@ listSliceTests = [
     printLn $ valueOf mySlicedList11]]
 
 -- | Create an If statement.
-{-# ANN module "HLint: ignore Evaluate" #-}
+{-# ANN module ("HLint: ignore Evaluate" :: String) #-}
 helloIfBody
   ::
     ( TypeSym r typ

@@ -15,7 +15,7 @@ derived = [becquerel, calorie, centigrade, coulomb, farad, gray, henry, hertz, j
   pascal, radian, siemens, sievert, steradian, tesla, volt, watt, weber]
 
 common :: [UnitDefn]
-common = [s_2, m_2, m_3]
+common = [s_2, m_2, m_3, specificE, specificWeight]
 
 siUnits :: [UnitDefn]
 siUnits = fundamentals <> derived <> common

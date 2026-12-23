@@ -1,11 +1,3 @@
-{-# LANGUAGE ExistentialQuantification,
-             ConstraintKinds,
-             InstanceSigs,
-             TypeOperators,
-             TypeApplications,
-             FlexibleContexts,
-             UndecidableInstances,
-             FlexibleInstances #-}
 module Drasil.Database.Chunk (
   Chunk,
   IsChunk,
@@ -19,8 +11,6 @@ import Control.Lens ((^.), to, Getter)
 import Data.List.NonEmpty (NonEmpty)
 import qualified Data.Set as S
 import Data.Typeable (Proxy (Proxy), TypeRep, Typeable, cast, typeOf, typeRep)
-import GHC.Generics (Generic (Rep, from), M1 (..), K1 (..), type (:*:) (..),
-  type (:+:) (..), U1, Generically(..))
 
 import Drasil.Database.UID (HasUID (..), UID)
 
@@ -68,34 +58,6 @@ chunkType (Chunk c) = typeOf c
 class Typeable a => HasChunkRefs a where
   chunkRefs :: a -> S.Set UID
 
-instance HasChunkRefs UID where
-  -- | 'UID's are meant to be "owned" (i.e., they are the unique identifier of
-  -- the chunk being defined), not *carried as references to other chunks*.
-  -- 'TypedUIDRef t' exists to be used as a *reference to another chunk of type
-  -- 't'*. Therefore, `UID` has no chunk references.
-  chunkRefs _ = S.empty
-  {-# INLINABLE chunkRefs #-}
-
-instance HasChunkRefs Int where
-  chunkRefs _ = S.empty
-  {-# INLINABLE chunkRefs #-}
-
-instance HasChunkRefs Integer where
-  chunkRefs _ = S.empty
-  {-# INLINABLE chunkRefs #-}
-
-instance HasChunkRefs Double where
-  chunkRefs _ = S.empty
-  {-# INLINABLE chunkRefs #-}
-
-instance HasChunkRefs Bool where
-  chunkRefs _ = S.empty
-  {-# INLINABLE chunkRefs #-}
-
-instance HasChunkRefs Char where
-  chunkRefs _ = S.empty
-  {-# INLINABLE chunkRefs #-}
-
 -- NOTE: 'OVERLAPPING' instance here because [Char] is instantiated with
 -- `HasChunkRefs [a]`, but very inefficient. We already know the result will be
 -- empty.
@@ -119,36 +81,3 @@ instance HasChunkRefs a => HasChunkRefs (Maybe a) where
 instance (HasChunkRefs l, HasChunkRefs r) => HasChunkRefs (Either l r) where
   chunkRefs = either chunkRefs chunkRefs
   {-# INLINABLE chunkRefs #-}
-
-instance (Typeable a, Generic a, GHasCRefs (Rep a)) => HasChunkRefs (Generically a) where
-  chunkRefs (Generically a) = gChunkRefs $ from a
-  {-# INLINABLE chunkRefs #-}
-
-class GHasCRefs f where
-  gChunkRefs :: f p -> S.Set UID
-
--- Meta-information (constructors, selectors): pass through
-instance GHasCRefs f => GHasCRefs (M1 i c f) where
-  gChunkRefs (M1 x) = gChunkRefs x
-  {-# INLINABLE gChunkRefs #-}
-
--- Products: Union
-instance (GHasCRefs a, GHasCRefs b) => GHasCRefs (a :*: b) where
-  gChunkRefs (a :*: b) = gChunkRefs a `S.union` gChunkRefs b
-  {-# INLINABLE gChunkRefs #-}
-
--- Sums: Depends on variant
-instance (GHasCRefs a, GHasCRefs b) => GHasCRefs (a :+: b) where
-  gChunkRefs (L1 x) = gChunkRefs x
-  gChunkRefs (R1 x) = gChunkRefs x
-  {-# INLINABLE gChunkRefs #-}
-
--- Fields: Delegate
-instance HasChunkRefs c => GHasCRefs (K1 i c) where
-  gChunkRefs (K1 x) = chunkRefs x
-  {-# INLINABLE gChunkRefs #-}
-
--- Unit: Nothing!
-instance GHasCRefs U1 where
-  gChunkRefs _ = S.empty
-  {-# INLINABLE gChunkRefs #-}

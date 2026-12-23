@@ -1,5 +1,3 @@
-{-# LANGUAGE TemplateHaskell #-}
-{-# OPTIONS_GHC -Wno-redundant-constraints #-}
 -- | Contains Sentences and helpers functions.
 module Language.Drasil.Sentence (
   -- * Types
@@ -19,7 +17,7 @@ module Language.Drasil.Sentence (
 import Data.Char (toUpper)
 
 import Drasil.Database (HasChunkRefs(..), UID, IsChunk, IsChunk, UIDRef,
-  hide, raw, declareHasChunkRefs, Generically(..))
+  hide, raw)
 
 import Language.Drasil.Chunk.NamedIdea (NamedIdea, Idea, IdeaUIDRef(..))
 import Language.Drasil.Document.Labels (HasRefAddress)
@@ -27,10 +25,10 @@ import Language.Drasil.ExprClasses (Express(express))
 import Language.Drasil.ModelExpr.Lang (ModelExpr)
 import Language.Drasil.ModelExpr.Extract (meDep)
 import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
+import Language.Drasil.Nugget.Space (HasSpace)
+import Language.Drasil.Nugget.Stages (Stage)
+import Language.Drasil.Nugget.Symbol (HasSymbol, Symbol)
 import Language.Drasil.UnitLang (USymb)
-import Language.Drasil.Space (HasSpace)
-import Language.Drasil.Stages (Stage)
-import Language.Drasil.Symbol (HasSymbol, Symbol)
 
 import qualified Data.Set as Set
 import Data.String (IsString (..))
@@ -53,8 +51,6 @@ data RefInfo = None
              | Equation [Int]
              | Page [Int]
              | RefNote String
-
-declareHasChunkRefs ''RefInfo
 
 -- | Used for holding the short form of a name (as a 'Sentence' with a wrapper).
 newtype ShortName = ShortNm Sentence
@@ -80,7 +76,7 @@ data Sentence where
   -- This allows Sentences to hold plural forms of 'NamedIdea's.
   Ch    :: SentenceStyle t -> TermCapitalization -> UIDRef t -> Sentence
   -- | A branch of Ch dedicated to SymbolStyle only.
-  SyCh  :: (IsChunk t, Idea t, HasSpace t, HasSymbol t Stage) => UIDRef t -> Sentence
+  SyCh  :: (Idea t, HasSpace t, HasSymbol t Stage) => UIDRef t -> Sentence
   -- | Converts a unit symbol into a usable Sentence form.
   Sy    :: USymb -> Sentence
   -- | Directly embeds a 'NP'
@@ -133,7 +129,7 @@ eS' :: Express t => t -> Sentence
 eS' = E . express
 
 -- | Gets a symbol and places it in a 'Sentence'.
-ch :: (IsChunk t, Idea t, HasSpace t, HasSymbol t Stage) => t -> Sentence
+ch :: (Idea t, HasSpace t, HasSymbol t Stage) => t -> Sentence
 ch s = SyCh $ hide s
 
 -- | Smart constructors for turning a 'UIDRef' into a 'Sentence'.
@@ -247,18 +243,18 @@ lnames EmptyS      = Set.empty
 {-# INLINE lnames #-}
 
 instance HasChunkRefs Sentence where
-  chunkRefs (Ch _ _ u)    = Set.singleton (raw u)
-  chunkRefs (SyCh u)      = Set.singleton (raw u)
-  chunkRefs (Sy s)        = chunkRefs s
-  chunkRefs NP {}         = mempty
-  chunkRefs S {}          = mempty
-  chunkRefs (P s)         = chunkRefs s
-  chunkRefs (E e)         = chunkRefs e
-  chunkRefs (Ref u dn ri) = Set.insert (raw u) (chunkRefs dn `Set.union` chunkRefs ri)
-  chunkRefs (Quote s)     = chunkRefs s
-  chunkRefs Percent       = mempty
-  chunkRefs (a :+: b)     = chunkRefs a `Set.union` chunkRefs b
-  chunkRefs EmptyS        = mempty
+  chunkRefs (Ch _ _ u)   = Set.singleton (raw u)
+  chunkRefs (SyCh u)     = Set.singleton (raw u)
+  chunkRefs (Sy _)       = mempty
+  chunkRefs NP {}        = mempty
+  chunkRefs S {}         = mempty
+  chunkRefs (P _)        = mempty
+  chunkRefs (E e)        = chunkRefs e
+  chunkRefs (Ref u dn _) = Set.insert (raw u) (chunkRefs dn)
+  chunkRefs (Quote s)    = chunkRefs s
+  chunkRefs Percent      = mempty
+  chunkRefs (a :+: b)    = chunkRefs a `Set.union` chunkRefs b
+  chunkRefs EmptyS       = mempty
   {-# INLINABLE chunkRefs #-}
 
 instance HasChunkRefs ShortName where

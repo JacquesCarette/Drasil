@@ -2,14 +2,13 @@
 -- | Defines types and functions for Data Definitions.
 module Theory.Drasil.DataDefinition (
   DataDefinition,
-  ddQD, ddE, ddME, ddENoRefs, ddMENoRefs,
+  ddQD, ddE, ddENoRefs, ddMENoRefs,
   qdFromDD, qdEFromDD
 ) where
 
 import Control.Lens
 
-import Drasil.Database (UID, HasUID(..), showUID, nsUid,
-  declareHasChunkRefs, Generically(..))
+import Drasil.Database (UID, HasUID(..), showUID, nsUid, HasChunkRefs(..))
 import Language.Drasil
 import Language.Drasil.Document
 import Drasil.Metadata.TheoryConcepts (dataDefn)
@@ -56,8 +55,16 @@ ddPkt lpkt = lens g s
     s (DDE  qd pkt) a' = DDE  qd (pkt & lpkt .~ a')
     s (DDME qd pkt) a' = DDME qd (pkt & lpkt .~ a')
 
-declareHasChunkRefs ''DDPkt
-declareHasChunkRefs ''DataDefinition
+instance HasChunkRefs DDPkt where
+  chunkRefs (DDPkt _ drs md s _ ns) = mconcat
+    [chunkRefs drs, chunkRefs md, chunkRefs s, chunkRefs ns]
+
+instance HasChunkRefs DataDefinition where
+  -- FIXME: Asking the 'QDefinition' is strictly incorrect, but what we need
+  -- right now or else Drasil will fail. 'QDefinition's are not placed in the
+  -- ChunkDB.
+  chunkRefs (DDE  qd pkt) = mconcat [chunkRefs qd, chunkRefs pkt]
+  chunkRefs (DDME qd pkt) = mconcat [chunkRefs qd, chunkRefs pkt]
 
 -- | Finds the 'UID' of a 'DataDefinition where'.
 instance HasUID             DataDefinition where uid = ddPkt pktUID
@@ -110,11 +117,6 @@ ddE q refs der sn = DDE q . DDPkt (ddUid q) refs der (shortname' $ S sn) (prepen
 -- | Smart constructor for data definitions with no references.
 ddENoRefs :: SimpleQDef -> Maybe Derivation -> String -> [Sentence] -> DataDefinition
 ddENoRefs q der sn = DDE q . DDPkt (ddUid q) [] der (shortname' $ S sn) (prependAbrv dataDefn sn)
-
--- | Smart constructor for data definitions.
-ddME :: ModelQDef -> [DecRef] -> Maybe Derivation -> String -> [Sentence] -> DataDefinition
-ddME q []   _   _  = error $ "Source field of " <> showUID q <> " is empty"
-ddME q refs der sn = DDME q . DDPkt (ddUid q) refs der (shortname' $ S sn) (prependAbrv dataDefn sn)
 
 -- | Smart constructor for data definitions with no references.
 ddMENoRefs :: ModelQDef -> Maybe Derivation -> String -> [Sentence] -> DataDefinition

@@ -26,7 +26,7 @@ module Language.Drasil (
   -- | Defines display-related expression functions. Used in models.
 
   -- Language.Drasil.ModelExpr
-  , ModelExpr(Spc)
+  , ModelExpr, ModelExprF(Spc)
   , DerivType
   , ModelExprC(..)
 
@@ -75,9 +75,9 @@ module Language.Drasil (
 
   -- *** Quantities and Units
   -- Language.Drasil.Chunk.Eq
-  , QDefinition, fromEqn, fromEqn', fromEqnSt, fromEqnSt', fromEqnSt''
-  , mkQDefSt, mkQuantDef, mkQuantDef', mkQuantDefQd
-  , mkFuncDef, mkFuncDef', mkFuncDefByQ
+  , QDefinition, fromEqnSt, fromEqnSt'
+  , mkQuantDef, mkQuantDef', mkQuantDefQd
+  , mkFuncDefByQ
   -- Language.Drasil.Chunk.DefinedQuantity
   , DefinedQuantityDict, quant, quant', quantAU, quantNoUnit, quantNoUnit'
   , dqdWr
@@ -106,9 +106,9 @@ module Language.Drasil (
   , Uncertainty, uncty, HasUncertainty(..)
   , defaultUncrt, uncVal, uncPrec, exact
 
-  -- Language.Drasil.Data.Date
+  -- Language.Drasil.Nugget.Date
   , Month(..)
-  -- Language.Drasil.People
+  -- Language.Drasil.Nugget.People
   , People, Person, person, HasName, fullName, person', personWM
   , personWM', mononym, nameStr, rendPersLFM, rendPersLFM', rendPersLFM''
   , comparePeople
@@ -149,23 +149,27 @@ module Language.Drasil (
   -- * Symbols, Stages, Spaces
   -- | Used for rendering mathematical symbols in Drasil.
 
-  -- Language.Drasil.Space
+  -- Language.Drasil.Nugget.Space
   , Space(..)
   , RealInterval(..), Inclusive(..)
   , DomainDesc(..), RTopology(..), ContinuousDomainDesc, DiscreteDomainDesc
   , getActorName, getInnerSpace
   , mkFunction, Primitive
-  -- Language.Drasil.Symbol
+  -- Language.Drasil.Nugget.Symbol
   , Symbol
   -- Language.Drasil.UnitLang
   , USymb(US)
-  -- Language.Drasil.Stages
+  -- Language.Drasil.Nugget.Stages
   , Stage(Equational,Implementation)
-  -- Language.Drasil.Symbol.Helpers
+  -- Language.Drasil.Nugget.Symbol.Constructors
   , eqSymb, codeSymb, codeOnly, hasStageSymbol
   , sortBySymbol, sortBySymbolTuple
   , autoStage, hat, prime, circle, staged, sub, subStr, sup , unicodeConv, upperLeft, vec
   , magOf, deltaOf, smash, numeral, label, variable
+
+  -- * Resolving UIDs
+  -- Language.Drasil.Resolve
+  , toSymbolFor
 
   -- * Type Synonyms
   , ConstQDef, SimpleQDef, ModelQDef
@@ -191,15 +195,15 @@ import Language.Drasil.Expr.Class (ExprC(..),
 import Language.Drasil.Expr.Extract (matrixRows)
 import Language.Drasil.Expr.Lang (Expr, Completeness, Relation)
 import Language.Drasil.ExprClasses (Express(..))
-import Language.Drasil.Literal.Class (LiteralC(..))
-import Language.Drasil.Literal.Lang (Literal)
+import Language.Drasil.Expr.Literal.Class (LiteralC(..))
+import Language.Drasil.Expr.Literal (Literal)
 import Language.Drasil.ModelExpr.Class (ModelExprC(..))
-import Language.Drasil.ModelExpr.Lang (ModelExpr, DerivType, ModelExpr(Spc))
-import Language.Drasil.Symbol (HasSymbol(symbol), Symbol)
+import Language.Drasil.ModelExpr.Lang (ModelExpr, ModelExprF(Spc), DerivType)
+import Language.Drasil.Nugget.Symbol (HasSymbol(symbol), Symbol)
 import Language.Drasil.Classes (Definition(defn), Concept, HasUnitSymbol(usymb),
   IsUnit(getUnits), CommonIdea(abrv), HasAdditionalNotes(getNotes), Constrained(constraints),
   HasReasVal(reasVal), DefiningExpr(defnExpr), Quantity)
-import Language.Drasil.Data.Date (Month(..))
+import Language.Drasil.Nugget.Date (Month(..))
 import Language.Drasil.Chunk.CommonIdea
 import Language.Drasil.Chunk.Concept
 import Language.Drasil.Chunk.Concept.Core (ConceptDomain(cdom))
@@ -207,30 +211,33 @@ import Language.Drasil.Chunk.Constrained
 import Language.Drasil.Constraint (physRange, sfwrRange, physElem, sfwrElem, physEqn, isSfwrC, isPhysC,
   Constraint(..), ConstraintE, ConstraintReason(..))
 import Language.Drasil.Chunk.DefinedQuantity
-import Language.Drasil.Chunk.Eq (QDefinition, fromEqn, fromEqn', fromEqnSt,
-  fromEqnSt', fromEqnSt'', mkQDefSt, mkQuantDef, mkQuantDef', mkQuantDefQd,
-  mkFuncDef, mkFuncDef', mkFuncDefByQ, ConstQDef, SimpleQDef, ModelQDef)
+import Language.Drasil.Chunk.Eq (QDefinition, fromEqnSt,
+  fromEqnSt', mkQuantDef, mkQuantDef', mkQuantDefQd,
+  mkFuncDefByQ, ConstQDef, SimpleQDef, ModelQDef)
 import Language.Drasil.Chunk.NamedIdea
 import Language.Drasil.Chunk.UncertainQuantity
 import Language.Drasil.NaturalLanguage.English.NounPhrase
 import Language.Drasil.ReasonableValue (ReasonableValue, rationale, reasV, reasonableValue)
-import Language.Drasil.Space (Space(..), RealInterval(..), Inclusive(..),
-  RTopology(..), DomainDesc(..), ContinuousDomainDesc, DiscreteDomainDesc,
+import Language.Drasil.Resolve (toSymbolFor)
+import Language.Drasil.Nugget.Space (Space(..),
   getActorName, getInnerSpace, HasSpace(..), mkFunction, Primitive)
+import Language.Drasil.Intervals (RealInterval(..), Inclusive(..))
+import Language.Drasil.Domains (RTopology(..), DomainDesc(..), ContinuousDomainDesc, DiscreteDomainDesc)
 import Language.Drasil.Sentence (Sentence(..), SentenceStyle(..), TermCapitalization(..), RefInfo(..), (+:+),
   (+:+.), (+:), (!.), capSent, ch, eS, eS', sC, sDash, sParen)
 import Language.Drasil.Sentence.Fold
 import Language.Drasil.Sentence.Generators (fterms, getTandS)
-import Language.Drasil.Symbol.Helpers (eqSymb, codeSymb, codeOnly, hasStageSymbol,
+import Language.Drasil.Nugget.Symbol.Constructors (eqSymb, codeSymb, codeOnly, hasStageSymbol,
   autoStage, hat, prime, circle, staged, sub, subStr, sup, unicodeConv, upperLeft, vec,
   magOf, deltaOf, smash, numeral, label, variable, sortBySymbol, sortBySymbolTuple)
-import Language.Drasil.Stages (Stage(..))
-import Language.Drasil.People (People, Person, person, HasName(..),
+import Language.Drasil.Nugget.Stages (Stage(..))
+import Language.Drasil.Nugget.People (People, Person, person, HasName(..),
   person', personWM, personWM', mononym, fullName, nameStr, rendPersLFM,
   rendPersLFM', rendPersLFM'', comparePeople)
 
 import Language.Drasil.UnitLang (USymb(US), UnitSymbol(..))
-import Language.Drasil.Uncertainty
+import Language.Drasil.Nugget.Uncertainty (Uncertainty, uncty, HasUncertainty(..),
+  defaultUncrt, uncVal, uncPrec, exact)
 
 import Language.Drasil.Development.Sentence -- are these really development?
 import Language.Drasil.Chunk.UnitDefn (UnitDefn(..)

@@ -10,6 +10,7 @@ description:  Please see the README on GitHub at <https://github.com/JacquesCare
 
 language: GHC2024
 default-extensions:
+- OverloadedStrings
 - ImportQualifiedPost
 - StrictData
 

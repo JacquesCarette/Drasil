@@ -1,11 +1,15 @@
 module Drasil.Code.CodeExpr.Lang (
-  CodeExpr(..),
-  eNames, eNames', eNamesRI, eNamesRI'
+  CodeExpr, CodeExprF(..),
+  eNames', eNamesRI
 ) where
 
 import Prelude hiding (sqrt)
 import Control.Lens ((^.))
 import qualified Data.Set as DSet
+import Data.Bifoldable (bifoldMap)
+import Data.Bitraversable (bitraverse)
+import Data.Foldable (toList)
+import Data.Traversable (fmapDefault, foldMapDefault)
 
 import Drasil.Database (UID, HasUID(..), HasChunkRefs(..))
 
@@ -23,82 +27,86 @@ import Language.Drasil.Literal.Development (Literal(..))
 
 -- | Expression language where all terms also denote a term in GOOL
 --   (i.e. translation is total and meaning preserving).
-data CodeExpr where
+--   The parameter @a@ is the type of the identifiers the expression refers to.
+data CodeExprF a where
   -- | Brings literals into the expression language.
-  Lit      :: Literal -> CodeExpr
+  Lit      :: Literal -> CodeExprF a
 
   -- | Takes an associative arithmetic operator with a list of expressions.
-  AssocA   :: AssocArithOper -> [CodeExpr] -> CodeExpr
+  AssocA   :: AssocArithOper -> [CodeExprF a] -> CodeExprF a
   -- | Takes an associative boolean operator with a list of expressions.
-  AssocB   :: AssocBoolOper  -> [CodeExpr] -> CodeExpr
+  AssocB   :: AssocBoolOper  -> [CodeExprF a] -> CodeExprF a
 
-  AssocC :: AssocConcatOper -> [CodeExpr] -> CodeExpr
+  AssocC :: AssocConcatOper -> [CodeExprF a] -> CodeExprF a
   -- | C stands for "Chunk", for referring to a chunk in an expression.
   --   Implicitly assumes that the chunk has a symbol.
-  C        :: UID -> CodeExpr
+  C        :: a -> CodeExprF a
   -- | A function call accepts a list of parameters and a list of named parameters.
   --   For example
   --
   --   * F(x) is (FCall F [x] []).
   --   * F(x,y) would be (FCall F [x,y]).
   --   * F(x,n=y) would be (FCall F [x] [(n,y)]).
-  FCall    :: UID -> [CodeExpr] -> [(UID, CodeExpr)] -> CodeExpr
+  FCall    :: a -> [CodeExprF a] -> [(a, CodeExprF a)] -> CodeExprF a
   -- | Actor creation given 'UID', parameters, and named parameters.
-  New      :: UID -> [CodeExpr] -> [(UID, CodeExpr)] -> CodeExpr
+  New      :: a -> [CodeExprF a] -> [(a, CodeExprF a)] -> CodeExprF a
   -- | Message an actor:
   --
   --   * 1st 'UID' is the actor,
   --   * 2nd 'UID' is the method.
-  Message  :: UID -> UID -> [CodeExpr] -> [(UID, CodeExpr)] -> CodeExpr
+  Message  :: a -> a -> [CodeExprF a] -> [(a, CodeExprF a)] -> CodeExprF a
   -- | Access a field of an actor:
   --
   --   * 1st 'UID' is the actor,
   --   * 2nd 'UID' is the field.
-  Field    :: UID -> UID -> CodeExpr
+  Field    :: a -> a -> CodeExprF a
   -- | For multi-case expressions, each pair represents one case.
-  Case     :: Completeness -> [(CodeExpr, CodeExpr)] -> CodeExpr
+  Case     :: Completeness -> [(CodeExprF a, CodeExprF a)] -> CodeExprF a
   -- | Represents a matrix of expressions.
-  Matrix   :: [[CodeExpr]] -> CodeExpr
+  Matrix   :: [[CodeExprF a]] -> CodeExprF a
   -- | Represents a set of expressions
-  Set      :: Space -> [CodeExpr] -> CodeExpr
+  Set      :: Space -> [CodeExprF a] -> CodeExprF a
   -- | used to refernce the (name + type = variable )
-  Variable :: String -> CodeExpr -> CodeExpr
+  Variable :: String -> CodeExprF a -> CodeExprF a
   -- | Unary operation for most functions (eg. sin, cos, log, etc.).
-  UnaryOp       :: UFunc -> CodeExpr -> CodeExpr
+  UnaryOp       :: UFunc -> CodeExprF a -> CodeExprF a
   -- | Unary operation for @Bool -> Bool@ operations.
-  UnaryOpB      :: UFuncB -> CodeExpr -> CodeExpr
+  UnaryOpB      :: UFuncB -> CodeExprF a -> CodeExprF a
   -- | Unary operation for @Vector -> Vector@ operations.
-  UnaryOpVV     :: UFuncVV -> CodeExpr -> CodeExpr
+  UnaryOpVV     :: UFuncVV -> CodeExprF a -> CodeExprF a
   -- | Unary operation for @Vector -> Number@ operations.
-  UnaryOpVN     :: UFuncVN -> CodeExpr -> CodeExpr
+  UnaryOpVN     :: UFuncVN -> CodeExprF a -> CodeExprF a
 
   -- | Binary operator for arithmetic between expressions (fractional, power, and subtraction).
-  ArithBinaryOp :: ArithBinOp -> CodeExpr -> CodeExpr -> CodeExpr
+  ArithBinaryOp :: ArithBinOp -> CodeExprF a -> CodeExprF a -> CodeExprF a
   -- | Binary operator for equality between expressions.
-  EqBinaryOp    :: EqBinOp -> CodeExpr -> CodeExpr -> CodeExpr
+  EqBinaryOp    :: EqBinOp -> CodeExprF a -> CodeExprF a -> CodeExprF a
   -- | Binary operator for indexing two expressions.
-  LABinaryOp    :: LABinOp -> CodeExpr -> CodeExpr -> CodeExpr
+  LABinaryOp    :: LABinOp -> CodeExprF a -> CodeExprF a -> CodeExprF a
   -- | Binary operator for ordering expressions (less than, greater than, etc.).
-  OrdBinaryOp   :: OrdBinOp -> CodeExpr -> CodeExpr -> CodeExpr
+  OrdBinaryOp   :: OrdBinOp -> CodeExprF a -> CodeExprF a -> CodeExprF a
   -- | Binary operator for @Vector x Vector -> Vector@ operations (cross product).
-  VVVBinaryOp   :: VVVBinOp -> CodeExpr -> CodeExpr -> CodeExpr
+  VVVBinaryOp   :: VVVBinOp -> CodeExprF a -> CodeExprF a -> CodeExprF a
   -- | Binary operator for @Vector x Vector -> Number@ operations (dot product).
-  VVNBinaryOp   :: VVNBinOp -> CodeExpr -> CodeExpr -> CodeExpr
+  VVNBinaryOp   :: VVNBinOp -> CodeExprF a -> CodeExprF a -> CodeExprF a
   -- | Binary operator for @Number x Vector -> Vector@ operations (scaling).
-  NVVBinaryOp   :: NVVBinOp -> CodeExpr -> CodeExpr -> CodeExpr
+  NVVBinaryOp   :: NVVBinOp -> CodeExprF a -> CodeExprF a -> CodeExprF a
   -- | Set operator for Set + Set -> Set
-  ESSBinaryOp :: ESSBinOp -> CodeExpr -> CodeExpr -> CodeExpr
+  ESSBinaryOp :: ESSBinOp -> CodeExprF a -> CodeExprF a -> CodeExprF a
   -- | Set operator for Element + Set -> Bool
-  ESBBinaryOp :: ESBBinOp -> CodeExpr -> CodeExpr -> CodeExpr
+  ESBBinaryOp :: ESBBinOp -> CodeExprF a -> CodeExprF a -> CodeExprF a
 
   -- | Operators are generalized arithmetic operators over a 'DomainDesc'
   --   of an 'Expr'.  Could be called BigOp.
   --   ex: Summation is represented via 'Add' over a discrete domain.
-  Operator :: AssocArithOper -> DiscreteDomainDesc CodeExpr CodeExpr -> CodeExpr -> CodeExpr
+  Operator :: AssocArithOper -> DiscreteDomainDesc (CodeExprF a) (CodeExprF a) -> CodeExprF a -> CodeExprF a
   -- | The expression is an element of a space.
   -- IsIn     :: Expr -> Space -> Expr
   -- | A different kind of 'IsIn'. A 'UID' is an element of an interval.
-  RealI    :: UID -> RealInterval CodeExpr CodeExpr -> CodeExpr
+  RealI    :: a -> RealInterval (CodeExprF a) (CodeExprF a) -> CodeExprF a
+
+-- | Code expressions whose identifiers are 'UID's.
+type CodeExpr = CodeExprF UID
 
 instance LiteralC CodeExpr where
   str      = Lit . str
@@ -269,57 +277,79 @@ instance ExprC CodeExpr where
   -- | Create an 'Expr' from a 'Symbol'ic Chunk.
   sy x = C (x ^. uid)
 
+-- * Traversal
+
+-- | Visits every identifier, in the order the old @eNames@ listed them.
+instance Functor CodeExprF where
+  fmap = fmapDefault
+
+instance Foldable CodeExprF where
+  foldMap = foldMapDefault
+
+instance Traversable CodeExprF where
+  traverse f = go
+    where
+      go (Lit l)                = pure (Lit l)
+      go (AssocA o es)          = AssocA o <$> traverse go es
+      go (AssocB o es)          = AssocB o <$> traverse go es
+      go (AssocC o es)          = AssocC o <$> traverse go es
+      go (C c)                  = C <$> f c
+      go (FCall fn xs ns)       = (\h args keys vals -> FCall h args (zip keys vals))
+                                    <$> f fn
+                                    <*> traverse go xs
+                                    <*> traverse (f . fst) ns
+                                    <*> traverse (go . snd) ns
+      go (New cls xs ns)        = (\k args keys vals -> New k args (zip keys vals))
+                                    <$> f cls
+                                    <*> traverse go xs
+                                    <*> traverse (f . fst) ns
+                                    <*> traverse (go . snd) ns
+      go (Message obj mth xs ns) = (\o m args keys vals -> Message o m args (zip keys vals))
+                                    <$> f obj
+                                    <*> f mth
+                                    <*> traverse go xs
+                                    <*> traverse (f . fst) ns
+                                    <*> traverse (go . snd) ns
+      go (Field obj fld)        = Field <$> f obj <*> f fld
+      go (Case cmp brs)         = (\cs rs -> Case cmp (zip cs rs))
+                                    <$> traverse (go . fst) brs
+                                    <*> traverse (go . snd) brs
+      go (Matrix rows)          = Matrix <$> traverse (traverse go) rows
+      go (Set sp es)            = Set sp <$> traverse go es
+      go (Variable nm e)        = Variable nm <$> go e
+      go (UnaryOp o e)          = UnaryOp o <$> go e
+      go (UnaryOpB o e)         = UnaryOpB o <$> go e
+      go (UnaryOpVV o e)        = UnaryOpVV o <$> go e
+      go (UnaryOpVN o e)        = UnaryOpVN o <$> go e
+      go (ArithBinaryOp o a b)  = ArithBinaryOp o <$> go a <*> go b
+      go (EqBinaryOp o a b)     = EqBinaryOp o <$> go a <*> go b
+      go (LABinaryOp o a b)     = LABinaryOp o <$> go a <*> go b
+      go (OrdBinaryOp o a b)    = OrdBinaryOp o <$> go a <*> go b
+      go (VVVBinaryOp o a b)    = VVVBinaryOp o <$> go a <*> go b
+      go (VVNBinaryOp o a b)    = VVNBinaryOp o <$> go a <*> go b
+      go (NVVBinaryOp o a b)    = NVVBinaryOp o <$> go a <*> go b
+      go (ESSBinaryOp o a b)    = ESSBinaryOp o <$> go a <*> go b
+      go (ESBBinaryOp o a b)    = ESBBinaryOp o <$> go a <*> go b
+      go (Operator o dom body)  = flip (Operator o) <$> go body <*> bitraverse go go dom
+      go (RealI c ri)           = RealI <$> f c <*> bitraverse go go ri
+
 -- * Chunk references
 
 instance HasChunkRefs CodeExpr where
-  chunkRefs = DSet.fromList . eNames
+  chunkRefs = DSet.fromList . toList
   {-# INLINABLE chunkRefs #-}
 
--- * Name extraction
-
--- | Generic traverse of all expressions that could lead to names.
-eNames :: CodeExpr -> [UID]
-eNames (AssocA _ l)          = concatMap eNames l
-eNames (AssocB _ l)          = concatMap eNames l
-eNames (AssocC _ l)          = concatMap eNames l
-eNames (C c)                 = [c]
-eNames Lit{}                 = []
-eNames (FCall f x ns)        = f : concatMap eNames x <> fmap fst ns <>
-                              concatMap (eNames . snd) ns
-eNames (New c x ns)          = c : concatMap eNames x <> fmap fst ns <>
-                              concatMap (eNames . snd) ns
-eNames (Message a m x ns)    = a : m : concatMap eNames x <> fmap fst ns <>
-                              concatMap (eNames . snd) ns
-eNames (Field o f)           = [o, f]
-eNames (Case _ ls)           = concatMap (eNames . fst) ls <> concatMap (eNames . snd) ls
-eNames (UnaryOp _ u)         = eNames u
-eNames (UnaryOpB _ u)        = eNames u
-eNames (UnaryOpVV _ u)       = eNames u
-eNames (UnaryOpVN _ u)       = eNames u
-eNames (ArithBinaryOp _ a b) = eNames a <> eNames b
-eNames (EqBinaryOp _ a b)    = eNames a <> eNames b
-eNames (LABinaryOp _ a b)    = eNames a <> eNames b
-eNames (OrdBinaryOp _ a b)   = eNames a <> eNames b
-eNames (VVVBinaryOp _ a b)   = eNames a <> eNames b
-eNames (VVNBinaryOp _ a b)   = eNames a <> eNames b
-eNames (NVVBinaryOp _ a b)   = eNames a <> eNames b
-eNames (ESSBinaryOp _ el st) = eNames el <> eNames st
-eNames (ESBBinaryOp _ el st) = eNames el <> eNames st
-eNames  (Operator _ dom body) = eNames body  <> eNamesDD dom
-eNames (Matrix a)            = concatMap (concatMap eNames) a
-eNames (Set _ a)             = concatMap eNames a
-eNames (Variable _ e)        = eNames e
-eNames (RealI c b)           = c : eNamesRI b
-
--- | Generic traversal of everything that could come from an interval to names (similar to 'eNames').
+-- | Generic traversal of everything that could come from an interval to names (similar to 'toList').
 eNamesRI :: RealInterval CodeExpr CodeExpr -> [UID]
-eNamesRI (Bounded (_, il) (_, iu)) = eNames il <> eNames iu
-eNamesRI (UpTo (_, iu))           = eNames iu
-eNamesRI (UpFrom (_, il))         = eNames il
+eNamesRI = bifoldMap toList toList
 
--- | Generic traverse of all positions that could lead to 'eNames' without
--- functions.  FIXME : this should really be done via post-facto filtering, but
--- right now the information needed to do this is not available!
+-- | Like 'toList', but without the UIDs of functions: the function in 'FCall',
+-- the actor in 'New' and the method in 'Message'. Values of named arguments
+-- still go through 'toList', so function UIDs inside them are kept.
+--
+-- This is hand-written, not uniform with 'toList': it has to tell function UIDs
+-- from variable UIDs, and a plain 'UID' does not carry that. FIXME: filter
+-- after the fact once that information is available.
 eNames' :: CodeExpr -> [UID]
 eNames' (AssocA _ l)          = concatMap eNames' l
 eNames' (AssocB _ l)          = concatMap eNames' l
@@ -327,11 +357,11 @@ eNames' (AssocC _ l)          = concatMap eNames' l
 eNames' (C c)                 = [c]
 eNames' Lit{}                 = []
 eNames' (FCall _ x ns)        = concatMap eNames' x <> fmap fst ns <>
-                               concatMap (eNames .snd) ns
+                               concatMap (toList . snd) ns
 eNames' (New _ x ns)          = concatMap eNames' x <> fmap fst ns <>
-                               concatMap (eNames .snd) ns
+                               concatMap (toList . snd) ns
 eNames' (Message a _ x ns)    = a : concatMap eNames' x <> fmap fst ns <>
-                               concatMap (eNames .snd) ns
+                               concatMap (toList . snd) ns
 eNames' (Field o f)           = [o, f]
 eNames' (Case _ ls)           = concatMap (eNames' . fst) ls <>
                                concatMap (eNames' . snd) ls
@@ -359,9 +389,6 @@ eNamesRI' :: RealInterval CodeExpr CodeExpr -> [UID]
 eNamesRI' (Bounded il iu) = eNames' (snd il) <> eNames' (snd iu)
 eNamesRI' (UpTo iu)       = eNames' (snd iu)
 eNamesRI' (UpFrom il)     = eNames' (snd il)
-
-eNamesDD :: DiscreteDomainDesc CodeExpr CodeExpr -> [UID]
-eNamesDD (BoundedDD _ _ lo hi) = eNames lo <> eNames hi
 
 eNamesDD' :: DiscreteDomainDesc CodeExpr CodeExpr -> [UID]
 eNamesDD' (BoundedDD _ _ lo hi) = eNames' lo <> eNames' hi

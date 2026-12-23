@@ -1,12 +1,14 @@
 -- | The Drasil Modelling Expression language
 module Language.Drasil.ModelExpr.Lang (
-  ModelExpr(..), DerivType(..),
-  SpaceBinOp(..), StatBinOp(..), AssocBoolOper(..),
-  meNames
+  ModelExpr, ModelExprF(..), DerivType(..),
+  SpaceBinOp(..), StatBinOp(..), AssocBoolOper(..)
 ) where
 
 import Prelude hiding (sqrt)
+import Data.Bitraversable (bitraverse)
+import Data.Foldable (toList)
 import qualified Data.Set as DSet
+import Data.Traversable (fmapDefault, foldMapDefault)
 
 import Drasil.Database (UID, HasChunkRefs(..))
 
@@ -15,9 +17,11 @@ import Language.Drasil.Expr.Lang
    VVVBinOp, VVNBinOp, NVVBinOp, ESSBinOp, ESBBinOp, AssocArithOper,
    AssocConcatOper,
    UFunc, UFuncB, UFuncVV, UFuncVN)
-import Language.Drasil.Literal.Lang (Literal(..))
-import Language.Drasil.Space (Space, DomainDesc(..), RealInterval(..))
-import Language.Drasil.Literal.Class (LiteralC(..))
+import Language.Drasil.Expr.Literal (Literal(..))
+import Language.Drasil.Domains (DomainDesc)
+import Language.Drasil.Intervals (RealInterval)
+import Language.Drasil.Expr.Literal.Class (LiteralC(..))
+import Language.Drasil.Nugget.Space (Space)
 
 -- Binary functions
 
@@ -40,77 +44,81 @@ data DerivType = Part | Total
 -- | Expression language where all terms are supposed to have a meaning, but
 --   that meaning may not be that of a definite value. For example,
 --   specification expressions, especially with quantifiers, belong here.
-data ModelExpr where
+--   The parameter @a@ is the type of the identifiers the expression refers to.
+data ModelExprF a where
   -- | Brings a literal into the expression language.
-  Lit       :: Literal -> ModelExpr
+  Lit       :: Literal -> ModelExprF a
 
   -- | Introduce Space values into the expression language.
-  Spc       :: Space -> ModelExpr
+  Spc       :: Space -> ModelExprF a
 
   -- | Takes an associative arithmetic operator with a list of expressions.
-  AssocA    :: AssocArithOper -> [ModelExpr] -> ModelExpr
+  AssocA    :: AssocArithOper -> [ModelExprF a] -> ModelExprF a
   -- | Takes an associative boolean operator with a list of expressions.
-  AssocB    :: AssocBoolOper  -> [ModelExpr] -> ModelExpr
+  AssocB    :: AssocBoolOper  -> [ModelExprF a] -> ModelExprF a
 
-  AssocC   :: AssocConcatOper -> [ModelExpr] -> ModelExpr
+  AssocC    :: AssocConcatOper -> [ModelExprF a] -> ModelExprF a
   -- | Derivative syntax is:
   --   Type ('Part'ial or 'Total') -> principal part of change -> with respect to
   --   For example: Deriv Part y x1 would be (dy/dx1).
-  Deriv     :: Integer -> DerivType -> ModelExpr -> UID -> ModelExpr
+  Deriv     :: Integer -> DerivType -> ModelExprF a -> a -> ModelExprF a
   -- | C stands for "Chunk", for referring to a chunk in an expression.
   --   Implicitly assumes that the chunk has a symbol.
-  C         :: UID -> ModelExpr
+  C         :: a -> ModelExprF a
   -- | Function applications.
-  FCall     :: UID -> [ModelExpr] -> ModelExpr
+  FCall     :: a -> [ModelExprF a] -> ModelExprF a
   -- | For multi-case expressions, each pair represents one case.
-  Case      :: Completeness -> [(ModelExpr, ModelExpr)] -> ModelExpr
+  Case      :: Completeness -> [(ModelExprF a, ModelExprF a)] -> ModelExprF a
   -- | Represents a matrix of expressions.
-  Matrix    :: [[ModelExpr]] -> ModelExpr
+  Matrix    :: [[ModelExprF a]] -> ModelExprF a
   -- | Represents a set of expressions
-  Set       :: Space -> [ModelExpr] -> ModelExpr
+  Set       :: Space -> [ModelExprF a] -> ModelExprF a
   -- | used to refernce the (name + type = variable )
-  Variable :: String -> ModelExpr -> ModelExpr
+  Variable  :: String -> ModelExprF a -> ModelExprF a
   -- | Unary operation for most functions (eg. sin, cos, log, etc.).
-  UnaryOp       :: UFunc -> ModelExpr -> ModelExpr
+  UnaryOp       :: UFunc -> ModelExprF a -> ModelExprF a
   -- | Unary operation for @Bool -> Bool@ operations.
-  UnaryOpB      :: UFuncB -> ModelExpr -> ModelExpr
+  UnaryOpB      :: UFuncB -> ModelExprF a -> ModelExprF a
   -- | Unary operation for @Vector -> Vector@ operations.
-  UnaryOpVV     :: UFuncVV -> ModelExpr -> ModelExpr
+  UnaryOpVV     :: UFuncVV -> ModelExprF a -> ModelExprF a
   -- | Unary operation for @Vector -> Number@ operations.
-  UnaryOpVN     :: UFuncVN -> ModelExpr -> ModelExpr
+  UnaryOpVN     :: UFuncVN -> ModelExprF a -> ModelExprF a
 
   -- | Binary operator for arithmetic between expressions (fractional, power, and subtraction).
-  ArithBinaryOp :: ArithBinOp -> ModelExpr -> ModelExpr -> ModelExpr
+  ArithBinaryOp :: ArithBinOp -> ModelExprF a -> ModelExprF a -> ModelExprF a
   -- | Binary operator for equality between expressions.
-  EqBinaryOp    :: EqBinOp -> ModelExpr -> ModelExpr -> ModelExpr
+  EqBinaryOp    :: EqBinOp -> ModelExprF a -> ModelExprF a -> ModelExprF a
   -- | Binary operator for indexing two expressions.
-  LABinaryOp    :: LABinOp -> ModelExpr -> ModelExpr -> ModelExpr
+  LABinaryOp    :: LABinOp -> ModelExprF a -> ModelExprF a -> ModelExprF a
   -- | Binary operator for ordering expressions (less than, greater than, etc.).
-  OrdBinaryOp   :: OrdBinOp -> ModelExpr -> ModelExpr -> ModelExpr
+  OrdBinaryOp   :: OrdBinOp -> ModelExprF a -> ModelExprF a -> ModelExprF a
   -- | Space-related binary operations.
-  SpaceBinaryOp :: SpaceBinOp -> ModelExpr -> ModelExpr -> ModelExpr
+  SpaceBinaryOp :: SpaceBinOp -> ModelExprF a -> ModelExprF a -> ModelExprF a
   -- | Statement-related binary operations.
-  StatBinaryOp  :: StatBinOp -> ModelExpr -> ModelExpr -> ModelExpr
+  StatBinaryOp  :: StatBinOp -> ModelExprF a -> ModelExprF a -> ModelExprF a
   -- | Binary operator for @Vector x Vector -> Vector@ operations (cross product).
-  VVVBinaryOp   :: VVVBinOp -> ModelExpr -> ModelExpr -> ModelExpr
+  VVVBinaryOp   :: VVVBinOp -> ModelExprF a -> ModelExprF a -> ModelExprF a
   -- | Binary operator for @Vector x Vector -> Number@ operations (dot product).
-  VVNBinaryOp   :: VVNBinOp -> ModelExpr -> ModelExpr -> ModelExpr
+  VVNBinaryOp   :: VVNBinOp -> ModelExprF a -> ModelExprF a -> ModelExprF a
   -- | Binary operator for @Number x Vector -> Vector@ operations (scaling).
-  NVVBinaryOp   :: NVVBinOp -> ModelExpr -> ModelExpr -> ModelExpr
+  NVVBinaryOp   :: NVVBinOp -> ModelExprF a -> ModelExprF a -> ModelExprF a
   -- | Set operator for Element + Set -> Set
-  ESSBinaryOp :: ESSBinOp -> ModelExpr -> ModelExpr -> ModelExpr
+  ESSBinaryOp :: ESSBinOp -> ModelExprF a -> ModelExprF a -> ModelExprF a
   -- | Set operator for Element + Set -> Bool
-  ESBBinaryOp :: ESBBinOp -> ModelExpr -> ModelExpr -> ModelExpr
+  ESBBinaryOp :: ESBBinOp -> ModelExprF a -> ModelExprF a -> ModelExprF a
 
   -- | Operators are generalized arithmetic operators over a 'DomainDesc'
   --   of an 'Expr'.  Could be called BigOp.
   --   ex: Summation is represented via 'Add' over a discrete domain.
-  Operator :: AssocArithOper -> DomainDesc t ModelExpr ModelExpr -> ModelExpr -> ModelExpr
-  -- | A different kind of 'IsIn'. A 'UID' is an element of an interval.
-  RealI    :: UID -> RealInterval ModelExpr ModelExpr -> ModelExpr
+  Operator :: AssocArithOper -> DomainDesc t (ModelExprF a) (ModelExprF a) -> ModelExprF a -> ModelExprF a
+  -- | A different kind of 'IsIn'. An identifier is an element of an interval.
+  RealI    :: a -> RealInterval (ModelExprF a) (ModelExprF a) -> ModelExprF a
 
   -- | Universal quantification
-  ForAll   :: UID -> Space -> ModelExpr -> ModelExpr
+  ForAll   :: a -> Space -> ModelExprF a -> ModelExprF a
+
+-- | Model expressions whose identifiers are 'UID's.
+type ModelExpr = ModelExprF UID
 
 -- instance Num Expr where
 --   (Int 0)        + b              = b
@@ -172,54 +180,54 @@ instance LiteralC ModelExpr where
   exactDbl = Lit . exactDbl
   perc l r = Lit $ perc l r
 
+-- * Traversal
+
+-- | Visits every identifier (the @a@ in 'Deriv', 'C', 'FCall', 'RealI' and
+-- 'ForAll'), in the order the old @meNames@ listed them.
+instance Functor ModelExprF where
+  fmap = fmapDefault
+
+instance Foldable ModelExprF where
+  foldMap = foldMapDefault
+
+instance Traversable ModelExprF where
+  traverse f = go
+    where
+      go (Lit l)                = pure (Lit l)
+      go (Spc sp)               = pure (Spc sp)
+      go (AssocA o es)          = AssocA o <$> traverse go es
+      go (AssocB o es)          = AssocB o <$> traverse go es
+      go (AssocC o es)          = AssocC o <$> traverse go es
+      go (Deriv n t e u)        = flip (Deriv n t) <$> f u <*> go e
+      go (C c)                  = C <$> f c
+      go (FCall fn args)        = FCall <$> f fn <*> traverse go args
+      go (Case cmp brs)         = (\cs rs -> Case cmp (zip cs rs))
+                                    <$> traverse (go . fst) brs
+                                    <*> traverse (go . snd) brs
+      go (Matrix rows)          = Matrix <$> traverse (traverse go) rows
+      go (Set sp es)            = Set sp <$> traverse go es
+      go (Variable nm e)        = Variable nm <$> go e
+      go (UnaryOp o e)          = UnaryOp o <$> go e
+      go (UnaryOpB o e)         = UnaryOpB o <$> go e
+      go (UnaryOpVV o e)        = UnaryOpVV o <$> go e
+      go (UnaryOpVN o e)        = UnaryOpVN o <$> go e
+      go (ArithBinaryOp o a b)  = ArithBinaryOp o <$> go a <*> go b
+      go (EqBinaryOp o a b)     = EqBinaryOp o <$> go a <*> go b
+      go (LABinaryOp o a b)     = LABinaryOp o <$> go a <*> go b
+      go (OrdBinaryOp o a b)    = OrdBinaryOp o <$> go a <*> go b
+      go (SpaceBinaryOp o a b)  = SpaceBinaryOp o <$> go a <*> go b
+      go (StatBinaryOp o a b)   = StatBinaryOp o <$> go a <*> go b
+      go (VVVBinaryOp o a b)    = VVVBinaryOp o <$> go a <*> go b
+      go (VVNBinaryOp o a b)    = VVNBinaryOp o <$> go a <*> go b
+      go (NVVBinaryOp o a b)    = NVVBinaryOp o <$> go a <*> go b
+      go (ESSBinaryOp o a b)    = ESSBinaryOp o <$> go a <*> go b
+      go (ESBBinaryOp o a b)    = ESBBinaryOp o <$> go a <*> go b
+      go (Operator o dom body)  = flip (Operator o) <$> go body <*> bitraverse go go dom
+      go (RealI c ri)           = RealI <$> f c <*> bitraverse go go ri
+      go (ForAll c sp e)        = ForAll <$> f c <*> pure sp <*> go e
+
 -- * Chunk references
 
 instance HasChunkRefs ModelExpr where
-  chunkRefs = DSet.fromList . meNames
+  chunkRefs = DSet.fromList . toList
   {-# INLINABLE chunkRefs #-}
-
--- * Name extraction
-
--- | Generic traverse of all expressions that could lead to names.
-meNames :: ModelExpr -> [UID]
-meNames (AssocA _ l)          = concatMap meNames l
-meNames (AssocB _ l)          = concatMap meNames l
-meNames (AssocC _ l)          = concatMap meNames l
-meNames (Deriv _ _ a b)       = b : meNames a
-meNames (C c)                 = [c]
-meNames Lit{}                 = []
-meNames Spc{}                 = []
-meNames (FCall f x)           = f : concatMap meNames x
-meNames (Case _ ls)           = concatMap (meNames . fst) ls <>
-                                concatMap (meNames . snd) ls
-meNames (UnaryOp _ u)         = meNames u
-meNames (UnaryOpB _ u)        = meNames u
-meNames (UnaryOpVV _ u)       = meNames u
-meNames (UnaryOpVN _ u)       = meNames u
-meNames (ArithBinaryOp _ a b) = meNames a <> meNames b
-meNames (EqBinaryOp _ a b)    = meNames a <> meNames b
-meNames (LABinaryOp _ a b)    = meNames a <> meNames b
-meNames (SpaceBinaryOp _ a b) = meNames a <> meNames b
-meNames (StatBinaryOp _ a b)  = meNames a <> meNames b
-meNames (OrdBinaryOp _ a b)   = meNames a <> meNames b
-meNames (VVVBinaryOp _ a b)   = meNames a <> meNames b
-meNames (VVNBinaryOp _ a b)   = meNames a <> meNames b
-meNames (NVVBinaryOp _ a b)   = meNames a <> meNames b
-meNames (ESSBinaryOp _ el st) = meNames el <> meNames st
-meNames (ESBBinaryOp _ el st) = meNames el <> meNames st
-meNames (Operator _ dom body) = meNames body <> meNamesDD dom
-meNames (Matrix a)            = concatMap (concatMap meNames) a
-meNames (Set _ a)             = concatMap meNames a
-meNames (Variable _ e)        = meNames e
-meNames (RealI c b)           = c : meNamesRI b
-meNames (ForAll c _ de)       = c : meNames de
-
--- | Generic traversal of everything that could come from an interval to names (similar to 'meNames').
-meNamesRI :: RealInterval ModelExpr ModelExpr -> [UID]
-meNamesRI (Bounded (_, il) (_, iu)) = meNames il <> meNames iu
-meNamesRI (UpTo (_, iu))            = meNames iu
-meNamesRI (UpFrom (_, il))          = meNames il
-
-meNamesDD :: DomainDesc t ModelExpr ModelExpr -> [UID]
-meNamesDD (BoundedDD _ _ lo hi) = meNames lo <> meNames hi
-meNamesDD AllDD{}               = []

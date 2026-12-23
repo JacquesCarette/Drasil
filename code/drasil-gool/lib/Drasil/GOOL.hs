@@ -25,9 +25,10 @@ module Drasil.GOOL (Label, GSProgram, Body, CS, FS, MS, VS, Value, CSStateVar,
   StateVarSym(..), privDVar, pubDVar, pubSVar, ClassSym(..), ModuleSym(..),
   convType, convTypeOO, ProgData(..), FileData(..), ModData(..), TypeData(..),
   VisibilityTag(..), ParamData, CodeType(..), GOOLState(..), lensMStoVS, headers,
-  sources, mainMod, initialState, onStateValue, onCodeList, unCI, unPC, unJC,
-  javaProg, unCSC, unCPPC, unSC, pyName, pyVersion, jName, jVersion, csName,
-  csVersion, cppName, cppVersion, swiftName, swiftVersion, LoggingFor(..),
+  sources, mainMod, initialState, onStateValue, onCodeList, unCI, gsUnwrap, unPC,
+  pyProg, unJC, javaProg, unCSC, csProg, unCPPC, cppProg, unSC, swiftProg,
+  pyName, pyVersion, jName, jVersion, csName, csVersion, cppName, cppVersion,
+  swiftName, swiftVersion, LoggingFor(..), LoggingRepr(..),
   -- TODO [Brandon Bosman, 06/09/2026]: Remove these from external interface
   TypeElim(..), TypeString(..)
   ) where
@@ -71,12 +72,17 @@ import Drasil.Shared.State (CS, FS, MS, VS, GOOLState(..), lensMStoVS, headers,
 
 import Drasil.Shared.Helpers (onStateValue, onCodeList)
 
-import Drasil.GOOL.CodeInfoOO (unCI)
+import Drasil.GOOL.CodeInfoOO (unCI, gsUnwrap)
 
 import Drasil.GOOL.LanguageRenderer.JavaRenderer (unJC, javaProg, jName,
   jVersion)
-import Drasil.GOOL.LanguageRenderer.PythonRenderer (unPC, pyName, pyVersion)
-import Drasil.GOOL.LanguageRenderer.CSharpRenderer (unCSC, csName, csVersion)
-import Drasil.GOOL.LanguageRenderer.CppRenderer (unCPPC, cppName, cppVersion)
-import Drasil.GOOL.LanguageRenderer.SwiftRenderer (unSC, swiftName, swiftVersion)
-import Drasil.Shared.LanguageRenderer.LoggingFor (LoggingFor(..))
+import Drasil.GOOL.LanguageRenderer.PythonRenderer (unPC, pyProg, pyName,
+  pyVersion)
+import Drasil.GOOL.LanguageRenderer.CSharpRenderer (unCSC, csProg, csName,
+  csVersion)
+import Drasil.GOOL.LanguageRenderer.CppRenderer (unCPPC, cppProg, cppName,
+  cppVersion)
+import Drasil.GOOL.LanguageRenderer.SwiftRenderer (unSC, swiftProg, swiftName,
+  swiftVersion)
+import Drasil.Shared.LanguageRenderer.LoggingFor (LoggingFor(..),
+  LoggingRepr(..))

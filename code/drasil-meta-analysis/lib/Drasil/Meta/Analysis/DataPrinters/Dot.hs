@@ -53,4 +53,5 @@ makeNodesSub c nm = "\t\t" <> replaceInvalidChars nm <> "\t[shape=oval, color=" 
 replaceInvalidChars :: String -> String
 replaceInvalidChars = fmap (\x -> if x `elem` invalidChars then '_' else x)
   where
+    invalidChars :: String
     invalidChars = "[]!} (){->,$'"

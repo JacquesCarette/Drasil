@@ -43,7 +43,6 @@ instance HasProjectName SystemMeta where
 instance HasChunkRefs SystemMeta where
   chunkRefs x = S.unions
     [ chunkRefs $ x ^. projName
-    , chunkRefs $ x ^. authors
     , chunkRefs $ x ^. purpose
     , chunkRefs $ x ^. background
     , chunkRefs $ x ^. scope

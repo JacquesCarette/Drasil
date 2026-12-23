@@ -4,7 +4,7 @@ module Language.Drasil.Printing.Space (space) where
 import Data.List (intersperse)
 import Data.List.NonEmpty (toList)
 
-import Language.Drasil.Space (Space(..))
+import Language.Drasil.Nugget.Space (Space(..))
 
 import qualified Drasil.Document.Layout.Internal as P
 

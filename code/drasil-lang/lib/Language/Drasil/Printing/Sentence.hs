@@ -3,7 +3,6 @@ module Language.Drasil.Printing.Sentence (spec) where
 
 import Control.Lens ((^.))
 import Data.Char (toUpper)
-import Data.Maybe (fromMaybe)
 import Data.List.Extras (containsNoneOf)
 
 import Drasil.Database (UIDRef, raw, findOrErr, unhideOrErr, IsChunk)
@@ -18,9 +17,10 @@ import Language.Drasil.Document.Labels (IRefProg(..), LblType(..), HasRefAddress
 import Language.Drasil.Document.ShortName ( ShortName, getSentSN, HasShortName(..))
 import qualified Drasil.Document.Layout.Internal as P
 import Language.Drasil.Printing.PrintingInformation (PrintingInformation, sysdb)
-import Language.Drasil.Printing.ExprCommon (lookupSymb)
+import Language.Drasil.Printing.ExprCommon (lookupC')
 import Language.Drasil.Printing.ModelExpr (modelExpr)
-import Language.Drasil.Printing.Symbol (symbol, pUnit)
+import Language.Drasil.Printing.Symbol (symbol)
+import Language.Drasil.Printing.Units (pUnit)
 
 -- * Main Function
 
@@ -36,7 +36,7 @@ spec _  (Sy s)                  = P.E $ pUnit s
 spec sm (NP np)                 = spec sm (toSent $ phraseNP np)
 spec _  Percent                 = P.E $ P.MO P.Perc
 spec _  (P s)                   = P.E $ symbol s
-spec sm (SyCh s)                = P.E $ symbol $ lookupSymb sm s
+spec sm (SyCh s)                = P.E $ symbol $ lookupC' sm (raw s)
 
 -- First term is the tooltip, second term is the rendered short form
 spec sm (Ch ShortStyle caps s)  =
@@ -69,7 +69,6 @@ specRef sm u dName notes = case getRefAdd c of
 
 -- | Renders the shortname of a reference/domain.
 renderShortName :: PrintingInformation -> IRefProg -> ShortName -> Sentence
-renderShortName pinfo (Deferred u) _ = S $ fromMaybe (error "Domain has no abbreviation.") $ getA $ unhideOrErr u (pinfo ^. sysdb)
 renderShortName pinfo (RConcat a b) sn = renderShortName pinfo a sn :+: renderShortName pinfo b sn
 renderShortName _ (RS s) _ = S s
 renderShortName _ Name sn = getSentSN sn

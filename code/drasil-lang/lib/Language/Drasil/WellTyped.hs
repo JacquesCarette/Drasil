@@ -9,6 +9,9 @@ import qualified Data.Map.Strict as M
 
 import Drasil.Database (UID)
 
+import Language.Drasil.Expr.Literal (Literal(..))
+import Language.Drasil.Nugget.Space (Space (Integer, String, Real))
+--
 -- TODO: Rather than using a flat String, it would be better to a
 --       ``breadcrumb''-style error data type that can provide a traceable path
 --       to issues in an expression. The breadcrumbs could then be formatted
@@ -84,3 +87,17 @@ temporaryIndent :: String -> String -> String
 temporaryIndent r ('\n' : s) = '\n' : (r <> temporaryIndent r s)
 temporaryIndent r (c    : s) = c : temporaryIndent r s
 temporaryIndent _ []         = []
+
+---------------
+-- Instances
+
+instance Typed Literal Space where
+  infer :: TypingContext Space -> Literal -> Either TypeError Space
+  infer _ (Int _)      = pure Integer
+  infer _ (Str _)      = pure String
+  infer _ (Dbl _)      = pure Real
+  infer _ (ExactDbl _) = pure Real
+  infer _ (Perc _ _)   = pure Real
+
+  check :: TypingContext Space -> Literal -> Space -> Either TypeError Space
+  check = typeCheckByInfer

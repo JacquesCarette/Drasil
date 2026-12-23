@@ -10,10 +10,12 @@ import Prelude hiding (return,print,log,exp,sin,cos,tan)
 
 import Drasil.FileHandling (FileLayout, directory, ps, ps, (</>))
 import Drasil.GOOL (OOProg, Literal, Comparison, GetSet, StrategyPattern,
-  ObserverPattern, DeclStatement, ControlStatement, unJC, javaProg, unPC, unCSC,
-  unCPPC, unSC, initialState, ProgData(..), headers, sources, mainMod, GOOLState)
-import qualified Drasil.GOOL as OO (unCI, GSProgram)
-import Drasil.GProc (ProcProg, NativeVectorType, NativeVector, unJLC, unMLC)
+  ObserverPattern, DeclStatement, ControlStatement, unJC, javaProg, unPC, pyProg,
+  unCSC, csProg, unCPPC, cppProg, unSC, swiftProg, initialState, ProgData(..),
+  headers, sources, mainMod, GOOLState)
+import qualified Drasil.GOOL as OO (unCI, gsUnwrap, GSProgram)
+import Drasil.GProc (ProcProg, NativeVectorType, NativeVector, unJLC, jlProg,
+  unMLC, mlProg)
 import qualified Drasil.GProc as Proc (GSProgram)
 import Drasil.TestingKit (testMain)
 import Drasil.TestingKit.Golden (goldenTestingGroup, goldenTest)
@@ -70,10 +72,10 @@ goolTestGroup n p =
     ([osp|test/golden|] </> [ps|{n}|])
     n
     [ goldenTest "java" $ directory [ps|java|] $ genCodeGOOL Java (javaProg . unJC) p,
-      goldenTest "python" $ directory [ps|python|] $ genCodeGOOL Python unPC p,
-      goldenTest "csharp" $ directory [ps|csharp|] $ genCodeGOOL CSharp unCSC p,
-      goldenTest "cpp" $ directory [ps|cpp|] $ genCodeGOOL Cpp unCPPC p,
-      goldenTest "swift" $ directory [ps|swift|] $ genCodeGOOL Swift unSC p
+      goldenTest "python" $ directory [ps|python|] $ genCodeGOOL Python (pyProg . unPC) p,
+      goldenTest "csharp" $ directory [ps|csharp|] $ genCodeGOOL CSharp (csProg . unCSC) p,
+      goldenTest "cpp" $ directory [ps|cpp|] $ genCodeGOOL Cpp (cppProg . unCPPC) p,
+      goldenTest "swift" $ directory [ps|swift|] $ genCodeGOOL Swift (swiftProg . unSC) p
     ]
 
 gProcTestGroup
@@ -93,8 +95,8 @@ gProcTestGroup n p =
     ([osp|test/build|] </> [ps|{n}|])
     ([osp|test/golden|] </> [ps|{n}|])
     n
-    [ goldenTest "julia" $ directory [ps|julia|] $ genCodeProc Julia unJLC p,
-      goldenTest "matlab" $ directory [ps|matlab|] $ genCodeProc Matlab unMLC p
+    [ goldenTest "julia" $ directory [ps|julia|] $ genCodeProc Julia (jlProg . unJLC) p,
+      goldenTest "matlab" $ directory [ps|matlab|] $ genCodeProc Matlab (mlProg . unMLC) p
     ]
 
 gProcVectorTestGroup
@@ -115,17 +117,17 @@ gProcVectorTestGroup n p =
     ([osp|test/build|] </> [ps|{n}|])
     ([osp|test/golden|] </> [ps|{n}|])
     n
-    [ goldenTest "julia" $ directory [ps|julia|] $ genCodeProcNoMake unJLC p,
-      goldenTest "matlab" $ directory [ps|matlab|] $ genCodeProcNoMake unMLC p
+    [ goldenTest "julia" $ directory [ps|julia|] $ genCodeProcNoMake (jlProg . unJLC) p,
+      goldenTest "matlab" $ directory [ps|matlab|] $ genCodeProcNoMake (mlProg . unMLC) p
     ]
 
 genCodeProcNoMake
   ::
     ( NativeVectorType r typ
     , NativeVector r val typ
-    , ProcProg r ProgData file mod mthd vis param bod block stmt var scope val binder typ
+    , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
     )
-  => (r ProgData -> ProgData)
+  => (r prg -> ProgData)
   ->
     ( forall s prg' file' mod' mthd' vis' param' bod' block' stmt' var' scope' val' binder' typ'.
       ( Comparison s val'
@@ -161,14 +163,14 @@ genCodeGOOL
   -> [FileLayout]
 genCodeGOOL l unRepr p =
   let
-    gs = OO.unCI (evalState p initialState)
+    gs = OO.gsUnwrap $ OO.unCI (evalState p initialState)
     (p', gs') = runState p gs
   in genCode' l (unRepr p') gs'
 
 genCodeProc
-  :: (ProcProg r ProgData file mod mthd vis param bod block stmt var scope val binder typ)
+  :: (ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ)
   => Lang
-  -> (r ProgData -> ProgData)
+  -> (r prg -> ProgData)
   -> ( forall s prg' file' mod' mthd' vis' param' bod' block' stmt' scope' typ' val' var' binder'.
        ( ProcProg s prg' file' mod' mthd' vis' param' bod' block' stmt' scope' typ' val' var' binder'
        ) => Proc.GSProgram s prg'

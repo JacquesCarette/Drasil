@@ -17,7 +17,7 @@ endif
 build: PatternTest$(TARGET_EXTENSION)
 
 PatternTest$(TARGET_EXTENSION): Observer.hpp PatternTest.cpp Observer.cpp
-	"$(CXX)" Observer.cpp PatternTest.cpp --std=c++11 -o PatternTest$(TARGET_EXTENSION)
+	"$(CXX)" PatternTest.cpp Observer.cpp --std=c++11 -o PatternTest$(TARGET_EXTENSION)
 
 run: build
 	./PatternTest$(TARGET_EXTENSION) $(RUNARGS)

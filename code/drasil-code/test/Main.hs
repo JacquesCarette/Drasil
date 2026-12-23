@@ -94,7 +94,7 @@ genCodeCpp p =
     pdSrc = cppSProg $ unCPPSC pSrc
     (pHdr, _) = runState p gsSrc
     pdHdr = cppHProg $ unCPPHC pHdr
-    fileInfoState = mkSourceManifest (gsSrc ^. headers) (gsSrc ^. sources) (gsSrc ^. mainMod)
+    fileInfoState = mkSourceManifest (reverse $ gsSrc ^. headers) (reverse $ gsSrc ^. sources) (gsSrc ^. mainMod)
   in toFileLayout (progMods pdSrc ++ progMods pdHdr) <> [genMakefile Cpp [] Program Nothing fileInfoState (pdSrc {progMods = progMods pdHdr ++ progMods pdSrc})]
 
 gProcTestGroup

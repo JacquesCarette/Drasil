@@ -11,7 +11,7 @@ import qualified Data.Set as S (unions)
 
 import Drasil.Database (HasUID(..), HasChunkRefs(..), UID)
 
-import Language.Drasil.Chunk.DefinedQuantity (DefinedQuantityDict, dqdWr, quantAU)
+import Language.Drasil.Chunk.DefinedQuantity (DefinedQuantityDict, dqdWr, quant')
 import Language.Drasil.Chunk.NamedIdea (NamedIdea(term), Idea(getA))
 import Language.Drasil.Chunk.UnitDefn (MayHaveUnit(getUnit), UnitDefn)
 import Language.Drasil.Classes (Definition(defn), Concept, Quantity,
@@ -86,7 +86,7 @@ constrainedWithRationale q cs rv r = ConstrConcept (q ^. uid) (dqdWr q) cs $ Jus
 cuc'' :: UID -> NP -> Sentence -> (Stage -> Symbol) -> UnitDefn
             -> Space -> [ConstraintE] -> Expr -> ConstrConcept
 cuc'' u trm desc sym un space cs rv =
-  ConstrConcept u (quantAU u trm desc Nothing sym space (Just un)) cs $ Just $ reasonableValue rv Nothing
+  ConstrConcept u (quant' u trm desc sym space un) cs $ Just $ reasonableValue rv Nothing
 
 -- | Similar to 'cnstrw', but types must also have a 'Concept'.
 cnstrw' :: (Quantity c, Concept c, Constrained c, HasReasVal c, MayHaveUnit c) => c -> ConstrConcept

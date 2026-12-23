@@ -90,10 +90,10 @@ genCodeCpp
 genCodeCpp p =
   let
     gs = OO.gsUnwrap $ OO.unCI (evalState p initialState)
+    (pHdr, _) = runState p gs
+    pdHdr = cppHProg $ unCPPHC pHdr
     (pSrc, gsSrc) = runState p gs
     pdSrc = cppSProg $ unCPPSC pSrc
-    (pHdr, _) = runState p gsSrc
-    pdHdr = cppHProg $ unCPPHC pHdr
     fileInfoState = mkSourceManifest (reverse $ gsSrc ^. headers) (reverse $ gsSrc ^. sources) (gsSrc ^. mainMod)
   in toFileLayout (progMods pdSrc <> progMods pdHdr) <> [genMakefile Cpp [] Program Nothing fileInfoState (pdSrc {progMods = progMods pdHdr <> progMods pdSrc})]
 

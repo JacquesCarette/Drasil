@@ -968,7 +968,7 @@ instance RenderBody CppHBody where
   multiBody = fmap CppHBody . G.multiBody
 
 instance BodyElim CppHBody where
-  body = cppHBody 
+  body = cppHBody
 
 instance BlockSym CppHBlock CppHStatement where
   block _ = pure $ CppHBlock empty
@@ -1405,7 +1405,7 @@ instance RenderParam CppHParam CppHVar where
 instance ParamElim CppHParam CppHType where
   parameterName = variableName . (CppHVar . paramVar . cppHParam)
   parameterType = variableType . (CppHVar . paramVar . cppHParam)
-  parameter = paramDoc . cppHParam 
+  parameter = paramDoc . cppHParam
 
 instance MethodSym CppHMethod CppHVisibility CppHParam CppHBody CppHVar CppHType where
   docMain = mainFunction

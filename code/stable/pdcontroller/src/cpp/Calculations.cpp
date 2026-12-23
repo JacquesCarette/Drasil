@@ -2,12 +2,12 @@
 
 #include <vector>
 
-#include "Constants.hpp"
-#include "ODE.hpp"
-#include "Populate.hpp"
 #include "boost/numeric/odeint/integrate/integrate_const.hpp"
 #include "boost/numeric/odeint/stepper/generation.hpp"
 #include "boost/numeric/odeint/stepper/runge_kutta_dopri5.hpp"
+#include "Constants.hpp"
+#include "ODE.hpp"
+#include "Populate.hpp"
 
 using std::vector;
 

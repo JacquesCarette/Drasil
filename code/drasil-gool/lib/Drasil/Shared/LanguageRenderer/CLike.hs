@@ -42,32 +42,32 @@ doubleRender = "double"
 charRender = "char"
 voidRender = "void"
 
-float :: (RenderType r typ) => VS (r typ)
+float :: (RenderType typ) => VS typ
 float = typeFromData Float floatRender (text floatRender)
 
-double :: (RenderType r typ) => VS (r typ)
+double :: (RenderType typ) => VS typ
 double = typeFromData Double doubleRender (text doubleRender)
 
-char :: (RenderType r typ) => VS (r typ)
+char :: (RenderType typ) => VS typ
 char = typeFromData Char charRender (text charRender)
 
 listType
-  :: (TypeString r typ, RenderType r typ, TypeElim r typ, InternalTypeElim r typ)
-  => String -> VS (r typ) -> VS (r typ)
+  :: (TypeString typ, RenderType typ, TypeElim typ, InternalTypeElim typ)
+  => String -> VS typ -> VS typ
 listType lst t' = do
   t <- t'
   typeFromData (List (getCodeType t)) (lst
     `containing` getTypeString t) $ text lst <> angles (type' t)
 
 setType
-  :: (TypeElim r typ, TypeString r typ, RenderType r typ, InternalTypeElim r typ)
-  => String -> VS (r typ) -> VS (r typ)
+  :: (TypeElim typ, TypeString typ, RenderType typ, InternalTypeElim typ)
+  => String -> VS typ -> VS typ
 setType lst t' = do
   t <- t'
   typeFromData (Set (getCodeType t)) (lst
     `containing` getTypeString t) $ text lst <> angles (type' t)
 
-void :: (RenderType r typ) => VS (r typ)
+void :: (RenderType typ) => VS typ
 void = typeFromData Void voidRender (text voidRender)
 
 -- Unary Operators --
@@ -84,25 +84,25 @@ orOp :: VSOp
 orOp = orPrec "||"
 -- Variables --
 
-self :: (IG.OOTypeSym r typ, RC.RenderVariable r var typ) => VS (r var)
+self :: (IG.OOTypeSym typ, RC.RenderVariable var typ) => VS var
 self = do
   l <- zoom lensVStoMS getClassName
   mkStateVar R.this (IG.obj l) R.this'
 
 -- Values --
 
-litTrue :: (RenderValue r var val typ, IC.TypeSym r typ) => VS (r val)
+litTrue :: (RenderValue var val typ, IC.TypeSym typ) => VS val
 litTrue = mkStateVal IC.bool (text "true")
 
-litFalse :: (RenderValue r var val typ, IC.TypeSym r typ) => VS (r val)
+litFalse :: (RenderValue var val typ, IC.TypeSym typ) => VS val
 litFalse = mkStateVal IC.bool (text "false")
 
-litFloat :: (RenderValue r var val typ, IC.TypeSym r typ) => Float -> VS (r val)
+litFloat :: (RenderValue var val typ, IC.TypeSym typ) => Float -> VS val
 litFloat f = mkStateVal IC.float (D.float f <> text "f")
 
 inlineIf
-  :: (RenderValue r var val typ, ValueElim r val, ValueSym r val typ)
-  => VS (r val) -> VS (r val) -> VS (r val) -> VS (r val)
+  :: (RenderValue var val typ, ValueElim val, ValueSym val typ)
+  => VS val -> VS val -> VS val -> VS val
 inlineIf c' v1' v2' = do
   c <- c'
   v1 <- v1'
@@ -112,46 +112,46 @@ inlineIf c' v1' v2' = do
   where prec cd = valuePrec cd <|> Just 0
 
 libFuncAppMixedArgs
-  :: (IC.ValueExpression r var val binder typ)
-  => Library -> MixedCall r var val typ
+  :: (IC.ValueExpression var val binder typ)
+  => Library -> MixedCall var val typ
 libFuncAppMixedArgs l n t vs ns = modify (addLibImportVS l) >>
   IC.funcAppMixedArgs n t vs ns
 
 libNewObjMixedArgs
-  :: (IG.OOValueExpression r var val typ)
-  => Library -> MixedCtorCall r var val typ
+  :: (IG.OOValueExpression var val typ)
+  => Library -> MixedCtorCall var val typ
 libNewObjMixedArgs l tp vs ns = modify (addLibImportVS l) >>
   IG.newObjMixedArgs tp vs ns
 
 -- Functions --
 
 listSize
-  :: (IC.TypeSym r typ, IG.InternalValueExp r var val typ)
-  => String -> VS (r val) -> VS (r val)
+  :: (IC.TypeSym typ, IG.InternalValueExp var val typ)
+  => String -> VS val -> VS val
 listSize fnName list = objMethodCallNoParams IC.int list fnName
 
 listSize'
   ::
-    ( IC.TypeSym r typ
-    , VariableSym r var typ
-    , IG.OOVariableSym r var val typ
-    , VariableValue r var val
+    ( IC.TypeSym typ
+    , VariableSym var typ
+    , IG.OOVariableSym var val typ
+    , VariableValue var val
     )
-  => String -> VS (r val) -> VS (r val)
+  => String -> VS val -> VS val
 listSize' lengthName list = valueOf $ list $-> var lengthName IC.int
 
 -- Statements --
 
-statement :: (RC.StatementElim r stmt, RC.StatementTerm r stmt) => r stmt -> Doc
+statement :: (RC.StatementElim stmt, RC.StatementTerm stmt) => stmt -> Doc
 statement st = RC.preStatement st <> getTerm (RC.statementTerm st)
 
 extObjDecNew
   ::
-    ( IC.DeclStatement r bod stmt var scope val
-    , IG.OOValueExpression r var val typ
-    , VariableElim r var typ
+    ( IC.DeclStatement bod stmt var scope val
+    , IG.OOValueExpression var val typ
+    , VariableElim var typ
     )
-  => Library -> VS (r var) -> r scope -> [VS (r val)] -> MS (r stmt)
+  => Library -> VS var -> scope -> [VS val] -> MS stmt
 extObjDecNew l v scp vs = IC.varDecDef v scp
   (extNewObj l (onStateValue variableType v) vs)
 

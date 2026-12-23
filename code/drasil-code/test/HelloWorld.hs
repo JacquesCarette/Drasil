@@ -14,11 +14,11 @@ import Drasil.GOOL (VS, CS, MS, OOProg, BodySym(..), bodyStatements, oneLiner,
   ListStatement(..), InternalList, MethodSym(..), OOMethodSym(..), objMethodCall,
   classMethodCall, initializer, OODeclStatement(objDecDef), Set(..),
   ParameterSym(..), BinderSym(..))
-import qualified Drasil.GOOL as OO (GSProgram, ProgramSym(..), FileSym(..),
+import qualified Drasil.GOOL as OO (GS, ProgramSym(..), FileSym(..),
   ModuleSym(..))
 import Drasil.GProc (ProcProg)
 import Drasil.Metadata (watermark)
-import qualified Drasil.GProc as GProc (GSProgram, ProgramSym(..), FileSym(..),
+import qualified Drasil.GProc as GProc (GS, ProgramSym(..), FileSym(..),
   ModuleSym(..))
 
 import Prelude hiding (return,print,log,exp,sin,cos,tan,const)
@@ -26,16 +26,16 @@ import Helper (helperOO, helperProc)
 
 -- | Creates the HelloWorld program and necessary files.
 helloWorldOO
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => OO.GSProgram r prg
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => OO.GS prg
 helloWorldOO = OO.prog "HelloWorld" "" [OO.docMod description watermark
   ["Brooks MacLachlan"] "" $ OO.fileDoc (OO.buildModule "HelloWorld" []
   [helloWorldMainOO] [helloWorldClass]), helperOO]
 
 -- | Creates the HelloWorld program and necessary files.
 helloWorldProc
-  :: (ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ)
-  => GProc.GSProgram r prg
+  :: (ProcProg prg file mod mthd vis param bod block stmt var scope val binder typ)
+  => GProc.GS prg
 helloWorldProc = GProc.prog "HelloWorld" "" [GProc.docMod descriptionProc
   watermark
   ["Brooks MacLachlan", "Brandon Bosman", "Xinlu Yan"] "" $ GProc.fileDoc (GProc.buildModule "HelloWorld" []
@@ -47,13 +47,13 @@ description = "Tests various GOOL functions. It should run without errors."
 descriptionProc = "Tests various GProc functions. It should run without errors."
 
 -- | Variable for a list of doubles
-myOtherList :: (TypeSym r typ, VariableSym r var typ) => VS (r var)
+myOtherList :: (TypeSym typ, VariableSym var typ) => VS var
 myOtherList = var "myOtherList" (listType double)
 
 -- | Main function. Initializes variables and combines all the helper functions defined below.
 helloWorldMainOO
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => MS (r mthd)
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => MS mthd
 helloWorldMainOO = mainFunction (body ([ helloInitVariables, objectTests] <> listSliceTests
     <> [block [printLn $ litString "", ifCond [
       (valueOf (var "b" int) ?>= litInt 6, bodyStatements [
@@ -65,8 +65,8 @@ helloWorldMainOO = mainFunction (body ([ helloInitVariables, objectTests] <> lis
 
 -- | Main function. Initializes variables and combines all the helper functions defined below.
 helloWorldMainProc
-  :: (ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ)
-  => MS (r mthd)
+  :: (ProcProg prg file mod mthd vis param bod block stmt var scope val binder typ)
+  => MS mthd
 helloWorldMainProc = mainFunction (body ([ helloInitVariables, setTests, lambdaTests] <> listSliceTests
     <> [block [printLn $ litString "", ifCond [
       (valueOf (var "b" int) ?>= litInt 6, bodyStatements [
@@ -78,25 +78,25 @@ helloWorldMainProc = mainFunction (body ([ helloInitVariables, setTests, lambdaT
 -- | Initialize variables used in the generated program.
 helloInitVariables
   ::
-    ( BlockSym r block stmt
-    , TypeSym r typ
-    , Literal r val typ
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , VariableValue r var val
-    , Comparison r val
-    , Array r var val
-    , List r val
-    , ListStatement r stmt val
-    , Set r val
-    , DeclStatement r bod stmt var scope val
-    , AssignStatement r stmt var val
-    , ControlStatement r bod stmt var val
-    , StringStatement r stmt var val
-    , CommentStatement r stmt
-    , PrintConsole r stmt val
+    ( BlockSym block stmt
+    , TypeSym typ
+    , Literal val typ
+    , ScopeSym scope
+    , VariableSym var typ
+    , VariableValue var val
+    , Comparison val
+    , Array var val
+    , List val
+    , ListStatement stmt val
+    , Set val
+    , DeclStatement bod stmt var scope val
+    , AssignStatement stmt var val
+    , ControlStatement bod stmt var val
+    , StringStatement stmt var val
+    , CommentStatement stmt
+    , PrintConsole stmt val
     )
-  => MS (r block)
+  => MS block
 helloInitVariables = block [comment "Initializing variables",
   varDec (var "a" int) mainFn,
   varDecDef (var "b" int) mainFn (litInt 5),
@@ -155,17 +155,17 @@ helloInitVariables = block [comment "Initializing variables",
 
 setTests
   ::
-    ( BlockSym r block stmt
-    , Literal r val typ
-    , VariableValue r var val
-    , Set r val
-    , TypeSym r typ
-    , VariableSym r var typ
-    , AssignStatement r stmt var val
-    , CommentStatement r stmt
-    , PrintConsole r stmt val
+    ( BlockSym block stmt
+    , Literal val typ
+    , VariableValue var val
+    , Set val
+    , TypeSym typ
+    , VariableSym var typ
+    , AssignStatement stmt var val
+    , CommentStatement stmt
+    , PrintConsole stmt val
     )
-  => MS (r block)
+  => MS block
 setTests = block
   [ comment "Set operation tests"
   , sVar &= setAdd sVal (litInt 10)
@@ -181,20 +181,20 @@ setTests = block
 
 lambdaTests
   ::
-    ( BlockSym r block stmt
-    , Literal r val typ
-    , VariableValue r var val
-    , NumericExpression r val
-    , ValueExpression r var val binder typ
-    , TypeSym r typ
-    , ScopeSym r scope
-    , BinderSym r binder typ
-    , VariableSym r var typ
-    , DeclStatement r bod stmt var scope val
-    , CommentStatement r stmt
-    , PrintConsole r stmt val
+    ( BlockSym block stmt
+    , Literal val typ
+    , VariableValue var val
+    , NumericExpression val
+    , ValueExpression var val binder typ
+    , TypeSym typ
+    , ScopeSym scope
+    , BinderSym binder typ
+    , VariableSym var typ
+    , DeclStatement bod stmt var scope val
+    , CommentStatement stmt
+    , PrintConsole stmt val
     )
-  => MS (r block)
+  => MS block
 lambdaTests = block
   [ comment "Lambda test"
   , varDecDef myLambdaVar mainFn (lambda [xBinder] (xVal #* litDouble 2.0))
@@ -206,8 +206,8 @@ lambdaTests = block
     xVal = valueOf (var "x" double)
 
 objectTests
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => MS (r block)
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => MS block
 objectTests = block [comment "Object tests",
   varDecDef (var "t1" (obj "TestClass")) mainFn (newObj (obj "TestClass") [litInt 5]),
   varDecDef (var "t2" (obj "TestClass")) mainFn (newObj (obj "TestClass") [litInt 4]),
@@ -229,8 +229,8 @@ objectTests = block [comment "Object tests",
 mySlicedList, mySlicedList2, mySlicedList3, mySlicedList4, mySlicedList5,
   mySlicedList6, mySlicedList7, mySlicedList8, mySlicedList9,
   mySlicedList10, mySlicedList11
-  :: (TypeSym r typ, VariableSym r var typ)
-  => VS (r var)
+  :: (TypeSym typ, VariableSym var typ)
+  => VS var
 mySlicedList = var "mySlicedList" (listType double)
 mySlicedList2 = var "mySlicedList2" (listType double)
 mySlicedList3 = var "mySlicedList3" (listType double)
@@ -245,18 +245,18 @@ mySlicedList11 = var "mySlicedList11" (listType double)
 
 listSliceTests
   ::
-    ( TypeSym r typ
-    , Literal r val typ
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , VariableValue r var val
-    , InternalList r block var val
-    , DeclStatement r bod stmt var scope val
-    , CommentStatement r stmt
-    , PrintConsole r stmt val
-    , BlockSym r block stmt
+    ( TypeSym typ
+    , Literal val typ
+    , ScopeSym scope
+    , VariableSym var typ
+    , VariableValue var val
+    , InternalList block var val
+    , DeclStatement bod stmt var scope val
+    , CommentStatement stmt
+    , PrintConsole stmt val
+    , BlockSym block stmt
     )
-  => [MS (r block)]
+  => [MS block]
 listSliceTests = [
 
   -- | Declare variables for list slices
@@ -377,23 +377,23 @@ listSliceTests = [
 {-# ANN module ("HLint: ignore Evaluate" :: String) #-}
 helloIfBody
   ::
-    ( TypeSym r typ
-    , Literal r val typ
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , VariableValue r var val
-    , BooleanExpression r val
-    , NumericExpression r val
-    , ValueExpression r var val binder typ
-    , MultiStatement r stmt
-    , DeclStatement r bod stmt var scope val
-    , AssignStatement r stmt var val
-    , PrintConsole r stmt val
-    , ReadConsole r stmt var
-    , BlockSym r block stmt
-    , BodySym r bod block
+    ( TypeSym typ
+    , Literal val typ
+    , ScopeSym scope
+    , VariableSym var typ
+    , VariableValue var val
+    , BooleanExpression val
+    , NumericExpression val
+    , ValueExpression var val binder typ
+    , MultiStatement stmt
+    , DeclStatement bod stmt var scope val
+    , AssignStatement stmt var val
+    , PrintConsole stmt val
+    , ReadConsole stmt var
+    , BlockSym block stmt
+    , BodySym bod block
     )
-  => MS (r bod)
+  => MS bod
 helloIfBody = addComments "If body" (body [
   block [
     varDec (var "c" int) mainFn,
@@ -463,42 +463,42 @@ helloIfBody = addComments "If body" (body [
 -- | Print the 5th given argument.
 helloElseBody
   ::
-    ( CommandLineArgs r val
-    , PrintConsole r stmt val
-    , BlockSym r block stmt
-    , BodySym r bod block
+    ( CommandLineArgs val
+    , PrintConsole stmt val
+    , BlockSym block stmt
+    , BodySym bod block
     )
-  => MS (r bod)
+  => MS bod
 helloElseBody = bodyStatements [printLn (arg 5)]
 
 -- | If-else statement checking if a list is empty.
 helloIfExists
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , TypeSym r typ
-    , VariableSym r var typ
-    , VariableValue r var val
-    , ControlStatement r bod stmt var val
-    , PrintConsole r stmt val
+    ( BlockSym block stmt
+    , BodySym bod block
+    , TypeSym typ
+    , VariableSym var typ
+    , VariableValue var val
+    , ControlStatement bod stmt var val
+    , PrintConsole stmt val
     )
-  => MS (r stmt)
+  => MS stmt
 helloIfExists = ifExists (valueOf $ var "boringList" (listType bool))
   (oneLiner (printStrLn "Ew, boring list!")) (oneLiner (printStrLn "Great, no bores!"))
 
 -- | Creates a switch statement.
 helloSwitch
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , TypeSym r typ
-    , Literal r val typ
-    , VariableSym r var typ
-    , VariableValue r var val
-    , AssignStatement r stmt var val
-    , ControlStatement r bod stmt var val
+    ( BlockSym block stmt
+    , BodySym bod block
+    , TypeSym typ
+    , Literal val typ
+    , VariableSym var typ
+    , VariableValue var val
+    , AssignStatement stmt var val
+    , ControlStatement bod stmt var val
     )
-  => MS (r stmt)
+  => MS stmt
 helloSwitch = switch (valueOf $ var "a" int) [(litInt 5, oneLiner (var "b" int &= litInt 10)),
   (litInt 0, oneLiner (var "b" int &= litInt 5))]
   (oneLiner (var "b" int &= litInt 0))
@@ -506,16 +506,16 @@ helloSwitch = switch (valueOf $ var "a" int) [(litInt 5, oneLiner (var "b" int &
 -- | Creates a for loop.
 helloForLoop
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , TypeSym r typ
-    , Literal r val typ
-    , VariableSym r var typ
-    , VariableValue r var val
-    , ControlStatement r bod stmt var val
-    , PrintConsole r stmt val
+    ( BlockSym block stmt
+    , BodySym bod block
+    , TypeSym typ
+    , Literal val typ
+    , VariableSym var typ
+    , VariableValue var val
+    , ControlStatement bod stmt var val
+    , PrintConsole stmt val
     )
-  => MS (r stmt)
+  => MS stmt
 helloForLoop = forRange i (litInt 0) (litInt 9) (litInt 1) (oneLiner (printLn
   (valueOf i)))
   where i = var "i" int
@@ -523,35 +523,35 @@ helloForLoop = forRange i (litInt 0) (litInt 9) (litInt 1) (oneLiner (printLn
 -- | Creates a while loop.
 helloWhileLoop
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , TypeSym r typ
-    , Literal r val typ
-    , VariableSym r var typ
-    , VariableValue r var val
-    , Comparison r val
-    , AssignStatement r stmt var val
-    , ControlStatement r bod stmt var val
-    , PrintConsole r stmt val
+    ( BlockSym block stmt
+    , BodySym bod block
+    , TypeSym typ
+    , Literal val typ
+    , VariableSym var typ
+    , VariableValue var val
+    , Comparison val
+    , AssignStatement stmt var val
+    , ControlStatement bod stmt var val
+    , PrintConsole stmt val
     )
-  => MS (r stmt)
+  => MS stmt
 helloWhileLoop = while (valueOf (var "a" int) ?< litInt 13) (bodyStatements
   [printStrLn "Hello", (&++) (var "a" int)])
 
 -- | Creates a for-each loop.
 helloForEachLoop
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , TypeSym r typ
-    , Literal r val typ
-    , VariableSym r var typ
-    , VariableValue r var val
-    , ValueExpression r var val binder typ
-    , ControlStatement r bod stmt var val
-    , PrintConsole r stmt val
+    ( BlockSym block stmt
+    , BodySym bod block
+    , TypeSym typ
+    , Literal val typ
+    , VariableSym var typ
+    , VariableValue var val
+    , ValueExpression var val binder typ
+    , ControlStatement bod stmt var val
+    , PrintConsole stmt val
     )
-  => MS (r stmt)
+  => MS stmt
 helloForEachLoop = forEach i (valueOf myOtherList)
   (oneLiner (printLn (extFuncApp "Helper" "doubleAndAdd" double [valueOf i,
   litDouble 1.0])))
@@ -560,18 +560,18 @@ helloForEachLoop = forEach i (valueOf myOtherList)
 -- | Creates a try statement to catch an intentional error.
 helloTryCatch
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , ControlStatement r bod stmt var val
-    , PrintConsole r stmt val
+    ( BlockSym block stmt
+    , BodySym bod block
+    , ControlStatement bod stmt var val
+    , PrintConsole stmt val
     )
-  => MS (r stmt)
+  => MS stmt
 helloTryCatch = tryCatch (oneLiner (throw "Good-bye!"))
   (oneLiner (printStrLn "Caught intentional error"))
 
 helloWorldClass
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => CS (r cls)
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => CS cls
 helloWorldClass = extraClass "TestClass" Nothing
   [stateVar public instanceLevel (var "a" int)]
   [initializer [param $ var "a" int]

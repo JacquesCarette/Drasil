@@ -183,7 +183,7 @@ body bs = vibcat $ filter (not . isEmpty) bs
 
 -- IO --
 
-print :: (ValueElim r val) => r val -> r val -> Doc
+print :: (ValueElim val) => val -> val -> Doc
 print printFn v = RC.value printFn <> parens (RC.value v)
 
 printFile :: Label -> Doc -> Doc
@@ -192,8 +192,8 @@ printFile fn f = f <> dot <> text fn
 -- Parameters --
 
 param
-  :: (InternalTypeElim r typ, VariableElim r var typ, InternalVarElim r var)
-  => r var -> Doc
+  :: (InternalTypeElim typ, VariableElim var typ, InternalVarElim var)
+  => var -> Doc
 param v = type' (variableType v) <+> RC.variable v
 
 -- StateVar --
@@ -211,12 +211,12 @@ stateVarList = vcat
 -- Controls --
 
 switch
-  :: (BodyElim r bod, StatementElim r stmt, ValueElim r val)
+  :: (BodyElim bod, StatementElim stmt, ValueElim val)
   => (Doc -> Doc)
-  -> r stmt
-  -> r val
-  -> r bod
-  -> [(r val, r bod)]
+  -> stmt
+  -> val
+  -> bod
+  -> [(val, bod)]
   -> Doc
 switch f st v defBody cs =
   let caseDoc (l, result) = vcat [
@@ -246,23 +246,23 @@ forEach forEachLabel inLbl vTp vr iterator bod = vcat
 -- Statements --
 
 assign
-  :: (InternalVarElim r var, ValueElim r val)
-  => r var -> r val -> Doc
+  :: (InternalVarElim var, ValueElim val)
+  => var -> val -> Doc
 assign vr vl = RC.variable vr <+> equals <+> RC.value vl
 
-addAssign :: (InternalVarElim r var, ValueElim r val) => r var -> r val -> Doc
+addAssign :: (InternalVarElim var, ValueElim val) => var -> val -> Doc
 addAssign vr vl = RC.variable vr <+> text "+=" <+> RC.value vl
 
-subAssign :: (InternalVarElim r var, ValueElim r val) => r var -> r val -> Doc
+subAssign :: (InternalVarElim var, ValueElim val) => var -> val -> Doc
 subAssign vr vl = RC.variable vr <+> text "-=" <+> RC.value vl
 
-increment :: (InternalVarElim r var) => r var -> Doc
+increment :: (InternalVarElim var) => var -> Doc
 increment v = RC.variable v <> text "++"
 
-decrement :: (InternalVarElim r var) => r var -> Doc
+decrement :: (InternalVarElim var) => var -> Doc
 decrement v = RC.variable v <> text "--"
 
-return' :: (ValueElim r val) => [r val] -> Doc
+return' :: (ValueElim val) => [val] -> Doc
 return' vs = returnLabel <+> valueList vs
 
 comment :: Label -> Doc -> Doc
@@ -283,7 +283,7 @@ var = text
 extVar :: Library -> Label -> Doc
 extVar l n = text l <> dot <> text n
 
-arg :: (ValueElim r val) => r val -> r val -> Doc
+arg :: (ValueElim val) => val -> val -> Doc
 arg n argsList = RC.value argsList <> brackets (RC.value n)
 
 classVarAccess :: Doc -> Doc -> Doc
@@ -312,7 +312,7 @@ func fnApp = dot <> fnApp
 cast :: Doc -> Doc
 cast = parens
 
-listAccessFunc :: (ValueElim r val) => r val -> Doc
+listAccessFunc :: (ValueElim val) => val -> Doc
 listAccessFunc v = brackets $ RC.value v
 
 objAccess :: Doc -> Doc -> Doc
@@ -401,26 +401,26 @@ moduleDox desc watermark as date m = (doxFile P.<> m) :
   [doxBrief P.<> desc | not (null desc)] P.<>
   [doxNote P.<> watermark]
 
-commentedMod :: (StatementElim r stmt) => FileData -> r stmt -> FileData
+commentedMod :: (StatementElim stmt) => FileData -> stmt -> FileData
 commentedMod m cmt = updateFileMod (updateMod (commentedItem $ RC.statement cmt $+$ blank) (fileMod m)) m
 
 -- Helper Functions --
 
-valueList :: (ValueElim r val) => [r val] -> Doc
+valueList :: (ValueElim val) => [val] -> Doc
 valueList = hicat listSep' . fmap RC.value
 
-variableList :: (InternalVarElim r var) => [r var] -> Doc
+variableList :: (InternalVarElim var) => [var] -> Doc
 variableList = hicat listSep' . fmap RC.variable
 
-binderList :: (InternalBinderElim r binder) => [r binder] -> Doc
+binderList :: (InternalBinderElim binder) => [binder] -> Doc
 binderList = hicat listSep' . fmap RC.binderElim
 
-parameterList :: (ParamElim r param typ) => [r param] -> Doc
+parameterList :: (ParamElim param typ) => [param] -> Doc
 parameterList = hicat listSep' . fmap RC.parameter
 
 namedArgList
-  :: (InternalVarElim r var, ValueElim r val)
-  => Doc -> [(r var, r val)] -> Doc
+  :: (InternalVarElim var, ValueElim val)
+  => Doc -> [(var, val)] -> Doc
 namedArgList sep = hicat listSep' . fmap (\(vr,vl) -> RC.variable vr <> sep
   <> RC.value vl)
 
@@ -441,7 +441,7 @@ getterName s = "get" P.<> capitalize s
 setterName :: String -> String
 setterName s = "set" P.<> capitalize s
 
-intValue :: (TypeElim r typ, ValueSym r val typ) => VS (r val) -> VS (r val)
+intValue :: (TypeElim typ, ValueSym val typ) => VS val -> VS val
 intValue i = i >>= intValue' . getCodeType . valueType
   where intValue' Integer = i
         intValue' _ = error "Value passed to intValue must be Integer"

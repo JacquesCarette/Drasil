@@ -3,7 +3,7 @@
 
 module Drasil.GOOL.InterfaceGOOL (
   -- Types
-  GSProgram, Class, StateVar, CSStateVar, Initializers,
+  Class, StateVar, CSStateVar, Initializers,
   -- Typeclasses
   OOProg, ProgramSym(..), FileSym(..), ModuleSym(..), ClassSym(..),
   OOTypeSym(..), OOVariableSym(..), ($->), SelfSym(..), instanceVarSelf,
@@ -43,366 +43,363 @@ import Text.PrettyPrint.HughesPJ (Doc)
 
 -- | Wrapper typeclass that bundles everything essential
 -- for generating an object-oriented program.
-class (Argument r val, BodySym r bod block, BlockSym r block stmt,
-  CommandLineArgs r val, Literal r val typ, MathConstant r val,
-  VariableValue r var val, VariableSym r var typ, TypeSym r typ, OOTypeSym r typ,
-  OOVariableSym r var val typ, SelfSym r var, BooleanExpression r val,
-  Comparison r val, NumericExpression r val, ValueSym r val typ,
-  InternalValueExp r var val typ, ValueExpression r var val binder typ,
-  OOValueExpression r var val typ, IndexTranslator r val, Array r var val,
-  List r val, ListStatement r stmt val, Reference r val, Set r val,
-  OOFunctionSym r val typ, ParameterSym r param var, ScopeSym r scope,
-  BinderSym r binder typ, InternalList r block var val,
-  MethodSym r mthd vis param bod var typ,
-  OOMethodSym r mthd attch vis param bod var val typ, AttachmentSym r attch,
-  VisibilitySym r vis, StateVarSym r stvr attch vis var val,
-  ClassSym r cls stvr mthd, TypeElim r typ, TypeString r typ,
-  VariableElim r var typ, EmptyStatement r stmt, MultiStatement r stmt,
-  ValueStatement r stmt val, CommentStatement r stmt,
-  DeclStatement r bod stmt var scope val, OODeclStatement r stmt var scope val,
-  AssignStatement r stmt var val, FuncAppStatement r stmt var val,
-  OOFuncAppStatement r stmt var val, ControlStatement r bod stmt var val,
-  StringStatement r stmt var val, PrintConsole r stmt val,
-  ReadConsole r stmt var, FileHandling r stmt var val, PrintFile r stmt val,
-  ReadFile r stmt var val, ModuleSym r mod cls mthd, FileSym r file mod,
-  ProgramSym r prg file
-  ) => OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-
-type GSProgram a prg = GS (a prg)
+class (Argument val, BodySym bod block, BlockSym block stmt,
+  CommandLineArgs val, Literal val typ, MathConstant val,
+  VariableValue var val, VariableSym var typ, TypeSym typ, OOTypeSym typ,
+  OOVariableSym var val typ, SelfSym var, BooleanExpression val,
+  Comparison val, NumericExpression val, ValueSym val typ,
+  InternalValueExp var val typ, ValueExpression var val binder typ,
+  OOValueExpression var val typ, IndexTranslator val, Array var val,
+  List val, ListStatement stmt val, Reference val, Set val,
+  OOFunctionSym val typ, ParameterSym param var, ScopeSym scope,
+  BinderSym binder typ, InternalList block var val,
+  MethodSym mthd vis param bod var typ,
+  OOMethodSym mthd attch vis param bod var val typ, AttachmentSym attch,
+  VisibilitySym vis, StateVarSym stvr attch vis var val,
+  ClassSym cls stvr mthd, TypeElim typ, TypeString typ,
+  VariableElim var typ, EmptyStatement stmt, MultiStatement stmt,
+  ValueStatement stmt val, CommentStatement stmt,
+  DeclStatement bod stmt var scope val, OODeclStatement stmt var scope val,
+  AssignStatement stmt var val, FuncAppStatement stmt var val,
+  OOFuncAppStatement stmt var val, ControlStatement bod stmt var val,
+  StringStatement stmt var val, PrintConsole stmt val,
+  ReadConsole stmt var, FileHandling stmt var val, PrintFile stmt val,
+  ReadFile stmt var val, ModuleSym mod cls mthd, FileSym file mod,
+  ProgramSym prg file
+  ) => OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
 
 -- | Class for representing a program.
 -- Usually 'ProgData' is used for the representation.
-class ProgramSym r prg file | r -> prg file where
+class ProgramSym prg file | prg -> file, file -> prg where
   -- | Given program name, program purpose, and list of files,
   -- Generates a representation of a program.
-  prog :: Label -> Label -> [FS (r file)] -> GSProgram r prg
+  prog :: Label -> Label -> [FS file] -> GS prg
 
--- | Class for representing a file.
-class FileSym r file mod | r -> file mod where
+-- | Class for representing a file
+class FileSym file mod | file -> mod, mod -> file where
   -- | Given a module, generates a representation of a file.
   -- (Implicit assumption: exactly one module per file)
-  fileDoc :: FS (r mod) -> FS (r file)
+  fileDoc :: FS mod -> FS file
 
   -- | Given module description, watermark, list of author names,
   -- date as a String, and file to comment, creates a __documented module__
   -- (i.e. module with a header comment)
-  docMod :: String -> String -> [String] -> String -> FS (r file) -> FS (r file)
+  docMod :: String -> String -> [String] -> String -> FS file -> FS file
 
 -- | Class for representing a module.
-class ModuleSym r mod cls mthd | r -> mod cls mthd where
+class ModuleSym mod cls mthd | mod -> cls mthd, mthd -> mod cls where
   -- | Given module name, list of import names, list of module functions,
   -- and list of module classes, generates a representation of a module.
-  buildModule :: Label -> [Label] -> [MS (r mthd)] -> [CS (r cls)] -> FS (r mod)
+  buildModule :: Label -> [Label] -> [MS mthd] -> [CS cls] -> FS mod
 
 type Class = Doc
 
 -- | Class for representing an OO class.
-class ClassSym r cls stvr mthd | r -> cls stvr mthd where
+class ClassSym cls stvr mthd | cls -> stvr mthd where
   -- | Main external method for creating a class.
   -- Inputs: parent class, variables, constructor(s), methods
-  buildClass :: Maybe Label -> [CSStateVar r stvr] -> [MS (r mthd)] ->
-    [MS (r mthd)] -> CS (r cls)
+  buildClass :: Maybe Label -> [CSStateVar stvr] -> [MS mthd] ->
+    [MS mthd] -> CS cls
   -- | Creates an extra class, i.e. with a different name than the module name.
   -- Inputs: class name, the rest are the same as buildClass.
-  extraClass :: Label -> Maybe Label -> [CSStateVar r stvr] -> [MS (r mthd)] ->
-    [MS (r mthd)] -> CS (r cls)
+  extraClass :: Label -> Maybe Label -> [CSStateVar stvr] -> [MS mthd] ->
+    [MS mthd] -> CS cls
   -- | Creates a class implementing a list of interfaces.
   -- Inputs: class name, interface names, variables, constructor(s), methods
-  implementingClass :: Label -> [Label] -> [CSStateVar r stvr] -> [MS (r mthd)] ->
-    [MS (r mthd)] -> CS (r cls)
+  implementingClass :: Label -> [Label] -> [CSStateVar stvr] -> [MS mthd] ->
+    [MS mthd] -> CS cls
 
-  docClass :: String -> CS (r cls) -> CS (r cls)
+  docClass :: String -> CS cls -> CS cls
 
-type Initializers r var val = [(VS (r var), VS (r val))]
+type Initializers var val = [(VS var, VS val)]
 
-class OOMethodSym r mthd attch vis param bod var val typ | r -> mthd attch vis param bod var val typ where
-  method      :: Label -> r vis -> r attch -> VS (r typ) ->
-    [MS (r param)] -> MS (r bod) -> MS (r mthd)
-  getMethod   :: VS (r var) -> MS (r mthd)
-  setMethod   :: VS (r var) -> MS (r mthd)
-  constructor :: [MS (r param)] -> Initializers r var val -> MS (r bod) -> MS (r mthd)
+class OOMethodSym mthd attch vis param bod var val typ | mthd -> attch vis param bod var val typ where
+  method      :: Label -> vis -> attch -> VS typ ->
+    [MS param] -> MS bod -> MS mthd
+  getMethod   :: VS var -> MS mthd
+  setMethod   :: VS var -> MS mthd
+  constructor :: [MS param] -> Initializers var val -> MS bod -> MS mthd
 
   -- inOutMethod and docInOutMethod both need AttachmentSym
-  inOutMethod :: Label -> r vis -> r attch -> InOutFunc r mthd bod var
-  docInOutMethod :: Label -> r vis -> r attch -> DocInOutFunc r mthd bod var
+  inOutMethod :: Label -> vis -> attch -> InOutFunc mthd bod var
+  docInOutMethod :: Label -> vis -> attch -> DocInOutFunc mthd bod var
 
 privMethod
   ::
-    ( OOMethodSym r mthd attch vis param bod var val typ
-    , AttachmentSym r attch
-    , VisibilitySym r vis
+    ( OOMethodSym mthd attch vis param bod var val typ
+    , AttachmentSym attch
+    , VisibilitySym vis
     )
-  => Label -> VS (r typ) -> [MS (r param)] -> MS (r bod) -> MS (r mthd)
+  => Label -> VS typ -> [MS param] -> MS bod -> MS mthd
 privMethod n = method n private instanceLevel
 
 pubMethod
   ::
-    ( OOMethodSym r mthd attch vis param bod var val typ
-    , AttachmentSym r attch
-    , VisibilitySym r vis
+    ( OOMethodSym mthd attch vis param bod var val typ
+    , AttachmentSym attch
+    , VisibilitySym vis
     )
-  => Label -> VS (r typ) -> [MS (r param)] -> MS (r bod) -> MS (r mthd)
+  => Label -> VS typ -> [MS param] -> MS bod -> MS mthd
 pubMethod n = method n public instanceLevel
 
 initializer
-  :: (OOMethodSym r mthd attch vis param bod var val typ, BodySym r bod block)
-  => [MS (r param)] -> Initializers r var val -> MS (r mthd)
+  :: (OOMethodSym mthd attch vis param bod var val typ, BodySym bod block)
+  => [MS param] -> Initializers var val -> MS mthd
 initializer ps is = constructor ps is (body [])
 
 nonInitConstructor
-  :: (OOMethodSym r mthd attch vis param bod var val typ)
-  => [MS (r param)] -> MS (r bod) -> MS (r mthd)
+  :: (OOMethodSym mthd attch vis param bod var val typ)
+  => [MS param] -> MS bod -> MS mthd
 nonInitConstructor ps = constructor ps []
 
 type StateVar = Doc
-type CSStateVar r stvr = CS (r stvr)
+type CSStateVar stvr = CS stvr
 
 -- | Class for representing class variables, both instance- and class-level.
 -- Used when creating a class, to hold extra information about `Attachment`
 -- and `Visibility`.
 -- Usually 'Doc' is used for the representation.
-class StateVarSym r stvr attch vis var val | r -> stvr attch vis var val where
+class StateVarSym stvr attch vis var val | stvr -> attch vis var val where
   -- | Given a visibility, attachment, and variable, represent the declaration
   -- of a state variable with no initial value.
-  stateVar :: r vis -> r attch -> VS (r var) -> CSStateVar r stvr
+  stateVar :: vis -> attch -> VS var -> CSStateVar stvr
   -- | Given a visibility, attachment, variable, and initial value,
   -- represent the declaration of a state variable with the given initial value.
-  stateVarDef :: r vis -> r attch -> VS (r var) -> VS (r val) -> CSStateVar r stvr
+  stateVarDef :: vis -> attch -> VS var -> VS val -> CSStateVar stvr
   -- | Given a visibility, variable, and value, represent the declaration of
   -- a state constant with the given value.
-  constVar :: r vis ->  VS (r var) -> VS (r val) -> CSStateVar r stvr
+  constVar :: vis ->  VS var -> VS val -> CSStateVar stvr
 
 privDVar
   ::
-    ( AttachmentSym r attch
-    , VisibilitySym r vis
-    , StateVarSym r stvr attch vis var val
+    ( AttachmentSym attch
+    , VisibilitySym vis
+    , StateVarSym stvr attch vis var val
     )
-  => VS (r var) -> CSStateVar r stvr
+  => VS var -> CSStateVar stvr
 privDVar = stateVar private instanceLevel
 
 pubDVar
   ::
-    ( AttachmentSym r attch
-    , VisibilitySym r vis
-    , StateVarSym r stvr attch vis var val
+    ( AttachmentSym attch
+    , VisibilitySym vis
+    , StateVarSym stvr attch vis var val
     )
-  => VS (r var) -> CSStateVar r stvr
+  => VS var -> CSStateVar stvr
 pubDVar = stateVar public instanceLevel
 
 pubSVar
   ::
-    ( AttachmentSym r attch
-    , VisibilitySym r vis
-    , StateVarSym r stvr attch vis var val
+    ( AttachmentSym attch
+    , VisibilitySym vis
+    , StateVarSym stvr attch vis var val
     )
-  => VS (r var) -> CSStateVar r stvr
+  => VS var -> CSStateVar stvr
 pubSVar = stateVar public classLevel
 
 -- | Used to differentiate whether a member is attached to the class or the instance
-class AttachmentSym r attch | r -> attch where
-  classLevel  :: r attch
-  instanceLevel :: r attch
+class AttachmentSym attch where
+  classLevel  :: attch
+  instanceLevel :: attch
 
-attachmentTag :: (AttachmentSym r attch) => AttachmentTag -> r attch
+attachmentTag :: (AttachmentSym attch) => AttachmentTag -> attch
 attachmentTag ClassLevel = classLevel
 attachmentTag InstanceLevel = instanceLevel
 
-class OOTypeSym r typ | r -> typ where
-  obj :: ClassName -> VS (r typ)
+class OOTypeSym typ where
+  obj :: ClassName -> VS typ
 
-class OOVariableSym r var val typ | r -> var val typ where
+class OOVariableSym var val typ | var -> val typ where
   -- | A class-level variable, separate from its class (i.e. `v`, not `C.v`)
-  classVar          :: Label -> VS (r typ) -> VS (r var)
+  classVar          :: Label -> VS typ -> VS var
   -- | A class-level constant, separate from its class (i.e. `v`, not `C.v`)
-  classConst        :: Label -> VS (r typ) -> VS (r var)
+  classConst        :: Label -> VS typ -> VS var
   -- | Given a class `C` and a class-level variable `v`, creates `C.v`
-  classVarAccess    :: VS (r typ) -> VS (r var) -> VS (r var)
+  classVarAccess    :: VS typ -> VS var -> VS var
   -- | Given a class `C` from an external module and a class-level variable `v`,
   -- performs any necessary imports and creates `C.v`
-  extClassVarAccess :: VS (r typ) -> VS (r var) -> VS (r var)
+  extClassVarAccess :: VS typ -> VS var -> VS var
   -- | Given an instance `i` and an instance-level variable `v`, creates `i.v`
-  instanceVarAccess :: VS (r val) -> VS (r var) -> VS (r var)
+  instanceVarAccess :: VS val -> VS var -> VS var
 
 ($->)
-  :: (OOVariableSym r var val typ)
-  => VS (r val) -> VS (r var) -> VS (r var)
+  :: (OOVariableSym var val typ)
+  => VS val -> VS var -> VS var
 infixl 9 $->
 ($->) = instanceVarAccess
 
-class SelfSym r var | r -> var where
+class SelfSym var where
   -- | `self` keyword
-  self              :: VS (r var)
+  self              :: VS var
 
 -- | Given a variable `v`, creates `self.v`
 instanceVarSelf
-  :: (OOVariableSym r var val typ, SelfSym r var, VariableValue r var val)
-  => VS (r var) -> VS (r var)
+  :: (OOVariableSym var val typ, SelfSym var, VariableValue var val)
+  => VS var -> VS var
 instanceVarSelf = instanceVarAccess (valueOf self)
 
 -- for values that can include expressions
-class OOValueExpression r var val typ | r -> var val typ where
-  newObjMixedArgs         ::            MixedCtorCall r var val typ
-  extNewObjMixedArgs      :: Library -> MixedCtorCall r var val typ
-  libNewObjMixedArgs      :: Library -> MixedCtorCall r var val typ
+class OOValueExpression var val typ | typ -> var val, var -> val typ, val -> var typ where
+  newObjMixedArgs         ::            MixedCtorCall var val typ
+  extNewObjMixedArgs      :: Library -> MixedCtorCall var val typ
+  libNewObjMixedArgs      :: Library -> MixedCtorCall var val typ
 
 selfMethodCall
-  :: (InternalValueExp r var val typ, VariableValue r var val, SelfSym r var)
-  => PosCall r val typ
+  :: (InternalValueExp var val typ, VariableValue var val, SelfSym var)
+  => PosCall val typ
 selfMethodCall n t = objMethodCall t (valueOf self) n
 
 newObj
-  :: (OOValueExpression r var val typ) => PosCtorCall r val typ
+  :: (OOValueExpression var val typ) => PosCtorCall val typ
 newObj t vs = newObjMixedArgs t vs []
 
 extNewObj
-  :: (OOValueExpression r var val typ) => Library -> PosCtorCall r val typ
+  :: (OOValueExpression var val typ) => Library -> PosCtorCall val typ
 extNewObj l t vs = extNewObjMixedArgs l t vs []
 
 libNewObj
-  :: (OOValueExpression r var val typ) => Library -> PosCtorCall r val typ
+  :: (OOValueExpression var val typ) => Library -> PosCtorCall val typ
 libNewObj l t vs = libNewObjMixedArgs l t vs []
 
 -- TODO [Brandon Bosman, 07/22/2026]: Give this a better name
 -- | A class for representing method calls, both instance- and class-level
-class InternalValueExp r var val typ | r -> var val typ where
+class InternalValueExp var val typ | val -> var typ where
   -- TODO [Brandon Bosman, 07/22/2026]: rename this to `instanceMethodCallMixedArgs'`
   -- | Generic function for calling a method.
   --   Takes the function name, the return type, the object, a list of
   --   positional arguments, and a list of named arguments.
   objMethodCallMixedArgs'
-    :: Label -> VS (r typ) -> VS (r val) -> [VS (r val)] -> NamedArgs r var val -> VS (r val)
+    :: Label -> VS typ -> VS val -> [VS val] -> NamedArgs var val -> VS val
   -- | Generic function for calling a class method.
   --   Takes the function name, the return type, the class type,
   --   a list of positional arguments, and a list of named arguments.
   classMethodCallMixedArgs'
-    :: Label -> VS (r typ) -> VS (r typ) -> [VS (r val)] -> NamedArgs r var val -> VS (r val)
+    :: Label -> VS typ -> VS typ -> [VS val] -> NamedArgs var val -> VS val
 
 -- | Calling a method. t is the return type of the method, o is the
 --   object, f is the method name, and ps is a list of positional arguments.
 objMethodCall
-  :: (InternalValueExp r var val typ)
-  => VS (r typ) -> VS (r val) -> Label -> [VS (r val)] -> VS (r val)
+  :: (InternalValueExp var val typ)
+  => VS typ -> VS val -> Label -> [VS val] -> VS val
 objMethodCall t o f ps = objMethodCallMixedArgs' f t o ps []
 
 -- | Calling a method with named arguments.
 objMethodCallNamedArgs
-  :: (InternalValueExp r var val typ)
-  => VS (r typ) -> VS (r val) -> Label -> NamedArgs r var val -> VS (r val)
+  :: (InternalValueExp var val typ)
+  => VS typ -> VS val -> Label -> NamedArgs var val -> VS val
 objMethodCallNamedArgs t o f = objMethodCallMixedArgs' f t o []
 
 -- | Calling a method with a mix of positional and named arguments.
 objMethodCallMixedArgs
-  :: (InternalValueExp r var val typ)
-  => VS (r typ) -> VS (r val) -> Label -> [VS (r val)] -> NamedArgs r var val -> VS (r val)
+  :: (InternalValueExp var val typ)
+  => VS typ -> VS val -> Label -> [VS val] -> NamedArgs var val -> VS val
 objMethodCallMixedArgs t o f = objMethodCallMixedArgs' f t o
 
 -- | Calling a method with no parameters.
 objMethodCallNoParams
-  :: (InternalValueExp r var val typ)
-  => VS (r typ) -> VS (r val) -> Label -> VS (r val)
+  :: (InternalValueExp var val typ)
+  => VS typ -> VS val -> Label -> VS val
 objMethodCallNoParams t o f = objMethodCall t o f []
 
 -- | Calling a class method. t is the return type of the method, c is the
 --   class, f is the method name, and ps is a list of positional arguments.
 classMethodCall
-  :: (InternalValueExp r var val typ)
-  => VS (r typ) -> VS (r typ) -> Label -> [VS (r val)] -> VS (r val)
+  :: (InternalValueExp var val typ)
+  => VS typ -> VS typ -> Label -> [VS val] -> VS val
 classMethodCall t c f ps = classMethodCallMixedArgs' f t c ps []
 
 -- | Calling a class method with named arguments.
 classMethodCallNamedArgs
-  :: (InternalValueExp r var val typ)
-  => VS (r typ) -> VS (r typ) -> Label -> NamedArgs r var val -> VS (r val)
+  :: (InternalValueExp var val typ)
+  => VS typ -> VS typ -> Label -> NamedArgs var val -> VS val
 classMethodCallNamedArgs t c f = classMethodCallMixedArgs' f t c []
 
 -- | Calling a class method with a mix of positional and named arguments.
 classMethodCallMixedArgs
-  :: (InternalValueExp r var val typ)
-  => VS (r typ)
-  -> VS (r typ)
+  :: (InternalValueExp var val typ)
+  => VS typ
+  -> VS typ
   -> Label
-  -> [VS (r val)]
-  -> NamedArgs r var val
-  -> VS (r val)
+  -> [VS val]
+  -> NamedArgs var val
+  -> VS val
 classMethodCallMixedArgs t c f = classMethodCallMixedArgs' f t c
 
 -- | Calling a class method with no parameters.
 classMethodCallNoParams
-  :: (InternalValueExp r var val typ)
-  => VS (r typ) -> VS (r typ) -> Label -> VS (r val)
+  :: (InternalValueExp var val typ)
+  => VS typ -> VS typ -> Label -> VS val
 classMethodCallNoParams t c f = classMethodCall t c f []
 
-class OODeclStatement r stmt var scope val | r -> stmt var scope val where
-  objDecDef    :: VS (r var) -> r scope -> VS (r val) -> MS (r stmt)
+class OODeclStatement stmt var scope val | stmt -> var scope val where
+  objDecDef    :: VS var -> scope -> VS val -> MS stmt
   -- Parameters: variable to store the object, scope of the variable,
   --             constructor arguments.  Object type is not needed,
   --             as it is inferred from the variable's type.
-  objDecNew    :: VS (r var) -> r scope -> [VS (r val)] -> MS (r stmt)
-  extObjDecNew :: Library -> VS (r var) -> r scope -> [VS (r val)]
-    -> MS (r stmt)
+  objDecNew    :: VS var -> scope -> [VS val] -> MS stmt
+  extObjDecNew :: Library -> VS var -> scope -> [VS val] -> MS stmt
 
 objDecNewNoParams
-  :: (OODeclStatement r stmt var scope val)
-  => VS (r var) -> r scope
-  -> MS (r stmt)
+  :: (OODeclStatement stmt var scope val)
+  => VS var -> scope
+  -> MS stmt
 objDecNewNoParams v tp = objDecNew v tp []
 
 extObjDecNewNoParams
-  :: (OODeclStatement r stmt var scope val)
-  => Library -> VS (r var) -> r scope -> MS (r stmt)
+  :: (OODeclStatement stmt var scope val)
+  => Library -> VS var -> scope -> MS stmt
 extObjDecNewNoParams l v tp = extObjDecNew l v tp []
 
-class OOFuncAppStatement r stmt var val | r -> stmt var val where
-  selfInOutCall :: InOutCall r stmt var val
+class OOFuncAppStatement stmt var val | stmt -> var val where
+  selfInOutCall :: InOutCall stmt var val
 
-class ObserverPattern r stmt typ | r -> stmt typ where
-  notifyObservers :: VS (r FuncData) -> VS (r typ) -> MS (r stmt)
+class ObserverPattern stmt typ | stmt -> typ where
+  notifyObservers :: VS FuncData -> VS typ -> MS stmt
 
 observerListName :: Label
 observerListName = "observerList"
 
 initObserverList
-  :: (TypeSym r typ, VariableSym r var typ, DeclStatement r bod stmt var scope val)
-  => VS (r typ) -> [VS (r val)] -> r scope -> MS (r stmt)
+  :: (TypeSym typ, VariableSym var typ, DeclStatement bod stmt var scope val)
+  => VS typ -> [VS val] -> scope -> MS stmt
 initObserverList t os scp = listDecDef (var observerListName (listType t)) scp os
 
 addObserver
   ::
-    ( TypeSym r typ
-    , VariableSym r var typ
-    , VariableValue r var val
-    , ValueSym r val typ
-    , List r val
-    , ListStatement r stmt val
+    ( TypeSym typ
+    , VariableSym var typ
+    , VariableValue var val
+    , ValueSym val typ
+    , List val
+    , ListStatement stmt val
     )
-  => VS (r val) -> MS (r stmt)
+  => VS val -> MS stmt
 addObserver o = listAdd obsList lastelem o
   where obsList = valueOf $ listOf observerListName (onStateValue valueType o)
         lastelem = listSize obsList
 
-class StrategyPattern r bod block var val | r -> bod block var val where
+class StrategyPattern bod block var val | block -> bod var val where
   runStrategy
-    :: Label -> [(Label, MS (r bod))] -> Maybe (VS (r val)) -> Maybe (VS (r var)) -> MS (r block)
+    :: Label -> [(Label, MS bod)] -> Maybe (VS val) -> Maybe (VS var) -> MS block
 
-class OOFunctionSym r val typ | r -> val typ where
-  func :: Label -> VS (r typ) -> [VS (r val)] -> VS (r FuncData)
-  objAccess :: VS (r val) -> VS (r FuncData) -> VS (r val)
+class OOFunctionSym val typ | val -> typ, typ -> val where
+  func :: Label -> VS typ -> [VS val] -> VS FuncData
+  objAccess :: VS val -> VS FuncData -> VS val
 
-($.) :: (OOFunctionSym r val typ) => VS (r val) -> VS (r FuncData) -> VS (r val)
+($.) :: (OOFunctionSym val typ) => VS val -> VS FuncData -> VS val
 infixl 9 $.
 ($.) = objAccess
 
 selfAccess
-  :: (VariableValue r var val, SelfSym r var, OOFunctionSym r val typ)
-  => VS (r FuncData) -> VS (r val)
+  :: (VariableValue var val, SelfSym var, OOFunctionSym val typ)
+  => VS FuncData -> VS val
 selfAccess = objAccess (valueOf self)
 
-class GetSet r var val | r -> var val where
-  get :: VS (r val) -> VS (r var) -> VS (r val)
-  set :: VS (r val) -> VS (r var) -> VS (r val) -> VS (r val)
+class GetSet var val | val -> var where
+  get :: VS val -> VS var -> VS val
+  set :: VS val -> VS var -> VS val -> VS val
 
-convTypeOO :: (TypeSym r typ, OOTypeSym r typ) => CodeType -> VS (r typ)
+convTypeOO :: (TypeSym typ, OOTypeSym typ) => CodeType -> VS typ
 convTypeOO (Object n) = obj n
 convTypeOO (Reference t) = referenceType (convTypeOO t)
 convTypeOO t = convType t

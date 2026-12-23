@@ -13,7 +13,7 @@ liftS :: State a b -> State a [b]
 liftS = fmap (: [])
 
 -- | Converts a 'ScopeType' to a 'Scope'
-convScope :: (ScopeSym r scope) => ScopeType -> r scope
+convScope :: (ScopeSym scope) => ScopeType -> scope
 convScope Local  = local
 convScope Global = global
 convScope MainFn = mainFn

@@ -14,10 +14,9 @@ import Data.Time.Clock (getCurrentTime, utctDay)
 import Data.Time.Calendar (showGregorian)
 
 import Drasil.FileHandling (FileLayout, directory, ps)
-import Drasil.GOOL (unJC, javaProg, unPC, pyProg, unCSC, csProg, unCPPSC,
-  cppSProg, unCPPHC, cppHProg, unSC, swiftProg, CodeType(..), ProgData, OOProg,
-  unLC, LoggingRepr(unLR))
-import Drasil.GProc (unJLC, jlProg, unMLC, mlProg, ProcProg, NativeVector)
+import Drasil.GOOL (javaProg, pyProg, csProg, cppSProg, cppHProg, swiftProg,
+  CodeType(..), ProgData, OOProg, LoggingRepr(unLR))
+import Drasil.GProc (jlProg, mlProg, ProcProg, NativeVector)
 import Language.Drasil (Space(..), Expr)
 import Language.Drasil.Code (getSampleData, generateCode, generateCodeCpp,
   generateCodeProc, generator, readWithDataDesc, sampleInputDD,
@@ -35,32 +34,28 @@ import Drasil.System (HasProjectName(..))
 import Drasil.Generator.Code.CodeSpec (srs2CodeSpec)
 
 genLangCode :: Lang -> Choices -> CodeSpec -> IO FileLayout
-genLangCode Java = genCall Java unJC javaProg
-genLangCode Python = genCall Python unPC pyProg
-genLangCode CSharp = genCall CSharp unCSC csProg
+genLangCode Java = genCall Java javaProg
+genLangCode Python = genCall Python pyProg
+genLangCode CSharp = genCall CSharp csProg
 genLangCode Cpp = genCallCpp
-genLangCode Swift = genCall Swift unSC swiftProg
-genLangCode Julia = genCallProc Julia (jlProg . unJLC)
-genLangCode Matlab = genCallProc Matlab (mlProg . unMLC)
+genLangCode Swift = genCall Swift swiftProg
+genLangCode Julia = genCallProc Julia jlProg
+genLangCode Matlab = genCallProc Matlab mlProg
 
 genCall
-  ::
-    ( Monad progRepr
-    , OOProg progRepr prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-    )
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => Lang
-  -> (forall a. progRepr a -> a)
   -> (prg -> ProgData)
   -> Choices
   -> CodeSpec
   -> IO FileLayout
-genCall lng unProgRepr makeProgData chs spec = do
+genCall lng makeProgData chs spec = do
   time <- showGregorian . utctDay <$> getCurrentTime
   samples <- readSampleData chs spec
   let loggingOpts = logging $ logConfig $ optFeats chs
   let realUnProgRepr = if LogVar `elem` loggingOpts
-        then SomeProgGenerator (makeProgData . unLR . unProgRepr . unLC)
-        else SomeProgGenerator (makeProgData . unProgRepr)
+        then SomeProgGenerator (makeProgData . unLR)
+        else SomeProgGenerator makeProgData
   pure $ generateCode lng realUnProgRepr (generator lng time samples chs spec)
 
 genCallCpp
@@ -72,20 +67,20 @@ genCallCpp chs spec = do
   samples <- readSampleData chs spec
   let loggingOpts = logging $ logConfig $ optFeats chs
       realUnSrcRepr = if LogVar `elem` loggingOpts
-        then SomeProgGenerator (cppSProg . unLR . unCPPSC . unLC)
-        else SomeProgGenerator (cppSProg . unCPPSC)
+        then SomeProgGenerator (cppSProg . unLR)
+        else SomeProgGenerator cppSProg
       realUnHdrRepr = if LogVar `elem` loggingOpts
-        then SomeProgGenerator (cppHProg . unLR . unCPPHC . unLC)
-        else SomeProgGenerator (cppHProg . unCPPHC)
+        then SomeProgGenerator (cppHProg . unLR)
+        else SomeProgGenerator cppHProg
   pure $ generateCodeCpp realUnSrcRepr realUnHdrRepr (generator Cpp time samples chs spec)
 
 genCallProc
   ::
-    ( ProcProg progRepr prg file mod mthd vis param bod block stmt var scope val binder typ
-    , NativeVector progRepr val typ
+    ( ProcProg prg file mod mthd vis param bod block stmt var scope val binder typ
+    , NativeVector val typ
     )
   => Lang
-  -> (progRepr prg -> ProgData)
+  -> (prg -> ProgData)
   -> Choices
   -> CodeSpec
   -> IO FileLayout

@@ -6,66 +6,66 @@ import Drasil.GOOL (MS, OOProg, BodySym(..), BlockSym(..), TypeSym(..),
   DeclStatement(..), PrintConsole(..), FileHandling(..), PrintFile(..),
   ReadFile(..), ControlStatement(..), VariableSym(var), Literal(..),
   VariableValue(..), Comparison(..), List(..), MethodSym(..), ScopeSym(..))
-import qualified Drasil.GOOL as OO (GSProgram, ProgramSym(..), FileSym(..),
+import qualified Drasil.GOOL as OO (GS, ProgramSym(..), FileSym(..),
   ModuleSym(..))
 import Drasil.GProc (ProcProg)
-import qualified Drasil.GProc as GProc (GSProgram, ProgramSym(..), FileSym(..),
+import qualified Drasil.GProc as GProc (GS, ProgramSym(..), FileSym(..),
   ModuleSym(..))
 
 -- | Creates a program in GOOL to test reading and writing to files.
 fileTestsOO
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => OO.GSProgram r prg
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => OO.GS prg
 fileTestsOO = OO.prog "FileTests" "" [OO.fileDoc (OO.buildModule "FileTests" []
   [fileTestMethod] [])]
 
 -- | Creates a program in GProc to test reading and writing to files.
 fileTestsProc
-  :: (ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ)
-  => GProc.GSProgram r prg
+  :: (ProcProg prg file mod mthd vis param bod block stmt var scope val binder typ)
+  => GProc.GS prg
 fileTestsProc = GProc.prog "FileTests" "" [GProc.fileDoc (GProc.buildModule
   "FileTests" [] [fileTestMethod])]
 
 -- | File test method starts with 'writeStory' and ends with 'goodBye'.
 fileTestMethod
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , TypeSym r typ
-    , Literal r val typ
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , VariableValue r var val
-    , Comparison r val
-    , List r val
-    , DeclStatement r bod stmt var scope val
-    , ControlStatement r bod stmt var val
-    , PrintConsole r stmt val
-    , FileHandling r stmt var val
-    , PrintFile r stmt val
-    , ReadFile r stmt var val
-    , MethodSym r mthd vis param bod var typ
+    ( BlockSym block stmt
+    , BodySym bod block
+    , TypeSym typ
+    , Literal val typ
+    , ScopeSym scope
+    , VariableSym var typ
+    , VariableValue var val
+    , Comparison val
+    , List val
+    , DeclStatement bod stmt var scope val
+    , ControlStatement bod stmt var val
+    , PrintConsole stmt val
+    , FileHandling stmt var val
+    , PrintFile stmt val
+    , ReadFile stmt var val
+    , MethodSym mthd vis param bod var typ
     )
-  => MS (r mthd)
+  => MS mthd
 fileTestMethod = mainFunction (body [writeStory, block [readStory], goodBye])
 
 -- | Generates functions that write to the file.
 writeStory
   ::
-    ( BlockSym r block stmt
-    , TypeSym r typ
-    , Literal r val typ
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , VariableValue r var val
-    , Comparison r val
-    , DeclStatement r bod stmt var scope val
-    , ControlStatement r bod stmt var val
-    , FileHandling r stmt var val
-    , PrintFile r stmt val
-    , ReadFile r stmt var val
+    ( BlockSym block stmt
+    , TypeSym typ
+    , Literal val typ
+    , ScopeSym scope
+    , VariableSym var typ
+    , VariableValue var val
+    , Comparison val
+    , DeclStatement bod stmt var scope val
+    , ControlStatement bod stmt var val
+    , FileHandling stmt var val
+    , PrintFile stmt val
+    , ReadFile stmt var val
     )
-  => MS (r block)
+  => MS block
 writeStory = block [
   varDec (var "fileToWrite" outfile) mainFn,
 
@@ -89,12 +89,12 @@ writeStory = block [
 -- | Generates functions to read from a file.
 readStory
   ::
-    ( TypeSym r typ
-    , VariableSym r var typ
-    , VariableValue r var val
-    , ReadFile r stmt var val
+    ( TypeSym typ
+    , VariableSym var typ
+    , VariableValue var val
+    , ReadFile stmt var val
     )
-  => MS (r stmt)
+  => MS stmt
 readStory = getFileInputAll (valueOf $ var "fileToRead" infile)
   (var "fileContents" (listType string))
 
@@ -102,18 +102,18 @@ readStory = getFileInputAll (valueOf $ var "fileToRead" infile)
 -- what was given in 'writeStory'.
 goodBye
   ::
-    ( BlockSym r block stmt
-    , TypeSym r typ
-    , Comparison r val
-    , Literal r val typ
-    , VariableSym r var typ
-    , VariableValue r var val
-    , List r val
-    , ControlStatement r bod stmt var val
-    , PrintConsole r stmt val
-    , FileHandling r stmt var val
+    ( BlockSym block stmt
+    , TypeSym typ
+    , Comparison val
+    , Literal val typ
+    , VariableSym var typ
+    , VariableValue var val
+    , List val
+    , ControlStatement bod stmt var val
+    , PrintConsole stmt val
+    , FileHandling stmt var val
     )
-  => MS (r block)
+  => MS block
 goodBye = block [
   printLn (valueOf $ var "fileContents" (listType string)),
   assert (listSize (valueOf (var "fileContents" (listType string))) ?> litInt 0)

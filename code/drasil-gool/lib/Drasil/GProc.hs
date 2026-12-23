@@ -1,6 +1,6 @@
 -- | re-export smart constructors for external code writing
-module Drasil.GProc (Label, GSProgram, Body, FS, MS, VS, Value, NamedArgs,
-  ProcProg, ProgramSym(..), FileSym(..), BodySym(..), bodyStatements, oneLiner,
+module Drasil.GProc (Label, Body, GS, FS, MS, VS, Value, NamedArgs, ProcProg,
+  ProgramSym(..), FileSym(..), BodySym(..), bodyStatements, oneLiner,
   BlockSym(..), TypeSym(..), BinderSym(..), EmptyStatement(..),
   MultiStatement(..), ValueStatement(..), AssignStatement(..), (&=),
   DeclStatement(..), PrintConsole(..), ReadConsole(..), FileHandling(..),
@@ -16,8 +16,8 @@ module Drasil.GProc (Label, GSProgram, Body, FS, MS, VS, Value, NamedArgs,
   MethodSym(..), ModuleSym(..), convType, ProgData(..), FileData(..),
   ModData(..), TypeData(..), VisibilityTag(..), ParamData, CodeType(..),
   GOOLState(..), lensMStoVS, headers, sources, mainMod, initialState,
-  onStateValue, onCodeList, unJLC, jlProg, jlName, jlVersion, unMLC, mlProg,
-  mlName, mlVersion, LoggingFor(..), LoggingRepr(..),
+  onStateValue, onCodeList, jlProg, jlName, jlVersion, mlProg, mlName, mlVersion,
+  LoggingRepr(..),
   -- TODO [Brandon Bosman, 06/09/2026]: Remove these from external interface
   TypeElim(..), TypeString(..)
   ) where
@@ -38,22 +38,19 @@ import Drasil.Shared.InterfaceCommon (Label, Body, Value, NamedArgs, BodySym(..)
   ScopeSym(..), ParameterSym(..), MethodSym(..), VisibilitySym(..), convType,
   -- TODO [Brandon Bosman, 06/09/2026]: Remove these imports
   TypeElim(..), TypeString(..))
-import Drasil.GProc.InterfaceProc (GSProgram, ProcProg, ProgramSym(..),
-  FileSym(..), ModuleSym(..))
+import Drasil.GProc.InterfaceProc (ProcProg, ProgramSym(..), FileSym(..),
+  ModuleSym(..))
 
 import Drasil.Shared.AST (FileData(..), ModData(..), ProgData(..), TypeData(..),
   VisibilityTag(..), ParamData)
 
 import Drasil.Shared.CodeType (CodeType(..))
 
-import Drasil.Shared.State (FS, MS, VS, GOOLState(..), lensMStoVS, headers,
+import Drasil.Shared.State (GS, FS, MS, VS, GOOLState(..), lensMStoVS, headers,
   sources, mainMod, initialState)
 
 import Drasil.Shared.Helpers (onStateValue, onCodeList)
 
-import Drasil.GProc.LanguageRenderer.JuliaRenderer (unJLC, jlProg, jlName,
-  jlVersion)
-import Drasil.GProc.LanguageRenderer.MatlabRenderer (unMLC, mlProg, mlName,
-  mlVersion)
-import Drasil.Shared.LanguageRenderer.LoggingFor (LoggingFor(..),
-  LoggingRepr(..))
+import Drasil.GProc.LanguageRenderer.JuliaRenderer (jlProg, jlName, jlVersion)
+import Drasil.GProc.LanguageRenderer.MatlabRenderer (mlProg, mlName, mlVersion)
+import Drasil.Shared.LanguageRenderer.LoggingFor (LoggingRepr(..))

@@ -26,151 +26,155 @@ import Drasil.Shared.CodeType (CodeType)
 import Control.Monad.State (State)
 import Text.PrettyPrint.HughesPJ (Doc)
 
-class (BodySym r bod block, BlockSym r block stmt,
-  AssignStatement r stmt var val, ScopeSym r scope,
-  DeclStatement r bod stmt var scope val, StringStatement r stmt var val,
-  FuncAppStatement r stmt var val, CommentStatement r stmt,
-  ControlStatement r bod stmt var val, Argument r val, Literal r val typ,
-  MathConstant r val, ValueSym r val typ, VariableSym r var typ,
-  VariableValue r var val, CommandLineArgs r val, NumericExpression r val,
-  BooleanExpression r val, Comparison r val, IndexTranslator r val, List r val,
-  ListStatement r stmt val, InternalList r block var val, VariableElim r var typ,
-  BinderElim r binder typ, RenderBlock r block, BlockElim r block, RenderBody r bod,
-  BodyElim r bod, InternalListFunc r val typ, RenderFunction r typ,
-  FunctionElim r typ, RenderParam r param var, ParamElim r param typ,
-  RenderVisibility r vis, VisibilityElim r vis,
-  InternalAssignStmt r stmt var val, InternalIOStmt r stmt val,
-  InternalControlStmt r stmt val, RenderStatement r stmt, StatementElim r stmt,
-  RenderType r typ, InternalTypeElim r typ, RenderValue r var val typ,
-  ValueElim r val, RenderVariable r var typ, InternalVarElim r var,
-  InternalBinderElim r binder, ImportSym r stmt, BlockCommentSym r stmt,
-  ValueExpression r var val binder typ, TypeSym r typ, MethodTypeSym r typ,
-  RenderMethod r mthd stmt, MethodElim r mthd, ParameterSym r param var,
-  ScopeElim r scope
-  ) => CommonRenderSym r mthd vis param bod block stmt var scope val binder typ
+class (BodySym bod block, BlockSym block stmt,
+  AssignStatement stmt var val, ScopeSym scope,
+  DeclStatement bod stmt var scope val, StringStatement stmt var val,
+  FuncAppStatement stmt var val, CommentStatement stmt,
+  ControlStatement bod stmt var val, Argument val, Literal val typ,
+  MathConstant val, ValueSym val typ, VariableSym var typ,
+  VariableValue var val, CommandLineArgs val, NumericExpression val,
+  BooleanExpression val, Comparison val, IndexTranslator val, List val,
+  ListStatement stmt val, InternalList block var val, VariableElim var typ,
+  BinderElim binder typ, RenderBlock block, BlockElim block, RenderBody bod,
+  BodyElim bod, InternalListFunc val typ, RenderFunction typ,
+  FunctionElim typ, RenderParam param var, ParamElim param typ,
+  RenderVisibility vis, VisibilityElim vis,
+  InternalAssignStmt stmt var val, InternalIOStmt stmt val,
+  InternalControlStmt stmt val, RenderStatement stmt, StatementElim stmt,
+  RenderType typ, InternalTypeElim typ, RenderValue var val typ,
+  ValueElim val, RenderVariable var typ, InternalVarElim var,
+  InternalBinderElim binder, ImportSym stmt, BlockCommentSym stmt,
+  ValueExpression var val binder typ, TypeSym typ, MethodTypeSym typ,
+  RenderMethod mthd stmt, MethodElim mthd, ParameterSym param var,
+  ScopeElim scope
+  ) => CommonRenderSym mthd vis param bod block stmt var scope val binder typ
+  | val -> mthd vis param bod block stmt var scope binder typ
+  , var -> mthd vis param bod block stmt scope val binder typ
+  , stmt -> mthd vis param bod block var scope val binder typ
+  , scope -> mthd vis param bod block stmt var val binder typ
 
 -- Common Typeclasses --
 
-class ImportSym r stmt | r -> stmt where
+class ImportSym stmt where
   -- For importing an external library
-  langImport :: Label -> r stmt
+  langImport :: Label -> stmt
   -- For importing a local (same project) module
-  modImport :: Label -> r stmt
+  modImport :: Label -> stmt
 
-class RenderBody r bod | r -> bod where
-  multiBody :: [MS (r bod)] -> MS (r bod)
+class RenderBody bod where
+  multiBody :: [MS bod] -> MS bod
 
-class BodyElim r bod | r -> bod where
-  body :: r bod -> Doc
+class BodyElim bod where
+  body :: bod -> Doc
 
-class RenderBlock r block | r -> block where
-  multiBlock :: [MS (r block)] -> MS (r block)
+class RenderBlock block where
+  multiBlock :: [MS block] -> MS block
 
-class BlockElim r block | r -> block where
-  block :: r block -> Doc
+class BlockElim block where
+  block :: block -> Doc
 
-class RenderType r typ | r -> typ where
-  multiType :: [VS (r typ)] -> VS (r typ)
-  typeFromData :: CodeType -> String -> Doc -> VS (r typ)
+class RenderType typ where
+  multiType :: [VS typ] -> VS typ
+  typeFromData :: CodeType -> String -> Doc -> VS typ
 
-class InternalTypeElim r typ | r -> typ where
-  type' :: r typ -> Doc
+class InternalTypeElim typ where
+  type' :: typ -> Doc
 
-class ScopeElim r scope | r -> scope where
-  scopeData :: r scope -> scope
+class ScopeElim scope where
+  scopeData :: scope -> scope
 
-class RenderVariable r var typ | r -> var typ where
-  varFromData :: AttachmentTag -> String -> VS (r typ) -> Doc -> VS (r var)
+class RenderVariable var typ | var -> typ where
+  varFromData :: AttachmentTag -> String -> VS typ -> Doc -> VS var
 
-class InternalVarElim r var | r -> var where
-  variableBind :: r var -> AttachmentTag
-  variable  :: r var -> Doc
+class InternalVarElim var where
+  variableBind :: var -> AttachmentTag
+  variable  :: var -> Doc
 
-class InternalBinderElim r binder where
-  binderElim  :: r binder -> Doc
+class InternalBinderElim binder where
+  binderElim  :: binder -> Doc
 
-class RenderValue r var val typ | r -> var val typ where
-  inputFunc       :: VS (r val)
-  printFunc       :: VS (r val)
-  printLnFunc     :: VS (r val)
-  printFileFunc   :: VS (r val) -> VS (r val)
-  printFileLnFunc :: VS (r val) -> VS (r val)
+class RenderValue var val typ | val -> var typ where
+  inputFunc       :: VS val
+  printFunc       :: VS val
+  printLnFunc     :: VS val
+  printFileFunc   :: VS val -> VS val
+  printFileLnFunc :: VS val -> VS val
 
-  cast :: VS (r typ) -> VS (r val) -> VS (r val)
+  cast :: VS typ -> VS val -> VS val
 
   -- | Very generic internal function for generating calls, to reduce repeated
   -- code throughout generators.
   -- Parameters are: maybe name of external module, maybe Doc for object
   -- variable (including separator between object and function) for method
   -- calls.
-  call :: Maybe Library -> Maybe Doc -> MixedCall r var val typ
+  call :: Maybe Library -> Maybe Doc -> MixedCall var val typ
 
-  valFromData :: Maybe Int -> Maybe Integer -> VS (r typ) -> Doc -> VS (r val)
+  valFromData :: Maybe Int -> Maybe Integer -> VS typ -> Doc -> VS val
 
-class ValueElim r val | r -> val where
-  valuePrec :: r val -> Maybe Int
-  valueInt :: r val -> Maybe Integer
-  value :: r val -> Doc
+class ValueElim val where
+  valuePrec :: val -> Maybe Int
+  valueInt :: val -> Maybe Integer
+  value :: val -> Doc
 
-class InternalListFunc r val typ | r -> val typ where
+class InternalListFunc val typ | val -> typ, typ -> val where
   -- | List, Index
-  listAccessFunc :: VS (r typ) -> VS (r val) -> VS (r FuncData)
+  listAccessFunc :: VS typ -> VS val -> VS FuncData
 
-class RenderFunction r typ | r -> typ where
-  funcFromData :: Doc -> VS (r typ) -> VS (r FuncData)
+class RenderFunction typ where
+  funcFromData :: Doc -> VS typ -> VS FuncData
 
-class FunctionElim r typ | r -> typ where
-  functionType :: r FuncData -> r typ
+class FunctionElim typ where
+  functionType :: FuncData -> typ
 
-class InternalAssignStmt r stmt var val | r -> stmt var val where
-  multiAssign :: [VS (r var)] -> [VS (r val)] -> MS (r stmt)
+class InternalAssignStmt stmt var val | stmt -> var val where
+  multiAssign :: [VS var] -> [VS val] -> MS stmt
 
-class InternalIOStmt r stmt val | r -> stmt val where
+class InternalIOStmt stmt val | stmt -> val where
   -- newLn, maybe a file to print to, printFunc, value to print
-  printSt :: Bool -> Maybe (VS (r val)) -> VS (r val) -> VS (r val) -> MS (r stmt)
+  printSt :: Bool -> Maybe (VS val) -> VS val -> VS val -> MS stmt
 
-class InternalControlStmt r stmt val | r -> stmt val where
-  multiReturn :: [VS (r val)] -> MS (r stmt)
+class InternalControlStmt stmt val | stmt -> val where
+  multiReturn :: [VS val] -> MS stmt
 
-class RenderStatement r stmt | r -> stmt where
-  loopStmt :: MS (r stmt) -> MS (r stmt)
+class RenderStatement stmt where
+  loopStmt :: MS stmt -> MS stmt
 
-class StatementElim r stmt | r -> stmt where
+class StatementElim stmt where
   -- | Render a stmt to Doc
-  statement :: r stmt -> Doc
+  statement :: stmt -> Doc
   -- | Render a stmt with no additional syntax (e.g. `;`)
-  preStatement :: r stmt -> Doc
+  preStatement :: stmt -> Doc
 
 -- Only to be used by languages that use (Doc, Terminator) for stmt representation
-class StatementTerm r stmt | r -> stmt where
-  statementTerm :: r stmt -> Terminator
+class StatementTerm stmt where
+  statementTerm :: stmt -> Terminator
 
-class RenderVisibility r vis | r -> vis where
-  visibilityFromData :: VisibilityTag -> Doc -> r vis
+class RenderVisibility vis where
+  visibilityFromData :: VisibilityTag -> Doc -> vis
 
-class VisibilityElim r vis | r -> vis where
-  visibility :: r vis -> Doc
+class VisibilityElim vis where
+  visibility :: vis -> Doc
 
-class RenderParam r param var | r -> param var where
-  paramFromData :: VS (r var) -> Doc -> MS (r param)
+class RenderParam param var | param -> var where
+  paramFromData :: VS var -> Doc -> MS param
 
-class ParamElim r param typ | r -> param typ where
-  parameterName :: r param -> Label
-  parameterType :: r param -> r typ
-  parameter     :: r param -> Doc
+class ParamElim param typ | param -> typ, typ -> param where
+  parameterName :: param -> Label
+  parameterType :: param -> typ
+  parameter     :: param -> Doc
 
-class BlockCommentSym r stmt | r -> stmt where
-  blockComment :: [String] -> r stmt
+class BlockCommentSym stmt where
+  blockComment :: [String] -> stmt
   -- | Converts a list of strings into a block comment
-  docComment :: State a [String] -> State a (r stmt)
+  docComment :: State a [String] -> State a stmt
 
-class MethodTypeSym r typ | r -> typ where
-  mType :: VS (r typ) -> MS (r typ)
+class MethodTypeSym typ where
+  mType :: VS typ -> MS typ
 
-class RenderMethod r mthd stmt | r -> mthd stmt where
+class RenderMethod mthd stmt | mthd -> stmt where
   -- | Takes a BlockComment and a method and generates a function.
-  commentedFunc :: MS (r stmt) -> MS (r mthd) -> MS (r mthd)
-  mthdFromData :: VisibilityTag -> Doc -> MS (r mthd)
+  commentedFunc :: MS stmt -> MS mthd -> MS mthd
+  mthdFromData :: VisibilityTag -> Doc -> MS mthd
 
-class MethodElim r mthd | r -> mthd where
-  method :: r mthd -> Doc
+class MethodElim mthd where
+  method :: mthd -> Doc

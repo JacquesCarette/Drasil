@@ -13,15 +13,19 @@ module Drasil.Document.Printers.Common (
   -- * Punctuation
   dot, comm,
   -- * Numeric Suffixes
-  sufx, sufxer, sufxPrint
+  sufx, sufxer, sufxPrint,
+  -- * Bibliographies
+  styleBibURLs
 ) where
 
+import Data.Maybe (mapMaybe)
 import Data.Text (Text)
 import Data.Text qualified as T
 import Prettyprinter qualified as PNew
 import Text.PrettyPrint qualified as PLegacy
 
-import Drasil.Document.Layout.Internal (CiteField(HowPublished), HP (..))
+import Drasil.Document.Layout.Internal (BibRef, BibURLStyle(..), Citation(Cite),
+  CiteField(HowPublished, Title), HP (..), Spec(Ref, S), LinkType(External))
 
 class CanCarryText t where
   holdText :: Text -> t
@@ -139,4 +143,24 @@ sufxPrint :: [CiteField] -> String
 sufxPrint fields = if any isUrl fields then "" else " Print."
   where
     isUrl (HowPublished (URL _)) = True
+    isUrl (Title (Ref External _ _)) = True -- A title linked to its URL.
     isUrl _ = False
+
+-- | Presents the URL of each entry as the 'BibURLStyle' asks. Unless the style
+-- is 'ExplicitURLs', an entry with a URL and a title has its title linked to
+-- the URL.
+styleBibURLs :: BibURLStyle -> BibRef -> BibRef
+styleBibURLs ExplicitURLs = id
+styleBibURLs bus = fmap (\(Cite e k fs) -> Cite e k $ linkTitle fs)
+  where
+    linkTitle fs  -- FIXME: Avoid 3 passes over the list.
+      | [url] <- [u | HowPublished (URL (S u)) <- fs]
+      , [_]   <- [t | Title t <- fs]
+      = mapMaybe (hyperlinkTitle bus url) fs
+      | otherwise = fs
+
+-- | Links a title to the URL. 'HyperlinkedTitles' also drops the URL field.
+hyperlinkTitle :: BibURLStyle -> String -> CiteField -> Maybe CiteField
+hyperlinkTitle _ url (Title t) = Just $ Title $ Ref External url t
+hyperlinkTitle HyperlinkedTitles _ (HowPublished (URL _)) = Nothing
+hyperlinkTitle _ _ f = Just f

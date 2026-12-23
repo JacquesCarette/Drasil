@@ -2,7 +2,7 @@
 
 <div id="projectileOriginal"></div>
 
-[1]: Crawford, Samuel J., MacLachlan, Brooks, and Smith, W. Spencer. *Software Requirements Specification for Projectile*. <https://github.com/smiths/caseStudies/tree/master/CaseStudies/projectile>.
+[1]: Crawford, Samuel J., MacLachlan, Brooks, and Smith, W. Spencer. *[Software Requirements Specification for Projectile](https://github.com/smiths/caseStudies/tree/master/CaseStudies/projectile)*.
 
 <div id="hibbeler2004"></div>
 
@@ -18,7 +18,7 @@
 
 <div id="smithKoothoor2016"></div>
 
-[5]: Smith, W. Spencer and Koothoor, Nirmitha. "A Document-Driven Method for Certifying Scientific Computing Software for Use in Nuclear Safety Analysis." *Nuclear Engineering and Technology*, vol. 48, no. 2, April, 2016. <http://www.sciencedirect.com/science/article/pii/S1738573315002582>. pp. 404&ndash;418.
+[5]: Smith, W. Spencer and Koothoor, Nirmitha. "[A Document-Driven Method for Certifying Scientific Computing Software for Use in Nuclear Safety Analysis](http://www.sciencedirect.com/science/article/pii/S1738573315002582)." *Nuclear Engineering and Technology*, vol. 48, no. 2, April, 2016. pp. 404&ndash;418.
 
 <div id="smithLai2005"></div>
 
@@ -26,16 +26,16 @@
 
 <div id="smithEtAl2007"></div>
 
-[7]: Smith, W. Spencer, Lai, Lei, and Khedri, Ridha. "Requirements Analysis for Engineering Computation: A Systematic Approach for Improving Software Reliability." *Reliable Computing, Special Issue on Reliable Engineering Computation*, vol. 13, no. 1, February, 2007. <https://doi.org/10.1007/s11155-006-9020-7>. pp. 83&ndash;107.
+[7]: Smith, W. Spencer, Lai, Lei, and Khedri, Ridha. "[Requirements Analysis for Engineering Computation: A Systematic Approach for Improving Software Reliability](https://doi.org/10.1007/s11155-006-9020-7)." *Reliable Computing, Special Issue on Reliable Engineering Computation*, vol. 13, no. 1, February, 2007. pp. 83&ndash;107.
 
 <div id="accelerationWiki"></div>
 
-[8]: Wikipedia Contributors. *Acceleration*. June, 2019. <https://en.wikipedia.org/wiki/Acceleration>.
+[8]: Wikipedia Contributors. *[Acceleration](https://en.wikipedia.org/wiki/Acceleration)*. June, 2019.
 
 <div id="cartesianWiki"></div>
 
-[9]: Wikipedia Contributors. *Cartesian coordinate system*. June, 2019. <https://en.wikipedia.org/wiki/Cartesian_coordinate_system>.
+[9]: Wikipedia Contributors. *[Cartesian coordinate system](https://en.wikipedia.org/wiki/Cartesian_coordinate_system)*. June, 2019.
 
 <div id="velocityWiki"></div>
 
-[10]: Wikipedia Contributors. *Velocity*. June, 2019. <https://en.wikipedia.org/wiki/Velocity>.
+[10]: Wikipedia Contributors. *[Velocity](https://en.wikipedia.org/wiki/Velocity)*. June, 2019.

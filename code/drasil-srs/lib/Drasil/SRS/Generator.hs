@@ -11,7 +11,7 @@ import Drasil.FileHandling (FileLayout, directory, file, ps)
 import Language.Drasil (Stage(Equational))
 import Language.Drasil.Document (Document(..), checkToC)
 import Language.Drasil.Printers (Notation(Engineering), piSys,
-  PrintingInformation, makeDocument, makeProject)
+  PrintingInformation, makeDocument, makeProject, BibURLStyle(..))
 import Drasil.Document.Printers (genericCSS, genHTML, genTeX, genMDBook,
   genJupyter, CellLayout(SingleCell), defaultHTMLGO)
 import Drasil.Makefile ((+:+), makeS, mkCheckedCommand, mkCommand,
@@ -32,15 +32,15 @@ import Drasil.SRS.SmithEtAlSRS (SmithEtAlSRS)
 import Drasil.SRS.TypeCheck (typeCheckSI)
 
 -- | Generate Drasil's SRS (in HTML, TeX, Jupyter, and MDBook formats).
-genSmithEtAlSrs :: SmithEtAlSRS -> SRSDecl -> String -> [FileLayout]
-genSmithEtAlSrs syst srsDecl srsFileName =
+genSmithEtAlSrs :: BibURLStyle -> SmithEtAlSRS -> SRSDecl -> String -> [FileLayout]
+genSmithEtAlSrs bus syst srsDecl srsFileName =
   [ srsLayout,
     outputDot traceyLayout
   ]
   where
     (srsDoc, syst') = mkDoc syst srsDecl S.forT'
 
-    pinfo = piSys (syst' ^. systemdb) Equational Engineering
+    pinfo = piSys (syst' ^. systemdb) Equational Engineering bus
     srsLayout =
       directory [ps|SRS|] $
         fmap

@@ -55,7 +55,7 @@ loToMarkdown (Table _ rows r _ _)  = text "" $$ makeTable rows (pSpec r)
 loToMarkdown (Definition ssPs l)   = text "<br>" $$ makeDefn ssPs (pSpec l)
 loToMarkdown (List t)              = text "" $$ makeList t False
 loToMarkdown (Figure r c f wp)     = makeFigure (pSpec r) (pSpec <$> c) (text f) wp
-loToMarkdown (Bib bib)             = makeBib bib
+loToMarkdown (Bib bus bib)         = makeBib $ styleBibURLs bus bib
 loToMarkdown Graph{}               = empty
 loToMarkdown CodeBlock {}          = empty
 
@@ -70,7 +70,7 @@ loToCells (Table _ rows r _ _)  = [markdownCell $ makeTable rows (pSpec r)]
 loToCells Definition{}          = []
 loToCells (List t)              = [markdownCell $ makeList t False]
 loToCells (Figure r c f wp)     = [markdownCell $ makeFigure (pSpec r) (pSpec <$> c) (text f) wp]
-loToCells (Bib bib)             = [markdownCell $ makeBib bib]
+loToCells (Bib bus bib)         = [markdownCell $ makeBib $ styleBibURLs bus bib]
 loToCells Graph{}               = []
 loToCells (CodeBlock contents)  = [codeCell $ cSpec contents]
   where

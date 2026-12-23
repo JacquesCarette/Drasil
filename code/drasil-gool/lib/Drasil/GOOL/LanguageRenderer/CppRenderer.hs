@@ -1422,9 +1422,7 @@ instance OOMethodTypeSym CppHdrCode CppHType where
 
 instance ParameterSym CppHdrCode CppHParam CppHVar where
   param = G.param R.param
-  pointerParam v' = do
-    v <- zoom lensMStoVS v'
-    paramFromData v' (cppPointerParamDoc v)
+  pointerParam = G.param cppPointerParamDoc
 
 instance RenderParam CppHdrCode CppHParam CppHVar where
   paramFromData v' d = do

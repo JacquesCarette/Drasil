@@ -14,6 +14,9 @@ default-extensions:
 - StrictData
 
 extra-source-files:
+- test/golden/csv/*.csv
+- test/golden/html/*.html
+- test/golden/json/*.json
 - test/golden/jupyter/*.ipynb
 
 dependencies:
@@ -37,6 +40,7 @@ library:
   - Drasil.Data.Formats.CSV
   - Drasil.Data.Formats.JSON
   - Drasil.Data.Formats.HTML
+  - Drasil.Data.Formats.Markdown.CommonMark
   - Drasil.Data.Formats.Jupyter
 
 tests:

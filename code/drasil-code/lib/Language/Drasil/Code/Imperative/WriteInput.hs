@@ -28,9 +28,9 @@ convDataDesc _ [] (_:_) = error $ "makeInputFile received more inputs" <>
           " than expected, should be impossible"
 convDataDesc _ ds [] = if all isJunk ds then replicate (length ds) blank
   else error "makeInputFile received fewer inputs than expected, should be impossible"
-convDataDesc db (JunkData : ds@(Singleton _ : _)) es = docLine db ds ' ' es
-convDataDesc db (JunkData : ds@(Line _ dl : _)) es = docLine db ds dl es
-convDataDesc db (JunkData : ds@(Lines _ _ dl : _)) es = docLine db ds dl es
+convDataDesc db (JunkData : ds@(d@(Singleton _) : _)) es = docLine db d ' ' : convDataDesc db ds es
+convDataDesc db (JunkData : ds@(d@(Line _ dl) : _)) es = docLine db d dl : convDataDesc db ds es
+convDataDesc db (JunkData : ds@(d@(Lines _ _ dl) : _)) es = docLine db d dl : convDataDesc db ds es
 convDataDesc db (Singleton _ : ds) (e:es) = oneLineExprDoc db e : convDataDesc db ds es
 convDataDesc db (Line (Straight dis) dl : ds) es = let
   (l,ls) = splitAt (length dis) es
@@ -64,13 +64,11 @@ convDataDesc db (JunkData : ds) es = blank : convDataDesc db ds es
 dataLine :: PrintingInformation -> Delim -> [Expr] -> Doc
 dataLine db dl = hcat . intersperse (char dl) . fmap (oneLineExprDoc db)
 
--- | Helper to create document lines with a data description, delimiter, and expressions.
-docLine :: PrintingInformation -> DataDesc -> Delim -> [Expr] -> [Doc]
-docLine db ds dl es = let dis = getDataInputs (head ds)
-  in text "#" <+> hcat (intersperse (char dl <> space)
+-- | Helper to create the comment line that names the inputs in a piece of data.
+docLine :: PrintingInformation -> Data -> Delim -> Doc
+docLine db d dl = text "#" <+> hcat (intersperse (char dl <> space)
   ((\di -> (oneLineSentenceDoc db . phrase) (di ^. ccv . qc) <+>
-  maybe empty (parens . oneLineUnitDoc . usymb) (getUnit di)) <$> dis))
-  : convDataDesc db ds es
+  maybe empty (parens . oneLineUnitDoc . usymb) (getUnit di)) <$> getDataInputs d))
 
 -- | Order vectors.
 orderVecs :: [Expr] -> [[Expr]]

@@ -17,6 +17,7 @@ extra-source-files:
 - test/golden/csv/*.csv
 - test/golden/html/*.html
 - test/golden/json/*.json
+- test/golden/markdown/commonmark/*.md
 - test/golden/jupyter/*.ipynb
 
 dependencies:
@@ -33,6 +34,7 @@ ghc-options:
 
 library:
   dependencies:
+  - regex-tdfa
   - prettyprinter
   - transformers
   source-dirs: lib

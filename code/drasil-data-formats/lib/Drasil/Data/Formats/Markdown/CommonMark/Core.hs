@@ -19,6 +19,8 @@ module Drasil.Data.Formats.Markdown.CommonMark.Core
     mkParagraph,
     mkCommonMark,
     mkHeading,
+    -- * Internal
+    withTextBreaks,
   )
 where
 

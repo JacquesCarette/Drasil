@@ -76,8 +76,8 @@ module Language.Drasil (
   -- *** Quantities and Units
   -- Language.Drasil.Chunk.Eq
   , QDefinition, fromEqnSt, fromEqnSt'
-  , mkQDefSt, mkQuantDef, mkQuantDef', mkQuantDefQd
-  , mkFuncDef, mkFuncDef', mkFuncDefByQ
+  , mkQuantDef, mkQuantDef', mkQuantDefQd
+  , mkFuncDefByQ
   -- Language.Drasil.Chunk.DefinedQuantity
   , DefinedQuantityDict, quant, quant', quantAU, quantNoUnit, quantNoUnit'
   , dqdWr
@@ -167,6 +167,10 @@ module Language.Drasil (
   , autoStage, hat, prime, circle, staged, sub, subStr, sup , unicodeConv, upperLeft, vec
   , magOf, deltaOf, smash, numeral, label, variable
 
+  -- * Resolving UIDs
+  -- Language.Drasil.Resolve
+  , toSymbolFor
+
   -- * Type Synonyms
   , ConstQDef, SimpleQDef, ModelQDef
   , PExpr
@@ -208,12 +212,13 @@ import Language.Drasil.Constraint (physRange, sfwrRange, physElem, sfwrElem, phy
   Constraint(..), ConstraintE, ConstraintReason(..))
 import Language.Drasil.Chunk.DefinedQuantity
 import Language.Drasil.Chunk.Eq (QDefinition, fromEqnSt,
-  fromEqnSt', mkQDefSt, mkQuantDef, mkQuantDef', mkQuantDefQd,
-  mkFuncDef, mkFuncDef', mkFuncDefByQ, ConstQDef, SimpleQDef, ModelQDef)
+  fromEqnSt', mkQuantDef, mkQuantDef', mkQuantDefQd,
+  mkFuncDefByQ, ConstQDef, SimpleQDef, ModelQDef)
 import Language.Drasil.Chunk.NamedIdea
 import Language.Drasil.Chunk.UncertainQuantity
 import Language.Drasil.NaturalLanguage.English.NounPhrase
 import Language.Drasil.ReasonableValue (ReasonableValue, rationale, reasV, reasonableValue)
+import Language.Drasil.Resolve (toSymbolFor)
 import Language.Drasil.Nugget.Space (Space(..),
   getActorName, getInnerSpace, HasSpace(..), mkFunction, Primitive)
 import Language.Drasil.Intervals (RealInterval(..), Inclusive(..))

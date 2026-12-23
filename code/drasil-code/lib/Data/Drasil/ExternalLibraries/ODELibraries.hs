@@ -22,7 +22,7 @@ import Language.Drasil (HasSymbol(symbol), MayHaveUnit(getUnit),
 import Language.Drasil.Expr.Development (UFunc(MakeRef))
 
 import Drasil.Code.CodeExpr.Class (field)
-import Drasil.Code.CodeExpr.Lang (CodeExpr(..))
+import Drasil.Code.CodeExpr.Lang (CodeExpr, CodeExprF(..))
 import Drasil.Code.CodeVar (CodeVarChunk (..), CodeFuncChunk, quantvar, quantfunc,
   listToArray, implVar, implVar', implVarAU)
 import Language.Drasil.Chunk.NamedArgument (NamedArgument, narg)

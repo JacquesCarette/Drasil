@@ -2,7 +2,7 @@
 -- | Defines generation functions for SCS code packages.
 module Language.Drasil.Code.Imperative.Generator (
   SomeProgGenerator(..),
-  generator, generateCode, generateCodeProc, toFileLayout
+  generator, generateCode, generateCodeCpp, generateCodeProc, toFileLayout
 ) where
 
 import Control.Lens ((^.))
@@ -137,6 +137,19 @@ generateCode l (SomeProgGenerator unReprProg) g =
       [ps|{dirName}|]
       packageFiles
 
+-- | Generates a C++ package with the given 'DrasilState'. The passed
+-- un-representation functions should be for C++ source and header, respectively
+generateCodeCpp :: SomeProgGenerator -> SomeProgGenerator -> DrasilState -> FileLayout
+generateCodeCpp (SomeProgGenerator unReprSrc) (SomeProgGenerator unReprHdr) g =
+  let dirName = getDir Cpp
+      ((prog, progDossier), dsSrc) = runState (genPackageCpp unReprSrc unReprHdr) g
+
+      designLogFile = [file [ps|designLog.txt|] (dsSrc ^. designLog) |
+                        not $ isEmpty $ dsSrc ^. designLog]
+      packageFiles = toFileLayout (progMods prog) <> progDossier <> designLogFile
+  in
+    directory [ps|{dirName}|] packageFiles
+
 -- | Internal: Converts a list of `FileData` to a `FileLayout`.
 toFileLayout :: [FileData] -> [FileLayout]
 toFileLayout fc =
@@ -183,6 +196,34 @@ genPackage l unRepr = do
       fileInfoState = mkSourceManifest (s ^. headers) (s ^. sources) (s ^. mainMod)
       pd = unRepr reprPD
   dossier <- genDossier l fileInfoState pd
+  pure (pd, dossier)
+
+-- | Generates a package, including a Makefile, sample input file, and Doxygen
+-- configuration file (all subject to the user's choices).
+-- The passed un-representation functions should be for C++ source and heeader,
+-- respectively.
+-- GOOL's static code analysis interpreter is called to initialize the state
+-- used by the language renderer.
+genPackageCpp
+  ::
+    ( OOProg progRepr prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+    , OOProg progRepr' prg' file' mod' cls' stvr' mthd' attch' vis' param' bod' block' stmt' var' scope' val' binder' typ'
+    )
+  => (progRepr prg -> ProgData)
+  -> (progRepr' prg' -> ProgData)
+  -> GenState (ProgData, [FileLayout])
+genPackageCpp unReprSrc unReprHdr = do
+  ci <- genProgram
+  p <- genProgram
+  p' <- genProgram
+  let info = OO.gsUnwrap $ OO.unCI $ evalState ci initialState
+      (pSrc, gsSrc) = runState p info
+      pdSrc = unReprSrc pSrc
+      (pHdr, gsHdr) = runState p' info
+      pdHdr = unReprHdr pHdr
+      pd = pdSrc {progMods = progMods pdHdr <> progMods pdSrc}
+      fileInfoState = mkSourceManifest (reverse $ gsHdr ^. headers) (reverse $ gsSrc ^. sources) (gsSrc ^. mainMod)
+  dossier <- genDossier Cpp fileInfoState pd
   pure (pd, dossier)
 
 -- | Generates an SCS program based on the problem and the user's design choices.

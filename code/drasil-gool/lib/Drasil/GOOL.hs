@@ -26,7 +26,7 @@ module Drasil.GOOL (Label, Body, GS, CS, FS, MS, VS, Value, CSStateVar,
   convType, convTypeOO, ProgData(..), FileData(..), ModData(..), TypeData(..),
   VisibilityTag(..), ParamData, CodeType(..), GOOLState(..), lensMStoVS, headers,
   sources, mainMod, initialState, onStateValue, onCodeList, gsUnwrap, pyProg,
-  javaProg, csProg, unCPPC, cppProg, swiftProg, pyName, pyVersion, jName,
+  javaProg, csProg, cppSProg, cppHProg, swiftProg, pyName, pyVersion, jName,
   jVersion, csName, csVersion, cppName, cppVersion, swiftName, swiftVersion,
   LoggingRepr(..),
   -- TODO [Brandon Bosman, 06/09/2026]: Remove these from external interface
@@ -77,8 +77,8 @@ import Drasil.GOOL.CodeInfoOO (gsUnwrap)
 import Drasil.GOOL.LanguageRenderer.JavaRenderer (javaProg, jName, jVersion)
 import Drasil.GOOL.LanguageRenderer.PythonRenderer (pyProg, pyName, pyVersion)
 import Drasil.GOOL.LanguageRenderer.CSharpRenderer (csProg, csName, csVersion)
-import Drasil.GOOL.LanguageRenderer.CppRenderer (unCPPC, cppProg, cppName,
+import Drasil.GOOL.LanguageRenderer.CppRenderer (cppSProg, cppHProg, cppName,
   cppVersion)
-import Drasil.GOOL.LanguageRenderer.SwiftRenderer (swiftProg, swiftName,
+import Drasil.GOOL.LanguageRenderer.SwiftRenderer ( swiftProg, swiftName,
   swiftVersion)
 import Drasil.Shared.LanguageRenderer.LoggingFor (LoggingRepr(..))

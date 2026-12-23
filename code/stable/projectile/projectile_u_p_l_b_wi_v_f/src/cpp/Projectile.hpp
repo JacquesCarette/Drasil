@@ -7,13 +7,8 @@
 #ifndef Projectile_h
 #define Projectile_h
 
-#define _USE_MATH_DEFINES
-
-#include <math.h>
 #include <string>
 
-using std::ifstream;
-using std::ofstream;
 using std::string;
 
 /** \brief Structure for holding the input values and constant values

@@ -559,7 +559,7 @@ string' = typeFromData String stringRender' (text stringRender')
 -- C# and Swift --
 
 inherit :: Maybe Label -> ParentSpec
-inherit n = maybe empty ((colon <+>) . text) n
+inherit = maybe empty ((colon <+>) . text)
 
 implements :: [Label] -> ParentSpec
 implements is = colon <+> text (intercalate listSep is)

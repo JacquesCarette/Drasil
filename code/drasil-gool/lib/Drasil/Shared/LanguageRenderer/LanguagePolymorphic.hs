@@ -66,7 +66,7 @@ import qualified Text.PrettyPrint.HughesPJ as D
 
 -- Bodies --
 
-multiBody :: (RC.BodyElim bod) => [MS (bod)] -> MS Doc
+multiBody :: (RC.BodyElim bod) => [MS bod] -> MS Doc
 multiBody bs = onStateList vibcat $ onStateValue RC.body <$> bs
 
 -- Blocks --
@@ -325,9 +325,9 @@ lambda
     , ValueSym val typ
     )
   => ([binder] -> val -> Doc)
-  -> [VS (binder)]
-  -> VS (val)
-  -> VS (val)
+  -> [VS binder]
+  -> VS val
+  -> VS val
 lambda f ps' ex' = do
   ps <- sequence ps'
   ex <- ex'

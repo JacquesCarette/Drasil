@@ -486,76 +486,73 @@ instance ModuleSym NoInfo NoInfo NoInfo where
 
 -- Helpers
 
-noInfo :: State s (NoInfo)
+noInfo :: State s NoInfo
 noInfo = pure $ NoInfo ()
 
-updateMEMandCM :: String -> MS (NoInfo) -> MS (NoInfo)
+updateMEMandCM :: String -> MS NoInfo -> MS NoInfo
 updateMEMandCM n b = do
   _ <- b
   modify (updateCallMap n . updateMethodExcMap n)
   noInfo
 
 evalConds
-  :: [(VS (val), MS (NoInfo))]
-  -> MS (NoInfo)
-  -> MS (NoInfo)
+  :: [(VS val, MS NoInfo)]
+  -> MS NoInfo
+  -> MS NoInfo
 evalConds cs def = do
   mapM_ (zoom lensMStoVS . fst) cs
   mapM_ snd cs
   _ <- def
   noInfo
 
-addCurrModCallVal :: String -> VS (val)
+addCurrModCallVal :: String -> VS val
 addCurrModCallVal n = do
   mn <- zoom lensVStoFS getModuleName
   modify (addCall (qualName mn n))
   pure $ error "[addCurrModCallSmt] The return value of this isn't used, and the thunk shouldn't fire."
 
-addCurrModCallSmt :: String -> VS (NoInfo)
+addCurrModCallSmt :: String -> VS NoInfo
 addCurrModCallSmt n = do
   mn <- zoom lensVStoFS getModuleName
   modify (addCall (qualName mn n))
   pure $ error "[addCurrModCallSmt] The return value of this isn't used, and the thunk shouldn't fire."
 
-addExternalCallSmt :: String -> String -> VS (NoInfo)
+addExternalCallSmt :: String -> String -> VS NoInfo
 addExternalCallSmt l n = do
   modify (addCall (qualName l n))
   pure $ error "[addExternalCall] The return value of this isn't used, and the thunk shouldn't fire."
 
-addExternalCallVal :: String -> String -> VS (val)
+addExternalCallVal :: String -> String -> VS val
 addExternalCallVal l n = do
   modify (addCall (qualName l n))
   pure $ error "[addExternalCall] The return value of this isn't used, and the thunk shouldn't fire."
 
-executeList :: [State a (NoInfo)] -> State a (NoInfo)
+executeList :: [State a NoInfo] -> State a NoInfo
 executeList l = do
   sequence_ l
   noInfo
 
-executeListErr :: [State a (b)] -> State a (c)
+executeListErr :: [State a b] -> State a c
 executeListErr l = do
   sequence_ l
   pure $ error "[executeListErr] The return value of this isn't used, and the thunk shouldn't fire."
 
-execute1 :: State a (b) -> State a (c)
+execute1 :: State a b -> State a c
 execute1 s = do
   _ <- s
   pure $ error "[execute1] The return value of this isn't used, and the thunk shouldn't fire."
 
-execute2 :: State a (b) -> State a (c) ->
-  State a (d)
+execute2 :: State a b -> State a c -> State a d
 execute2 s1 s2 = do
   _ <- s1
   execute1 s2
 
-execute3 :: State a (b) -> State a (c) ->
-  State a (d) -> State a (e)
+execute3 :: State a b -> State a c -> State a d -> State a e
 execute3 s1 s2 s3 = do
   _ <- s1
   execute2 s2 s3
 
-currModCall :: String -> [VS (val)] ->
-  [(VS (var), VS (val))] -> VS (val)
+currModCall :: String -> [VS val] -> [(VS var, VS val)] -> VS val
 currModCall n ps ns = do
   sequence_ ps
   mapM_ fst ns

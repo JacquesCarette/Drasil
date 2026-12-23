@@ -424,7 +424,7 @@ instance InternalListFunc CSharpVal CSharpType where
   listAccessFunc = CS.listAccessFunc
 
 instance BinderSym CSharpBinder CSharpType where
-  binder nm tp = (CSBind . bindFormD nm) <$> fmap csType tp
+  binder nm tp = CSBind . bindFormD nm <$> fmap csType tp
 
 instance BinderElim CSharpBinder CSharpType where
   binderName = bindName . csBind
@@ -500,7 +500,7 @@ instance DeclStatement CSharpBody CSharpStatement CSharpVar CSharpScope CSharpVa
     G.varDecInit csScp v scp
     csVarDec (variableBind v) $
       stmtFromData
-        ( (csAttachment $ attachmentTag (variableBind v)) <+>
+        ( csAttachment (attachmentTag (variableBind v)) <+>
           type' (variableType v) <+>
           RC.variable v
         )
@@ -514,12 +514,12 @@ instance DeclStatement CSharpBody CSharpStatement CSharpVar CSharpScope CSharpVa
   listDec n vr' scp = do
     vDec <- varDec vr' scp
     vr <- zoom lensMStoVS vr'
-    nVal <- zoom lensMStoVS ((litInt @(CSharpVal)) n)
+    nVal <- zoom lensMStoVS ((litInt @CSharpVal) n)
     let assignDoc = renderListDec vr nVal
     stmtFromData (preStatement vDec <> assignDoc) Semi
   listDecDef = CP.listDecDef
   arrayDec n _ vr' scp = do
-    sz <- zoom lensMStoVS (litInt n :: VS (CSharpVal))
+    sz <- zoom lensMStoVS (litInt n :: VS CSharpVal)
     vr <- zoom lensMStoVS vr'
     G.varDecInit csScp vr scp
     let tp = variableType vr
@@ -726,7 +726,7 @@ instance RenderMethod CSharpMethod CSharpStatement where
     m <- m'
     cmt <- cmt'
     pure $ CSMthd $
-      updateMthd (csMethod $ m) (R.commentedItem (statement cmt))
+      updateMthd (csMethod m) (R.commentedItem (statement cmt))
 
   mthdFromData _ d = pure $ CSMthd $ mthd "" d
 
@@ -769,7 +769,7 @@ instance ModuleSym CSharpMod CSharpClass CSharpMethod where
 
 instance RenderMod CSharpMod where
   modFromData n = G.modFromData n (CSMod . md n)
-  updateModuleDoc f = (CSMod . updateMod f . csMod)
+  updateModuleDoc f = CSMod . updateMod f . csMod
 
 instance ModuleElim CSharpMod where
   module' = modDoc . csMod
@@ -786,7 +786,7 @@ csName, csVersion :: String
 csName = "C#"
 csVersion = "6.0"
 
-stmtFromData :: Doc -> Terminator -> MS (CSharpStatement)
+stmtFromData :: Doc -> Terminator -> MS CSharpStatement
 stmtFromData d t = toState $ CSStmt (d, t)
 
 csImport :: Label -> CSharpStatement
@@ -795,7 +795,7 @@ csImport n = CSStmt (text ("using " P.<> n), Semi)
 csBoolType :: (RenderType typ) => VS typ
 csBoolType = typeFromData Boolean csBool (text csBool)
 
-csFuncType :: [VS (CSharpType)] -> VS (CSharpType) -> VS (CSharpType)
+csFuncType :: [VS CSharpType] -> VS CSharpType -> VS CSharpType
 csFuncType ps r = do
   pts <- sequence ps
   rt <- r
@@ -857,10 +857,10 @@ csOutfileType = join $ modifyReturn (addLangImportVS csIO) $
   typeFromData OutFile csWriter (text csWriter)
 
 csLitList
-  :: (VS (CSharpType) -> VS (CSharpType))
-  -> VS (CSharpType)
-  -> [VS (CSharpVal)]
-  -> VS (CSharpVal)
+  :: (VS CSharpType -> VS CSharpType)
+  -> VS CSharpType
+  -> [VS CSharpVal]
+  -> VS CSharpVal
 csLitList f t' es' = do
   es <- sequence es'
   lt <- f t'
@@ -870,31 +870,31 @@ csLitList f t' es' = do
 csLambda :: [CSharpBinder] -> CSharpVal -> Doc
 csLambda ps ex = parens (binderList ps) <+> csLambdaSep <+> RC.value ex
 
-csReadLineFunc :: VS (CSharpVal)
+csReadLineFunc :: VS CSharpVal
 csReadLineFunc = extFuncApp csConsole csReadLine string []
 
-csIntParse :: VS (CSharpVal) -> VS (CSharpVal)
+csIntParse :: VS CSharpVal -> VS CSharpVal
 csIntParse v = extFuncApp csInt csParse int [v]
 
-csFloatParse :: VS (CSharpVal) -> VS (CSharpVal)
+csFloatParse :: VS CSharpVal -> VS CSharpVal
 csFloatParse v = extFuncApp csFloat csParse float [v]
 
-csDblParse :: VS (CSharpVal) -> VS (CSharpVal)
+csDblParse :: VS CSharpVal -> VS CSharpVal
 csDblParse v = extFuncApp CP.doubleRender csParse double [v]
 
-csBoolParse :: VS (CSharpVal) -> VS (CSharpVal)
+csBoolParse :: VS CSharpVal -> VS CSharpVal
 csBoolParse v = extFuncApp csBool csParse bool [v]
 
-csCharParse :: VS (CSharpVal) -> VS (CSharpVal)
+csCharParse :: VS CSharpVal -> VS CSharpVal
 csCharParse v = extFuncApp csChar csParse char [v]
 
-csSplitFunc :: Char -> VS (FuncData)
+csSplitFunc :: Char -> VS FuncData
 csSplitFunc d = func csSplit (listType (string @CSharpType)) [litChar d]
 
 csCast
-  :: VS (CSharpType)
-  -> VS (CSharpVal)
-  -> VS (CSharpVal)
+  :: VS CSharpType
+  -> VS CSharpVal
+  -> VS CSharpVal
 csCast = join .: on2StateValues (\t v -> csCast' (getCodeType t) (getCodeType $
   valueType v) t v)
   where csCast' Double String _ v = csDblParse (toState v)
@@ -909,11 +909,11 @@ csCast = join .: on2StateValues (\t v -> csCast' (getCodeType t) (getCodeType $
 -- If support for local functions is added to mcs in the future, this
 -- should be re-written to generate a local function.
 csFuncDecDef
-  :: VS (CSharpVar)
+  :: VS CSharpVar
   -> CSharpScope
-  -> [VS (CSharpVar)]
-  -> MS (CSharpBody)
-  -> MS (CSharpStatement)
+  -> [VS CSharpVar]
+  -> MS CSharpBody
+  -> MS CSharpStatement
 csFuncDecDef v scp ps bod = do
   vr <- zoom lensMStoVS v
   modify $ useVarName $ variableName vr
@@ -945,7 +945,7 @@ csAssert condition errorMessage = vcat [
   text "Debug.Assert(" <+> RC.value condition <+> text "," <+> RC.value errorMessage <> text ")" <> semi
   ]
 
-csDiscardInput :: VS (CSharpVal) -> MS (CSharpStatement)
+csDiscardInput :: VS CSharpVal -> MS CSharpStatement
 csDiscardInput = valStmt
 
 csFileInput
@@ -954,9 +954,9 @@ csFileInput
 csFileInput f = objMethodCallNoParams string f csReadLine
 
 csInput
-  :: VS (CSharpType)
-  -> VS (CSharpVal)
-  -> VS (CSharpVal)
+  :: VS CSharpType
+  -> VS CSharpVal
+  -> VS CSharpVal
 csInput tp inFn = do
   t <- tp
   csInputImport (getCodeType t) (csInput' (getCodeType t) inFn)
@@ -986,12 +986,12 @@ csOut :: Doc -> Doc
 csOut p = text "out" <+> p
 
 csInOutCall
-  :: (Label -> VS (CSharpType) -> [VS (CSharpVal)] -> VS (CSharpVal))
+  :: (Label -> VS CSharpType -> [VS CSharpVal] -> VS CSharpVal)
   -> Label
-  -> [VS (CSharpVal)]
-  -> [VS (CSharpVar)]
-  -> [VS (CSharpVar)]
-  -> MS (CSharpStatement)
+  -> [VS CSharpVal]
+  -> [VS CSharpVar]
+  -> [VS CSharpVar]
+  -> MS CSharpStatement
 csInOutCall f n ins [out] [] = assign out $ f n (onStateValue variableType out)
   ins
 csInOutCall f n ins [] [out] = assign out $ f n (onStateValue variableType out)
@@ -1004,17 +1004,17 @@ csInOutCall f n ins outs both = valStmt $ f n void
     outs
   )
 
-csVarDec :: AttachmentTag -> MS (stmt) -> MS (stmt)
+csVarDec :: AttachmentTag -> MS stmt -> MS stmt
 csVarDec ClassLevel _ = error "ClassLevel variables can't be declared locally to a function in C#. Use stateVar to make a ClassLevel state variable instead."
 csVarDec InstanceLevel d = d
 
 csInOut
-  :: (VS (CSharpType) -> [MS (CSharpParam)] -> MS (CSharpBody) -> MS (mthd))
-  -> [VS (CSharpVar)]
-  -> [VS (CSharpVar)]
-  -> [VS (CSharpVar)]
-  -> MS (CSharpBody)
-  -> MS (mthd)
+  :: (VS CSharpType -> [MS CSharpParam] -> MS CSharpBody -> MS mthd)
+  -> [VS CSharpVar]
+  -> [VS CSharpVar]
+  -> [VS CSharpVar]
+  -> MS CSharpBody
+  -> MS mthd
 csInOut f ins [v] [] b = f (onStateValue variableType v) (param <$> ins)
   (on3StateValues
     (CSBody .:. surroundBody)

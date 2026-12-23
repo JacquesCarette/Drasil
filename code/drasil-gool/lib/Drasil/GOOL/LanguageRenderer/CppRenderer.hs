@@ -496,7 +496,7 @@ instance InternalListFunc CppSVal CppSType where
   listAccessFunc = CP.listAccessFunc' cppListAccess
 
 instance BinderSym CppSBinder CppSType where
-  binder nm tp = (CppSBind . bindFormD nm) <$> fmap cppSType tp
+  binder nm tp = CppSBind . bindFormD nm <$> fmap cppSType tp
 
 instance BinderElim CppSBinder CppSType where
   binderName = bindName . cppSBind
@@ -588,7 +588,7 @@ instance DeclStatement CppSBody CppSStatement CppSVar CppSScope CppSVal where
   listDecDef = cppsListDecDef cppsListDecDefDoc
   arrayDec n _ vr scp = do
     decBase <- arrayDecBase vr scp
-    let sz' = litInt n :: VS (CppSVal)
+    let sz' = litInt n :: VS CppSVal
     sz <- zoom lensMStoVS sz'
     pure $ CppSStmt (decBase <> parens (RC.value sz), Semi)
   arrayDecDef vr scp vals = do
@@ -1218,7 +1218,7 @@ instance InternalListFunc CppHVal CppHType where
   listAccessFunc _ _ = funcFromData empty (void @CppHType)
 
 instance BinderSym CppHBinder CppHType where
-  binder nm tp = (CppHBind . bindFormD nm) <$> fmap (cppHType) tp
+  binder nm tp = CppHBind . bindFormD nm <$> fmap cppHType tp
 
 instance BinderElim CppHBinder CppHType where
   binderName = bindName . cppHBind
@@ -2012,10 +2012,10 @@ cpphIntFunc
   :: Label
   -> CppHVisibility
   -> attch
-  -> MS (CppHType)
-  -> [MS (CppHParam)]
-  -> MS (CppHBody)
-  -> MS (CppHMethod)
+  -> MS CppHType
+  -> [MS CppHParam]
+  -> MS CppHBody
+  -> MS CppHMethod
 cpphIntFunc n s _ t ps _ = do
     modify (setVisibility (snd $ cppHVis s))
     tp <- t
@@ -2105,8 +2105,8 @@ cppLitSet f t' es' = do
 cpphStateVarDef
   :: Doc
   -> CppHAttachment
-  -> VS (CppHVar)
-  -> VS (CppHVal)
+  -> VS CppHVar
+  -> VS CppHVal
   -> CS Doc
 cpphStateVarDef s p vr vl = onStateValue (R.stateVar s (RC.perm p) .
   statement) (zoom lensCStoMS $ onAttachment (binding p)
@@ -2204,12 +2204,12 @@ cppsInOut f ins [] [v] b = f
 cppsInOut f ins outs both b = f void (cppInOutParams ins outs both) b
 
 cpphInOut
-  :: (VS (CppHType) -> [MS (CppHParam)] -> MS (CppHBody) -> MS (mthd))
-  -> [VS (CppHVar)]
-  -> [VS (CppHVar)]
-  -> [VS (CppHVar)]
-  -> MS (CppHBody)
-  -> MS (mthd)
+  :: (VS CppHType -> [MS CppHParam] -> MS CppHBody -> MS mthd)
+  -> [VS CppHVar]
+  -> [VS CppHVar]
+  -> [VS CppHVar]
+  -> MS CppHBody
+  -> MS mthd
 cpphInOut f ins [v] [] b = f (onStateValue variableType v)
   (cppInOutParams ins [v] []) b
 cpphInOut f ins [] [v] b = f (onStateValue variableType v)

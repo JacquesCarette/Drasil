@@ -438,7 +438,7 @@ instance InternalListFunc SwiftVal SwiftType where
   listAccessFunc = CS.listAccessFunc
 
 instance BinderSym SwiftBinder SwiftType where
-  binder nm tp = (SBind . bindFormD nm) <$> fmap swiftType tp
+  binder nm tp = SBind . bindFormD nm <$> fmap swiftType tp
 
 instance BinderElim SwiftBinder SwiftType where
   binderName = bindName . swiftBind
@@ -519,7 +519,7 @@ instance DeclStatement SwiftBody SwiftStatement SwiftVar SwiftScope SwiftVal whe
     stmtFromData (RC.preStatement vdec <+> equals <+> RC.value vl)
   funcDecDef vr' scp ps b = do
     vr <- zoom lensMStoVS vr'
-    G.varDecInit (swiftScp) vr scp
+    G.varDecInit swiftScp vr scp
     s <- M.get
     f <- function (variableName vr) private (pure $ variableType vr) (param <$> ps) b
     modify (L.set currParameters (s ^. currParameters))
@@ -781,7 +781,7 @@ instance BlockCommentSym SwiftStatement where
   docComment = onStateValue (\lns -> SStmt $ R.docCmt lns docCmtStart
     blockCmtEnd)
 
-stmtFromData :: Doc -> MS (SwiftStatement)
+stmtFromData :: Doc -> MS SwiftStatement
 stmtFromData = toState . SStmt
 
 addMathImport :: VS a -> VS a
@@ -816,11 +816,11 @@ swiftArgVal v' = do
   mkVal (valueType v) (swiftInOutArg <> RC.value v)
 
 -- Putting "gool" in these names to avoid name conflicts
-swiftContentsVar, swiftLineVar :: VS (SwiftVar)
+swiftContentsVar, swiftLineVar :: VS SwiftVar
 swiftContentsVar = var "goolContents" (listType $ listType string)
 swiftLineVar = var "goolLine" (listType string)
 
-swiftContentsVal, swiftLineVal :: VS (SwiftVal)
+swiftContentsVal, swiftLineVal :: VS SwiftVal
 swiftContentsVal = valueOf swiftContentsVar
 swiftLineVal = valueOf swiftLineVar
 
@@ -838,13 +838,13 @@ swiftFileHdlType :: (RenderType typ) => VS typ
 swiftFileHdlType = addFoundationImport $ typeFromData OutFile swiftFileHdl
   (text swiftFileHdl)
 
-swiftListType :: VS (SwiftType) -> VS (SwiftType)
+swiftListType :: VS SwiftType -> VS SwiftType
 swiftListType t' = do
   t <- t'
   typeFromData (List $ getCodeType t) ("[" P.<> getTypeString t P.<> "]")
     (brackets $ type' t)
 
-swiftFuncType :: [VS (SwiftType)] -> VS (SwiftType) -> VS (SwiftType)
+swiftFuncType :: [VS SwiftType] -> VS SwiftType -> VS SwiftType
 swiftFuncType ps r = do
   pts <- sequence ps
   rt <- r
@@ -947,10 +947,10 @@ swiftUnaryMath :: String -> VSOp
 swiftUnaryMath = addMathImport . unOpPrec
 
 swiftNumBinExpr
-  :: (VS (SwiftVal) -> VS (SwiftVal) -> VS (SwiftVal))
-  -> VS (SwiftVal)
-  -> VS (SwiftVal)
-  -> VS (SwiftVal)
+  :: (VS SwiftVal -> VS SwiftVal -> VS SwiftVal)
+  -> VS SwiftVal
+  -> VS SwiftVal
+  -> VS SwiftVal
 swiftNumBinExpr f v1' v2' = do
   v1 <- v1'
   v2 <- v2'
@@ -978,7 +978,7 @@ swiftReadableTypes :: [CodeType]
 swiftReadableTypes = [Integer, Double, Float, Boolean, Char]
 
 swiftCast
-  :: VS (SwiftType) -> VS (SwiftVal) -> VS (SwiftVal)
+  :: VS SwiftType -> VS SwiftVal -> VS SwiftVal
 swiftCast t' v' = do
   t <- t'
   v <- v'
@@ -1021,7 +1021,7 @@ swiftMapFunc
 swiftMapFunc lst f = objMethodCall (onStateValue valueType lst) lst swiftMap [f]
 
 swiftWriteFunc
-  :: VS (SwiftVal) -> VS (SwiftVal) -> VS (SwiftVal)
+  :: VS SwiftVal -> VS SwiftVal -> VS SwiftVal
 swiftWriteFunc v f = let contentsArg = var swiftContentsOf (obj swiftData)
   in swiftTryVal $ objMethodCallNamedArgs void f swiftWrite
     [(contentsArg, newObj (obj swiftData) [v $. (funcFromData @SwiftType) (R.func swiftUTF8)
@@ -1078,17 +1078,17 @@ swiftJoinedFunc d s = let sepArg = var swiftSep char
   in objMethodCallNamedArgs string s swiftJoined [(sepArg, litChar d)]
 
 swiftIndexOf
-  :: VS (SwiftVal) -> VS (SwiftVal) -> VS (SwiftVal)
+  :: VS SwiftVal -> VS SwiftVal -> VS SwiftVal
 swiftIndexOf = swiftUnwrapVal .: swiftIndexFunc
 
 -- | Swift's syntactic sugar for list slicing.
 swiftListSlice
-  :: VS (SwiftVar)
-  -> VS (SwiftVal)
-  -> Maybe (VS (SwiftVal))
-  -> Maybe (VS (SwiftVal))
-  -> VS (SwiftVal)
-  -> MS (SwiftBlock)
+  :: VS SwiftVar
+  -> VS SwiftVal
+  -> Maybe (VS SwiftVal)
+  -> Maybe (VS SwiftVal)
+  -> VS SwiftVal
+  -> MS SwiftBlock
 swiftListSlice vn vo beg end step = do
 
   vnew <- zoom lensMStoVS vn
@@ -1116,12 +1116,12 @@ swiftListSlice vn vo beg end step = do
 
 swiftPrint
   :: Bool
-  -> Maybe (VS (SwiftVal))
-  -> VS (SwiftVal)
-  -> VS (SwiftVal)
-  -> MS (SwiftStatement)
+  -> Maybe (VS SwiftVal)
+  -> VS SwiftVal
+  -> VS SwiftVal
+  -> MS SwiftStatement
 swiftPrint newLn Nothing _ v = do
-  let s = litString "" :: VS (SwiftVal)
+  let s = litString "" :: VS SwiftVal
       nl = [(var swiftTerm string, s) | not newLn]
   valStmt $ funcAppMixedArgs printLabel void [v] nl
 swiftPrint newLn (Just f) _ v' = do
@@ -1138,18 +1138,18 @@ swiftPrint newLn (Just f) _ v' = do
 -- swiftPrint can handle lists, so don't use G.print for lists.
 swiftOut
   :: Bool
-  -> Maybe (VS (SwiftVal))
-  -> VS (SwiftVal)
-  -> VS (SwiftVal)
-  -> MS (SwiftStatement)
+  -> Maybe (VS SwiftVal)
+  -> VS SwiftVal
+  -> VS SwiftVal
+  -> MS SwiftStatement
 swiftOut newLn f printFn v = zoom lensMStoVS v >>= swOut . getCodeType . valueType
   where swOut (List _) = printSt newLn f printFn v
         swOut _ = G.print newLn f printFn v
 
 swiftInput
-  :: VS (SwiftVar)
-  -> VS (SwiftVal)
-  -> VS (SwiftVal)
+  :: VS SwiftVar
+  -> VS SwiftVal
+  -> VS SwiftVal
 swiftInput vr vl = do
   vr' <- vr
   let swiftInput' String = vl
@@ -1159,9 +1159,9 @@ swiftInput vr vl = do
   swiftInput' (getCodeType $ variableType vr')
 
 swiftOpenFile
-  :: VS (SwiftVal)
-  -> VS (SwiftType)
-  -> VS (SwiftVal)
+  :: VS SwiftVal
+  -> VS SwiftType
+  -> VS SwiftVal
 swiftOpenFile n t = let forArg = var swiftFor (obj swiftSearchDir)
                         dirVal = mkStateVal (obj swiftSearchDir) swiftDocDir
                         inArg = var swiftIn (obj swiftPathMask)
@@ -1171,18 +1171,18 @@ swiftOpenFile n t = let forArg = var swiftFor (obj swiftSearchDir)
     $. funcFromData (R.func swiftFirst) t) swiftAppendPath [n]
 
 swiftOpenFileHdl
-  :: VS (SwiftVal)
-  -> VS (SwiftType)
-  -> VS (SwiftVal)
+  :: VS SwiftVal
+  -> VS SwiftType
+  -> VS SwiftVal
 swiftOpenFileHdl n t = let forWritingArg = var swiftWriteTo swiftFileType
   in swiftTryVal $ funcAppNamedArgs swiftFileHdl outfile
     [(forWritingArg, swiftOpenFile n t)]
 
 swiftOpenFileWA
   :: Bool
-  -> VS (SwiftVar)
-  -> VS (SwiftVal)
-  -> MS (SwiftStatement)
+  -> VS SwiftVar
+  -> VS SwiftVal
+  -> MS SwiftStatement
 swiftOpenFileWA app f' n' = tryCatch
     (bodyStatements [CP.openFileW (\f n _ -> swiftOpenFileHdl f n) f' n',
       if app
@@ -1193,7 +1193,7 @@ swiftOpenFileWA app f' n' = tryCatch
     -- will have no guarantees that the file variable has been initialized.
     (oneLiner $ throw "Error opening file.")
 
-swiftCloseFile :: VS (SwiftVal) -> MS (SwiftStatement)
+swiftCloseFile :: VS SwiftVal -> MS SwiftStatement
 swiftCloseFile f' = do
   f <- zoom lensMStoVS f'
   -- How I've currently implemented file-reading, files don't need to be
@@ -1206,9 +1206,9 @@ swiftCloseFile f' = do
   swClose (getCodeType $ valueType f)
 
 swiftReadFile
-  :: VS (SwiftVar)
-  -> VS (SwiftVal)
-  -> MS (SwiftStatement)
+  :: VS SwiftVar
+  -> VS SwiftVal
+  -> MS SwiftStatement
 swiftReadFile v f =
   let l_binder = binder "l" string
       l_var = var "l" string
@@ -1219,9 +1219,9 @@ swiftReadFile v f =
 
 swiftVarDec
   :: Doc
-  -> VS (SwiftVar)
+  -> VS SwiftVar
   -> SwiftScope
-  -> MS (SwiftStatement)
+  -> MS SwiftStatement
 swiftVarDec dec v' scp = do
   v <- zoom lensMStoVS v'
   modify $ useVarName (variableName v)
@@ -1234,9 +1234,9 @@ swiftVarDec dec v' scp = do
 
 swiftSetDec
   :: Doc
-  -> VS (SwiftVar)
+  -> VS SwiftVar
   -> SwiftScope
-  -> MS (SwiftStatement)
+  -> MS SwiftStatement
 swiftSetDec dec v' scp = do
   v <- zoom lensMStoVS v'
   innerTp <- zoom lensMStoVS (innerType $ pure $ variableType v)
@@ -1280,10 +1280,10 @@ swiftMethod
   :: Label
   -> SwiftVisibility
   -> SwiftAttachment
-  -> MS (SwiftType)
-  -> [MS (SwiftParam)]
-  -> MS (SwiftBody)
-  -> MS (SwiftMethod)
+  -> MS SwiftType
+  -> [MS SwiftParam]
+  -> MS SwiftBody
+  -> MS SwiftMethod
 swiftMethod n s p t ps b = do
   tp <- t
   pms <- sequence ps
@@ -1300,10 +1300,10 @@ swiftMethod n s p t ps b = do
     , bodyEnd])
 
 swiftConstructor
-  :: [MS (SwiftParam)]
+  :: [MS SwiftParam]
   -> Initializers SwiftVar SwiftVal
-  -> MS (SwiftBody)
-  -> MS (SwiftMethod)
+  -> MS SwiftBody
+  -> MS SwiftMethod
 swiftConstructor ps is b = do
   pms <- sequence ps
   bod <- multiBody [G.initStmts is, b]
@@ -1324,7 +1324,7 @@ swiftStringError :: MS Doc
 swiftStringError = do
   tu <- getThrowUsed
   errdef <- getErrorDefined
-  str <- zoom lensMStoVS (string :: VS (SwiftType))
+  str <- zoom lensMStoVS (string :: VS SwiftType)
   if tu && not errdef then do
     modify setErrorDefined
     pure (swiftExtension <+> type' str <> swiftConforms <+> swiftRetroactive

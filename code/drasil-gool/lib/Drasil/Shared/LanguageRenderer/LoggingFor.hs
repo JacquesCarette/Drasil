@@ -90,7 +90,7 @@ valLogFile
 valLogFile = valueOf varLogFile
 
 -- TODO [Brandon Bosman, 06/19/2026]: This should be passed down from drasil-code
-logName :: (Literal val typ) => VS (val)
+logName :: (Literal val typ) => VS val
 logName = litString "log.txt"
 
 logVarUpdate
@@ -103,7 +103,7 @@ logVarUpdate
     , VariableElim var typ
     , Literal val typ
     )
-  => VS ((LoggingRepr var)) -> [MS stmt]
+  => VS (LoggingRepr var) -> [MS stmt]
 logVarUpdate x =
   [ openFileA varLogFile logName
   , do

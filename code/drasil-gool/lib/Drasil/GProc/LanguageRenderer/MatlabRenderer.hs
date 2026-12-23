@@ -366,7 +366,7 @@ mlCellWrap String = braces
 mlCellWrap _      = parens
 
 instance BinderSym MatlabBinder MatlabType where
-  binder nm tp = (MLBind . bindFormD nm) <$> fmap mlType tp
+  binder nm tp = MLBind . bindFormD nm <$> fmap mlType tp
 
 instance BinderElim MatlabBinder MatlabType where
   binderName = bindName . mlBind
@@ -424,8 +424,8 @@ instance AssignStatement MatlabStatement MatlabVar MatlabVal where
   (&--) = M.decrement1
 
 instance DeclStatement MatlabBody MatlabStatement MatlabVar MatlabScope MatlabVal where
-  varDec v scp = CS.varDecDef (mlScp) v scp Nothing
-  varDecDef v scp e = CS.varDecDef (mlScp) v scp (Just e)
+  varDec v scp = CS.varDecDef mlScp v scp Nothing
+  varDecDef v scp e = CS.varDecDef mlScp v scp (Just e)
   setDec = varDec
   setDecDef = varDecDef
   listDec _ = mlListDec
@@ -435,7 +435,7 @@ instance DeclStatement MatlabBody MatlabStatement MatlabVar MatlabScope MatlabVa
   constDecDef = varDecDef
   funcDecDef vr' scp ps b = do
     vr <- zoom lensMStoVS vr'
-    G.varDecInit (mlScp) vr scp
+    G.varDecInit mlScp vr scp
     s <- M.get
     f <- function (variableName vr) private (pure $ variableType vr) (param <$> ps) b
     modify (L.set currParameters (s ^. currParameters))
@@ -611,7 +611,7 @@ instance ModuleElim MatlabMod where
   module' = modDoc . mlMod
 
 instance BlockCommentSym MatlabStatement where
-  blockComment lns = mlLineCmt lns
+  blockComment = mlLineCmt
   docComment = onStateValue mlLineCmt
 
 -- convenience
@@ -619,7 +619,7 @@ mlName, mlVersion :: String
 mlName = "MATLAB"
 mlVersion = "R2024b"
 
-stmtFromData :: Doc -> Terminator -> MS (MatlabStatement)
+stmtFromData :: Doc -> Terminator -> MS MatlabStatement
 stmtFromData d t = pure $ MLStmt (d, t)
 
 -- | MATLAB source file extension.
@@ -632,7 +632,7 @@ mlRet = "result"
 
 -- | Makes a MATLAB type. Only the 'CodeType' tag is used (internally); the
 --   name is never written out, since MATLAB code has no type annotations.
-mlTy :: CodeType -> String -> VS (MatlabType)
+mlTy :: CodeType -> String -> VS MatlabType
 mlTy c s = typeFromData c s (text s)
 
 -- | A MATLAB parameter renders as just the variable name.
@@ -663,7 +663,7 @@ mlLineCmt lns = MLStmt ((vcat . fmap ((mlCmtStart <+>) . text)) lns, Empty)
 
 -- | A stand-in print function. mlPrint never uses it, but it must be a real
 --   value so the print methods type-check.
-mlPrintFunc :: VS (MatlabVal)
+mlPrintFunc :: VS MatlabVal
 mlPrintFunc = mkStateVal void (text "fprintf")
 
 -- | Gets a command-line argument: argv(){n}.
@@ -678,7 +678,7 @@ mlMainFunc n = do
      indent b,
      text "end"]
 
-mlArg :: VS (MatlabVal) -> VS (MatlabVal)
+mlArg :: VS MatlabVal -> VS MatlabVal
 mlArg n' = do
   n <- n'
   s <- string
@@ -688,7 +688,7 @@ mlArg n' = do
 --   index is translated with 'intToIndex' (which folds constants, e.g. @a(1)@
 --   for index 0, and yields @a(i + 1)@ for a variable @i@).
 mlVecIndex
-  :: VS (MatlabVal) -> VS (MatlabVal) -> VS (MatlabVal)
+  :: VS MatlabVal -> VS MatlabVal -> VS MatlabVal
 mlVecIndex v' i' = do
   v <- v'
   i <- intToIndex i'
@@ -697,28 +697,28 @@ mlVecIndex v' i' = do
 
 -- | A list/vector type. MATLAB never writes types, so only the underlying
 --   'CodeType' matters; arrays and lists share this native vector type.
-mlListType :: VS (MatlabType) -> VS (MatlabType)
+mlListType :: VS MatlabType -> VS MatlabType
 mlListType t' = do
   t <- t'
   mlTy (List $ getCodeType t) "vector"
 
 -- | A vector literal, rendered as a MATLAB row vector.
 mlLitList
-  :: VS (MatlabType) -> [VS (MatlabVal)] -> VS (MatlabVal)
+  :: VS MatlabType -> [VS MatlabVal] -> VS MatlabVal
 mlLitList t es = do
   elems <- sequence es
   mkStateVal (listType t) (brackets (valueList elems))
 
 -- | Reads one line from a file as text: fgetl(f).
-mlReadLine :: VS (MatlabVal) -> VS (MatlabVal)
+mlReadLine :: VS MatlabVal -> VS MatlabVal
 mlReadLine f = funcApp "fgetl" string [f]
 
 -- | Reads a value into v. Numbers go through str2double; text is kept as-is.
 --   The type of v says which one to use.
 mlInput
-  :: VS (MatlabVal)
-  -> VS (MatlabVar)
-  -> MS (MatlabStatement)
+  :: VS MatlabVal
+  -> VS MatlabVar
+  -> MS MatlabStatement
 mlInput inSrc v = v &= (v >>= mlInput' . getCodeType . variableType)
   where mlInput' Integer = funcApp "str2double" int [inSrc]
         mlInput' Float   = funcApp "str2double" float [inSrc]
@@ -731,10 +731,10 @@ mlInput inSrc v = v &= (v >>= mlInput' . getCodeType . variableType)
 --   first. (We always use fprintf, so the print-function argument is ignored.)
 mlPrint
   :: Bool
-  -> Maybe (VS (MatlabVal))
-  -> VS (MatlabVal)
-  -> VS (MatlabVal)
-  -> MS (MatlabStatement)
+  -> Maybe (VS MatlabVal)
+  -> VS MatlabVal
+  -> VS MatlabVal
+  -> MS MatlabStatement
 mlPrint newLn f' _ v' = do
   v  <- zoom lensMStoVS v'
   mf <- traverse (zoom lensMStoVS) f'
@@ -749,10 +749,10 @@ mlPrint newLn f' _ v' = do
     Semi
 
 mlInlineIf
-  :: VS (MatlabVal)
-  -> VS (MatlabVal)
-  -> VS (MatlabVal)
-  -> VS (MatlabVal)
+  :: VS MatlabVal
+  -> VS MatlabVal
+  -> VS MatlabVal
+  -> VS MatlabVal
 mlInlineIf c' v1' v2' = do
   c <- c'
   v1 <- v1'
@@ -762,9 +762,9 @@ mlInlineIf c' v1' v2' = do
     <+> text "+ ~" <> parens (RC.value c) <+> text ".*" <+> parens (RC.value v2)))
 
 mlCast
-  :: VS (MatlabType)
-  -> VS (MatlabVal)
-  -> VS (MatlabVal)
+  :: VS MatlabType
+  -> VS MatlabVal
+  -> VS MatlabVal
 mlCast t' v' = do
   t <- t'
   v <- v'
@@ -783,9 +783,9 @@ mlCast t' v' = do
 
 mlEqOp
   :: Bool
-  -> VS (MatlabVal)
-  -> VS (MatlabVal)
-  -> VS (MatlabVal)
+  -> VS MatlabVal
+  -> VS MatlabVal
+  -> VS MatlabVal
 mlEqOp neg v1' v2' = do
   v1 <- v1'
   v2 <- v2'
@@ -799,9 +799,9 @@ mlEqOp neg v1' v2' = do
                      else typeBinExpr G.equalOp bool (pure v1) (pure v2)
 
 mlListDec
-  :: VS (MatlabVar)
+  :: VS MatlabVar
   -> MatlabScope
-  -> MS (MatlabStatement)
+  -> MS MatlabStatement
 mlListDec v scp = do
   vr <- zoom lensMStoVS v
   let emptyInit = case getCodeType (variableType vr) of
@@ -811,9 +811,9 @@ mlListDec v scp = do
     (Just (mkStateVal (toState $ variableType vr) emptyInit))
 
 mlReadAllLines
-  :: VS (MatlabVal)
-  -> VS (MatlabVar)
-  -> MS (MatlabStatement)
+  :: VS MatlabVal
+  -> VS MatlabVar
+  -> MS MatlabStatement
 mlReadAllLines f v = do
   let var_line = var "mlLine" string
       v_line   = valueOf var_line
@@ -857,9 +857,9 @@ mlTryCatch tryB catchB = vcat [
   mlEnd]
 
 mlArrayElem
-  :: VS (MatlabVal)
-  -> VS (MatlabVal)
-  -> VS (MatlabVar)
+  :: VS MatlabVal
+  -> VS MatlabVal
+  -> VS MatlabVar
 mlArrayElem arr' i' = do
   i <- intToIndex i'
   arr <- arr'
@@ -867,10 +867,10 @@ mlArrayElem arr' i' = do
     (RC.value arr <> parens (RC.value i))
 
 mlListAdd
-  :: VS (MatlabVal)
-  -> VS (MatlabVal)
-  -> VS (MatlabVal)
-  -> MS (MatlabStatement)
+  :: VS MatlabVal
+  -> VS MatlabVal
+  -> VS MatlabVal
+  -> MS MatlabStatement
 mlListAdd lst' idx' val' = do
   lst <- zoom lensMStoVS lst'
   idx <- zoom lensMStoVS (intToIndex idx')
@@ -885,10 +885,10 @@ mlListAdd lst' idx' val' = do
      <> text "," <+> lstDoc <> parens (idxDoc <> text ":end")))
 
 mlListSet
-  :: VS (MatlabVal)
-  -> VS (MatlabVal)
-  -> VS (MatlabVal)
-  -> MS (MatlabStatement)
+  :: VS MatlabVal
+  -> VS MatlabVal
+  -> VS MatlabVal
+  -> MS MatlabStatement
 mlListSet lst' idx' val' = do
   lst <- zoom lensMStoVS lst'
   idx <- zoom lensMStoVS (intToIndex idx')

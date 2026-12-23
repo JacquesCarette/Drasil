@@ -429,7 +429,7 @@ instance InternalListFunc PythonVal PythonType where
   listAccessFunc = CS.listAccessFunc
 
 instance BinderSym PythonBinder PythonType where
-  binder nm tp = (PBind . bindFormD nm) <$> fmap pyType tp
+  binder nm tp = PBind . bindFormD nm <$> fmap pyType tp
 
 instance BinderElim PythonBinder PythonType where
   binderName = bindName . pyBind
@@ -668,7 +668,7 @@ instance OOMethodSym PythonMethod PythonAttachment PythonVisibility PythonParam 
 instance RenderMethod PythonMethod PythonStatement where
   commentedFunc cmt m = on2StateValues
     (PMthd .: updateMthd)
-    (fmap (pyMthd) m)
+    (fmap pyMthd m)
     (onStateValue R.commentedItem (fmap pyStmt cmt))
 
   mthdFromData _ d = toState $ PMthd $ mthd "" d
@@ -755,7 +755,7 @@ pyName, pyVersion :: String
 pyName = "Python"
 pyVersion = "3.5.1"
 
-stmtFromData :: Doc -> MS (PythonStatement)
+stmtFromData :: Doc -> MS PythonStatement
 stmtFromData = toState . PStmt
 
 pyInt, pyDouble, pyString, pyVoid :: String
@@ -878,7 +878,7 @@ mathFunc :: String -> VSOp
 mathFunc = addmathImport . unOpPrec . access pyMath
 
 splitFunc :: Char -> VS FuncData
-splitFunc d = func pySplit (listType (string @(PythonType))) [litString [d]]
+splitFunc d = func pySplit (listType (string @PythonType)) [litString [d]]
 
 readline, readlines
   :: (TypeSym typ, InternalValueExp var val typ)
@@ -931,15 +931,15 @@ pyExtNewObjMixedArgs l tp vs ns = tp >>= (\t -> call (Just l) Nothing
 
 pyPrint
   :: Bool
-  -> Maybe (VS (PythonVal))
-  -> VS (PythonVal)
-  -> VS (PythonVal)
-  -> MS (PythonStatement)
+  -> Maybe (VS PythonVal)
+  -> VS PythonVal
+  -> VS PythonVal
+  -> MS PythonStatement
 pyPrint newLn f' p' v' = do
     f <- zoom lensMStoVS $ fromMaybe (mkStateVal void empty) f'
     prf <- zoom lensMStoVS p'
     v <- zoom lensMStoVS v'
-    s <- zoom lensMStoVS (litString "" :: VS (PythonVal))
+    s <- zoom lensMStoVS (litString "" :: VS PythonVal)
     let nl = if newLn then empty else listSep' <> text "end" <> equals <>
                RC.value s
         fl = emptyIfEmpty (RC.value f) $ listSep' <> text "file" <> equals
@@ -974,9 +974,9 @@ pyOut newLn f printFn v = zoom lensMStoVS v >>= pyOut' . getCodeType . valueType
         pyOut' _ = G.print newLn f printFn v
 
 pyInput
-  :: VS (PythonVal)
-  -> VS (PythonVar)
-  -> MS (PythonStatement)
+  :: VS PythonVal
+  -> VS PythonVar
+  -> MS PythonStatement
 pyInput inSrc v = v &= (v >>= pyInput' . getCodeType . variableType)
   where pyInput' Integer = readInt inSrc
         pyInput' Float = readDouble inSrc
@@ -1071,7 +1071,7 @@ pyMultCstrsError :: String
 pyMultCstrsError = "Python classes cannot have multiple constructors"
 
 pyInherit :: Maybe Label -> ParentSpec
-pyInherit n = maybe empty (parens . text) n
+pyInherit = maybe empty (parens . text)
 
 pyImplements :: [Label] -> ParentSpec
 pyImplements is = parens (text $ intercalate listSep is)

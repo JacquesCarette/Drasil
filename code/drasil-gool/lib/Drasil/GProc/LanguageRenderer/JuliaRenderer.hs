@@ -244,7 +244,7 @@ instance Literal JuliaVal JuliaType where
   litSet = CP.litSet (text "Set" <>) (parens . brackets)
 
 instance MathConstant JuliaVal where
-  pi :: VS (JuliaVal)
+  pi :: VS JuliaVal
   pi = mkStateVal double jlPi
 
 instance VariableValue JuliaVar JuliaVal where
@@ -393,7 +393,7 @@ instance InternalListFunc JuliaVal JuliaType where
   listAccessFunc = CS.listAccessFunc
 
 instance BinderSym JuliaBinder JuliaType where
-  binder nm tp = (JLBind . bindFormD nm) <$> fmap jlType tp
+  binder nm tp = JLBind . bindFormD nm <$> fmap jlType tp
 
 instance BinderElim JuliaBinder JuliaType where
   binderName = bindName . jlBind
@@ -445,8 +445,8 @@ instance AssignStatement JuliaStatement JuliaVar JuliaVal where
   (&--) = M.decrement1
 
 instance DeclStatement JuliaBody JuliaStatement JuliaVar JuliaScope JuliaVal where
-  varDec v scp = CS.varDecDef (jlScp) v scp Nothing
-  varDecDef v scp e = CS.varDecDef (jlScp) v scp (Just e)
+  varDec v scp = CS.varDecDef jlScp v scp Nothing
+  varDecDef v scp e = CS.varDecDef jlScp v scp (Just e)
   setDec = varDec
   setDecDef = varDecDef
   listDec _ = CP.listDec
@@ -456,7 +456,7 @@ instance DeclStatement JuliaBody JuliaStatement JuliaVar JuliaScope JuliaVal whe
   constDecDef = jlConstDecDef
   funcDecDef vr' scp ps b = do
     vr <- zoom lensMStoVS vr'
-    G.varDecInit (jlScp) vr scp
+    G.varDecInit jlScp vr scp
     s <- M.get
     f <- function (variableName vr) private (pure $ variableType vr) (param <$> ps) b
     modify (L.set currParameters (s ^. currParameters))
@@ -615,7 +615,7 @@ jlName, jlVersion :: String
 jlName = "Julia"
 jlVersion = "1.10.3"
 
-stmtFromData :: Doc -> MS (JuliaStatement)
+stmtFromData :: Doc -> MS JuliaStatement
 stmtFromData = pure . JLStmt
 
 -- Concrete versions of each Julia datatype
@@ -636,9 +636,9 @@ jlLitFloat :: (RenderValue var val typ, TypeSym typ) => Float -> VS val
 jlLitFloat f = mkStateVal float (text jlFloatConc <> parens (D.float f))
 
 jlLitList
-  :: VS (JuliaType)
-  -> [VS (JuliaVal)]
-  -> VS (JuliaVal)
+  :: VS JuliaType
+  -> [VS JuliaVal]
+  -> VS JuliaVal
 jlLitList t' es = do
   t <- t'
   let lt' = listType t'
@@ -646,9 +646,9 @@ jlLitList t' es = do
   let typeDec = if null es then type' t else empty
   mkStateVal lt' (typeDec <> brackets (valueList elems))
 
-jlCast :: VS (JuliaType)
-  -> VS (JuliaVal)
-  -> VS (JuliaVal)
+jlCast :: VS JuliaType
+  -> VS JuliaVal
+  -> VS JuliaVal
 jlCast t' v' = do
   t <- t'
   v <- v'
@@ -670,9 +670,9 @@ jlCast t' v' = do
   mkVal t (jlCast' vTp tTp vDoc tDoc)
 
 jlAssign
-  :: VS (JuliaVar)
-  -> VS (JuliaVal)
-  -> MS (JuliaStatement)
+  :: VS JuliaVar
+  -> VS JuliaVal
+  -> MS JuliaStatement
 jlAssign vr' v' = do
   vr <- zoom lensMStoVS vr'
   v <- zoom lensMStoVS v'
@@ -680,9 +680,9 @@ jlAssign vr' v' = do
   stmtFromData (jlGlobalDec (JLScp scpData) <+> R.assign vr v)
 
 jlSubAssign
-  :: VS (JuliaVar)
-  -> VS (JuliaVal)
-  -> MS (JuliaStatement)
+  :: VS JuliaVar
+  -> VS JuliaVal
+  -> MS JuliaStatement
 jlSubAssign vr' v' = do
   vr <- zoom lensMStoVS vr'
   v <- zoom lensMStoVS v'
@@ -690,9 +690,9 @@ jlSubAssign vr' v' = do
   stmtFromData (jlGlobalDec (JLScp scpData) <+> R.subAssign vr v)
 
 jlIncrement
-  :: VS (JuliaVar)
-  -> VS (JuliaVal)
-  -> MS (JuliaStatement)
+  :: VS JuliaVar
+  -> VS JuliaVal
+  -> MS JuliaStatement
 jlIncrement vr' v'= do
   vr <- zoom lensMStoVS vr'
   v <- zoom lensMStoVS v'
@@ -706,10 +706,10 @@ jlGlobal :: Doc
 jlGlobal = text "global"
 
 jlConstDecDef
-  :: VS (JuliaVar)
+  :: VS JuliaVar
   -> JuliaScope
-  -> VS (JuliaVal)
-  -> MS (JuliaStatement)
+  -> VS JuliaVal
+  -> MS JuliaStatement
 jlConstDecDef v' scp def' = do
   let scpData = scopeData scp
   v <- zoom lensMStoVS v'
@@ -748,12 +748,12 @@ jlIndexOf l v = do
 -- List slicing in Julia.  See HelloWorld.jl to see the full suite of
 -- possible outputs of this function.
 jlListSlice
-  :: VS (JuliaVar)
-  -> VS (JuliaVal)
-  -> Maybe (VS (JuliaVal))
-  -> Maybe (VS (JuliaVal))
-  -> VS (JuliaVal)
-  -> MS (JuliaBlock)
+  :: VS JuliaVar
+  -> VS JuliaVal
+  -> Maybe (VS JuliaVal)
+  -> Maybe (VS JuliaVal)
+  -> VS JuliaVal
+  -> MS JuliaBlock
 jlListSlice vn vo beg end step = do
 
   vnew <- zoom lensMStoVS vn
@@ -803,13 +803,13 @@ jlListSlice vn vo beg end step = do
     ]
 
 jlListSlice'
-  :: VS (JuliaVar)
-  -> VS (JuliaVal)
-  -> VS (JuliaVal)
-  -> VS (JuliaVal)
-  -> VS (JuliaVal)
+  :: VS JuliaVar
+  -> VS JuliaVal
+  -> VS JuliaVal
+  -> VS JuliaVal
+  -> VS JuliaVal
   -> Maybe Integer
-  -> MS (JuliaStatement)
+  -> MS JuliaStatement
 jlListSlice' vn vo beg end step mStep = do
   vold  <- zoom lensMStoVS vo
   beg'  <- zoom lensMStoVS beg
@@ -823,10 +823,10 @@ jlListSlice' vn vo beg end step mStep = do
 
 -- Other functionality
 jlRange
-  :: VS (JuliaVal)
-  -> VS (JuliaVal)
-  -> VS (JuliaVal)
-  -> VS (JuliaVal)
+  :: VS JuliaVal
+  -> VS JuliaVal
+  -> VS JuliaVal
+  -> VS JuliaVal
 jlRange initv finalv stepv = do
   t <- listType int
   iv <- initv
@@ -888,7 +888,7 @@ jlForEach i lstVar b = vcat [
 
 -- | Creates the contents of a module in Julia
 jlModContents
-  :: Label -> [Label] -> [MS (JuliaMethod)] -> FS (JuliaMod)
+  :: Label -> [Label] -> [MS JuliaMethod] -> FS JuliaMod
 jlModContents n is = A.buildModule n (do
   lis <- getLangImports
   libis <- getLibImports
@@ -1007,10 +1007,10 @@ jlModStart n = jlMod' <+> text n
 -- IO
 jlPrint
   :: Bool
-  -> Maybe (VS (JuliaVal))
-  -> VS (JuliaVal)
-  -> VS (JuliaVal)
-  -> MS (JuliaStatement)
+  -> Maybe (VS JuliaVal)
+  -> VS JuliaVal
+  -> VS JuliaVal
+  -> MS JuliaStatement
 -- Printing to console
 jlPrint _ f' p' v' = do
   f <- zoom lensMStoVS $ fromMaybe (mkStateVal void empty) f' -- The file to print to
@@ -1048,9 +1048,9 @@ jlOut newLn f printFn v = zoom lensMStoVS v >>= jlOut' . getCodeType . valueType
         jlOut' _ = G.print newLn f printFn v
 
 jlInput
-  :: VS (JuliaVal)
-  -> VS (JuliaVar)
-  -> MS (JuliaStatement)
+  :: VS JuliaVal
+  -> VS JuliaVar
+  -> MS JuliaStatement
 jlInput inSrc v = v &= (v >>= jlInput' . getCodeType . variableType)
   where jlInput' Integer = jlParse jlIntConc int inSrc
         jlInput' Float = jlParse jlFloatConc float inSrc

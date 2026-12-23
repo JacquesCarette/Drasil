@@ -450,7 +450,7 @@ instance InternalListFunc JavaVal JavaType where
   listAccessFunc = CP.listAccessFunc' jListAccess
 
 instance BinderSym JavaBinder JavaType where
-  binder nm tp = (JBind . bindFormD nm) <$> fmap javaType tp
+  binder nm tp = JBind . bindFormD nm <$> fmap javaType tp
 
 instance BinderElim JavaBinder JavaType where
   binderName = bindName . javaBind
@@ -523,9 +523,9 @@ instance AssignStatement JavaStatement JavaVar JavaVal where
 instance DeclStatement JavaBody JavaStatement JavaVar JavaScope JavaVal where
   varDec v' scp = do
     v <- zoom lensMStoVS v'
-    G.varDecInit (javaScp) v scp
+    G.varDecInit javaScp v scp
     stmtFromData
-      ( (javaAttachment $ attachmentTag (variableBind v)) <+>
+      ( javaAttachment (attachmentTag (variableBind v)) <+>
         type' (variableType v) <+>
         RC.variable v
       )
@@ -544,9 +544,9 @@ instance DeclStatement JavaBody JavaStatement JavaVar JavaScope JavaVal where
     stmtFromData (preStatement vDec <> assignDoc) Semi
   listDecDef = CP.listDecDef
   arrayDec n _ vr' scp = do
-    sz <- zoom lensMStoVS (litInt n :: VS (JavaVal))
+    sz <- zoom lensMStoVS (litInt n :: VS JavaVal)
     vr <- zoom lensMStoVS vr'
-    G.varDecInit (javaScp) vr scp
+    G.varDecInit javaScp vr scp
     let tp = variableType vr
     innerTp <- zoom lensMStoVS (innerType $ pure tp)
     stmtFromData
@@ -795,7 +795,7 @@ instance ModuleSym JavaMod JavaClass JavaMethod where
 
 instance RenderMod JavaMod where
   modFromData n = G.modFromData n (JMod . md n)
-  updateModuleDoc f = (JMod . updateMod f . javaMod)
+  updateModuleDoc f = JMod . updateMod f . javaMod
 
 instance ModuleElim JavaMod where
   module' = modDoc . javaMod
@@ -814,7 +814,7 @@ jName, jVersion :: String
 jName = "Java"
 jVersion = "14"
 
-stmtFromData :: Doc -> Terminator -> MS (JavaStatement)
+stmtFromData :: Doc -> Terminator -> MS JavaStatement
 stmtFromData d t = toState $ JStmt (d, t)
 
 jImport :: Label -> JavaStatement
@@ -930,11 +930,11 @@ jSetType t = do
         stInt = "Set" `containing` jInteger
         stBool = "Set" `containing` jBool'
 
-jArrayType :: VS (JavaType)
+jArrayType :: VS JavaType
 jArrayType = arrayType (obj jObject)
 
 jLitArray
-  :: VS (JavaType) -> [VS (JavaVal)] -> VS (JavaVal)
+  :: VS JavaType -> [VS JavaVal] -> VS JavaVal
 jLitArray t' es' = do
   es <- sequence es'
   lt <- arrayType t'
@@ -952,48 +952,48 @@ jFileWriterType = do
   modifyReturn (addLangImportVS $ ioImport jFileWriter) tpf
 
 jAsListFunc
-  :: VS (JavaType) -> [VS (JavaVal)] -> VS (JavaVal)
+  :: VS JavaType -> [VS JavaVal] -> VS JavaVal
 jAsListFunc t = funcApp jAsList (listType t)
 
-jEqualsFunc :: VS (JavaVal) -> VS (FuncData)
+jEqualsFunc :: VS JavaVal -> VS FuncData
 jEqualsFunc v = func jEquals bool [v]
 
-jParseIntFunc :: VS (JavaVal) -> VS (JavaVal)
+jParseIntFunc :: VS JavaVal -> VS JavaVal
 jParseIntFunc v = funcApp jParseInt int [v]
 
-jParseDblFunc :: VS (JavaVal) -> VS (JavaVal)
+jParseDblFunc :: VS JavaVal -> VS JavaVal
 jParseDblFunc v = funcApp jParseDbl double [v]
 
-jParseFloatFunc :: VS (JavaVal) -> VS (JavaVal)
+jParseFloatFunc :: VS JavaVal -> VS JavaVal
 jParseFloatFunc v = funcApp jParseFloat float [v]
 
-jNextFunc :: VS (FuncData)
+jNextFunc :: VS FuncData
 jNextFunc = func jNext (string @JavaType) []
 
-jNextLineFunc :: VS (FuncData)
+jNextLineFunc :: VS FuncData
 jNextLineFunc = func jNextLine (string @JavaType) []
 
-jNextBoolFunc :: VS (FuncData)
+jNextBoolFunc :: VS FuncData
 jNextBoolFunc = func jNextBool (bool @JavaType) []
 
-jHasNextLineFunc :: VS (FuncData)
+jHasNextLineFunc :: VS FuncData
 jHasNextLineFunc = func jHasNextLine (bool @JavaType) []
 
-jCharAtFunc :: VS (FuncData)
+jCharAtFunc :: VS FuncData
 jCharAtFunc = func jCharAt (char @JavaType) [litInt 0]
 
 jSplitFunc :: Char -> VS FuncData
 jSplitFunc d = func jSplit (listType (string @JavaType)) [litString [d]]
 
-jEquality :: VS (JavaVal) -> VS (JavaVal) -> VS (JavaVal)
+jEquality :: VS JavaVal -> VS JavaVal -> VS JavaVal
 jEquality v1 v2 = v2 >>= jEquality' . getCodeType . valueType
   where jEquality' String = objAccess v1 (jEqualsFunc v2)
         jEquality' _ = typeBinExpr G.equalOp bool v1 v2
 
 jLambda :: [JavaBinder] -> JavaVal -> Doc
-jLambda = error "Lambdas not supported in Java (yet). See #4956 for updates." -- \ps ex -> parens (binderList ps) <+> jLambdaSep <+> RC.value ex
+jLambda = error "Lambdas not supported in Java yet. See #4956 for updates." -- \ps ex -> parens (binderList ps) <+> jLambdaSep <+> RC.value ex
 
-jCast :: VS (JavaType) -> VS (JavaVal) -> VS (JavaVal)
+jCast :: VS JavaType -> VS JavaVal -> VS JavaVal
 jCast = join .: on2StateValues
   (\t v -> jCast' (getCodeType t) (getCodeType $ valueType v) t v)
   where jCast' Double String _ v = jParseDblFunc (toState v)
@@ -1002,10 +1002,10 @@ jCast = join .: on2StateValues
           (RC.value v))
 
 jConstDecDef
-  :: VS (JavaVar)
+  :: VS JavaVar
   -> JavaScope
-  -> VS (JavaVal)
-  -> MS (JavaStatement)
+  -> VS JavaVal
+  -> MS JavaStatement
 jConstDecDef v' scp def' = do
   v <- zoom lensMStoVS v'
   def <- zoom lensMStoVS def'
@@ -1018,11 +1018,11 @@ jConstDecDef v' scp def' = do
     Semi
 
 jFuncDecDef
-  :: VS (JavaVar)
+  :: VS JavaVar
   -> JavaScope
-  -> [VS (JavaVar)]
-  -> MS (JavaBody)
-  -> MS (JavaStatement)
+  -> [VS JavaVar]
+  -> MS JavaBody
+  -> MS JavaStatement
 jFuncDecDef v scp ps bod = do
   vr <- zoom lensMStoVS v
   modify $ useVarName $ variableName vr
@@ -1087,10 +1087,10 @@ jOut newLn f printFn v = zoom lensMStoVS v >>= jOut' . getCodeType . valueType
           printSt newLn f printFn (extFuncApp jArrays "toString" string [v])
         jOut' _ = G.print newLn f printFn v
 
-jDiscardInput :: VS (JavaVal) -> MS (JavaStatement)
+jDiscardInput :: VS JavaVal -> MS JavaStatement
 jDiscardInput inFn = valStmt $ inFn $. jNextFunc
 
-jInput :: VS (JavaVar) -> VS (JavaVal) -> VS (JavaVal)
+jInput :: VS JavaVar -> VS JavaVal -> VS JavaVal
 jInput vr inFn = do
   v <- vr
   let jInput' Integer = jParseIntFunc $ inFn $. jNextLineFunc
@@ -1113,7 +1113,7 @@ jOpenFileWorA
 jOpenFileWorA n t wa = newObj t
   [newObj jFileWriterType [newObj jFileType [n], wa]]
 
-jStringSplit :: VS (JavaVar) -> VS (JavaVal) -> VS Doc
+jStringSplit :: VS JavaVar -> VS JavaVal -> VS Doc
 jStringSplit = on2StateValues (\vnew s -> RC.variable vnew <+> equals <+>
   new' <+> type' (variableType vnew) <> parens (RC.value s))
 
@@ -1136,22 +1136,22 @@ jMethod n es s p t ps b = vcat
   , rbrace
   ]
 
-outputs :: VS (JavaVar)
+outputs :: VS JavaVar
 outputs = var "outputs" jArrayType
 
 jAssignFromArray
-  :: Integer -> [VS (JavaVar)] -> [MS (JavaStatement)]
+  :: Integer -> [VS JavaVar] -> [MS JavaStatement]
 jAssignFromArray _ [] = []
 jAssignFromArray c (v:vs) = (v &= cast (onStateValue variableType v)
   (valueOf $ arrayElem (valueOf outputs) (litInt c))) : jAssignFromArray (c+1) vs
 
 jInOutCall
-  :: (Label -> VS (JavaType) -> [VS (JavaVal)] -> VS (JavaVal))
+  :: (Label -> VS JavaType -> [VS JavaVal] -> VS JavaVal)
   -> Label
-  -> [VS (JavaVal)]
-  -> [VS (JavaVar)]
-  -> [VS (JavaVar)]
-  -> MS (JavaStatement)
+  -> [VS JavaVal]
+  -> [VS JavaVar]
+  -> [VS JavaVar]
+  -> MS JavaStatement
 jInOutCall f n ins [] [] = valStmt $ f n void ins
 jInOutCall f n ins [out] [] = assign out $ f n (onStateValue variableType out)
   ins
@@ -1166,12 +1166,12 @@ jInOutCall f n ins outs both = fCall rets
           (f n jArrayType (fmap valueOf both P.<> ins)) : jAssignFromArray 0 xs))
 
 jInOut
-  :: (VS (JavaType) -> [MS (JavaParam)] -> MS (JavaBody) -> MS (mthd))
-  -> [VS (JavaVar)]
-  -> [VS (JavaVar)]
-  -> [VS (JavaVar)]
-  -> MS (JavaBody)
-  -> MS (mthd)
+  :: (VS JavaType -> [MS JavaParam] -> MS JavaBody -> MS mthd)
+  -> [VS JavaVar]
+  -> [VS JavaVar]
+  -> [VS JavaVar]
+  -> MS JavaBody
+  -> MS mthd
 jInOut f ins [] [] b = f void (param <$> ins) b
 jInOut f ins [v] [] b = f (onStateValue variableType v) (param <$> ins)
   (on3StateValues
@@ -1194,7 +1194,7 @@ jInOut f ins outs both b = f
   (on3StateValues
     (JBody .:. surroundBody)
     decls
-    ((fmap $ javaBody) b)
+    (fmap javaBody b)
     (javaStmt <$> returnSt rets)
   )
   where returnTp [x] = onStateValue variableType x
@@ -1205,8 +1205,8 @@ jInOut f ins outs both b = f
           P.<> [returnStmt (valueOf outputs)])
         assignArray
           :: Integer
-          -> [VS (JavaVal)]
-          -> [MS (JavaStatement)]
+          -> [VS JavaVal]
+          -> [MS JavaStatement]
         assignArray _ [] = []
         assignArray c (v:vs) =
           (arrayElem (valueOf outputs) (litInt c) &= v)
@@ -1245,7 +1245,7 @@ jExtraClass
 jExtraClass n = intClass n (visibilityFromData Priv empty) . jInheritFunc
 
 jInheritFunc :: Maybe Label -> ParentSpec
-jInheritFunc n = maybe empty ((jExtends <+>) . text) n
+jInheritFunc = maybe empty ((jExtends <+>) . text)
 
 jImplementsFunc :: [Label] -> ParentSpec
 jImplementsFunc is = jImplements <+> text (intercalate listSep is)

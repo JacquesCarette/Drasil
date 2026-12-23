@@ -1,0 +1,6 @@
+cradle:
+  cabal:
+    - path: "./app/Main.hs"
+      component: "organization-demo:exe:Organization-Demo"
+    - path: "./src"
+      component: "organization-demo:lib:organization-demo"

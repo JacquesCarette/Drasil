@@ -81,3 +81,5 @@ People/Brandon-Bosman/**/typeclass-graph-plugin/dist-newstyle/
 People/Brandon-Bosman**/typeclass-graph-plugin/facts.pl
 People/Brandon-Bosman**/typeclass-graph-plugin/graph.dot
 People/Brandon-Bosman/**/typeclass-graph-plugin/graph.svg
+People/Brandon-Bosman/**/cabal.project.local
+People/Brandon-Bosman/**/dist-newstyle

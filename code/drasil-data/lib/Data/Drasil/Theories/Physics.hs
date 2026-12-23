@@ -7,7 +7,8 @@ import Data.List.Extras (weave)
 import Theory.Drasil
 import qualified Language.Drasil.Sentence.Combinators as S
 
-import Data.Drasil.Citations (velocityWiki, accelerationWiki, hibbeler2004)
+import Data.Drasil.Citations (velocityWiki, accelerationWiki, hibbeler2004,
+  weightWiki)
 import Data.Drasil.Concepts.Documentation (component, material_, value, constant)
 import Data.Drasil.Concepts.Math (cartesian, equation, vector)
 import qualified Data.Drasil.Concepts.Physics as CP (gravity, twoD, rigidBody)
@@ -32,15 +33,11 @@ newtonSL = tm (equationalModelU "newtonSL" newtonSLQD) [dRef hibbeler2004]
 -- * Weight
 
 weightGD :: GenDefn
-weightGD = gd (equationalModel' weightQD) (getUnit weight) (Just weightDeriv) [dRef weightSrc]
-  "weight" [{-Notes-}]
+weightGD = gd (equationalModel' weightQD) (getUnit weight) (Just weightDeriv)
+  [dRefInfo weightWiki $ RefNote "Definition of Weight"] "weight" [{-Notes-}]
 
 weightQD :: ModelQDef
 weightQD = mkQuantDef' weight (nounPhraseSP "weight") weightEqn
-
-weightSrc :: Reference
-weightSrc = makeURI "weightSrc" "https://en.wikipedia.org/wiki/Weight" $
-  shortname' $ S "Definition of Weight"
 
 weightDeriv :: Derivation
 weightDeriv = mkDerivName (phrase weight) $ weave weightDerivSentences weightDerivEqns

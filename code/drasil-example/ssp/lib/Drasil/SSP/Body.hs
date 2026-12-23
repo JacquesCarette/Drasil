@@ -35,7 +35,7 @@ import Data.Drasil.Quantities.Physics (cohesion, force, strain, time)
 import Data.Drasil.Concepts.Software (program, softwarecon)
 import Data.Drasil.Concepts.SolidMechanics (mobShear, normForce, shearForce,
   shearRes, solidcon)
-import Data.Drasil.Theories.Physics (weightSrc, hsPressureSrc)
+import Data.Drasil.Theories.Physics (hsPressureSrc)
 
 import Data.Drasil.People (brooks, henryFrankis)
 import Data.Drasil.SI_Units (degree)
@@ -141,7 +141,7 @@ symbMap = withCommonKnowledge projName allRefs symbols ideaDicts [] conceptChunk
 
 -- | Holds all references and links used in the document.
 allRefs :: [Reference]
-allRefs = [weightSrc, hsPressureSrc]
+allRefs = [hsPressureSrc]
 
 -- SECTION 1 --
 --automatically generated in mkSRS -

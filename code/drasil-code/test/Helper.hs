@@ -14,35 +14,35 @@ import Prelude hiding (return,print,log,exp,sin,cos,tan)
 
 -- | Creates Helper module that contains an addition function.
 helperOO
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => FS (r file)
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => FS file
 helperOO = OO.fileDoc (OO.buildModule "Helper" [] [doubleAndAdd] [])
 
 -- | Creates Helper module that contains an addition function.
 helperProc
-  :: (ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ)
-  => FS (r file)
+  :: (ProcProg prg file mod mthd vis param bod block stmt var scope val binder typ)
+  => FS file
 helperProc = GProc.fileDoc (GProc.buildModule "Helper" [] [doubleAndAdd])
 
 -- | Creates a function that doubles the arguments and adds them together.
 doubleAndAdd
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , TypeSym r typ
-    , Literal r val typ
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , VariableValue r var val
-    , NumericExpression r val
-    , ParameterSym r param var
-    , VisibilitySym r vis
-    , DeclStatement r bod stmt var scope val
-    , AssignStatement r stmt var val
-    , ControlStatement r bod stmt var val
-    , MethodSym r mthd vis param bod var typ
+    ( BlockSym block stmt
+    , BodySym bod block
+    , TypeSym typ
+    , Literal val typ
+    , ScopeSym scope
+    , VariableSym var typ
+    , VariableValue var val
+    , NumericExpression val
+    , ParameterSym param var
+    , VisibilitySym vis
+    , DeclStatement bod stmt var scope val
+    , AssignStatement stmt var val
+    , ControlStatement bod stmt var val
+    , MethodSym mthd vis param bod var typ
     )
-  => MS (r mthd)
+  => MS mthd
 doubleAndAdd = docFunc "This function adds two numbers"
   ["First number to add", "Second number to add"] (Just "Sum") $
   function "doubleAndAdd"  public double

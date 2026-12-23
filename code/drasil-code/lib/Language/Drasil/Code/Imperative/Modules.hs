@@ -88,8 +88,8 @@ type ConstraintCE = Constraint CodeExpr
 
 -- | Generates a controller module.
 genMain
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => GenState (FS (r file))
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => GenState (FS file)
 genMain = genModule "Control" "Controls the flow of the program"
   [genMainFunc] []
 
@@ -99,8 +99,8 @@ genMain = genModule "Control" "Controls the flow of the program"
 -- constraints, calculating outputs, and printing outputs.
 -- Returns Nothing if the user chose to generate a library.
 genMainFunc
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => GenState (Maybe (MS (r mthd)))
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => GenState (Maybe (MS mthd))
 genMainFunc = do
     g <- get
     let mainFunc Library = pure Nothing
@@ -134,33 +134,33 @@ genMainFunc = do
 -- 'extObjDecNew' if they are exported by a different module.
 getInputDecl
   ::
-    ( ValueSym r val typ
-    , Argument r val
-    , Literal r val typ
-    , MathConstant r val
-    , TypeSym r typ
-    , OOTypeSym r typ
-    , VariableSym r var typ
-    , OOVariableSym r var val typ
-    , VariableValue r var val
-    , ScopeSym r scope
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , SelfSym r var
-    , InternalValueExp r var val typ
-    , ValueExpression r var val binder typ
-    , OOValueExpression r var val typ
-    , List r val
-    , Reference r val
-    , Set r val
-    , MultiStatement r stmt
-    , DeclStatement r bod stmt var scope val
-    , OODeclStatement r stmt var scope val
-    , TypeElim r typ
-    , VariableElim r var typ
+    ( ValueSym val typ
+    , Argument val
+    , Literal val typ
+    , MathConstant val
+    , TypeSym typ
+    , OOTypeSym typ
+    , VariableSym var typ
+    , OOVariableSym var val typ
+    , VariableValue var val
+    , ScopeSym scope
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , SelfSym var
+    , InternalValueExp var val typ
+    , ValueExpression var val binder typ
+    , OOValueExpression var val typ
+    , List val
+    , Reference val
+    , Set val
+    , MultiStatement stmt
+    , DeclStatement bod stmt var scope val
+    , OODeclStatement stmt var scope val
+    , TypeElim typ
+    , VariableElim var typ
     )
-  => GenState (Maybe (MS (r stmt)))
+  => GenState (Maybe (MS stmt))
 getInputDecl = do
   g <- get
   let scp = convScope $ currentScope g
@@ -197,33 +197,33 @@ getInputDecl = do
 -- If constants are 'Inlined', nothing needs to be declared.
 initConsts
   ::
-    ( ValueSym r val typ
-    , Argument r val
-    , MathConstant r val
-    , TypeSym r typ
-    , OOTypeSym r typ
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , OOVariableSym r var val typ
-    , VariableValue r var val
-    , Literal r val typ
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , SelfSym r var
-    , InternalValueExp r var val typ
-    , ValueExpression r var val binder typ
-    , OOValueExpression r var val typ
-    , List r val
-    , Reference r val
-    , Set r val
-    , MultiStatement r stmt
-    , DeclStatement r bod stmt var scope val
-    , OODeclStatement r stmt var scope val
-    , TypeElim r typ
-    , VariableElim r var typ
+    ( ValueSym val typ
+    , Argument val
+    , MathConstant val
+    , TypeSym typ
+    , OOTypeSym typ
+    , ScopeSym scope
+    , VariableSym var typ
+    , OOVariableSym var val typ
+    , VariableValue var val
+    , Literal val typ
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , SelfSym var
+    , InternalValueExp var val typ
+    , ValueExpression var val binder typ
+    , OOValueExpression var val typ
+    , List val
+    , Reference val
+    , Set val
+    , MultiStatement stmt
+    , DeclStatement bod stmt var scope val
+    , OODeclStatement stmt var scope val
+    , TypeElim typ
+    , VariableElim var typ
     )
-  => GenState (Maybe (MS (r stmt)))
+  => GenState (Maybe (MS stmt))
 initConsts = do
   g <- get
   let scp = convScope $ currentScope g
@@ -252,25 +252,25 @@ initConsts = do
 -- if the user chose to turn on logs for variable assignments.
 initLogFileVar
   ::
-    ( TypeSym r typ
-    , VariableSym r var typ
-    , DeclStatement r bod stmt var scope val
+    ( TypeSym typ
+    , VariableSym var typ
+    , DeclStatement bod stmt var scope val
     )
-  => [Logging] -> r scope -> [MS (r stmt)]
+  => [Logging] -> scope -> [MS stmt]
 initLogFileVar l scp = [varDec varLogFile scp | LogVar `elem` l]
 
 ------- INPUT ----------
 
 -- | Generates a single module containing all input-related components.
 genInputMod
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => GenState [FS (r file)]
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => GenState [FS file]
 genInputMod = do
   ipDesc <- modDesc inputParametersDesc
   cname <- genICName InputParameters
   let genMod
-        :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-        => Maybe (CS (r cls)) -> GenState (FS (r file))
+        :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+        => Maybe (CS cls) -> GenState (FS file)
       genMod Nothing = genModule cname ipDesc [genInputFormat Pub,
         genInputDerived Pub, genInputConstraints Pub] []
       genMod _ = genModule cname ipDesc [] [genInputClass Primary]
@@ -283,12 +283,12 @@ genInputMod = do
 -- or a declare-define statement for a constant variable (if user chose 'Const').
 constVarFunc
   ::
-    ( AttachmentSym r attch
-    , VisibilitySym r vis
-    , StateVarSym r stvr attch vis var val
+    ( AttachmentSym attch
+    , VisibilitySym vis
+    , StateVarSym stvr attch vis var val
     )
   => ConstantRepr
-  -> (VS (r var) -> VS (r val) -> CSStateVar r stvr)
+  -> (VS var -> VS val -> CSStateVar stvr)
 constVarFunc Var = stateVarDef public instanceLevel
 constVarFunc Const = constVar public
 
@@ -299,8 +299,8 @@ constVarFunc Const = constVar public
 -- variables. If the InputParameters constructor is also exported, then the
 -- generated class also contains the input-related functions as private methods.
 genInputClass
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => ClassType -> GenState (Maybe (CS (r cls)))
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => ClassType -> GenState (Maybe (CS cls))
 genInputClass scp = do
   g <- get
   modify (\st -> st {currentScope = Local})
@@ -310,21 +310,21 @@ genInputClass scp = do
       filt :: (CodeIdea c) => [c] -> [c]
       filt = filter ((Just cname ==) . flip Map.lookup (clsMap g) . codeName)
       constructors
-        :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-        => GenState [MS (r mthd)]
+        :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+        => GenState [MS mthd]
       constructors = if cname `elem` defSet g
         then concat <$> mapM (fmap maybeToList) [genInputConstructor]
         else pure []
       methods
-        :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-        => GenState [MS (r mthd)]
+        :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+        => GenState [MS mthd]
       methods = if cname `elem` defSet g
         then concat <$> mapM (fmap maybeToList) [genInputFormat Priv,
         genInputDerived Priv, genInputConstraints Priv]
         else pure []
       genClass
-        :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-        => [CodeVarChunk] -> [CodeDefinition] -> GenState (Maybe (CS (r cls)))
+        :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+        => [CodeVarChunk] -> [CodeDefinition] -> GenState (Maybe (CS cls))
       genClass [] [] = pure Nothing
       genClass inps csts = do
         vals <- mapM (convExpr . (^. codeExpr)) csts
@@ -345,8 +345,8 @@ genInputClass scp = do
 -- input-related functions. Returns 'Nothing' if no input-related functions are
 -- generated.
 genInputConstructor
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => GenState (Maybe (MS (r mthd)))
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => GenState (Maybe (MS mthd))
 genInputConstructor = do
   g <- get
   ipName <- genICName InputParameters
@@ -367,8 +367,8 @@ genInputConstructor = do
 
 -- | Generates a function for calculating derived inputs.
 genInputDerived
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => VisibilityTag -> GenState (Maybe (MS (r mthd)))
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => VisibilityTag -> GenState (Maybe (MS mthd))
 genInputDerived s = do
   g <- get
   modify (\st -> st {currentScope = Local})
@@ -377,8 +377,8 @@ genInputDerived s = do
       getFunc Pub = publicInOutFunc
       getFunc Priv = privateInOutMethod
       genDerived
-        :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-        => Bool -> GenState (Maybe (MS (r mthd)))
+        :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+        => Bool -> GenState (Maybe (MS mthd))
       genDerived False = pure Nothing
       genDerived _ = do
         ins <- getDerivedIns
@@ -391,8 +391,8 @@ genInputDerived s = do
 
 -- | Generates function that checks constraints on the input.
 genInputConstraints
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => VisibilityTag -> GenState (Maybe (MS (r mthd)))
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => VisibilityTag -> GenState (Maybe (MS mthd))
 genInputConstraints s = do
   g <- get
   modify (\st -> st {currentScope = Local})
@@ -401,8 +401,8 @@ genInputConstraints s = do
       getFunc Pub = publicFunc
       getFunc Priv = privateMethod
       genConstraints
-        :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-        => Bool -> GenState (Maybe (MS (r mthd)))
+        :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+        => Bool -> GenState (Maybe (MS mthd))
       genConstraints False = pure Nothing
       genConstraints _ = do
         parms <- getConstraintParams
@@ -420,36 +420,36 @@ genInputConstraints s = do
 -- | Generates input constraints code block for checking software constraints.
 sfwrCBody
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , ValueSym r val typ
-    , Argument r val
-    , MathConstant r val
-    , TypeSym r typ
-    , OOTypeSym r typ
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , OOVariableSym r var val typ
-    , VariableValue r var val
-    , Literal r val typ
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , SelfSym r var
-    , InternalValueExp r var val typ
-    , ValueExpression r var val binder typ
-    , OOValueExpression r var val typ
-    , List r val
-    , Reference r val
-    , Set r val
-    , EmptyStatement r stmt
-    , DeclStatement r bod stmt var scope val
-    , ControlStatement r bod stmt var val
-    , PrintConsole r stmt val
-    , TypeElim r typ
-    , VariableElim r var typ
+    ( BlockSym block stmt
+    , BodySym bod block
+    , ValueSym val typ
+    , Argument val
+    , MathConstant val
+    , TypeSym typ
+    , OOTypeSym typ
+    , ScopeSym scope
+    , VariableSym var typ
+    , OOVariableSym var val typ
+    , VariableValue var val
+    , Literal val typ
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , SelfSym var
+    , InternalValueExp var val typ
+    , ValueExpression var val binder typ
+    , OOValueExpression var val typ
+    , List val
+    , Reference val
+    , Set val
+    , EmptyStatement stmt
+    , DeclStatement bod stmt var scope val
+    , ControlStatement bod stmt var val
+    , PrintConsole stmt val
+    , TypeElim typ
+    , VariableElim var typ
     )
-  => [(CodeVarChunk, [ConstraintCE])] -> GenState [MS (r stmt)]
+  => [(CodeVarChunk, [ConstraintCE])] -> GenState [MS stmt]
 sfwrCBody cs = do
   g <- get
   let cb = g ^. onSfwrC
@@ -458,36 +458,36 @@ sfwrCBody cs = do
 -- | Generates input constraints code block for checking physical constraints.
 physCBody
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , ValueSym r val typ
-    , Argument r val
-    , MathConstant r val
-    , TypeSym r typ
-    , OOTypeSym r typ
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , OOVariableSym r var val typ
-    , VariableValue r var val
-    , Literal r val typ
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , SelfSym r var
-    , InternalValueExp r var val typ
-    , ValueExpression r var val binder typ
-    , OOValueExpression r var val typ
-    , List r val
-    , Reference r val
-    , Set r val
-    , EmptyStatement r stmt
-    , DeclStatement r bod stmt var scope val
-    , ControlStatement r bod stmt var val
-    , PrintConsole r stmt val
-    , TypeElim r typ
-    , VariableElim r var typ
+    ( BlockSym block stmt
+    , BodySym bod block
+    , ValueSym val typ
+    , Argument val
+    , MathConstant val
+    , TypeSym typ
+    , OOTypeSym typ
+    , ScopeSym scope
+    , VariableSym var typ
+    , OOVariableSym var val typ
+    , VariableValue var val
+    , Literal val typ
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , SelfSym var
+    , InternalValueExp var val typ
+    , ValueExpression var val binder typ
+    , OOValueExpression var val typ
+    , List val
+    , Reference val
+    , Set val
+    , EmptyStatement stmt
+    , DeclStatement bod stmt var scope val
+    , ControlStatement bod stmt var val
+    , PrintConsole stmt val
+    , TypeElim typ
+    , VariableElim var typ
     )
-  => [(CodeVarChunk, [ConstraintCE])] -> GenState [MS (r stmt)]
+  => [(CodeVarChunk, [ConstraintCE])] -> GenState [MS stmt]
 physCBody cs = do
   g <- get
   let cb = g ^. onPhysC
@@ -497,38 +497,38 @@ physCBody cs = do
 -- bodies depend on user's choice of constraint violation behaviour.
 chooseConstr
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , ValueSym r val typ
-    , Argument r val
-    , MathConstant r val
-    , TypeSym r typ
-    , OOTypeSym r typ
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , OOVariableSym r var val typ
-    , VariableValue r var val
-    , Literal r val typ
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , ValueExpression r var val binder typ
-    , SelfSym r var
-    , InternalValueExp r var val typ
-    , OOValueExpression r var val typ
-    , List r val
-    , Reference r val
-    , Set r val
-    , EmptyStatement r stmt
-    , DeclStatement r bod stmt var scope val
-    , ControlStatement r bod stmt var val
-    , PrintConsole r stmt val
-    , TypeElim r typ
-    , VariableElim r var typ
+    ( BlockSym block stmt
+    , BodySym bod block
+    , ValueSym val typ
+    , Argument val
+    , MathConstant val
+    , TypeSym typ
+    , OOTypeSym typ
+    , ScopeSym scope
+    , VariableSym var typ
+    , OOVariableSym var val typ
+    , VariableValue var val
+    , Literal val typ
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , ValueExpression var val binder typ
+    , SelfSym var
+    , InternalValueExp var val typ
+    , OOValueExpression var val typ
+    , List val
+    , Reference val
+    , Set val
+    , EmptyStatement stmt
+    , DeclStatement bod stmt var scope val
+    , ControlStatement bod stmt var val
+    , PrintConsole stmt val
+    , TypeElim typ
+    , VariableElim var typ
     )
   => ConstraintBehaviour
   -> [(CodeVarChunk, [ConstraintCE])]
-  -> GenState [MS (r stmt)]
+  -> GenState [MS stmt]
 chooseConstr cb cs = do
   let ch = concatMap (\(s, ns) -> [(s, n) | n <- ns]) cs
   -- Generate variable declarations based on constraints
@@ -549,32 +549,32 @@ chooseConstr cb cs = do
 -- what value was \"suggested\".
 constrWarn
   ::
-    ( ValueSym r val typ
-    , Argument r val
-    , MathConstant r val
-    , TypeSym r typ
-    , OOTypeSym r typ
-    , OOVariableSym r var val typ
-    , VariableSym r var typ
-    , VariableValue r var val
-    , Literal r val typ
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , SelfSym r var
-    , InternalValueExp r var val typ
-    , ValueExpression r var val binder typ
-    , OOValueExpression r var val typ
-    , List r val
-    , Reference r val
-    , Set r val
-    , PrintConsole r stmt val
-    , BlockSym r block stmt
-    , BodySym r bod block
-    , TypeElim r typ
-    , VariableElim r var typ
+    ( ValueSym val typ
+    , Argument val
+    , MathConstant val
+    , TypeSym typ
+    , OOTypeSym typ
+    , OOVariableSym var val typ
+    , VariableSym var typ
+    , VariableValue var val
+    , Literal val typ
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , SelfSym var
+    , InternalValueExp var val typ
+    , ValueExpression var val binder typ
+    , OOValueExpression var val typ
+    , List val
+    , Reference val
+    , Set val
+    , PrintConsole stmt val
+    , BlockSym block stmt
+    , BodySym bod block
+    , TypeElim typ
+    , VariableElim var typ
     )
-  => (CodeVarChunk, [ConstraintCE]) -> GenState [MS (r bod)]
+  => (CodeVarChunk, [ConstraintCE]) -> GenState [MS bod]
 constrWarn c = do
   let q = fst c
       cs = snd c
@@ -586,33 +586,33 @@ constrWarn c = do
 -- followed by throwing an exception.
 constrExc
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , ValueSym r val typ
-    , Argument r val
-    , MathConstant r val
-    , TypeSym r typ
-    , OOTypeSym r typ
-    , VariableSym r var typ
-    , OOVariableSym r var val typ
-    , VariableValue r var val
-    , Literal r val typ
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , SelfSym r var
-    , InternalValueExp r var val typ
-    , ValueExpression r var val binder typ
-    , OOValueExpression r var val typ
-    , List r val
-    , Reference r val
-    , Set r val
-    , ControlStatement r bod stmt var val
-    , PrintConsole r stmt val
-    , TypeElim r typ
-    , VariableElim r var typ
+    ( BlockSym block stmt
+    , BodySym bod block
+    , ValueSym val typ
+    , Argument val
+    , MathConstant val
+    , TypeSym typ
+    , OOTypeSym typ
+    , VariableSym var typ
+    , OOVariableSym var val typ
+    , VariableValue var val
+    , Literal val typ
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , SelfSym var
+    , InternalValueExp var val typ
+    , ValueExpression var val binder typ
+    , OOValueExpression var val typ
+    , List val
+    , Reference val
+    , Set val
+    , ControlStatement bod stmt var val
+    , PrintConsole stmt val
+    , TypeElim typ
+    , VariableElim var typ
     )
-  => (CodeVarChunk, [ConstraintCE]) -> GenState [MS (r bod)]
+  => (CodeVarChunk, [ConstraintCE]) -> GenState [MS bod]
 constrExc c = do
   let q = fst c
       cs = snd c
@@ -622,31 +622,31 @@ constrExc c = do
 -- | Generates set variable dec
 constrVarDec
   ::
-    ( ValueSym r val typ
-    , Argument r val
-    , MathConstant r val
-    , TypeSym r typ
-    , OOTypeSym r typ
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , OOVariableSym r var val typ
-    , VariableValue r var val
-    , Literal r val typ
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , SelfSym r var
-    , InternalValueExp r var val typ
-    , ValueExpression r var val binder typ
-    , OOValueExpression r var val typ
-    , List r val
-    , Reference r val
-    , Set r val
-    , DeclStatement r bod stmt var scope val
-    , TypeElim r typ
-    , VariableElim r var typ
+    ( ValueSym val typ
+    , Argument val
+    , MathConstant val
+    , TypeSym typ
+    , OOTypeSym typ
+    , ScopeSym scope
+    , VariableSym var typ
+    , OOVariableSym var val typ
+    , VariableValue var val
+    , Literal val typ
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , SelfSym var
+    , InternalValueExp var val typ
+    , ValueExpression var val binder typ
+    , OOValueExpression var val typ
+    , List val
+    , Reference val
+    , Set val
+    , DeclStatement bod stmt var scope val
+    , TypeElim typ
+    , VariableElim var typ
     )
-  => CodeVarChunk -> CodeExpr -> GenState (MS (r stmt))
+  => CodeVarChunk -> CodeExpr -> GenState (MS stmt)
 constrVarDec v e = do
   lb <- convExpr e
   t <- codeType v
@@ -658,30 +658,30 @@ constrVarDec v e = do
 -- description of the constraint that is violated.
 constraintViolatedMsg
   ::
-    ( ValueSym r val typ
-    , Argument r val
-    , MathConstant r val
-    , TypeSym r typ
-    , OOTypeSym r typ
-    , VariableSym r var typ
-    , OOVariableSym r var val typ
-    , VariableValue r var val
-    , Literal r val typ
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , SelfSym r var
-    , InternalValueExp r var val typ
-    , ValueExpression r var val binder typ
-    , OOValueExpression r var val typ
-    , List r val
-    , Reference r val
-    , Set r val
-    , PrintConsole r stmt val
-    , TypeElim r typ
-    , VariableElim r var typ
+    ( ValueSym val typ
+    , Argument val
+    , MathConstant val
+    , TypeSym typ
+    , OOTypeSym typ
+    , VariableSym var typ
+    , OOVariableSym var val typ
+    , VariableValue var val
+    , Literal val typ
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , SelfSym var
+    , InternalValueExp var val typ
+    , ValueExpression var val binder typ
+    , OOValueExpression var val typ
+    , List val
+    , Reference val
+    , Set val
+    , PrintConsole stmt val
+    , TypeElim typ
+    , VariableElim var typ
     )
-  => CodeVarChunk -> String -> ConstraintCE -> GenState [MS (r stmt)]
+  => CodeVarChunk -> String -> ConstraintCE -> GenState [MS stmt]
 constraintViolatedMsg q s c = do
   pc <- printConstraint (oneLineCodeSymbolDoc q) c
   v <- mkVal (quantvar q)
@@ -694,59 +694,59 @@ constraintViolatedMsg q s c = do
 -- expression they originated from, using printExpr.
 printConstraint
   ::
-    ( ValueSym r val typ
-    , Argument r val
-    , MathConstant r val
-    , TypeSym r typ
-    , OOTypeSym r typ
-    , VariableSym r var typ
-    , OOVariableSym r var val typ
-    , VariableValue r var val
-    , Literal r val typ
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , SelfSym r var
-    , InternalValueExp r var val typ
-    , ValueExpression r var val binder typ
-    , OOValueExpression r var val typ
-    , List r val
-    , Reference r val
-    , Set r val
-    , PrintConsole r stmt val
-    , TypeElim r typ
-    , VariableElim r var typ
+    ( ValueSym val typ
+    , Argument val
+    , MathConstant val
+    , TypeSym typ
+    , OOTypeSym typ
+    , VariableSym var typ
+    , OOVariableSym var val typ
+    , VariableValue var val
+    , Literal val typ
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , SelfSym var
+    , InternalValueExp var val typ
+    , ValueExpression var val binder typ
+    , OOValueExpression var val typ
+    , List val
+    , Reference val
+    , Set val
+    , PrintConsole stmt val
+    , TypeElim typ
+    , VariableElim var typ
     )
-  => String -> ConstraintCE -> GenState [MS (r stmt)]
+  => String -> ConstraintCE -> GenState [MS stmt]
 printConstraint v c = do
   g <- get
   let db = printfo g
       printConstraint'
         ::
-          ( ValueSym r val typ
-          , Argument r val
-          , MathConstant r val
-          , TypeSym r typ
-          , OOTypeSym r typ
-          , VariableSym r var typ
-          , OOVariableSym r var val typ
-          , VariableValue r var val
-          , Literal r val typ
-          , BooleanExpression r val
-          , Comparison r val
-          , NumericExpression r val
-          , SelfSym r var
-          , InternalValueExp r var val typ
-          , ValueExpression r var val binder typ
-          , OOValueExpression r var val typ
-          , List r val
-          , Reference r val
-          , Set r val
-          , PrintConsole r stmt val
-          , TypeElim r typ
-          , VariableElim r var typ
+          ( ValueSym val typ
+          , Argument val
+          , MathConstant val
+          , TypeSym typ
+          , OOTypeSym typ
+          , VariableSym var typ
+          , OOVariableSym var val typ
+          , VariableValue var val
+          , Literal val typ
+          , BooleanExpression val
+          , Comparison val
+          , NumericExpression val
+          , SelfSym var
+          , InternalValueExp var val typ
+          , ValueExpression var val binder typ
+          , OOValueExpression var val typ
+          , List val
+          , Reference val
+          , Set val
+          , PrintConsole stmt val
+          , TypeElim typ
+          , VariableElim var typ
           )
-        => String -> ConstraintCE -> GenState [MS (r stmt)]
+        => String -> ConstraintCE -> GenState [MS stmt]
       printConstraint' _ (Range _ (Bounded (_, e1) (_, e2))) = do
         lb <- convExpr e1
         ub <- convExpr e2
@@ -771,15 +771,15 @@ printConstraint v c = do
 -- redundant (the values are already printed by printConstraint).
 -- If expression is more than just a literal, print it in parentheses.
 printExpr
-  :: (PrintConsole r stmt val)
-  => CodeExpr -> PrintingInformation -> [MS (r stmt)]
+  :: (PrintConsole stmt val)
+  => CodeExpr -> PrintingInformation -> [MS stmt]
 printExpr Lit{} _     = []
 printExpr e     pinfo = [printStr $ " " <> render (parens (oneLineCodeExprDoc pinfo e))]
 
 -- | | Generates a function for reading inputs from a file.
 genInputFormat
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => VisibilityTag -> GenState (Maybe (MS (r mthd)))
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => VisibilityTag -> GenState (Maybe (MS mthd))
 genInputFormat s = do
   g <- get
   modify (\st -> st {currentScope = Local})
@@ -788,8 +788,8 @@ genInputFormat s = do
   let getFunc Pub = publicInOutFunc
       getFunc Priv = privateInOutMethod
       genInFormat
-        :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-        => Bool -> GenState (Maybe (MS (r mthd)))
+        :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+        => Bool -> GenState (Maybe (MS mthd))
       genInFormat False = pure Nothing
       genInFormat _ = do
         ins <- getInputFormatIns
@@ -823,8 +823,8 @@ genSampleInput = do
 
 -- | Generates a module containing the class where constants are stored.
 genConstMod
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => GenState [FS (r file)]
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => GenState [FS file]
 genConstMod = do
   cDesc <- modDesc $ liftS constModDesc
   cName <- genICName Constants
@@ -833,16 +833,16 @@ genConstMod = do
 -- | Generates a class to store constants, if constants are mapped to the
 -- Constants class in the class definition map, otherwise returns Nothing.
 genConstClass
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => ClassType -> GenState (Maybe (CS (r cls)))
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => ClassType -> GenState (Maybe (CS cls))
 genConstClass scp = do
   g <- get
   modify (\st -> st {currentScope = Local})
   cname <- genICName Constants
   let cs = g ^. constDefns
       genClass
-        :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-        => [CodeDefinition] -> GenState (Maybe (CS (r cls)))
+        :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+        => [CodeDefinition] -> GenState (Maybe (CS cls))
       genClass [] = pure Nothing
       genClass vs = do
         vals <- mapM (convExpr . (^. codeExpr)) vs
@@ -862,8 +862,8 @@ genConstClass scp = do
 
 -- | Generates a module containing calculation functions.
 genCalcMod
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => GenState (FS (r file))
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => GenState (FS file)
 genCalcMod = do
   g <- get
   cName <- genICName Calculations
@@ -875,8 +875,8 @@ genCalcMod = do
 -- For solving ODEs, the 'ExtLibState' containing the information needed to
 -- generate code is found by looking it up in the external library map.
 genCalcFunc
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => CodeDefinition -> GenState (MS (r mthd))
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => CodeDefinition -> GenState (MS mthd)
 genCalcFunc cdef = do
   g <- get
   modify (\st -> st {currentScope = Local})
@@ -912,33 +912,33 @@ data CalcType = CalcAssign | CalcReturn deriving Eq
 -- result to a variable (if 'CalcAssign') or returns the result (if 'CalcReturn').
 genCalcBlock
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , ValueSym r val typ
-    , Argument r val
-    , MathConstant r val
-    , TypeSym r typ
-    , OOTypeSym r typ
-    , VariableSym r var typ
-    , OOVariableSym r var val typ
-    , VariableValue r var val
-    , Literal r val typ
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , SelfSym r var
-    , InternalValueExp r var val typ
-    , ValueExpression r var val binder typ
-    , OOValueExpression r var val typ
-    , List r val
-    , Reference r val
-    , Set r val
-    , AssignStatement r stmt var val
-    , ControlStatement r bod stmt var val
-    , TypeElim r typ
-    , VariableElim r var typ
+    ( BlockSym block stmt
+    , BodySym bod block
+    , ValueSym val typ
+    , Argument val
+    , MathConstant val
+    , TypeSym typ
+    , OOTypeSym typ
+    , VariableSym var typ
+    , OOVariableSym var val typ
+    , VariableValue var val
+    , Literal val typ
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , SelfSym var
+    , InternalValueExp var val typ
+    , ValueExpression var val binder typ
+    , OOValueExpression var val typ
+    , List val
+    , Reference val
+    , Set val
+    , AssignStatement stmt var val
+    , ControlStatement bod stmt var val
+    , TypeElim typ
+    , VariableElim var typ
     )
-   => CalcType -> CodeDefinition -> CodeExpr -> GenState (MS (r block))
+   => CalcType -> CodeDefinition -> CodeExpr -> GenState (MS block)
 genCalcBlock t v (Case c e) = genCaseBlock t v c e
 genCalcBlock CalcAssign v e = do
   vv <- mkVar (quantvar v)
@@ -951,37 +951,37 @@ genCalcBlock CalcReturn _ e = block <$> liftS (returnStmt <$> convExpr e)
 -- else clause, otherwise an error-throwing else-clause is generated.
 genCaseBlock
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , ValueSym r val typ
-    , Argument r val
-    , MathConstant r val
-    , TypeSym r typ
-    , OOTypeSym r typ
-    , VariableSym r var typ
-    , OOVariableSym r var val typ
-    , VariableValue r var val
-    , Literal r val typ
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , SelfSym r var
-    , InternalValueExp r var val typ
-    , ValueExpression r var val binder typ
-    , OOValueExpression r var val typ
-    , List r val
-    , Reference r val
-    , Set r val
-    , AssignStatement r stmt var val
-    , ControlStatement r bod stmt var val
-    , TypeElim r typ
-    , VariableElim r var typ
+    ( BlockSym block stmt
+    , BodySym bod block
+    , ValueSym val typ
+    , Argument val
+    , MathConstant val
+    , TypeSym typ
+    , OOTypeSym typ
+    , VariableSym var typ
+    , OOVariableSym var val typ
+    , VariableValue var val
+    , Literal val typ
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , SelfSym var
+    , InternalValueExp var val typ
+    , ValueExpression var val binder typ
+    , OOValueExpression var val typ
+    , List val
+    , Reference val
+    , Set val
+    , AssignStatement stmt var val
+    , ControlStatement bod stmt var val
+    , TypeElim typ
+    , VariableElim var typ
     )
   => CalcType
   -> CodeDefinition
   -> Completeness
   -> [(CodeExpr, CodeExpr)]
-  -> GenState (MS (r block))
+  -> GenState (MS block)
 genCaseBlock _ _ _ [] = error $ "Case expression with no cases encountered" <>
   " in code generator"
 genCaseBlock t v c cs = do
@@ -999,8 +999,8 @@ genCaseBlock t v c cs = do
 
 -- | Generates a module containing the function for printing outputs.
 genOutputMod
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => GenState [FS (r file)]
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => GenState [FS file]
 genOutputMod = do
   ofName <- genICName OutputFormat
   ofDesc <- modDesc $ liftS outputFormatDesc
@@ -1008,15 +1008,15 @@ genOutputMod = do
 
 -- | Generates a function for printing output values.
 genOutputFormat
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => GenState (Maybe (MS (r mthd)))
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => GenState (Maybe (MS mthd))
 genOutputFormat = do
   g <- get
   modify (\st -> st {currentScope = Local})
   woName <- genICName WriteOutput
   let genOutput
-        :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-        => Maybe String -> GenState (Maybe (MS (r mthd)))
+        :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+        => Maybe String -> GenState (Maybe (MS mthd))
       genOutput Nothing = pure Nothing
       genOutput (Just _) = do
         let l_outfile = "outputfile"
@@ -1043,10 +1043,10 @@ genOutputFormat = do
 -- | Generates a controller module.
 genMainProc
   ::
-    ( NativeVector r val typ
-    , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
+    ( NativeVector val typ
+    , ProcProg prg file mod mthd vis param bod block stmt var scope val binder typ
     )
-  => GenState (FS (r file))
+  => GenState (FS file)
 genMainProc = genModuleProc "Control" "Controls the flow of the program"
   [genMainFuncProc]
 
@@ -1057,33 +1057,33 @@ genMainProc = genModuleProc "Control" "Controls the flow of the program"
 -- Returns Nothing if the user chose to generate a library.
 genMainFuncProc
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , TypeSym r typ
-    , ValueSym r val typ
-    , CommandLineArgs r val
-    , Literal r val typ
-    , MathConstant r val
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , VariableValue r var val
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , ValueExpression r var val binder typ
-    , MultiStatement r stmt
-    , ValueStatement r stmt val
-    , DeclStatement r bod stmt var scope val
-    , FuncAppStatement r stmt var val
-    , Argument r val
-    , List r val
-    , NativeVector r val typ
-    , Reference r val
-    , Set r val
-    , MethodSym r mthd vis param bod var typ
-    , TypeElim r typ
+    ( BlockSym block stmt
+    , BodySym bod block
+    , TypeSym typ
+    , ValueSym val typ
+    , CommandLineArgs val
+    , Literal val typ
+    , MathConstant val
+    , ScopeSym scope
+    , VariableSym var typ
+    , VariableValue var val
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , ValueExpression var val binder typ
+    , MultiStatement stmt
+    , ValueStatement stmt val
+    , DeclStatement bod stmt var scope val
+    , FuncAppStatement stmt var val
+    , Argument val
+    , List val
+    , NativeVector val typ
+    , Reference val
+    , Set val
+    , MethodSym mthd vis param bod var typ
+    , TypeElim typ
     )
-  => GenState (Maybe (MS (r mthd)))
+  => GenState (Maybe (MS mthd))
 genMainFuncProc = do
     g <- get
     let mainFunc Library = pure Nothing
@@ -1117,27 +1117,27 @@ genMainFuncProc = do
 -- If constants are 'Inlined', nothing needs to be declared.
 initConstsProc
   ::
-    ( TypeSym r typ
-    , ValueSym r val typ
-    , Literal r val typ
-    , MathConstant r val
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , VariableValue r var val
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , ValueExpression r var val binder typ
-    , DeclStatement r bod stmt var scope val
-    , Argument r val
-    , List r val
-    , NativeVector r val typ
-    , Reference r val
-    , Set r val
-    , MultiStatement r stmt
-    , TypeElim r typ
+    ( TypeSym typ
+    , ValueSym val typ
+    , Literal val typ
+    , MathConstant val
+    , ScopeSym scope
+    , VariableSym var typ
+    , VariableValue var val
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , ValueExpression var val binder typ
+    , DeclStatement bod stmt var scope val
+    , Argument val
+    , List val
+    , NativeVector val typ
+    , Reference val
+    , Set val
+    , MultiStatement stmt
+    , TypeElim typ
     )
-  => GenState (Maybe (MS (r stmt)))
+  => GenState (Maybe (MS stmt))
 initConstsProc = do
   g <- get
   let scp = convScope $ currentScope g
@@ -1172,19 +1172,19 @@ checkConstClass = do
 -- | Generates a single module containing all input-related components.
 genInputModProc
   ::
-    ( NativeVector r val typ
-    , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
+    ( NativeVector val typ
+    , ProcProg prg file mod mthd vis param bod block stmt var scope val binder typ
     )
-  => GenState [FS (r file)]
+  => GenState [FS file]
 genInputModProc = do
   ipDesc <- modDesc inputParametersDesc
   cname <- genICName InputParameters
   let genMod
         ::
-          ( NativeVector r val typ
-          , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
+          ( NativeVector val typ
+          , ProcProg prg file mod mthd vis param bod block stmt var scope val binder typ
           )
-        => Bool -> GenState (FS (r file))
+        => Bool -> GenState (FS file)
       genMod False = genModuleProc cname ipDesc [genInputFormatProc Pub,
         genInputDerivedProc Pub, genInputConstraintsProc Pub]
       genMod True = error "genInputModProc: Procedural renderers do not support bundled inputs"
@@ -1216,13 +1216,13 @@ checkInputClass = do
 -- 'extObjDecNew' if they are exported by a different module.
 getInputDeclProc
   ::
-    ( ScopeSym r scope
-    , TypeSym r typ
-    , VariableSym r var typ
-    , MultiStatement r stmt
-    , DeclStatement r bo stmt var scope val
+    ( ScopeSym scope
+    , TypeSym typ
+    , VariableSym var typ
+    , MultiStatement stmt
+    , DeclStatement bo stmt var scope val
     )
-  => GenState (Maybe (MS (r stmt)))
+  => GenState (Maybe (MS stmt))
 getInputDeclProc = do
   g <- get
   let scp = convScope $ currentScope g
@@ -1237,10 +1237,10 @@ getInputDeclProc = do
 -- | Generates a module containing calculation functions.
 genCalcModProc
   ::
-    ( NativeVector r val typ
-    , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
+    ( NativeVector val typ
+    , ProcProg prg file mod mthd vis param bod block stmt var scope val binder typ
     )
-  => GenState (FS (r file))
+  => GenState (FS file)
 genCalcModProc = do
   g <- get
   cName <- genICName Calculations
@@ -1253,42 +1253,42 @@ genCalcModProc = do
 -- generate code is found by looking it up in the external library map.
 genCalcFuncProc
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , TypeSym r typ
-    , ValueSym r val typ
-    , NativeVector r val typ
-    , Literal r val typ
-    , MathConstant r val
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , VariableValue r var val
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , ValueExpression r var val binder typ
-    , Argument r val
-    , Array r var val
-    , List r val
-    , ListStatement r stmt val
-    , Reference r val
-    , Set r val
-    , ParameterSym r param var
-    , VisibilitySym r vis
-    , MultiStatement r stmt
-    , ValueStatement r stmt val
-    , DeclStatement r bod stmt var scope val
-    , AssignStatement r stmt var val
-    , ControlStatement r bod stmt var val
-    , StringStatement r stmt var val
-    , FileHandling r stmt var val
-    , PrintFile r stmt val
-    , ReadFile r stmt var val
-    , MethodSym r mthd vis param bod var typ
-    , TypeElim r typ
-    , VariableElim r var typ
+    ( BlockSym block stmt
+    , BodySym bod block
+    , TypeSym typ
+    , ValueSym val typ
+    , NativeVector val typ
+    , Literal val typ
+    , MathConstant val
+    , ScopeSym scope
+    , VariableSym var typ
+    , VariableValue var val
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , ValueExpression var val binder typ
+    , Argument val
+    , Array var val
+    , List val
+    , ListStatement stmt val
+    , Reference val
+    , Set val
+    , ParameterSym param var
+    , VisibilitySym vis
+    , MultiStatement stmt
+    , ValueStatement stmt val
+    , DeclStatement bod stmt var scope val
+    , AssignStatement stmt var val
+    , ControlStatement bod stmt var val
+    , StringStatement stmt var val
+    , FileHandling stmt var val
+    , PrintFile stmt val
+    , ReadFile stmt var val
+    , MethodSym mthd vis param bod var typ
+    , TypeElim typ
+    , VariableElim var typ
     )
-  => CodeDefinition -> GenState (MS (r mthd))
+  => CodeDefinition -> GenState (MS mthd)
 genCalcFuncProc cdef = do
   g <- get
   modify (\st -> st {currentScope = Local})
@@ -1321,34 +1321,34 @@ genCalcFuncProc cdef = do
 -- result to a variable (if 'CalcAssign') or returns the result (if 'CalcReturn').
 genCalcBlockProc
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , TypeSym r typ
-    , ValueSym r val typ
-    , NativeVector r val typ
-    , Literal r val typ
-    , MathConstant r val
-    , VariableSym r var typ
-    , VariableValue r var val
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , ValueExpression r var val binder typ
-    , Argument r val
-    , Array r var val
-    , List r val
-    , Reference r val
-    , Set r val
-    , DeclStatement r bod stmt var scope val
-    , AssignStatement r stmt var val
-    , ControlStatement r bod stmt var val
-    , StringStatement r stmt var val
-    , FileHandling r stmt var val
-    , PrintFile r stmt val
-    , ReadFile r stmt var val
-    , TypeElim r typ
+    ( BlockSym block stmt
+    , BodySym bod block
+    , TypeSym typ
+    , ValueSym val typ
+    , NativeVector val typ
+    , Literal val typ
+    , MathConstant val
+    , VariableSym var typ
+    , VariableValue var val
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , ValueExpression var val binder typ
+    , Argument val
+    , Array var val
+    , List val
+    , Reference val
+    , Set val
+    , DeclStatement bod stmt var scope val
+    , AssignStatement stmt var val
+    , ControlStatement bod stmt var val
+    , StringStatement stmt var val
+    , FileHandling stmt var val
+    , PrintFile stmt val
+    , ReadFile stmt var val
+    , TypeElim typ
     )
-  => CalcType -> CodeDefinition -> CodeExpr -> GenState (MS (r block))
+  => CalcType -> CodeDefinition -> CodeExpr -> GenState (MS block)
 genCalcBlockProc t v (Case c e) = genCaseBlockProc t v c e
 genCalcBlockProc CalcAssign v e = do
   vv <- mkVarProc (quantvar v)
@@ -1361,38 +1361,38 @@ genCalcBlockProc CalcReturn _ e = block <$> liftS (returnStmt <$> convExprProc e
 -- else clause, otherwise an error-throwing else-clause is generated.
 genCaseBlockProc
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , TypeSym r typ
-    , ValueSym r val typ
-    , NativeVector r val typ
-    , Literal r val typ
-    , MathConstant r val
-    , VariableSym r var typ
-    , VariableValue r var val
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , ValueExpression r var val binder typ
-    , DeclStatement r bod stmt var scope val
-    , AssignStatement r stmt var val
-    , ControlStatement r bod stmt var val
-    , StringStatement r stmt var val
-    , FileHandling r stmt var val
-    , ReadFile r stmt var val
-    , PrintFile r stmt val
-    , Argument r val
-    , Array r var val
-    , List r val
-    , Reference r val
-    , Set r val
-    , TypeElim r typ
+    ( BlockSym block stmt
+    , BodySym bod block
+    , TypeSym typ
+    , ValueSym val typ
+    , NativeVector val typ
+    , Literal val typ
+    , MathConstant val
+    , VariableSym var typ
+    , VariableValue var val
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , ValueExpression var val binder typ
+    , DeclStatement bod stmt var scope val
+    , AssignStatement stmt var val
+    , ControlStatement bod stmt var val
+    , StringStatement stmt var val
+    , FileHandling stmt var val
+    , ReadFile stmt var val
+    , PrintFile stmt val
+    , Argument val
+    , Array var val
+    , List val
+    , Reference val
+    , Set val
+    , TypeElim typ
     )
   => CalcType
   -> CodeDefinition
   -> Completeness
   -> [(CodeExpr, CodeExpr)]
-  -> GenState (MS (r block))
+  -> GenState (MS block)
 genCaseBlockProc _ _ _ [] = error $ "Case expression with no cases encountered" <>
   " in code generator"
 genCaseBlockProc t v c cs = do
@@ -1409,38 +1409,38 @@ genCaseBlockProc t v c cs = do
 -- | | Generates a function for reading inputs from a file.
 genInputFormatProc
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , TypeSym r typ
-    , ValueSym r val typ
-    , NativeVector r val typ
-    , Literal r val typ
-    , MathConstant r val
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , VariableValue r var val
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , ValueExpression r var val binder typ
-    , VisibilitySym r vis
-    , MultiStatement r stmt
-    , DeclStatement r bod stmt var scope val
-    , ControlStatement r bod stmt var val
-    , StringStatement r stmt var val
-    , FileHandling r stmt var val
-    , PrintFile r stmt val
-    , ReadFile r stmt var val
-    , Argument r val
-    , List r val
-    , ListStatement r stmt val
-    , Reference r val
-    , Set r val
-    , MethodSym r mthd vis param bod var typ
-    , TypeElim r typ
-    , VariableElim r var typ
+    ( BlockSym block stmt
+    , BodySym bod block
+    , TypeSym typ
+    , ValueSym val typ
+    , NativeVector val typ
+    , Literal val typ
+    , MathConstant val
+    , ScopeSym scope
+    , VariableSym var typ
+    , VariableValue var val
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , ValueExpression var val binder typ
+    , VisibilitySym vis
+    , MultiStatement stmt
+    , DeclStatement bod stmt var scope val
+    , ControlStatement bod stmt var val
+    , StringStatement stmt var val
+    , FileHandling stmt var val
+    , PrintFile stmt val
+    , ReadFile stmt var val
+    , Argument val
+    , List val
+    , ListStatement stmt val
+    , Reference val
+    , Set val
+    , MethodSym mthd vis param bod var typ
+    , TypeElim typ
+    , VariableElim var typ
     )
-  => VisibilityTag -> GenState (Maybe (MS (r mthd)))
+  => VisibilityTag -> GenState (Maybe (MS mthd))
 genInputFormatProc s = do
   g <- get
   modify (\st -> st {currentScope = Local})
@@ -1450,38 +1450,38 @@ genInputFormatProc s = do
       getFunc Priv = privateInOutFuncProc
       genInFormat
         ::
-          ( BlockSym r block stmt
-          , BodySym r bod block
-          , TypeSym r typ
-          , ValueSym r val typ
-          , NativeVector r val typ
-          , Literal r val typ
-          , MathConstant r val
-          , ScopeSym r scope
-          , VariableSym r var typ
-          , VariableValue r var val
-          , BooleanExpression r val
-          , Comparison r val
-          , NumericExpression r val
-          , ValueExpression r var val binder typ
-          , VisibilitySym r vis
-          , MultiStatement r stmt
-          , DeclStatement r bod stmt var scope val
-          , ControlStatement r bod stmt var val
-          , StringStatement r stmt var val
-          , FileHandling r stmt var val
-          , PrintFile r stmt val
-          , ReadFile r stmt var val
-          , Argument r val
-          , List r val
-          , ListStatement r stmt val
-          , Reference r val
-          , Set r val
-          , MethodSym r mthd vis param bod var typ
-          , TypeElim r typ
-          , VariableElim r var typ
+          ( BlockSym block stmt
+          , BodySym bod block
+          , TypeSym typ
+          , ValueSym val typ
+          , NativeVector val typ
+          , Literal val typ
+          , MathConstant val
+          , ScopeSym scope
+          , VariableSym var typ
+          , VariableValue var val
+          , BooleanExpression val
+          , Comparison val
+          , NumericExpression val
+          , ValueExpression var val binder typ
+          , VisibilitySym vis
+          , MultiStatement stmt
+          , DeclStatement bod stmt var scope val
+          , ControlStatement bod stmt var val
+          , StringStatement stmt var val
+          , FileHandling stmt var val
+          , PrintFile stmt val
+          , ReadFile stmt var val
+          , Argument val
+          , List val
+          , ListStatement stmt val
+          , Reference val
+          , Set val
+          , MethodSym mthd vis param bod var typ
+          , TypeElim typ
+          , VariableElim var typ
           )
-        => Bool -> GenState (Maybe (MS (r mthd)))
+        => Bool -> GenState (Maybe (MS mthd))
       genInFormat False = pure Nothing
       genInFormat _ = do
         ins <- getInputFormatIns
@@ -1495,39 +1495,39 @@ genInputFormatProc s = do
 -- | Generates a function for calculating derived inputs.
 genInputDerivedProc
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , TypeSym r typ
-    , ValueSym r val typ
-    , NativeVector r val typ
-    , Literal r val typ
-    , MathConstant r val
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , VariableValue r var val
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , ValueExpression r var val binder typ
-    , Argument r val
-    , Array r var val
-    , List r val
-    , Reference r val
-    , Set r val
-    , VisibilitySym r vis
-    , MultiStatement r stmt
-    , DeclStatement r bod stmt var scope val
-    , AssignStatement r stmt var val
-    , ControlStatement r bod stmt var val
-    , StringStatement r stmt var val
-    , FileHandling r stmt var val
-    , PrintFile r stmt val
-    , ReadFile r stmt var val
-    , MethodSym r mthd vis param bod var typ
-    , TypeElim r typ
-    , VariableElim r var typ
+    ( BlockSym block stmt
+    , BodySym bod block
+    , TypeSym typ
+    , ValueSym val typ
+    , NativeVector val typ
+    , Literal val typ
+    , MathConstant val
+    , ScopeSym scope
+    , VariableSym var typ
+    , VariableValue var val
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , ValueExpression var val binder typ
+    , Argument val
+    , Array var val
+    , List val
+    , Reference val
+    , Set val
+    , VisibilitySym vis
+    , MultiStatement stmt
+    , DeclStatement bod stmt var scope val
+    , AssignStatement stmt var val
+    , ControlStatement bod stmt var val
+    , StringStatement stmt var val
+    , FileHandling stmt var val
+    , PrintFile stmt val
+    , ReadFile stmt var val
+    , MethodSym mthd vis param bod var typ
+    , TypeElim typ
+    , VariableElim var typ
     )
-  => VisibilityTag -> GenState (Maybe (MS (r mthd)))
+  => VisibilityTag -> GenState (Maybe (MS mthd))
 genInputDerivedProc s = do
   g <- get
   modify (\st -> st {currentScope = Local})
@@ -1537,39 +1537,39 @@ genInputDerivedProc s = do
       getFunc Priv = privateInOutFuncProc
       genDerived
         ::
-          ( BlockSym r block stmt
-          , BodySym r bod block
-          , TypeSym r typ
-          , ValueSym r val typ
-          , NativeVector r val typ
-          , Literal r val typ
-          , MathConstant r val
-          , ScopeSym r scope
-          , VariableSym r var typ
-          , VariableValue r var val
-          , BooleanExpression r val
-          , Comparison r val
-          , NumericExpression r val
-          , ValueExpression r var val binder typ
-          , Argument r val
-          , Array r var val
-          , List r val
-          , Reference r val
-          , Set r val
-          , VisibilitySym r vis
-          , MultiStatement r stmt
-          , DeclStatement r bod stmt var scope val
-          , AssignStatement r stmt var val
-          , ControlStatement r bod stmt var val
-          , StringStatement r stmt var val
-          , FileHandling r stmt var val
-          , PrintFile r stmt val
-          , ReadFile r stmt var val
-          , MethodSym r mthd vis param bod var typ
-          , TypeElim r typ
-          , VariableElim r var typ
+          ( BlockSym block stmt
+          , BodySym bod block
+          , TypeSym typ
+          , ValueSym val typ
+          , NativeVector val typ
+          , Literal val typ
+          , MathConstant val
+          , ScopeSym scope
+          , VariableSym var typ
+          , VariableValue var val
+          , BooleanExpression val
+          , Comparison val
+          , NumericExpression val
+          , ValueExpression var val binder typ
+          , Argument val
+          , Array var val
+          , List val
+          , Reference val
+          , Set val
+          , VisibilitySym vis
+          , MultiStatement stmt
+          , DeclStatement bod stmt var scope val
+          , AssignStatement stmt var val
+          , ControlStatement bod stmt var val
+          , StringStatement stmt var val
+          , FileHandling stmt var val
+          , PrintFile stmt val
+          , ReadFile stmt var val
+          , MethodSym mthd vis param bod var typ
+          , TypeElim typ
+          , VariableElim var typ
           )
-        => Bool -> GenState (Maybe (MS (r mthd)))
+        => Bool -> GenState (Maybe (MS mthd))
       genDerived False = pure Nothing
       genDerived _ = do
         ins <- getDerivedIns
@@ -1583,38 +1583,38 @@ genInputDerivedProc s = do
 -- | Generates function that checks constraints on the input.
 genInputConstraintsProc
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , TypeSym r typ
-    , ValueSym r val typ
-    , Literal r val typ
-    , MathConstant r val
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , VariableValue r var val
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , ValueExpression r var val binder typ
-    , Argument r val
-    , NativeVector r val typ
-    , Reference r val
-    , Set r val
-    , List r val
-    , ParameterSym r param var
-    , VisibilitySym r vis
-    , EmptyStatement r stmt
-    , MultiStatement r stmt
-    , DeclStatement r bod stmt var scope val
-    , PrintConsole r stmt val
-    , FileHandling r stmt var val
-    , PrintFile r stmt val
-    , ControlStatement r bod stmt var val
-    , MethodSym r mthd vis param bod var typ
-    , TypeElim r typ
-    , VariableElim r var typ
+    ( BlockSym block stmt
+    , BodySym bod block
+    , TypeSym typ
+    , ValueSym val typ
+    , Literal val typ
+    , MathConstant val
+    , ScopeSym scope
+    , VariableSym var typ
+    , VariableValue var val
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , ValueExpression var val binder typ
+    , Argument val
+    , NativeVector val typ
+    , Reference val
+    , Set val
+    , List val
+    , ParameterSym param var
+    , VisibilitySym vis
+    , EmptyStatement stmt
+    , MultiStatement stmt
+    , DeclStatement bod stmt var scope val
+    , PrintConsole stmt val
+    , FileHandling stmt var val
+    , PrintFile stmt val
+    , ControlStatement bod stmt var val
+    , MethodSym mthd vis param bod var typ
+    , TypeElim typ
+    , VariableElim var typ
     )
-  => VisibilityTag -> GenState (Maybe (MS (r mthd)))
+  => VisibilityTag -> GenState (Maybe (MS mthd))
 genInputConstraintsProc s = do
   g <- get
   modify (\st -> st {currentScope = Local})
@@ -1624,38 +1624,38 @@ genInputConstraintsProc s = do
       getFunc Priv = privateFuncProc
       genConstraints
         ::
-          ( BlockSym r block stmt
-          , BodySym r bod block
-          , TypeSym r typ
-          , ValueSym r val typ
-          , Literal r val typ
-          , MathConstant r val
-          , ScopeSym r scope
-          , VariableSym r var typ
-          , VariableValue r var val
-          , BooleanExpression r val
-          , Comparison r val
-          , NumericExpression r val
-          , ValueExpression r var val binder typ
-          , Argument r val
-          , NativeVector r val typ
-          , Reference r val
-          , Set r val
-          , List r val
-          , ParameterSym r param var
-          , VisibilitySym r vis
-          , EmptyStatement r stmt
-          , MultiStatement r stmt
-          , DeclStatement r bod stmt var scope val
-          , PrintConsole r stmt val
-          , FileHandling r stmt var val
-          , PrintFile r stmt val
-          , ControlStatement r bod stmt var val
-          , MethodSym r mthd vis param bod var typ
-          , TypeElim r typ
-          , VariableElim r var typ
+          ( BlockSym block stmt
+          , BodySym bod block
+          , TypeSym typ
+          , ValueSym val typ
+          , Literal val typ
+          , MathConstant val
+          , ScopeSym scope
+          , VariableSym var typ
+          , VariableValue var val
+          , BooleanExpression val
+          , Comparison val
+          , NumericExpression val
+          , ValueExpression var val binder typ
+          , Argument val
+          , NativeVector val typ
+          , Reference val
+          , Set val
+          , List val
+          , ParameterSym param var
+          , VisibilitySym vis
+          , EmptyStatement stmt
+          , MultiStatement stmt
+          , DeclStatement bod stmt var scope val
+          , PrintConsole stmt val
+          , FileHandling stmt var val
+          , PrintFile stmt val
+          , ControlStatement bod stmt var val
+          , MethodSym mthd vis param bod var typ
+          , TypeElim typ
+          , VariableElim var typ
           )
-        => Bool -> GenState (Maybe (MS (r mthd)))
+        => Bool -> GenState (Maybe (MS mthd))
       genConstraints False = pure Nothing
       genConstraints _ = do
         parms <- getConstraintParams
@@ -1673,31 +1673,31 @@ genInputConstraintsProc s = do
 -- | Generates input constraints code block for checking software constraints.
 sfwrCBodyProc
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , TypeSym r typ
-    , ValueSym r val typ
-    , Literal r val typ
-    , MathConstant r val
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , VariableValue r var val
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , ValueExpression r var val binder typ
-    , Argument r val
-    , NativeVector r val typ
-    , Reference r val
-    , Set r val
-    , List r val
-    , EmptyStatement r stmt
-    , DeclStatement r bod stmt var scope val
-    , PrintConsole r stmt val
-    , ControlStatement r bod stmt var val
-    , TypeElim r typ
+    ( BlockSym block stmt
+    , BodySym bod block
+    , TypeSym typ
+    , ValueSym val typ
+    , Literal val typ
+    , MathConstant val
+    , ScopeSym scope
+    , VariableSym var typ
+    , VariableValue var val
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , ValueExpression var val binder typ
+    , Argument val
+    , NativeVector val typ
+    , Reference val
+    , Set val
+    , List val
+    , EmptyStatement stmt
+    , DeclStatement bod stmt var scope val
+    , PrintConsole stmt val
+    , ControlStatement bod stmt var val
+    , TypeElim typ
     )
- => [(CodeVarChunk, [ConstraintCE])] -> GenState [MS (r stmt)]
+ => [(CodeVarChunk, [ConstraintCE])] -> GenState [MS stmt]
 sfwrCBodyProc cs = do
   g <- get
   let cb = g ^. onSfwrC
@@ -1706,31 +1706,31 @@ sfwrCBodyProc cs = do
 -- | Generates input constraints code block for checking physical constraints.
 physCBodyProc
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , TypeSym r typ
-    , ValueSym r val typ
-    , Literal r val typ
-    , MathConstant r val
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , VariableValue r var val
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , ValueExpression r var val binder typ
-    , Argument r val
-    , NativeVector r val typ
-    , Reference r val
-    , Set r val
-    , List r val
-    , EmptyStatement r stmt
-    , DeclStatement r bod stmt var scope val
-    , PrintConsole r stmt val
-    , ControlStatement r bod stmt var val
-    , TypeElim r typ
+    ( BlockSym block stmt
+    , BodySym bod block
+    , TypeSym typ
+    , ValueSym val typ
+    , Literal val typ
+    , MathConstant val
+    , ScopeSym scope
+    , VariableSym var typ
+    , VariableValue var val
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , ValueExpression var val binder typ
+    , Argument val
+    , NativeVector val typ
+    , Reference val
+    , Set val
+    , List val
+    , EmptyStatement stmt
+    , DeclStatement bod stmt var scope val
+    , PrintConsole stmt val
+    , ControlStatement bod stmt var val
+    , TypeElim typ
     )
-  => [(CodeVarChunk, [ConstraintCE])] -> GenState [MS (r stmt)]
+  => [(CodeVarChunk, [ConstraintCE])] -> GenState [MS stmt]
 physCBodyProc cs = do
   g <- get
   let cb = g ^. onPhysC
@@ -1740,31 +1740,31 @@ physCBodyProc cs = do
 -- bodies depend on user's choice of constraint violation behaviour.
 chooseConstrProc
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , TypeSym r typ
-    , ValueSym r val typ
-    , Literal r val typ
-    , MathConstant r val
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , VariableValue r var val
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , ValueExpression r var val binder typ
-    , Argument r val
-    , NativeVector r val typ
-    , Reference r val
-    , Set r val
-    , List r val
-    , EmptyStatement r stmt
-    , DeclStatement r bod stmt var scope val
-    , PrintConsole r stmt val
-    , ControlStatement r bod stmt var val
-    , TypeElim r typ
+    ( BlockSym block stmt
+    , BodySym bod block
+    , TypeSym typ
+    , ValueSym val typ
+    , Literal val typ
+    , MathConstant val
+    , ScopeSym scope
+    , VariableSym var typ
+    , VariableValue var val
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , ValueExpression var val binder typ
+    , Argument val
+    , NativeVector val typ
+    , Reference val
+    , Set val
+    , List val
+    , EmptyStatement stmt
+    , DeclStatement bod stmt var scope val
+    , PrintConsole stmt val
+    , ControlStatement bod stmt var val
+    , TypeElim typ
     )
-  => ConstraintBehaviour -> [(CodeVarChunk, [ConstraintCE])] -> GenState [MS (r stmt)]
+  => ConstraintBehaviour -> [(CodeVarChunk, [ConstraintCE])] -> GenState [MS stmt]
 chooseConstrProc cb cs = do
   let ch = concatMap (\(s, ns) -> [(s, n) | n <- ns]) cs
   -- Generate variable declarations based on constraints
@@ -1783,27 +1783,27 @@ chooseConstrProc cb cs = do
 -- what value was \"suggested\".
 constrWarnProc
   ::
-    ( TypeSym r typ
-    , ValueSym r val typ
-    , Literal r val typ
-    , MathConstant r val
-    , VariableSym r var typ
-    , VariableValue r var val
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , ValueExpression r var val binder typ
-    , Argument r val
-    , NativeVector r val typ
-    , Reference r val
-    , Set r val
-    , List r val
-    , PrintConsole r stmt val
-    , BlockSym r block stmt
-    , BodySym r bod block
-    , TypeElim r typ
+    ( TypeSym typ
+    , ValueSym val typ
+    , Literal val typ
+    , MathConstant val
+    , VariableSym var typ
+    , VariableValue var val
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , ValueExpression var val binder typ
+    , Argument val
+    , NativeVector val typ
+    , Reference val
+    , Set val
+    , List val
+    , PrintConsole stmt val
+    , BlockSym block stmt
+    , BodySym bod block
+    , TypeElim typ
     )
-  => (CodeVarChunk, [ConstraintCE]) -> GenState [MS (r bod)]
+  => (CodeVarChunk, [ConstraintCE]) -> GenState [MS bod]
 constrWarnProc c = do
   let q = fst c
       cs = snd c
@@ -1815,28 +1815,28 @@ constrWarnProc c = do
 -- followed by throwing an exception.
 constrExcProc
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , TypeSym r typ
-    , ValueSym r val typ
-    , Literal r val typ
-    , MathConstant r val
-    , VariableSym r var typ
-    , VariableValue r var val
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , ValueExpression r var val binder typ
-    , Argument r val
-    , NativeVector r val typ
-    , Reference r val
-    , Set r val
-    , List r val
-    , PrintConsole r stmt val
-    , ControlStatement r bod stmt var val
-    , TypeElim r typ
+    ( BlockSym block stmt
+    , BodySym bod block
+    , TypeSym typ
+    , ValueSym val typ
+    , Literal val typ
+    , MathConstant val
+    , VariableSym var typ
+    , VariableValue var val
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , ValueExpression var val binder typ
+    , Argument val
+    , NativeVector val typ
+    , Reference val
+    , Set val
+    , List val
+    , PrintConsole stmt val
+    , ControlStatement bod stmt var val
+    , TypeElim typ
     )
-  => (CodeVarChunk, [ConstraintCE]) -> GenState [MS (r bod)]
+  => (CodeVarChunk, [ConstraintCE]) -> GenState [MS bod]
 constrExcProc c = do
   let q = fst c
       cs = snd c
@@ -1846,27 +1846,27 @@ constrExcProc c = do
 -- | Generate a set variable dec
 constrVarDecProc
   ::
-    ( TypeSym r typ
-    , ValueSym r val typ
-    , Literal r val typ
-    , MathConstant r val
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , VariableValue r var val
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , ValueExpression r var val binder typ
-    , Argument r val
-    , NativeVector r val typ
-    , Reference r val
-    , Set r val
-    , List r val
-    , DeclStatement r bod stmt var scope val
-    , TypeElim r typ
+    ( TypeSym typ
+    , ValueSym val typ
+    , Literal val typ
+    , MathConstant val
+    , ScopeSym scope
+    , VariableSym var typ
+    , VariableValue var val
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , ValueExpression var val binder typ
+    , Argument val
+    , NativeVector val typ
+    , Reference val
+    , Set val
+    , List val
+    , DeclStatement bod stmt var scope val
+    , TypeElim typ
     )
   => CodeVarChunk -> CodeExpr ->
-  GenState (MS (r stmt))
+  GenState (MS stmt)
 constrVarDecProc v e = do
   lb <- convExprProc e
   t <- codeType v
@@ -1878,25 +1878,25 @@ constrVarDecProc v e = do
 -- description of the constraint that is violated.
 constraintViolatedMsgProc
   ::
-    ( TypeSym r typ
-    , ValueSym r val typ
-    , Literal r val typ
-    , MathConstant r val
-    , VariableSym r var typ
-    , VariableValue r var val
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , ValueExpression r var val binder typ
-    , Argument r val
-    , NativeVector r val typ
-    , Reference r val
-    , Set r val
-    , List r val
-    , PrintConsole r stmt val
-    , TypeElim r typ
+    ( TypeSym typ
+    , ValueSym val typ
+    , Literal val typ
+    , MathConstant val
+    , VariableSym var typ
+    , VariableValue var val
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , ValueExpression var val binder typ
+    , Argument val
+    , NativeVector val typ
+    , Reference val
+    , Set val
+    , List val
+    , PrintConsole stmt val
+    , TypeElim typ
     )
-  => CodeVarChunk -> String -> ConstraintCE -> GenState [MS (r stmt)]
+  => CodeVarChunk -> String -> ConstraintCE -> GenState [MS stmt]
 constraintViolatedMsgProc q s c = do
   pc <- printConstraintProc c
   v <- mkValProc (quantvar q)
@@ -1909,49 +1909,49 @@ constraintViolatedMsgProc q s c = do
 -- expression they originated from, using printExpr.
 printConstraintProc
   ::
-    ( TypeSym r typ
-    , ValueSym r val typ
-    , Literal r val typ
-    , MathConstant r val
-    , VariableSym r var typ
-    , VariableValue r var val
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , ValueExpression r var val binder typ
-    , Argument r val
-    , NativeVector r val typ
-    , Reference r val
-    , Set r val
-    , List r val
-    , PrintConsole r stmt val
-    , TypeElim r typ
+    ( TypeSym typ
+    , ValueSym val typ
+    , Literal val typ
+    , MathConstant val
+    , VariableSym var typ
+    , VariableValue var val
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , ValueExpression var val binder typ
+    , Argument val
+    , NativeVector val typ
+    , Reference val
+    , Set val
+    , List val
+    , PrintConsole stmt val
+    , TypeElim typ
     )
-  => ConstraintCE -> GenState [MS (r stmt)]
+  => ConstraintCE -> GenState [MS stmt]
 printConstraintProc c = do
   g <- get
   let db = printfo g
       printConstraint'
         ::
-          ( TypeSym r typ
-          , ValueSym r val typ
-          , Literal r val typ
-          , MathConstant r val
-          , VariableSym r var typ
-          , VariableValue r var val
-          , BooleanExpression r val
-          , Comparison r val
-          , NumericExpression r val
-          , ValueExpression r var val binder typ
-          , Argument r val
-          , NativeVector r val typ
-          , Reference r val
-          , Set r val
-          , List r val
-          , PrintConsole r stmt val
-          , TypeElim r typ
+          ( TypeSym typ
+          , ValueSym val typ
+          , Literal val typ
+          , MathConstant val
+          , VariableSym var typ
+          , VariableValue var val
+          , BooleanExpression val
+          , Comparison val
+          , NumericExpression val
+          , ValueExpression var val binder typ
+          , Argument val
+          , NativeVector val typ
+          , Reference val
+          , Set val
+          , List val
+          , PrintConsole stmt val
+          , TypeElim typ
           )
-        => ConstraintCE -> GenState [MS (r stmt)]
+        => ConstraintCE -> GenState [MS stmt]
       printConstraint' (Range _ (Bounded (_, e1) (_, e2))) = do
         lb <- convExprProc e1
         ub <- convExprProc e2
@@ -1975,10 +1975,10 @@ printConstraintProc c = do
 -- | Generates a module containing the function for printing outputs.
 genOutputModProc
   ::
-    ( NativeVector r val typ
-    , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
+    ( NativeVector val typ
+    , ProcProg prg file mod mthd vis param bod block stmt var scope val binder typ
     )
-  => GenState [FS (r file)]
+  => GenState [FS file]
 genOutputModProc = do
   ofName <- genICName OutputFormat
   ofDesc <- modDesc $ liftS outputFormatDesc
@@ -1987,72 +1987,72 @@ genOutputModProc = do
 -- | Generates a function for printing output values.
 genOutputFormatProc
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , TypeSym r typ
-    , ValueSym r val typ
-    , NativeVector r val typ
-    , Literal r val typ
-    , MathConstant r val
-    , ScopeSym r scope
-    , VariableSym r var typ
-    , VariableValue r var val
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , ValueExpression r var val binder typ
-    , Argument r val
-    , List r val
-    , Reference r val
-    , Set r val
-    , VisibilitySym r vis
-    , ParameterSym r param var
-    , MultiStatement r stmt
-    , DeclStatement r bod stmt var scope val
-    , ControlStatement r bod stmt var val
-    , FileHandling r stmt var val
-    , PrintFile r stmt val
-    , MethodSym r mthd vis param bod var typ
-    , TypeElim r typ
-    , VariableElim r var typ
+    ( BlockSym block stmt
+    , BodySym bod block
+    , TypeSym typ
+    , ValueSym val typ
+    , NativeVector val typ
+    , Literal val typ
+    , MathConstant val
+    , ScopeSym scope
+    , VariableSym var typ
+    , VariableValue var val
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , ValueExpression var val binder typ
+    , Argument val
+    , List val
+    , Reference val
+    , Set val
+    , VisibilitySym vis
+    , ParameterSym param var
+    , MultiStatement stmt
+    , DeclStatement bod stmt var scope val
+    , ControlStatement bod stmt var val
+    , FileHandling stmt var val
+    , PrintFile stmt val
+    , MethodSym mthd vis param bod var typ
+    , TypeElim typ
+    , VariableElim var typ
     )
-  => GenState (Maybe (MS (r mthd)))
+  => GenState (Maybe (MS mthd))
 genOutputFormatProc = do
   g <- get
   modify (\st -> st {currentScope = Local})
   woName <- genICName WriteOutput
   let genOutput
         ::
-          ( BlockSym r block stmt
-          , BodySym r bod block
-          , TypeSym r typ
-          , NativeVector r val typ
-          , ValueSym r val typ
-          , Literal r val typ
-          , MathConstant r val
-          , ScopeSym r scope
-          , VariableSym r var typ
-          , VariableValue r var val
-          , BooleanExpression r val
-          , Comparison r val
-          , NumericExpression r val
-          , ValueExpression r var val binder typ
-          , Argument r val
-          , List r val
-          , Reference r val
-          , Set r val
-          , VisibilitySym r vis
-          , ParameterSym r param var
-          , MultiStatement r stmt
-          , DeclStatement r bod stmt var scope val
-          , ControlStatement r bod stmt var val
-          , FileHandling r stmt var val
-          , PrintFile r stmt val
-          , MethodSym r mthd vis param bod var typ
-          , TypeElim r typ
-          , VariableElim r var typ
+          ( BlockSym block stmt
+          , BodySym bod block
+          , TypeSym typ
+          , NativeVector val typ
+          , ValueSym val typ
+          , Literal val typ
+          , MathConstant val
+          , ScopeSym scope
+          , VariableSym var typ
+          , VariableValue var val
+          , BooleanExpression val
+          , Comparison val
+          , NumericExpression val
+          , ValueExpression var val binder typ
+          , Argument val
+          , List val
+          , Reference val
+          , Set val
+          , VisibilitySym vis
+          , ParameterSym param var
+          , MultiStatement stmt
+          , DeclStatement bod stmt var scope val
+          , ControlStatement bod stmt var val
+          , FileHandling stmt var val
+          , PrintFile stmt val
+          , MethodSym mthd vis param bod var typ
+          , TypeElim typ
+          , VariableElim var typ
           )
-        => Maybe String -> GenState (Maybe (MS (r mthd)))
+        => Maybe String -> GenState (Maybe (MS mthd))
       genOutput Nothing = pure Nothing
       genOutput (Just _) = do
         let l_outfile = "outputfile"
@@ -2076,19 +2076,19 @@ genOutputFormatProc = do
 
 writeOutputValue
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , TypeSym r typ
-    , Literal r val typ
-    , VariableSym r var typ
-    , VariableValue r var val
-    , Comparison r val
-    , NumericExpression r val
-    , ControlStatement r bod stmt var val
-    , PrintFile r stmt val
-    , List r val
+    ( BlockSym block stmt
+    , BodySym bod block
+    , TypeSym typ
+    , Literal val typ
+    , VariableSym var typ
+    , VariableValue var val
+    , Comparison val
+    , NumericExpression val
+    , ControlStatement bod stmt var val
+    , PrintFile stmt val
+    , List val
     )
-  => VS (r val) -> VS (r val) -> Space -> [MS (r stmt)]
+  => VS val -> VS val -> Space -> [MS stmt]
 writeOutputValue out = writeTop
   where
     writeTop curr (Vect inner) =

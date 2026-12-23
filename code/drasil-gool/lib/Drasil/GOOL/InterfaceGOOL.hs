@@ -70,13 +70,13 @@ class (Argument val, BodySym bod block, BlockSym block stmt,
 
 -- | Class for representing a program.
 -- Usually 'ProgData' is used for the representation.
-class ProgramSym prg file | prg -> file where
+class ProgramSym prg file | prg -> file, file -> prg where
   -- | Given program name, program purpose, and list of files,
   -- Generates a representation of a program.
   prog :: Label -> Label -> [FS file] -> GS prg
 
--- | Class for representing a file.
-class FileSym file mod | file -> mod where
+-- | Class for representing a file
+class FileSym file mod | file -> mod, mod -> file where
   -- | Given a module, generates a representation of a file.
   -- (Implicit assumption: exactly one module per file)
   fileDoc :: FS mod -> FS file
@@ -87,7 +87,7 @@ class FileSym file mod | file -> mod where
   docMod :: String -> String -> [String] -> String -> FS file -> FS file
 
 -- | Class for representing a module.
-class ModuleSym mod cls mthd | mod -> cls mthd where
+class ModuleSym mod cls mthd | mod -> cls mthd, mthd -> mod cls where
   -- | Given module name, list of import names, list of module functions,
   -- and list of module classes, generates a representation of a module.
   buildModule :: Label -> [Label] -> [MS mthd] -> [CS cls] -> FS mod

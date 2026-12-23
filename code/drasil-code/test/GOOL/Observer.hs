@@ -18,75 +18,75 @@ printNum = "printNum"
 
 -- | Creates the observer class.
 observer
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => FS (r file)
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => FS file
 observer = fileDoc (buildModule observerName [] [] [docClass observerDesc
   helperClass])
 
 -- | Makes a variable @x@.
-x :: (TypeSym r typ, VariableSym r var typ) => VS (r var)
+x :: (TypeSym typ, VariableSym var typ) => VS var
 x = var "x" int
 
 -- | Acces the @x@ attribute of @self@.
 selfX ::
-  ( TypeSym r typ
-  , VariableSym r var typ
-  , OOVariableSym r var val typ
-  , SelfSym r var
-  , VariableValue r var val
+  ( TypeSym typ
+  , VariableSym var typ
+  , OOVariableSym var val typ
+  , SelfSym var
+  , VariableValue var val
   )
-  => VS (r var)
+  => VS var
 selfX = instanceVarSelf x
 
 -- | Helper function to create the class.
 helperClass
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , AttachmentSym r attch
-    , VisibilitySym r vis
-    , StateVarSym r stvr attch vis var val
-    , ClassSym r cls stvr mthd
-    , OOMethodSym r mthd attch vis param bod var val typ
-    , PrintConsole r stmt val
-    , TypeSym r typ
-    , Literal r val typ
-    , VariableSym r var typ
-    , OOVariableSym r var val typ
-    , SelfSym r var
-    , VariableValue r var val
+    ( BlockSym block stmt
+    , BodySym bod block
+    , AttachmentSym attch
+    , VisibilitySym vis
+    , StateVarSym stvr attch vis var val
+    , ClassSym cls stvr mthd
+    , OOMethodSym mthd attch vis param bod var val typ
+    , PrintConsole stmt val
+    , TypeSym typ
+    , Literal val typ
+    , VariableSym var typ
+    , OOVariableSym var val typ
+    , SelfSym var
+    , VariableValue var val
     )
-  => CS (r cls)
+  => CS cls
 helperClass = buildClass Nothing [stateVar public instanceLevel x]
   [observerConstructor] [printNumMethod, getMethod x, setMethod x]
 
 -- | Default value for observer class is 5.
 observerConstructor
   ::
-    ( BodySym r bod block
-    , TypeSym r typ
-    , VariableSym r var typ
-    , OOMethodSym r mthd attch vis param bod var val typ
-    , Literal r val typ
+    ( BodySym bod block
+    , TypeSym typ
+    , VariableSym var typ
+    , OOMethodSym mthd attch vis param bod var val typ
+    , Literal val typ
     )
-  => MS (r mthd)
+  => MS mthd
 observerConstructor = initializer [] [(x, litInt 5)]
 
 -- | Create the @printNum@ method.
 printNumMethod
   ::
-    ( BlockSym r block stmt
-    , BodySym r bod block
-    , TypeSym r typ
-    , OOMethodSym r mthd attch vis param bod var val typ
-    , AttachmentSym r attch
-    , VisibilitySym r vis
-    , PrintConsole r stmt val
-    , VariableSym r var typ
-    , OOVariableSym r var val typ
-    , SelfSym r var
-    , VariableValue r var val
+    ( BlockSym block stmt
+    , BodySym bod block
+    , TypeSym typ
+    , OOMethodSym mthd attch vis param bod var val typ
+    , AttachmentSym attch
+    , VisibilitySym vis
+    , PrintConsole stmt val
+    , VariableSym var typ
+    , OOVariableSym var val typ
+    , SelfSym var
+    , VariableValue var val
     )
-  => MS (r mthd)
+  => MS mthd
 printNumMethod = method printNum public instanceLevel void [] $
   oneLiner $ printLn $ valueOf selfX

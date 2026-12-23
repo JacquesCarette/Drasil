@@ -32,13 +32,13 @@ import qualified Drasil.GOOL as OO (FileSym(..), ModuleSym(..))
 -- documents the file name, because without this Doxygen will not find the
 -- function-level comments in the file.
 genModuleWithImports
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => Name
   -> Description
   -> [Import]
-  -> [GenState (Maybe (MS (r mthd)))]
-  -> [GenState (Maybe (CS (r cls)))]
-  -> GenState (FS (r file))
+  -> [GenState (Maybe (MS mthd))]
+  -> [GenState (Maybe (CS cls))]
+  -> GenState (FS file)
 genModuleWithImports n desc is maybeMs maybeCs = do
   g <- get
   modify (\s -> s { currentModule = n })
@@ -52,12 +52,12 @@ genModuleWithImports n desc is maybeMs maybeCs = do
 
 -- | Generates a module for when imports do not need to be explicitly stated.
 genModule
-  :: (OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  :: (OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => Name
   -> Description
-  -> [GenState (Maybe (MS (r mthd)))]
-  -> [GenState (Maybe (CS (r cls)))]
-  -> GenState (FS (r file))
+  -> [GenState (Maybe (MS mthd))]
+  -> [GenState (Maybe (CS cls))]
+  -> GenState (FS file)
 genModule n desc = genModuleWithImports n desc []
 
 data ClassType = Primary | Auxiliary
@@ -66,15 +66,15 @@ data ClassType = Primary | Auxiliary
 -- state variables, and methods. The 'Maybe' 'Name' parameter is the name of the
 -- interface the class implements, if applicable.
 mkClass
-  :: (ClassSym r cls stvr mthd)
+  :: (ClassSym cls stvr mthd)
   => ClassType
   -> Name
   -> Maybe Name
   -> Description
-  -> [CSStateVar r stvr]
-  -> GenState [MS (r mthd)]
-  -> GenState [MS (r mthd)]
-  -> GenState (CS (r cls))
+  -> [CSStateVar stvr]
+  -> GenState [MS mthd]
+  -> GenState [MS mthd]
+  -> GenState (CS cls)
 mkClass s n l desc vs cstrs mths = do
   g <- get
   modify (\ds -> ds {currentClass = n})
@@ -92,33 +92,33 @@ mkClass s n l desc vs cstrs mths = do
 
 -- | Generates a primary class.
 primaryClass
-  :: (ClassSym r cls stvr mthd)
+  :: (ClassSym cls stvr mthd)
   => Name
   -> Maybe Name
   -> Description
-  -> [CSStateVar r stvr]
-  -> GenState [MS (r mthd)]
-  -> GenState [MS (r mthd)]
-  -> GenState (CS (r cls))
+  -> [CSStateVar stvr]
+  -> GenState [MS mthd]
+  -> GenState [MS mthd]
+  -> GenState (CS cls)
 primaryClass = mkClass Primary
 
 -- | Generates an auxiliary class (for when a module contains multiple classes).
 auxClass
-  :: (ClassSym r cls stvr mthd)
+  :: (ClassSym cls stvr mthd)
   => Name
   -> Maybe Name
   -> Description
-  -> [CSStateVar r stvr]
-  -> GenState [MS (r mthd)]
-  -> GenState [MS (r mthd)]
-  -> GenState (CS (r cls))
+  -> [CSStateVar stvr]
+  -> GenState [MS mthd]
+  -> GenState [MS mthd]
+  -> GenState (CS cls)
 auxClass = mkClass Auxiliary
 
 -- | Converts lists or objects to pointer arguments, since we use pointerParam
 -- for list or object-type parameters.
 mkArg
-  :: (ValueSym r val typ, Argument r val, TypeElim r typ)
-  => VS (r val) -> VS (r val)
+  :: (ValueSym val typ, Argument val, TypeElim typ)
+  => VS val -> VS val
 mkArg v = do
   vl <- v
   let mkArg' (List _) = pointerArg
@@ -129,11 +129,11 @@ mkArg v = do
 -- | Gets the current module and calls mkArg on the arguments.
 -- Called by more specific function call generators ('fApp' and 'ctorCall').
 fCall
-  :: (ValueSym r val typ, Argument r val, TypeElim r typ)
-  => (Name -> [VS (r val)] -> NamedArgs r var val -> VS (r val))
-  -> [VS (r val)]
-  -> NamedArgs r var val
-  -> GenState (VS (r val))
+  :: (ValueSym val typ, Argument val, TypeElim typ)
+  => (Name -> [VS val] -> NamedArgs var val -> VS val)
+  -> [VS val]
+  -> NamedArgs var val
+  -> GenState (VS val)
 fCall f vl ns = do
   g <- get
   let cm = currentModule g
@@ -152,20 +152,20 @@ fCall f vl ns = do
 --   which is true for this generator.
 fApp
   ::
-    ( ValueSym r val typ
-    , Argument r val
-    , VariableValue r var val
-    , SelfSym r var
-    , InternalValueExp r var val typ
-    , ValueExpression r var val binder typ
-    , TypeElim r typ
+    ( ValueSym val typ
+    , Argument val
+    , VariableValue var val
+    , SelfSym var
+    , InternalValueExp var val typ
+    , ValueExpression var val binder typ
+    , TypeElim typ
     )
   => Name
   -> Name
-  -> VS (r typ)
-  -> [VS (r val)]
-  -> NamedArgs r var val
-  -> GenState (VS (r val))
+  -> VS typ
+  -> [VS val]
+  -> NamedArgs var val
+  -> GenState (VS val)
 fApp m s t vl ns = do
   g <- get
   fCall (\cm args nargs ->
@@ -177,28 +177,28 @@ fApp m s t vl ns = do
 -- (because constructor will never be private). Calls 'newObjMixedArgs'.
 ctorCall
   ::
-    ( ValueSym r val typ
-    , Argument r val
-    , OOValueExpression r var val typ
-    , TypeElim r typ
+    ( ValueSym val typ
+    , Argument val
+    , OOValueExpression var val typ
+    , TypeElim typ
     )
   => Name
-  -> VS (r typ)
-  -> [VS (r val)]
-  -> NamedArgs r var val
-  -> GenState (VS (r val))
+  -> VS typ
+  -> [VS val]
+  -> NamedArgs var val
+  -> GenState (VS val)
 ctorCall m t = fCall (\cm args nargs -> if m /= cm then
   extNewObjMixedArgs m t args nargs else newObjMixedArgs t args nargs)
 
 -- | Logic similar to 'fApp', but for In/Out calls.
 fAppInOut
-  :: (FuncAppStatement r stmt var val, OOFuncAppStatement r stmt var val)
+  :: (FuncAppStatement stmt var val, OOFuncAppStatement stmt var val)
   => Name
   -> Name
-  -> [VS (r val)]
-  -> [VS (r var)]
-  -> [VS (r var)]
-  -> GenState (MS (r stmt))
+  -> [VS val]
+  -> [VS var]
+  -> [VS var]
+  -> GenState (MS stmt)
 fAppInOut m n ins outs both = do
   g <- get
   let cm = currentModule g
@@ -214,12 +214,12 @@ fAppInOut m n ins outs both = do
 -- documents the file name, because without this Doxygen will not find the
 -- function-level comments in the file.
 genModuleWithImportsProc
-  :: (ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ)
+  :: (ProcProg prg file mod mthd vis param bod block stmt var scope val binder typ)
   => Name
   -> Description
   -> [Import]
-  -> [GenState (Maybe (MS (r mthd)))]
-  -> GenState (FS (r file))
+  -> [GenState (Maybe (MS mthd))]
+  -> GenState (FS file)
 genModuleWithImportsProc n desc is maybeMs = do
   g <- get
   modify (\s -> s { currentModule = n })
@@ -232,11 +232,11 @@ genModuleWithImportsProc n desc is maybeMs = do
 
 -- | Generates a module for when imports do not need to be explicitly stated.
 genModuleProc
-  :: (ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ)
+  :: (ProcProg prg file mod mthd vis param bod block stmt var scope val binder typ)
   => Name
   -> Description
-  -> [GenState (Maybe (MS (r mthd)))]
-  -> GenState (FS (r file))
+  -> [GenState (Maybe (MS mthd))]
+  -> GenState (FS file)
 genModuleProc n desc = genModuleWithImportsProc n desc []
 
 -- | Function call generator.
@@ -250,17 +250,17 @@ genModuleProc n desc = genModuleWithImportsProc n desc []
 --   which is true for this generator.
 fAppProc
   ::
-    ( ValueSym r val typ
-    , Argument r val
-    , TypeElim r typ
-    , ValueExpression r var val binder typ
+    ( ValueSym val typ
+    , Argument val
+    , TypeElim typ
+    , ValueExpression var val binder typ
     )
   => Name
   -> Name
-  -> VS (r typ)
-  -> [VS (r val)]
-  -> NamedArgs r var val
-  -> GenState (VS (r val))
+  -> VS typ
+  -> [VS val]
+  -> NamedArgs var val
+  -> GenState (VS val)
 fAppProc m s t vl ns = do
   g <- get
   fCall (\cm args nargs ->
@@ -270,13 +270,13 @@ fAppProc m s t vl ns = do
 
 -- | Logic similar to 'fApp', but for In/Out calls.
 fAppInOutProc
-  :: (FuncAppStatement r stmt var val)
+  :: (FuncAppStatement stmt var val)
   => Name
   -> Name
-  -> [VS (r val)]
-  -> [VS (r var)]
-  -> [VS (r var)]
-  -> GenState (MS (r stmt))
+  -> [VS val]
+  -> [VS var]
+  -> [VS var]
+  -> GenState (MS stmt)
 fAppInOutProc m n ins outs both = do
   g <- get
   let cm = currentModule g

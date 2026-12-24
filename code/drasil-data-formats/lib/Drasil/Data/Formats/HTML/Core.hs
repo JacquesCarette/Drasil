@@ -6,7 +6,7 @@ module Drasil.Data.Formats.HTML.Core
     HTML(..), HTMLBody(..), HTMLHead(..), TagType(..), CustomTag(..), Attr(..),
     Format(..), HeadingLevel(..), Row(..), Cell(..), LItem(..), DItem(..), ListType(..),
     -- * Smart Constructors
-    attr, id_, class_, rawText, rawText', customTag,
+    attr, id_, class_, rawText, rawText', customTag, htmlComment,
     bold, bold_, emphasis, emphasis_, subscript, subscript_, superscript, superscript_,
     span, span_, toHLevel, figureImage, inlineScript, externalScript, stylesheet
   )
@@ -51,7 +51,7 @@ data HTMLBody
   | Img File Text [Attr]
   | RawText Text
   | Custom CustomTag [Attr] [HTMLBody]
-  | Comment Text
+  | Comment Text -- ^ A comment. 'htmlComment' checks its text.
   deriving (Show, Eq)
 
 instance IsString HTMLBody where
@@ -112,6 +112,7 @@ data Cell
 
 -- | A 'CustomTag' is either (a) an ill-supported HTML-spec. node (ill-supported
 -- by 'HTMLBody', that is) or (b) a purely custom one.
+-- Use 'customTag' to validate the tag name.
 newtype CustomTag = CT Text
   deriving (Show, Eq, Ord)
 
@@ -134,6 +135,15 @@ isSanitary t = not (T.null t) && isAsciiLetter (T.head t) && T.all isAllowedChar
     isAllowedChar c = isAsciiLetter c || isDigit c || c == '-'
 
 -- * Smart Constructors
+
+-- | Create a comment. Returns 'Left' if the text holds @-->@, because HTML
+-- has no escape for it. In @\<!-- a --> b -->@ the comment ends at the
+-- first @-->@, and @ b -->@ shows as text.
+htmlComment :: Text -- ^ Comment text without @-->@.
+            -> Either String HTMLBody
+htmlComment text
+  | "-->" `T.isInfixOf` text = Left "Comments cannot contain \"-->\"."
+  | otherwise = Right (Comment text)
 
 -- | Creates a generic HTML attribute from a key and value.
 attr :: Text -> Text -> Attr

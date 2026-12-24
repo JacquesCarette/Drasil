@@ -2,10 +2,13 @@
 
 module Spec.Drasil.Data.Formats.HTML (htmlTests) where
 
+import Control.Exception (ErrorCall(..), evaluate, try)
+import Data.Either (isRight)
 import Drasil.Data.Formats.HTML (
-    HTML(..), HTMLBody(..), HTMLHead(..), TagType(..), HeadingLevel(..), CustomTag(..),
+    HTML(..), HTMLBody(..), HTMLHead(..), TagType(..), HeadingLevel(..),
+    CustomTag,
     Row(..), Cell(..), LItem(..), DItem(..), ListType(..), Attr(..), renderHTML,
-    bold, emphasis, subscript, superscript, figureImage, customTag,
+    bold, emphasis, subscript, superscript, figureImage, customTag, htmlComment,
     HTMLRenderOptions(..), defaultHTMLRO, HTMLLayout(..), renderHTMLFragment,
     InnerHTMLPlacement(..), defaultInnerHTMLPlacements
   )
@@ -14,6 +17,7 @@ import qualified Drasil.Data.Formats.HTML as HTML (span)
 import Drasil.TestingKit.Golden (file, goldenTest, goldenTestingGroup, ps)
 import System.OsPath (osp)
 import Test.Tasty (TestTree, testGroup)
+import Test.Tasty.HUnit (Assertion, assertBool, assertFailure, testCase, (@?=))
 import qualified Data.Map as M
 import Data.Text (Text)
 import qualified Data.Text as T
@@ -22,8 +26,41 @@ htmlTests :: TestTree
 htmlTests =
   testGroup
     "Drasil.Data.Formats.HTML"
-    [ renderHTMLTests
+    [ customTagTests,
+      htmlCommentTests,
+      renderHTMLTests
     ]
+
+customTagTests :: TestTree
+customTagTests = testGroup "customTag"
+  [ testCase "reject a leading digit" $
+      expectError "Bad custom tag name: 1a" (customTag "1a")
+  ]
+
+-- | Check that a value calls 'error' with the given message. 'evaluate'
+-- forces the value inside 'try', so the error is caught here.
+expectError :: String -> a -> Assertion
+expectError expected value = do
+  result <- try (evaluate value)
+  case result of
+    Left (ErrorCall message) -> message @?= expected
+    Right _ -> assertFailure $ "Expected error: " <> expected
+
+htmlCommentTests :: TestTree
+htmlCommentTests = testGroup "htmlComment"
+  [ testCase "reject a comment terminator" $
+      htmlComment "a --> b" @?= Left "Comments cannot contain \"-->\".",
+    testCase "accept a space before the closing angle bracket" $
+      assertBool "expected Right" $ isRight $ htmlComment "a -- > b"
+  ]
+
+-- | Unwrap the result of a checked constructor that is known to be valid.
+valid :: Either String a -> a
+valid = either error id
+
+-- | A comment whose text is known to be valid.
+comment :: Text -> HTMLBody
+comment text = valid (htmlComment text)
 
 blockquoteTag, inputTag :: CustomTag
 blockquoteTag = customTag "blockquote"
@@ -119,7 +156,7 @@ multiLineHTMLTest :: HTML
 multiLineHTMLTest =
   HTML
     [Script [] "let a = 1;\nlet b = 2;"]
-    [ Comment "first line\nsecond line",
+    [ comment "first line\nsecond line",
       Custom (customTag "code") [] [RawText "x = 1\n  y = 2"]
     ]
 
@@ -173,7 +210,7 @@ describeLayout (VerticalLayout indentation placements) =
 -- | Put a comment describing the layout at the top of a fragment.
 labelFragment :: HTMLRenderOptions -> [HTMLBody] -> [HTMLBody]
 labelFragment ro body =
-  Comment ("Layout: " <> describeLayout (htmlLayout ro)) : body
+  comment ("Layout: " <> describeLayout (htmlLayout ro)) : body
 
 -- | Put a comment describing the layout at the top of a document body.
 labelHTML :: HTMLRenderOptions -> HTML -> HTML
@@ -263,9 +300,9 @@ issue1172HTML =
   HTML
     [ Script [Attr "src" "app.js", Attr "defer" ""] ""
     ]
-    [ Comment "0. Empty external <script> in <head> above stays on one line",
+    [ comment "0. Empty external <script> in <head> above stays on one line",
 
-      Comment "1. Specific Issue #1172 example at GlassBR SRS nesting depth",
+      comment "1. Specific Issue #1172 example at GlassBR SRS nesting depth",
       Section [] [Section [] [Section [] [Div [Attr "class" "list"]
         [ Paragraph []
             [ HTML.span [Attr "title" "physical system description"] "PS",
@@ -273,13 +310,13 @@ issue1172HTML =
             ]
         ]]]],
 
-      Comment "2. Basic Section",
+      comment "2. Basic Section",
       Section []
         [ Paragraph []
             [RawText "This section records information for easy reference."]
         ],
 
-      Comment "3. Similar sentences at depth 0 and nested three levels deep",
+      comment "3. Similar sentences at depth 0 and nested three levels deep",
       Paragraph []
         [ RawText "A moderately long sentence that fits at 0 depth, is okay here." ],
       Div [] [Div [] [Div []
@@ -287,7 +324,7 @@ issue1172HTML =
             [ RawText "A moderately long sentence that fits at 0 depth but breaks here." ]
         ]]],
 
-      Comment "4. Stress testing inlining text and sequenced nodes",
+      comment "4. Stress testing inlining text and sequenced nodes",
       DescriptionList []
         [ DTerm [] [RawText "Short term"],
           DDetails []
@@ -300,7 +337,7 @@ issue1172HTML =
             ]
         ],
 
-      Comment "5. GlassBR Glass Types",
+      comment "5. GlassBR Glass Types",
       List Ordered []
         [ LItem []
             [ RawText "Glass Type:",
@@ -308,13 +345,13 @@ issue1172HTML =
             ]
         ],
 
-      Comment "6. Ordered nested in Unordered",
+      comment "6. Ordered nested in Unordered",
       List Unordered []
         [ LItem [] [RawText "This unordered list item is deliberately far longer than eighty characters, to show what each layout does."],
           LItem [] [List Ordered [] [LItem [] [RawText "Sub"]]]
         ],
 
-      Comment "7. GlassBR `isSafeProb` definition",
+      comment "7. GlassBR `isSafeProb` definition",
       Table []
         [ Row []
             [ THeader [] [RawText "Notes"],
@@ -332,7 +369,7 @@ issue1172HTML =
             ]
         ],
 
-      Comment "8. Stress testing Divs, Text, and Links",
+      comment "8. Stress testing Divs, Text, and Links",
       Div [] [],
       Div [] [RawText "Hi"],
       Div [] [RawText "See ", Anchor "https://example.com" [] [RawText "docs"], RawText "."]

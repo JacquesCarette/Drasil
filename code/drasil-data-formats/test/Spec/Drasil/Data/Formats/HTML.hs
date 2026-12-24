@@ -6,7 +6,7 @@ import Control.Exception (ErrorCall(..), evaluate, try)
 import Data.Either (isRight)
 import Drasil.Data.Formats.HTML (
     HTML(..), HTMLBody(..), HTMLHead(..), TagType(..), HeadingLevel(..),
-    CustomTag,
+    CustomTag, htmlScript, h1, h2, h3, h4, h5, h6,
     Row(..), Cell(..), LItem(..), DItem(..), ListType(..), Attr(..), renderHTML,
     bold, emphasis, subscript, superscript, figureImage, customTag, htmlComment,
     HTMLRenderOptions(..), defaultHTMLRO, HTMLLayout(..), renderHTMLFragment,
@@ -28,6 +28,10 @@ htmlTests =
     "Drasil.Data.Formats.HTML"
     [ customTagTests,
       htmlCommentTests,
+      htmlScriptTests,
+      testCase "heading helpers match their levels" $
+        [h [] ["x"] | h <- [h1, h2, h3, h4, h5, h6]]
+          @?= [Heading level [] ["x"] | level <- [H1, H2, H3, H4, H5, H6]],
       renderHTMLTests
     ]
 
@@ -54,6 +58,16 @@ htmlCommentTests = testGroup "htmlComment"
       assertBool "expected Right" $ isRight $ htmlComment "a -- > b"
   ]
 
+htmlScriptTests :: TestTree
+htmlScriptTests = testGroup "htmlScript"
+  [ testCase "reject an uppercase closing tag" $
+      htmlScript [] "a</SCRIPT>b"
+        @?= Left "Scripts cannot contain \"</script\".",
+    testCase "accept a less-than comparison" $
+      assertBool "expected Right" $ isRight $
+        htmlScript [] "if (a < b) { c(); }"
+  ]
+
 -- | Unwrap the result of a checked constructor that is known to be valid.
 valid :: Either String a -> a
 valid = either error id
@@ -61,6 +75,10 @@ valid = either error id
 -- | A comment whose text is known to be valid.
 comment :: Text -> HTMLBody
 comment text = valid (htmlComment text)
+
+-- | A script whose text is known to be valid.
+script :: [Attr] -> Text -> HTMLHead
+script attrs text = valid (htmlScript attrs text)
 
 blockquoteTag, inputTag :: CustomTag
 blockquoteTag = customTag "blockquote"
@@ -96,8 +114,8 @@ tagsHTMLTest =
   HTML
     [ Link   "stylesheet" "style.css" [],
       Title  "Test File", Meta [Attr "charset" "utf-8"],
-      Script [] "/* The script should be here */",
-      Script [Attr "src" "source/script.hs", Attr "async" ""] ""
+      script [] "/* The script should be here */",
+      script [Attr "src" "source/script.hs", Attr "async" ""] ""
     ]
     [ Div [Attr "id" "main-section"]
       [ Heading H1 [Attr "class" "title"] [RawText "tagsHTMLTest"],
@@ -155,7 +173,7 @@ tagsHTMLTest =
 multiLineHTMLTest :: HTML
 multiLineHTMLTest =
   HTML
-    [Script [] "let a = 1;\nlet b = 2;"]
+    [script [] "let a = 1;\nlet b = 2;"]
     [ comment "first line\nsecond line",
       Custom (customTag "code") [] [RawText "x = 1\n  y = 2"]
     ]
@@ -298,7 +316,7 @@ issue1172DefaultRO = defaultHTMLRO
 issue1172HTML :: HTML
 issue1172HTML =
   HTML
-    [ Script [Attr "src" "app.js", Attr "defer" ""] ""
+    [ script [Attr "src" "app.js", Attr "defer" ""] ""
     ]
     [ comment "0. Empty external <script> in <head> above stays on one line",
 

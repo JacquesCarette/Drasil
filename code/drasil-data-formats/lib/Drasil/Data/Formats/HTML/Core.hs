@@ -8,7 +8,9 @@ module Drasil.Data.Formats.HTML.Core
     -- * Smart Constructors
     attr, id_, class_, rawText, rawText', customTag, htmlComment,
     bold, bold_, emphasis, emphasis_, subscript, subscript_, superscript, superscript_,
-    span, span_, toHLevel, figureImage, inlineScript, externalScript, stylesheet
+    h1, h2, h3, h4, h5, h6,
+    span, span_, toHLevel, figureImage,
+    htmlScript, inlineScript, externalScript, stylesheet
   )
 where
 
@@ -188,15 +190,39 @@ superscript_ = TextFormat Superscript []
 span_ :: [Attr] -> [HTMLBody] -> HTMLBody
 span_ = TextFormat Span
 
+-- | Create a heading of one level: 'h1' uses 'H1', 'h2' uses 'H2', and so on.
+h1, h2, h3, h4, h5, h6 :: [Attr] -- ^ Heading attributes.
+                       -> [HTMLBody] -- ^ Heading contents.
+                       -> HTMLBody
+h1 = Heading H1
+h2 = Heading H2
+h3 = Heading H3
+h4 = Heading H4
+h5 = Heading H5
+h6 = Heading H6
+
 -- | Creates a figure containing an image and a caption. The first list of
 -- attributes is applied to the figure; the second is applied to the image.
 figureImage :: [Attr] -> [Attr] -> File -> Text -> Text -> HTMLBody
 figureImage attrsFig attrsImg src altText captionTxt =
   Figure attrsFig [Img src altText attrsImg, FigCaption [] [RawText captionTxt]]
 
--- | Creates an inline script. Does not allow any attributes.
-inlineScript :: Text -> HTMLHead
-inlineScript = Script []
+-- | Create a script. Returns 'Left' if the text holds @\</script@ in any
+-- letter case, because a browser ends the script there: with
+-- @a\</script>b@ the script is @a@ and @b@ appears on the page. The @>@ is
+-- left out of the check because @\</script >@ also ends a script.
+htmlScript :: [Attr] -- ^ Script attributes.
+           -> Text -- ^ Script text, which may be empty.
+           -> Either String HTMLHead
+htmlScript attrs text
+  | "</script" `T.isInfixOf` T.toLower text =
+      Left "Scripts cannot contain \"</script\"."
+  | otherwise = Right (Script attrs text)
+
+-- | Create a script without attributes using the same check as 'htmlScript'.
+inlineScript :: Text -- ^ Inline script text.
+             -> Either String HTMLHead
+inlineScript = htmlScript []
 
 -- | Creates an external script. Requires a source file/URL and allows optional
 -- attributes.

@@ -17,7 +17,7 @@ import Drasil.Document.Layout.Internal (Spec(S), CiteField(..), HP(..),
 
 import Drasil.Document.Printers.Common (paren, sufxer, sufxPrint)
 import Drasil.Document.Printers.Config (StyleGuide(..), bibStyleH)
-import Drasil.Document.Printers.HTML.Spec (specToHTML, printSpec)
+import Drasil.Document.Printers.HTML.Spec (anchor, specToHTML, printSpec)
 
 -- | Internal: Wrap an HTMLBody with text on both sides.
 wrapBodyWText :: Text -> Text -> HTMLBody -> [HTMLBody]
@@ -143,7 +143,7 @@ bookMLA (Note      s) = specToHTML s
 bookMLA (Number    n) = [no, rawText $ T.show n, comma]
 bookMLA (School    s) = specToHTML s <> [comma]
 bookMLA (HowPublished (Verb s)) = specToHTML s <> [comma]
-bookMLA (HowPublished (URL s)) = [Anchor (printSpec s) [] (specToHTML s), period]
+bookMLA (HowPublished (URL s)) = [anchor (printSpec s) (specToHTML s), period]
 bookMLA (Editor       p) = [editedBy, foldPeople p, comma]
 bookMLA (Chapter      _) = []
 bookMLA (Institution  i) = specToHTML i <> [comma]

@@ -6,8 +6,8 @@ import Control.Exception (ErrorCall(..), evaluate, try)
 import Data.Either (isRight)
 import Drasil.Data.Formats.HTML (
     HTML(..), HTMLBody(..), HTMLHead(..), TagType(..), HeadingLevel(..),
-    CustomTag, htmlScript, h1, h2, h3, h4, h5, h6,
-    Row(..), Cell(..), LItem(..), DItem(..), ListType(..), Attr(..), renderHTML,
+    CustomTag, attr, htmlScript, htmlAnchor, bold_, h1, h2, h3, h4, h5, h6,
+    Row(..), Cell(..), LItem(..), DItem(..), ListType(..), Attr, renderHTML,
     bold, emphasis, subscript, superscript, figureImage, customTag, htmlComment,
     HTMLRenderOptions(..), defaultHTMLRO, HTMLLayout(..), renderHTMLFragment,
     InnerHTMLPlacement(..), defaultInnerHTMLPlacements
@@ -27,8 +27,10 @@ htmlTests =
   testGroup
     "Drasil.Data.Formats.HTML"
     [ customTagTests,
+      attrTests,
       htmlCommentTests,
       htmlScriptTests,
+      htmlAnchorTests,
       testCase "heading helpers match their levels" $
         [h [] ["x"] | h <- [h1, h2, h3, h4, h5, h6]]
           @?= [Heading level [] ["x"] | level <- [H1, H2, H3, H4, H5, H6]],
@@ -39,6 +41,12 @@ customTagTests :: TestTree
 customTagTests = testGroup "customTag"
   [ testCase "reject a leading digit" $
       expectError "Bad custom tag name: 1a" (customTag "1a")
+  ]
+
+attrTests :: TestTree
+attrTests = testGroup "attr"
+  [ testCase "reject a space" $
+      expectError "Bad attribute name: a b" (attr "a b" "x")
   ]
 
 -- | Check that a value calls 'error' with the given message. 'evaluate'
@@ -68,6 +76,19 @@ htmlScriptTests = testGroup "htmlScript"
         htmlScript [] "if (a < b) { c(); }"
   ]
 
+htmlAnchorTests :: TestTree
+htmlAnchorTests = testGroup "htmlAnchor"
+  [ testCase "reject a direct child anchor" $
+      htmlAnchor "/a" [] [inner] @?= Left message,
+    testCase "reject an anchor in bold text inside a list item" $
+      htmlAnchor "/a" [] [list] @?= Left message
+  ]
+  where
+    inner = anchor "/b" [] ["x"]
+    listItem = LItem [] [bold_ [inner]]
+    list = List Unordered [] [listItem]
+    message = "Anchors cannot contain anchors."
+
 -- | Unwrap the result of a checked constructor that is known to be valid.
 valid :: Either String a -> a
 valid = either error id
@@ -79,6 +100,10 @@ comment text = valid (htmlComment text)
 -- | A script whose text is known to be valid.
 script :: [Attr] -> Text -> HTMLHead
 script attrs text = valid (htmlScript attrs text)
+
+-- | A link whose contents are known to hold no link.
+anchor :: Text -> [Attr] -> [HTMLBody] -> HTMLBody
+anchor url attrs contents = valid (htmlAnchor url attrs contents)
 
 blockquoteTag, inputTag :: CustomTag
 blockquoteTag = customTag "blockquote"
@@ -113,60 +138,63 @@ tagsHTMLTest :: HTML
 tagsHTMLTest =
   HTML
     [ Link   "stylesheet" "style.css" [],
-      Title  "Test File", Meta [Attr "charset" "utf-8"],
+      Title  "Test File", Meta [attr "charset" "utf-8"],
       script [] "/* The script should be here */",
-      script [Attr "src" "source/script.hs", Attr "async" ""] ""
+      script [attr "src" "source/script.hs", attr "async" ""] ""
     ]
-    [ Div [Attr "id" "main-section"]
-      [ Heading H1 [Attr "class" "title"] [RawText "tagsHTMLTest"],
-        Heading H2 [Attr "class" "h2"] [RawText "tagsHTMLTest"],
-        Heading H3 [Attr "class" "h3"] [RawText "tagsHTMLTest"],
+    [ Div [attr "id" "main-section"]
+      [ Heading H1 [attr "class" "title"] [RawText "tagsHTMLTest"],
+        Heading H2 [attr "class" "h2"] [RawText "tagsHTMLTest"],
+        Heading H3 [attr "class" "h3"] [RawText "tagsHTMLTest"],
 
-        Paragraph [Attr "class" "paragraph"]
+        Paragraph [attr "class" "paragraph"]
           [ RawText "Testing paragraph and text formats: ",
-            bold        [Attr "id" "bold"]        "bold, ",
-            emphasis    [Attr "id" "emphasis"]    "emphasis, ",
-            subscript   [Attr "id" "subscript"]   "subscript, ",
-            superscript [Attr "id" "superscript"] "superscript, ",
-            HTML.span   [Attr "id" "span"]        "span."
+            bold        [attr "id" "bold"]        "bold, ",
+            emphasis    [attr "id" "emphasis"]    "emphasis, ",
+            subscript   [attr "id" "subscript"]   "subscript, ",
+            superscript [attr "id" "superscript"] "superscript, ",
+            HTML.span   [attr "id" "span"]        "span."
           ],
 
-        List Ordered [Attr "id" "ordered-list"]
+        List Ordered [attr "id" "ordered-list"]
           [ LItem [] [RawText "Item 1"],
             LItem [] [RawText "Item 2"],
             LItem [] [RawText "Item 3"]
           ],
 
-        List Unordered [Attr "id" "unordered-list"]
+        List Unordered [attr "id" "unordered-list"]
           [ LItem [] [RawText "Item 1"],
             LItem [] [RawText "Item 2"],
             LItem [] [RawText "Item 3"]
           ],
 
-       Table [Attr "class" "table"]
-         [ Row [Attr "class" "row"]
-           [ THeader [Attr "class" "table-header"] [RawText "Header1"],
-             TData [Attr "class" "data-cell"]      [RawText "Data cell 1"]
+       Table [attr "class" "table"]
+         [ Row [attr "class" "row"]
+           [ THeader [attr "class" "table-header"] [RawText "Header1"],
+             TData [attr "class" "data-cell"]      [RawText "Data cell 1"]
            ],
-           Row [Attr "class" "row"]
-           [ THeader [Attr "class" "table-header"] [RawText "Header2"],
-             TData [Attr "class" "data-cell"]      [RawText "Data cell 2"]]
+           Row [attr "class" "row"]
+           [ THeader [attr "class" "table-header"] [RawText "Header2"],
+             TData [attr "class" "data-cell"]      [RawText "Data cell 2"]]
          ],
 
-       DescriptionList [Attr "id" "dlist"]
-         [ DTerm [Attr "id" "dterm"]       [RawText "Description Term"],
-           DDetails [Attr "id" "ddetails"] [RawText "Description Details"]
+       DescriptionList [attr "id" "dlist"]
+         [ DTerm [attr "id" "dterm"]       [RawText "Description Term"],
+           DDetails [attr "id" "ddetails"] [RawText "Description Details"]
          ],
 
        Paragraph []
-         [Anchor "https://jacquescarette.github.io/Drasil/" [Attr "id" "anchor"] [RawText "Anchor"]],
+         [ anchor "https://jacquescarette.github.io/Drasil/"
+             [attr "id" "anchor"] [RawText "Anchor"]
+         ],
 
-       figureImage [Attr "id" "figure-image"] [] "source.png" "Alternative Text" "Figure Caption",
+       figureImage [attr "id" "figure-image"] []
+         "source.png" "Alternative Text" "Figure Caption",
 
-       Custom blockquoteTag [Attr "class" "quote"]
+       Custom blockquoteTag [attr "class" "quote"]
          [Paragraph [] [RawText "This is a quote."]],
 
-       Custom inputTag [Attr "class" "input"] []
+       Custom inputTag [attr "class" "input"] []
       ]
     ]
 
@@ -187,7 +215,7 @@ escapingHTMLTest =
 
 fragmentHTMLTest :: [HTMLBody]
 fragmentHTMLTest =
-  [ Div [Attr "id" "main"] [Paragraph [] [RawText "First"]],
+  [ Div [attr "id" "main"] [Paragraph [] [RawText "First"]],
     Paragraph [] [RawText "Second"]
   ]
 
@@ -316,14 +344,14 @@ issue1172DefaultRO = defaultHTMLRO
 issue1172HTML :: HTML
 issue1172HTML =
   HTML
-    [ script [Attr "src" "app.js", Attr "defer" ""] ""
+    [ script [attr "src" "app.js", attr "defer" ""] ""
     ]
     [ comment "0. Empty external <script> in <head> above stays on one line",
 
       comment "1. Specific Issue #1172 example at GlassBR SRS nesting depth",
-      Section [] [Section [] [Section [] [Div [Attr "class" "list"]
+      Section [] [Section [] [Section [] [Div [attr "class" "list"]
         [ Paragraph []
-            [ HTML.span [Attr "title" "physical system description"] "PS",
+            [ HTML.span [attr "title" "physical system description"] "PS",
               RawText "1: The glass slab."
             ]
         ]]]],
@@ -374,7 +402,7 @@ issue1172HTML =
         [ Row []
             [ THeader [] [RawText "Notes"],
               TData []
-                [ Paragraph [Attr "class" "paragraph"]
+                [ Paragraph [attr "class" "paragraph"]
                     [ RawText "If ", emphasis [] "isSafeProb", RawText ", the structure is considered safe." ]
                 ]
             ],
@@ -390,5 +418,7 @@ issue1172HTML =
       comment "8. Stress testing Divs, Text, and Links",
       Div [] [],
       Div [] [RawText "Hi"],
-      Div [] [RawText "See ", Anchor "https://example.com" [] [RawText "docs"], RawText "."]
+      Div [] [RawText "See ",
+        anchor "https://example.com" [] [RawText "docs"],
+        RawText "."]
     ]

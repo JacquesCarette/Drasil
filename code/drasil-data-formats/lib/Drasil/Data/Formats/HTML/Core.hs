@@ -6,7 +6,7 @@ module Drasil.Data.Formats.HTML.Core
     HTML(..), HTMLBody(..), HTMLHead(..), TagType(..), CustomTag(..), Attr(..),
     Format(..), HeadingLevel(..), Row(..), Cell(..), LItem(..), DItem(..), ListType(..),
     -- * Smart Constructors
-    attr, id_, class_, rawText, rawText', customTag, htmlComment,
+    attr, id_, class_, rawText, rawText', customTag, htmlComment, htmlAnchor,
     bold, bold_, emphasis, emphasis_, subscript, subscript_, superscript, superscript_,
     h1, h2, h3, h4, h5, h6,
     span, span_, toHLevel, figureImage,
@@ -20,41 +20,80 @@ import Data.Text (Text)
 import qualified Data.Text as T
 import Prelude hiding (span)
 
--- | HTML Attrs for tags in the format key="value"
+-- | HTML Attrs for tags in the format key="value".
+-- Use 'attr' to validate the attribute name.
 data Attr = Attr
   Text -- ^ Key
   Text -- ^ Value
   deriving (Show, Eq)
 
+-- | An HTML document with a head and a body.
 data HTML = HTML [HTMLHead] [HTMLBody]
   deriving (Show, Eq)
 
 -- | Head elements
 data HTMLHead
-  = Script [Attr] Text
-  | Title Text
-  | Meta [Attr]
-  | Link Relation File [Attr]
+  = Script [Attr] Text -- ^ A script. 'htmlScript' checks its text.
+  | Title Text -- ^ The document title.
+  | Meta [Attr] -- ^ Document metadata supplied as attributes.
+  | -- | A link to an external resource.
+    Link
+      Relation -- ^ Relationship to the document, such as @stylesheet@.
+      File -- ^ Resource location.
+      [Attr]
   deriving (Show, Eq)
 
 -- | Body elements
 data HTMLBody
-  = Div [Attr] [HTMLBody]
-  | Paragraph [Attr] [HTMLBody]
-  | TextFormat Format [Attr] [HTMLBody]
-  | Heading HeadingLevel [Attr] [HTMLBody]
-  | List ListType [Attr] [LItem]
-  | Section [Attr] [HTMLBody]
-  | Table [Attr] [Row]
-  | DescriptionList [Attr] [DItem]
-  | Anchor URL [Attr] [HTMLBody]
-  | Figure [Attr] [HTMLBody]
-  | FigCaption [Attr] [HTMLBody]
-  | Img File Text [Attr]
-  | RawText Text
-  | Custom CustomTag [Attr] [HTMLBody]
+  = Div [Attr] [HTMLBody] -- ^ A container for related content.
+  | Paragraph [Attr] [HTMLBody] -- ^ A paragraph of text and inline elements.
+  | TextFormat Format [Attr] [HTMLBody] -- ^ Formatted inline content.
+  | Heading HeadingLevel [Attr] [HTMLBody] -- ^ A heading at the given level.
+  | List ListType [Attr] [LItem] -- ^ An ordered or unordered list.
+  | Section [Attr] [HTMLBody] -- ^ A section of the document.
+  | Table [Attr] [Row] -- ^ A table of rows.
+  | DescriptionList [Attr] [DItem] -- ^ Terms and their descriptions.
+  | Anchor URL [Attr] [HTMLBody] -- ^ A link. 'htmlAnchor' checks its contents.
+  | Figure [Attr] [HTMLBody] -- ^ A figure with an optional caption.
+  | FigCaption [Attr] [HTMLBody] -- ^ The caption of a figure.
+  | -- | An image with a text alternative.
+    Img
+      File -- ^ Image location.
+      Text -- ^ Alternative text.
+      [Attr]
+  | RawText Text -- ^ Plain text escaped by the renderer.
+  | Custom CustomTag [Attr] [HTMLBody] -- ^ An element with a custom tag name.
   | Comment Text -- ^ A comment. 'htmlComment' checks its text.
   deriving (Show, Eq)
+
+-- | Internal: The nodes directly inside a node. List items, table cells and
+-- description-list items are not 'HTMLBody' nodes, so their contents are
+-- returned in their place.
+bodyChildren :: HTMLBody -> [HTMLBody]
+bodyChildren (Div _ nodes) = nodes
+bodyChildren (Paragraph _ nodes) = nodes
+bodyChildren (TextFormat _ _ nodes) = nodes
+bodyChildren (Heading _ _ nodes) = nodes
+bodyChildren (List _ _ items) = concatMap listItemContents items
+  where
+    listItemContents (LItem _ nodes) = nodes
+bodyChildren (Section _ nodes) = nodes
+bodyChildren (Table _ rows) = concatMap rowContents rows
+  where
+    rowContents (Row _ cells) = concatMap cellContents cells
+    cellContents (THeader _ nodes) = nodes
+    cellContents (TData _ nodes) = nodes
+bodyChildren (DescriptionList _ items) = concatMap itemContents items
+  where
+    itemContents (DTerm _ nodes) = nodes
+    itemContents (DDetails _ nodes) = nodes
+bodyChildren (Anchor _ _ nodes) = nodes
+bodyChildren (Figure _ nodes) = nodes
+bodyChildren (FigCaption _ nodes) = nodes
+bodyChildren Img{} = []
+bodyChildren RawText{} = []
+bodyChildren (Custom _ _ nodes) = nodes
+bodyChildren Comment{} = []
 
 instance IsString HTMLBody where
   fromString = RawText . T.pack
@@ -71,11 +110,22 @@ type URL = Text
 type File = Text
 
 -- | Text format
-data Format = Bold | Emphasis | Subscript | Superscript | Span
+data Format
+  = Bold -- ^ Bold text.
+  | Emphasis -- ^ Emphasized text.
+  | Subscript -- ^ Subscript text.
+  | Superscript -- ^ Superscript text.
+  | Span -- ^ A generic inline container.
   deriving (Show, Eq)
 
 -- | Heading level
-data HeadingLevel = H1 | H2 | H3 | H4 | H5 | H6
+data HeadingLevel
+  = H1 -- ^ Level 1, the highest.
+  | H2 -- ^ Level 2.
+  | H3 -- ^ Level 3.
+  | H4 -- ^ Level 4.
+  | H5 -- ^ Level 5.
+  | H6 -- ^ Level 6, the lowest.
   deriving (Show, Eq, Enum, Bounded)
 
 -- * Conversions
@@ -90,26 +140,31 @@ toHLevel 4 = H5
 toHLevel _ = H6
 
 -- | List type
-data ListType = Ordered | Unordered
+data ListType
+  = Ordered -- ^ A numbered list.
+  | Unordered -- ^ A bulleted list.
   deriving (Show, Eq)
 
 -- | Ordered/unordered list structure
-data LItem = LItem [Attr] [HTMLBody]
+data LItem
+  = LItem [Attr] [HTMLBody] -- ^ One item of a list.
   deriving (Show, Eq)
 
 -- | Description list elements
 data DItem
-  = DTerm [Attr] [HTMLBody]
-  | DDetails [Attr] [HTMLBody]
+  = DTerm [Attr] [HTMLBody] -- ^ A term in a description list.
+  | DDetails [Attr] [HTMLBody] -- ^ The description of a term.
   deriving (Show, Eq)
 
 -- | Table structure
-data Row = Row [Attr] [Cell]
+data Row
+  = Row [Attr] [Cell] -- ^ One row of a table.
   deriving (Show, Eq)
 
+-- | A cell in a table row.
 data Cell
-  = THeader [Attr] [HTMLBody]
-  | TData [Attr] [HTMLBody]
+  = THeader [Attr] [HTMLBody] -- ^ A header cell.
+  | TData [Attr] [HTMLBody] -- ^ A data cell.
   deriving (Show, Eq)
 
 -- | A 'CustomTag' is either (a) an ill-supported HTML-spec. node (ill-supported
@@ -118,7 +173,10 @@ data Cell
 newtype CustomTag = CT Text
   deriving (Show, Eq, Ord)
 
-data TagType = Standard | Void
+-- | How the renderer handles a custom element.
+data TagType
+  = Standard -- ^ Render the contents between start and end tags.
+  | Void -- ^ Render only a start tag, without contents.
   deriving (Show, Eq)
 
 -- | Tag names are used within element start tags and end tags to give the
@@ -147,9 +205,34 @@ htmlComment text
   | "-->" `T.isInfixOf` text = Left "Comments cannot contain \"-->\"."
   | otherwise = Right (Comment text)
 
--- | Creates a generic HTML attribute from a key and value.
-attr :: Text -> Text -> Attr
-attr = Attr
+-- | Create a link. Returns 'Left' if the contents hold another link at any
+-- depth. In the example below, a browser closes the first link when the
+-- second starts, so the link to @/a@ is empty.
+--
+-- > <a href="/a"><a href="/b">x</a></a>
+htmlAnchor :: URL -- ^ Link destination.
+           -> [Attr] -- ^ Link attributes.
+           -> [HTMLBody] -- ^ Link contents without nested links.
+           -> Either String HTMLBody
+htmlAnchor url attrs contents
+  | any containsAnchor contents = Left "Anchors cannot contain anchors."
+  | otherwise = Right (Anchor url attrs contents)
+
+-- | Internal: Whether a node is an 'Anchor' or has one inside, at any depth.
+containsAnchor :: HTMLBody -> Bool
+containsAnchor Anchor{} = True
+containsAnchor node = any containsAnchor (bodyChildren node)
+
+-- | Create an attribute. The name must start with an ASCII letter and hold
+-- only ASCII letters, digits and @-@; any other name calls 'error'. Without
+-- this check, @attr "a b" "x"@ would print @a b="x"@, which a browser reads
+-- as two attributes.
+attr :: Text -- ^ Attribute name.
+     -> Text -- ^ Value, or empty text for a bare attribute.
+     -> Attr
+attr key value
+  | isSanitary key = Attr key value
+  | otherwise = error $ "Bad attribute name: " <> T.unpack key
 
 -- | Creates an id attribute.
 id_ :: Text -> Attr
@@ -208,7 +291,7 @@ figureImage attrsFig attrsImg src altText captionTxt =
   Figure attrsFig [Img src altText attrsImg, FigCaption [] [RawText captionTxt]]
 
 -- | Create a script. Returns 'Left' if the text holds @\</script@ in any
--- letter case, because a browser ends the script there: with
+-- letter case, because a browser can end the script there: with
 -- @a\</script>b@ the script is @a@ and @b@ appears on the page. The @>@ is
 -- left out of the check because @\</script >@ also ends a script.
 htmlScript :: [Attr] -- ^ Script attributes.

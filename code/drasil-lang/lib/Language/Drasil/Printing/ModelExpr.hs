@@ -4,15 +4,15 @@ module Language.Drasil.Printing.ModelExpr (modelExpr, modelExpr') where
 import Control.Lens ((^.))
 import Data.List (intersperse)
 
-import Language.Drasil.Domains (DomainDesc(..), RTopology(..))
 import Language.Drasil.Expr.Lang (UFunc(..), UFuncB(..), UFuncVV(..), UFuncVN(..)
   , ArithBinOp(..), EqBinOp(..), LABinOp(..), OrdBinOp(..)
   , VVVBinOp(..), VVNBinOp(..), NVVBinOp(..), ESSBinOp(..), ESBBinOp(..)
   , AssocArithOper(..), Completeness)
 import Language.Drasil.Expr.Precedence (precA, precC)
-import Language.Drasil.Intervals (RealInterval(..), Inclusive(..))
 import Language.Drasil.Expr.Literal.Class (LiteralC(int))
 import Language.Drasil.Expr.Literal (Literal(..))
+import Language.Drasil.Nugget.Domains (DomainDesc(..), RTopology(..))
+import Language.Drasil.Nugget.Intervals (RealInterval(..), Inclusive(..))
 import qualified Language.Drasil.Nugget.Symbol as S (Symbol(..))
 import Language.Drasil.ModelExpr.Fold (ModelExprAlg(..), Sub, paraModelExpr)
 import Language.Drasil.ModelExpr.Lang (ModelExpr, ModelExprF(..), SpaceBinOp(..),

@@ -6,10 +6,10 @@ import Control.Lens ((^.))
 
 import Drasil.Database (HasUID(..), IsChunk)
 
-import Language.Drasil.Domains (RTopology(..), DomainDesc(..))
 import Language.Drasil.Expr.Lang (AssocArithOper(..))
 import Language.Drasil.ModelExpr.Lang (ModelExpr, ModelExprF(..), DerivType(..),
   SpaceBinOp(..), StatBinOp(..), AssocBoolOper(..))
+import Language.Drasil.Nugget.Domains (RTopology(..), DomainDesc(..))
 import Language.Drasil.Nugget.Stages (Stage)
 import Language.Drasil.Nugget.Symbol (Symbol, HasSymbol)
 import Language.Drasil.Nugget.Space (Space)

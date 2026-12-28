@@ -1,5 +1,5 @@
 -- | Domains
-module Language.Drasil.Domains (
+module Language.Drasil.Nugget.Domains (
   -- * Types
   DomainDesc(..), RTopology(..), DiscreteDomainDesc, ContinuousDomainDesc,
 ) where
@@ -8,6 +8,7 @@ import Data.Traversable          (fmapDefault, foldMapDefault)
 import Data.Bifoldable           (Bifoldable(..))
 import Data.Bifunctor            (Bifunctor(..))
 import Data.Bitraversable        (Bitraversable(..), bimapDefault, bifoldMapDefault)
+
 import Language.Drasil.Nugget.Symbol (Symbol)
 
 -- | Topology of a subset of reals.

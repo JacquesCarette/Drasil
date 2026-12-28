@@ -18,9 +18,9 @@ import Language.Drasil.Expr.Lang
    AssocConcatOper,
    UFunc, UFuncB, UFuncVV, UFuncVN)
 import Language.Drasil.Expr.Literal (Literal(..))
-import Language.Drasil.Domains (DomainDesc)
-import Language.Drasil.Intervals (RealInterval)
 import Language.Drasil.Expr.Literal.Class (LiteralC(..))
+import Language.Drasil.Nugget.Domains (DomainDesc)
+import Language.Drasil.Nugget.Intervals (RealInterval)
 import Language.Drasil.Nugget.Space (Space)
 
 -- Binary functions

@@ -11,8 +11,8 @@ import Language.Drasil.Expr.Lang (ArithBinOp, AssocArithOper, AssocConcatOper,
 import Language.Drasil.Expr.Literal (Literal)
 import Language.Drasil.ModelExpr.Lang (ModelExprF(..), AssocBoolOper, DerivType,
   SpaceBinOp, StatBinOp)
-import Language.Drasil.Domains (DomainDesc)
-import Language.Drasil.Intervals (RealInterval(..))
+import Language.Drasil.Nugget.Domains (DomainDesc)
+import Language.Drasil.Nugget.Intervals (RealInterval(..))
 import Language.Drasil.Nugget.Space (Space)
 
 -- | A child expression paired with the result of folding it.

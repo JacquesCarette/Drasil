@@ -50,7 +50,7 @@ data ModelExprAlg a r = ModelExprAlg
     -- | 'Operator' can hold any 'DomainDesc' (bounded or not), so this
     -- handler must work for every topology index.
   , onOperator :: forall t. AssocArithOper -> DomainDesc t (Sub a r) (Sub a r) -> Sub a r -> r
-  , onRealI    :: a -> RealInterval (Sub a r) (Sub a r) -> r
+  , onRealI    :: a -> RealInterval r r -> r
   , onForAll   :: a -> Space -> Sub a r -> r
   }
 
@@ -92,6 +92,6 @@ paraModelExpr alg = go
     go (RealI c ri)          = onRealI alg c (subInterval ri)
     go (ForAll c sp e)       = onForAll alg c sp (sub e)
 
-    subInterval (Bounded (i, a) (j, b)) = Bounded (i, sub a) (j, sub b)
-    subInterval (UpTo (i, a))           = UpTo (i, sub a)
-    subInterval (UpFrom (i, b))         = UpFrom (i, sub b)
+    subInterval (Bounded (i, a) (j, b)) = Bounded (i, go a) (j, go b)
+    subInterval (UpTo (i, a))           = UpTo (i, go a)
+    subInterval (UpFrom (i, b))         = UpFrom (i, go b)

@@ -126,7 +126,6 @@ instance Typed Literal Space where
   check :: TypingContext Space -> Literal -> Space -> Either TypeError Space
   check = typeCheckByInfer
 
-
 -- helper function for typechecking to help reduce duplication
 vvvInfer :: TypingContext Space -> VVVBinOp -> Expr -> Expr -> Either TypeError Space
 vvvInfer ctx op l r = do

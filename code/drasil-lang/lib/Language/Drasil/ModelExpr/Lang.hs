@@ -10,15 +10,18 @@ import Data.Foldable (toList)
 import qualified Data.Set as DSet
 import Data.Traversable (fmapDefault, foldMapDefault)
 
-import Drasil.Database (UID, HasChunkRefs(..))
+import Control.Lens ((^.))
+
+import Drasil.Database (HasUID(..), UID, HasChunkRefs(..))
 
 import Language.Drasil.Expr.Lang
-  (Completeness, ArithBinOp, EqBinOp, LABinOp, OrdBinOp,
-   VVVBinOp, VVNBinOp, NVVBinOp, ESSBinOp, ESBBinOp, AssocArithOper,
-   AssocConcatOper,
-   UFunc, UFuncB, UFuncVV, UFuncVN)
+  (Completeness(..), ArithBinOp(..), EqBinOp(..), LABinOp(..), OrdBinOp(..),
+   VVVBinOp(..), VVNBinOp(..), NVVBinOp(..), ESSBinOp(..), ESBBinOp(..), AssocArithOper(..),
+   AssocConcatOper(..),
+   UFunc(..), UFuncB(..), UFuncVV(..), UFuncVN(..))
+import Language.Drasil.Expr.Class (ExprC(..), square)
 import Language.Drasil.Expr.Literal (Literal(..))
-import Language.Drasil.Domains (DomainDesc)
+import Language.Drasil.Domains (DomainDesc(..), RTopology(..))
 import Language.Drasil.Intervals (RealInterval)
 import Language.Drasil.Expr.Literal.Class (LiteralC(..))
 import Language.Drasil.Nugget.Space (Space)
@@ -231,3 +234,168 @@ instance Traversable ModelExprF where
 instance HasChunkRefs ModelExpr where
   chunkRefs = DSet.fromList . toList
   {-# INLINABLE chunkRefs #-}
+
+-- * ExprC instance
+
+instance ExprC ModelExpr where
+  lit = Lit
+
+  -- | Smart constructor for equating two expressions.
+  ($=)  = EqBinaryOp Eq
+  -- | Smart constructor for showing that two expressions are not equal.
+  ($!=) = EqBinaryOp NEq
+
+  -- | Smart constructor for ordering two equations.
+  -- | Less than.
+  ($<)  = OrdBinaryOp Lt
+  -- | Greater than.
+  ($>)  = OrdBinaryOp Gt
+  -- | Less than or equal to.
+  ($<=) = OrdBinaryOp LEq
+  -- | Greater than or equal to.
+  ($>=) = OrdBinaryOp GEq
+
+  -- | Smart constructor for the dot product of two equations.
+  ($.) = VVNBinaryOp Dot
+
+  -- | Add two expressions.
+  ($+) (Lit (Int 0)) r = r
+  ($+) l (Lit (Int 0)) = l
+  ($+) (Lit (Dbl 0)) r = r
+  ($+) l (Lit (Dbl 0)) = l
+  ($+) l (Lit (ExactDbl 0)) = l
+  ($+) (Lit (ExactDbl 0)) r = r
+  ($+) (AssocA Add l) (AssocA Add r) = AssocA Add (l <> r)
+  ($+) (AssocA Add l) r = AssocA Add (l <> [r])
+  ($+) l (AssocA Add r) = AssocA Add (l : r)
+  ($+) l r = AssocA Add [l, r]
+
+  -- | Multiply two expressions.
+  ($*) (Lit (Int 1)) r = r
+  ($*) l (Lit (Int 1)) = l
+  ($*) (Lit (Dbl 1.0)) r = r
+  ($*) l (Lit (Dbl 1.0)) = l
+  ($*) l (Lit (ExactDbl 1)) = l
+  ($*) (Lit (ExactDbl 1)) r = r
+  ($*) (AssocA Mul l) (AssocA Mul r) = AssocA Mul (l <> r)
+  ($*) (AssocA Mul l) r = AssocA Mul (l <> [r])
+  ($*) l (AssocA Mul r) = AssocA Mul (l : r)
+  ($*) l r = AssocA Mul [l,r]
+  -- | Smart constructor for subtracting two expressions.
+  ($-) = ArithBinaryOp Subt
+  -- | Smart constructor for dividing two expressions.
+  ($/) = ArithBinaryOp Frac
+  -- | Smart constructor for rasing the first expression to the power of the second.
+  ($^) = ArithBinaryOp Pow
+
+  -- | Smart constructor for the boolean /and/ operator.
+  a $&& b = AssocB And [a, b]
+  -- | Smart constructor for the boolean /or/ operator.
+  a $|| b = AssocB Or  [a, b]
+
+  in' = ESBBinaryOp SContains
+
+  -- | Smart constructor for taking the absolute value of an expression.
+  abs_ = UnaryOp Abs
+
+  -- | Smart constructor for negating an expression.
+  neg = UnaryOp Neg
+
+  -- | Smart constructor to take the log of an expression.
+  log = UnaryOp Log
+
+  -- | Smart constructor to take the ln of an expression.
+  ln = UnaryOp Ln
+
+  -- | Smart constructor to take the square root of an expression.
+  sqrt = UnaryOp Sqrt
+
+  -- | Smart constructor to apply sin to an expression.
+  sin = UnaryOp Sin
+
+  -- | Smart constructor to apply cos to an expression.
+  cos = UnaryOp Cos
+
+  -- | Smart constructor to apply tan to an expression.
+  tan = UnaryOp Tan
+
+  -- | Smart constructor to apply sec to an expression.
+  sec = UnaryOp Sec
+
+  -- | Smart constructor to apply csc to an expression.
+  csc = UnaryOp Csc
+
+  -- | Smart constructor to apply cot to an expression.
+  cot = UnaryOp Cot
+
+  -- | Smart constructor to apply arcsin to an expression.
+  arcsin = UnaryOp Arcsin
+
+  -- | Smart constructor to apply arccos to an expression.
+  arccos = UnaryOp Arccos
+
+  -- | Smart constructor to apply arctan to an expression.
+  arctan = UnaryOp Arctan
+
+  -- | Smart constructor for the exponential (base e) function.
+  exp = UnaryOp Exp
+
+  -- | Smart constructor for calculating the dimension of a vector.
+  dim = UnaryOpVN Dim
+
+  -- | Smart constructor for calculating the normal form of a vector.
+  norm = UnaryOpVN Norm
+
+  -- | Smart constructor for negating vectors.
+  negVec = UnaryOpVV NegV
+  -- | More general scaling
+  vScale = NVVBinaryOp Scale
+
+  -- | Smart constructor for applying logical negation to an expression.
+  not_ = UnaryOpB Not
+
+  -- | Smart constructor for indexing.
+  idx = LABinaryOp Index
+
+  -- | Smart constructor for indexing.
+  idxOf = LABinaryOp IndexOf
+
+  -- | Integrate over some expression with bounds (∫).
+  defint v low high = Operator Add (BoundedDD v Continuous low high)
+
+  -- | Sum over some expression with bounds (∑).
+  defsum v low high = Operator Add (BoundedDD v Discrete low high)
+
+  -- | Product over some expression with bounds (∏).
+  defprod v low high = Operator Mul (BoundedDD v Discrete low high)
+
+  -- | Smart constructor for 'real interval' membership.
+  realInterval c = RealI (c ^. uid)
+
+  -- | Euclidean function : takes a vector and returns the sqrt of the sum-of-squares.
+  euclidean = sqrt . foldr1 ($+) . fmap square
+
+  -- | Smart constructor to cross product two expressions.
+  cross = VVVBinaryOp Cross
+
+  -- | Adding vectors
+  vAdd  = VVVBinaryOp VAdd
+  -- | Subtracting vectors
+  vSub  = VVVBinaryOp VSub
+
+  -- | Smart constructor for case statements with a complete set of cases.
+  completeCase = Case Complete
+
+  -- | Smart constructor for case statements with an incomplete set of cases.
+  incompleteCase = Case Incomplete
+
+  matrix = Matrix
+
+  set' = Set
+  -- | Applies a given function with a list of parameters.
+  apply f [] = sy f
+  apply f ps = FCall (f ^. uid) ps
+
+  -- Note how |sy| 'enforces' having a symbol
+  -- | Create an 'Expr' from a 'Symbol'ic Chunk.
+  sy x = C (x ^. uid)

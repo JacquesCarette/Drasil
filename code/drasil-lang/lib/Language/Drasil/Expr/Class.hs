@@ -16,11 +16,11 @@ import Control.Lens ((^.))
 import Drasil.Database (HasUID(..), IsChunk, UID)
 import Data.List.Extras (toColumn)
 
-import Language.Drasil.Domains (RTopology(..), DomainDesc(..))
 import Language.Drasil.Expr.Lang
 import Language.Drasil.Expr.Literal
 import Language.Drasil.Expr.Literal.Class (LiteralC(..))
-import Language.Drasil.Intervals (RealInterval)
+import Language.Drasil.Nugget.Domains (RTopology(..), DomainDesc(..))
+import Language.Drasil.Nugget.Intervals (RealInterval)
 import Language.Drasil.Nugget.Stages (Stage)
 import Language.Drasil.Nugget.Symbol (Symbol, HasSymbol)
 import Language.Drasil.Nugget.Space (Space)

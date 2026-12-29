@@ -4,8 +4,6 @@ module Language.Drasil.Printing.Expr (expr) where
 import Control.Lens ((^.))
 import Data.List (intersperse)
 
-import Language.Drasil.Intervals (RealInterval(..), Inclusive(..))
-import Language.Drasil.Domains (DomainDesc(..), DiscreteDomainDesc, RTopology(..))
 import Language.Drasil.Expr.Literal.Class (LiteralC(int))
 import Language.Drasil.Expr.Lang (Expr, ArithBinOp(..), AssocArithOper(..),
   AssocBoolOper(..), Completeness(..), EqBinOp(..),
@@ -15,6 +13,8 @@ import Language.Drasil.Expr.Lang (Expr, ArithBinOp(..), AssocArithOper(..),
 import Language.Drasil.Expr.Precedence (eprec, precA, precB, precC)
 import Language.Drasil.Expr.Fold (ExprAlg(..), paraExprF, Sub)
 import Language.Drasil.Expr.Literal (Literal(..))
+import Language.Drasil.Nugget.Domains (DomainDesc(..), DiscreteDomainDesc, RTopology(..))
+import Language.Drasil.Nugget.Intervals (RealInterval(..), Inclusive(..))
 import qualified Language.Drasil.Nugget.Symbol as S (Symbol(..))
 import qualified Language.Drasil.Resolve as Resolve
 

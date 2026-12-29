@@ -221,8 +221,8 @@ import Language.Drasil.ReasonableValue (ReasonableValue, rationale, reasV, reaso
 import Language.Drasil.Resolve (toSymbolFor)
 import Language.Drasil.Nugget.Space (Space(..),
   getActorName, getInnerSpace, HasSpace(..), mkFunction, Primitive)
-import Language.Drasil.Intervals (RealInterval(..), Inclusive(..))
-import Language.Drasil.Domains (RTopology(..), DomainDesc(..), ContinuousDomainDesc, DiscreteDomainDesc)
+import Language.Drasil.Nugget.Intervals (RealInterval(..), Inclusive(..))
+import Language.Drasil.Nugget.Domains (RTopology(..), DomainDesc(..), ContinuousDomainDesc, DiscreteDomainDesc)
 import Language.Drasil.Sentence (Sentence(..), SentenceStyle(..), TermCapitalization(..), RefInfo(..), (+:+),
   (+:+.), (+:), (!.), capSent, ch, eS, eS', sC, sDash, sParen)
 import Language.Drasil.Sentence.Fold

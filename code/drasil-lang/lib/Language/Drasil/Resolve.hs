@@ -6,8 +6,8 @@ import Drasil.Database (ChunkDB, UID)
 
 import Language.Drasil.Nugget.Stages (Stage)
 import Language.Drasil.Nugget.Symbol (Symbol)
-import Language.Drasil.Printing.ExprCommon (lookupC)
-import Language.Drasil.Printing.PrintingInformation (PrintingInformation, stg, sysdb)
+import Language.Drasil.Layout.ExprCommon (lookupC)
+import Language.Drasil.Layout.PrintingInformation (PrintingInformation, stg, sysdb)
 
 -- | Resolves every UID in a structure to its symbol at the given stage.
 toSymbol :: Functor f => Stage -> ChunkDB -> f UID -> f Symbol

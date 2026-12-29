@@ -1,5 +1,5 @@
 -- | Defines functions for printing symbols.
-module Language.Drasil.Printing.Symbol (symbol, symbol') where
+module Language.Drasil.Layout.Symbol (symbol, symbol') where
 
 import Language.Drasil.ShortHands (cDelta)
 import Language.Drasil.Nugget.Symbol (Decoration(..), Symbol(..))

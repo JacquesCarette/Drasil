@@ -18,7 +18,7 @@ import Data.Bifunctor (bimap)
 import qualified Data.List.NonEmpty as NE
 
 -- Generic Drasil
-import Drasil.Database (HasUID(..))
+import Drasil.Database (HasUID(..), UID)
 import Language.Drasil
 import Language.Drasil.Document
 import Language.Drasil.Chunk.Concept.NamedCombinators
@@ -98,7 +98,7 @@ nfReqIntro _  = mkParagraph $ reqIntroStart +:+. nfrReqIntroBody
 -- | Common Non-Functional Requirement for Maintainability.
 -- Takes in a Reference Address ('String'), a percent value ('Integer'),
 -- and a label ('String').
-mkMaintainableNFR :: String -> Integer -> String -> ConceptInstance
+mkMaintainableNFR :: UID -> Integer -> String -> ConceptInstance
 mkMaintainableNFR refAddress percent lbl = cic refAddress (foldlSent [
   S "If a", phrase likelyChg, S "is made" `S.toThe`
   S "finished software, it will take at most", addPercent percent `S.ofThe`
@@ -107,31 +107,31 @@ mkMaintainableNFR refAddress percent lbl = cic refAddress (foldlSent [
   ]) lbl nonFuncReqDom
 
 -- | Common Non-Functional Requirement for Correctness.
-mkCorrectNFR :: String -> String -> ConceptInstance
+mkCorrectNFR :: UID -> String -> ConceptInstance
 mkCorrectNFR refAddress lbl = cic refAddress (foldlSent [
   D.toSent $ atStartNP' (output_ `the_ofThePS` code), S "have the",
   namedRef (SRS.propCorSol [] []) (plural propOfCorSol)
   ]) lbl nonFuncReqDom
 
 -- | Common Non-Functional Requirement for Verifiability.
-mkVerifiableNFR :: String -> String -> ConceptInstance
+mkVerifiableNFR :: UID -> String -> ConceptInstance
 mkVerifiableNFR refAddress lbl = cic refAddress (foldlSent [
   D.toSent $ atStartNP (the code), S "is tested with complete",
   phrase vavPlan]) lbl nonFuncReqDom
 
 -- | Common Non-Functional Requirement for Understandability.
-mkUnderstandableNFR :: String -> String -> ConceptInstance
+mkUnderstandableNFR :: UID -> String -> ConceptInstance
 mkUnderstandableNFR refAddress lbl = cic refAddress (foldlSent [
   D.toSent $ atStartNP (the code), S "is modularized with complete",
   phrase mg `S.and_` phrase mis]) lbl nonFuncReqDom
 
 -- | Common Non-Functional Requirement for Reusability.
-mkReusableNFR :: String -> String -> ConceptInstance
+mkReusableNFR :: UID -> String -> ConceptInstance
 mkReusableNFR refAddress lbl = cic refAddress (foldlSent [
   D.toSent $ atStartNP (the code), S "is modularized"]) lbl nonFuncReqDom
 
 -- | Common Non-Functional Requirement for Security.
-mkSecurityNFR :: String -> String -> ConceptInstance
+mkSecurityNFR :: UID -> String -> ConceptInstance
 mkSecurityNFR refAddress lbl = cic refAddress (foldlSent [
   S "The code shall be immune to common security problems such as memory",
   S "leaks, divide by zero errors, and the square root of negative numbers"

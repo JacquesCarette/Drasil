@@ -9,7 +9,7 @@ import Control.Lens (makeLenses, (^.), view)
 import Data.Maybe (fromJust) -- normally an anti-pattern, but we want the error here
 import qualified Data.Set as Set
 
-import Drasil.Database (UID, HasUID(..), HasChunkRefs(..), hide, nsUid, mkUid)
+import Drasil.Database (UID, HasUID(..), HasChunkRefs(..), hide, nsUid)
 
 import Language.Drasil.Chunk.Concept.Core (ConceptChunk, ConceptDomain(cdom))
 import Language.Drasil.Document.ShortName (HasShortName(..), ShortName, shortname')
@@ -61,8 +61,8 @@ instance Referable     ConceptInstance where
   refAdd      = ra        -- Finds the reference address contained in a ConceptInstance.
   renderRef   = getRefAdd -- Finds the reference address but in a diferent form.
 
--- | Constructor for a 'ConceptInstance'. Takes in the Reference Address
--- ('String'), a definition ('Sentence'), a short name ('String'), and a domain
--- (for explicit tagging).
-cic :: String -> Sentence -> String -> ConceptChunk -> ConceptInstance
-cic u d sn = ConInst (nsUid "instance" $ mkUid u) (pn sn) d u (shortname' (S sn))
+-- | Constructor for a 'ConceptInstance'. Takes in its 'UID' (also used as the
+-- Reference Address), a definition ('Sentence'), a short name ('String'), and
+-- a domain (for explicit tagging).
+cic :: UID -> Sentence -> String -> ConceptChunk -> ConceptInstance
+cic u d sn = ConInst (nsUid "instance" u) (pn sn) d (show u) (shortname' (S sn))

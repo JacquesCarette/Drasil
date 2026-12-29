@@ -9,7 +9,7 @@ module Language.Drasil.Constraint (
 
 import Drasil.Database (HasChunkRefs(..))
 import Language.Drasil.Expr.Lang
-import Language.Drasil.Intervals (RealInterval(..))
+import Language.Drasil.Nugget.Intervals (RealInterval(..))
 
 -- | The reason behind the constraint's existence.
 data ConstraintReason = Physical | Software

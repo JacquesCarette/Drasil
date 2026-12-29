@@ -15,8 +15,8 @@ import Drasil.Database (UID, HasChunkRefs(..))
 
 import Language.Drasil.Expr.Literal.Class (LiteralC (..))
 import Language.Drasil.Expr.Literal (Literal (..))
-import Language.Drasil.Domains (DiscreteDomainDesc)
-import Language.Drasil.Intervals (RealInterval(..))
+import Language.Drasil.Nugget.Domains (DiscreteDomainDesc)
+import Language.Drasil.Nugget.Intervals (RealInterval(..))
 import Language.Drasil.Nugget.Space (Space)
 
 -- * Expression Types

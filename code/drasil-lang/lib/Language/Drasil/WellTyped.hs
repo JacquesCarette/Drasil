@@ -16,8 +16,8 @@ import Language.Drasil.Expr.Lang (ExprF(..), Expr, VVVBinOp(..), AssocArithOper(
   UFunc(..), UFuncB(..), UFuncVV(..), UFuncVN(..), ArithBinOp(..),
   LABinOp(..), VVVBinOp(..), NVVBinOp(..), VVNBinOp(..), ESBBinOp(..))
 import Language.Drasil.Expr.Literal (Literal(..))
-import Language.Drasil.Domains (DomainDesc(..))
-import Language.Drasil.Intervals (RealInterval(..))
+import Language.Drasil.Nugget.Domains (DomainDesc(..))
+import Language.Drasil.Nugget.Intervals (RealInterval(..))
 import Language.Drasil.Nugget.Space (Space,
   assertVector, assertNumericVector, assertNumeric, assertFunction,
   assertNonNatNumVector, assertRealVector, assertEquivNumeric, assertNonNatNumeric,

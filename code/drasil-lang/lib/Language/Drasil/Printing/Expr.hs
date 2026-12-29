@@ -1,11 +1,11 @@
--- | Defines functions for printing expressions.
-module Language.Drasil.Printing.Expr (expr) where
+-- | Printing of expressions and their sub-parts.
+-- Given that the sub-parts are shared, export those to avoid code duplication.
+-- TODO: split the shared parts.
+module Language.Drasil.Printing.Expr (expr, renderRealInt) where
 
 import Control.Lens ((^.))
 import Data.List (intersperse)
 
-import Language.Drasil.Intervals (RealInterval(..), Inclusive(..))
-import Language.Drasil.Domains (DomainDesc(..), DiscreteDomainDesc, RTopology(..))
 import Language.Drasil.Expr.Literal.Class (LiteralC(int))
 import Language.Drasil.Expr.Lang (Expr, ArithBinOp(..), AssocArithOper(..),
   AssocBoolOper(..), Completeness(..), EqBinOp(..),
@@ -15,13 +15,15 @@ import Language.Drasil.Expr.Lang (Expr, ArithBinOp(..), AssocArithOper(..),
 import Language.Drasil.Expr.Precedence (eprec, precA, precB, precC)
 import Language.Drasil.Expr.Fold (ExprAlg(..), paraExprF, Sub)
 import Language.Drasil.Expr.Literal (Literal(..))
+import Language.Drasil.Nugget.Domains (DomainDesc(..), DiscreteDomainDesc, RTopology(..))
+import Language.Drasil.Nugget.Intervals (RealInterval(..), Inclusive(..))
 import qualified Language.Drasil.Nugget.Symbol as S (Symbol(..))
 import qualified Language.Drasil.Resolve as Resolve
 
 import qualified Drasil.Document.Layout.Internal as P
 import Language.Drasil.Printing.PrintingInformation (PrintingInformation, notation, stg, sysdb)
 import Language.Drasil.Printing.Literal (literal)
-import Language.Drasil.Printing.Symbol (symbol)
+import Language.Drasil.Printing.Symbol (symbol, symbol')
 
 -- | A child expression with its already printed form.
 type PSub = Sub S.Symbol P.Expr
@@ -51,7 +53,7 @@ exprAlg sm = ExprAlg
   , onEq        = \o a b -> case o of
       Eq  -> bop P.Eq a b
       NEq -> bop P.NEq a b
-  , onLA        = \_ a b -> indx a b
+  , onLA        = \_ a b -> indx a (snd b)
   , onOrd       = \o a b -> case o of
       Lt  -> bop P.Lt a b
       Gt  -> bop P.Gt a b
@@ -176,16 +178,9 @@ pow (a, ra) (_, rb) = case a of
   where inParens = P.Row [P.parens ra, P.Sup rb]
 
 -- | For printing indexes.
-indx :: PSub -> PSub -> P.Expr
-indx (C c, _) i = f c
-  where
-    i' = snd i
-    f (S.Corners [] [] [] [b] e) =
-      P.Row [P.Row [symbol e, P.Sub (P.Row [symbol b, P.MO P.Comma, i'])]] -- FIXME, extra Row
-    f a@(S.Variable _) = P.Row [symbol a, P.Sub i']
-    f a@(S.Label _)    = P.Row [symbol a, P.Sub i']
-    f e                = P.Row [P.Row [symbol e], P.Sub i']
-indx a i = P.Row [P.Row [snd a], P.Sub (snd i)]
+indx :: PSub -> P.Expr -> P.Expr
+indx (C c, _) i = symbol' c i
+indx a        i = P.Row [P.Row [snd a], P.Sub i]
 
 -- | Big operators (sum, integral, product) over a bounded domain.
 bigOp :: AssocArithOper -> DiscreteDomainDesc PSub PSub -> PSub -> P.Expr
@@ -202,16 +197,16 @@ bigOp Mul (BoundedDD _ Continuous _ _) _ =
   error "Printing/Import.hs Product-Integral not implemented."
 
 -- | Print a 'RealInterval'.
-renderRealInt :: S.Symbol -> RealInterval PSub PSub -> P.Expr
+renderRealInt :: S.Symbol -> RealInterval P.Expr P.Expr -> P.Expr
 renderRealInt s (Bounded (Inc,a) (Inc,b)) =
-  P.Row [snd a, P.MO P.LEq, symbol s, P.MO P.LEq, snd b]
+  P.Row [a, P.MO P.LEq, symbol s, P.MO P.LEq, b]
 renderRealInt s (Bounded (Inc,a) (Exc,b)) =
-  P.Row [snd a, P.MO P.LEq, symbol s, P.MO P.Lt, snd b]
+  P.Row [a, P.MO P.LEq, symbol s, P.MO P.Lt, b]
 renderRealInt s (Bounded (Exc,a) (Inc,b)) =
-  P.Row [snd a, P.MO P.Lt, symbol s, P.MO P.LEq, snd b]
+  P.Row [a, P.MO P.Lt, symbol s, P.MO P.LEq, b]
 renderRealInt s (Bounded (Exc,a) (Exc,b)) =
-  P.Row [snd a, P.MO P.Lt, symbol s, P.MO P.Lt, snd b]
-renderRealInt s (UpTo (Inc,a))   = P.Row [symbol s, P.MO P.LEq, snd a]
-renderRealInt s (UpTo (Exc,a))   = P.Row [symbol s, P.MO P.Lt,  snd a]
-renderRealInt s (UpFrom (Inc,a)) = P.Row [symbol s, P.MO P.GEq, snd a]
-renderRealInt s (UpFrom (Exc,a)) = P.Row [symbol s, P.MO P.Gt,  snd a]
+  P.Row [a, P.MO P.Lt, symbol s, P.MO P.Lt, b]
+renderRealInt s (UpTo (Inc,a))   = P.Row [symbol s, P.MO P.LEq, a]
+renderRealInt s (UpTo (Exc,a))   = P.Row [symbol s, P.MO P.Lt,  a]
+renderRealInt s (UpFrom (Inc,a)) = P.Row [symbol s, P.MO P.GEq, a]
+renderRealInt s (UpFrom (Exc,a)) = P.Row [symbol s, P.MO P.Gt,  a]

@@ -3,10 +3,10 @@ module Language.Drasil.ModelExpr.Convert (expr) where
 
 import Data.Bifunctor (bimap)
 
-import Language.Drasil.Intervals (RealInterval(..))
-import Language.Drasil.Domains (DiscreteDomainDesc, DomainDesc(BoundedDD))
 import qualified Language.Drasil.Expr.Lang as E
 import Language.Drasil.ModelExpr.Lang
+import Language.Drasil.Nugget.Domains (DiscreteDomainDesc, DomainDesc(BoundedDD))
+import Language.Drasil.Nugget.Intervals (RealInterval(..))
 
 assocBoolOper :: E.AssocBoolOper -> AssocBoolOper
 assocBoolOper E.And = And

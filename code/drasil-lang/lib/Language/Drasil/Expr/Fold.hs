@@ -5,8 +5,8 @@ module Language.Drasil.Expr.Fold (Sub, ExprAlg(..), paraExprF) where
 
 import Language.Drasil.Expr.Lang
 import Language.Drasil.Expr.Literal (Literal)
-import Language.Drasil.Domains (DiscreteDomainDesc, DomainDesc(BoundedDD))
-import Language.Drasil.Intervals (RealInterval(..))
+import Language.Drasil.Nugget.Domains (DiscreteDomainDesc, DomainDesc(BoundedDD))
+import Language.Drasil.Nugget.Intervals (RealInterval(..))
 import Language.Drasil.Nugget.Space (Space)
 
 -- | A child expression paired with the result of folding it.
@@ -38,7 +38,7 @@ data ExprAlg a r = ExprAlg
   , onESS   :: ESSBinOp -> Sub a r -> Sub a r -> r
   , onESB   :: ESBBinOp -> Sub a r -> Sub a r -> r
   , onOperator :: AssocArithOper -> DiscreteDomainDesc (Sub a r) (Sub a r) -> Sub a r -> r
-  , onRealI    :: a -> RealInterval (Sub a r) (Sub a r) -> r
+  , onRealI    :: a -> RealInterval r r -> r
   }
 
 -- | Fold an 'ExprF' with the given handlers. The results are lazy, so a
@@ -75,6 +75,6 @@ paraExprF alg = go
       onOperator alg o (BoundedDD v t (sub lo) (sub hi)) (sub body)
     go (RealI c ri)          = onRealI alg c (subInterval ri)
 
-    subInterval (Bounded (i, a) (j, b)) = Bounded (i, sub a) (j, sub b)
-    subInterval (UpTo (i, a))           = UpTo (i, sub a)
-    subInterval (UpFrom (i, b))         = UpFrom (i, sub b)
+    subInterval (Bounded (i, a) (j, b)) = Bounded (i, go a) (j, go b)
+    subInterval (UpTo (i, a))           = UpTo (i, go a)
+    subInterval (UpFrom (i, b))         = UpFrom (i, go b)

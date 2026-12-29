@@ -7,7 +7,8 @@ module Drasil.SSP.References (
 import Language.Drasil
 import Language.Drasil.Document
 
-import Data.Drasil.Citations (jnlCGJ, parnasClements1986, hibbeler2004)
+import Data.Drasil.Citations (jnlCGJ, parnasClements1986, hibbeler2004,
+  weightWiki)
 import Data.Drasil.People (bKarchewski, brooks, cfLee, dgFredlund, dStolle,
   dyZhu, grChen, henryFrankis, jKrahn, pGuo, pjCleall, qhQian, ssLing, tltZhan,
   yCLi, ymChen, rHuston, hJosephs, nrMorgenstern, vePrice)
@@ -15,7 +16,7 @@ import Data.Drasil.People (bKarchewski, brooks, cfLee, dgFredlund, dStolle,
 citations :: BibRef
 citations = [chen2005, parnasClements1986, fredlund1977,
              li2010, karchewski2012, huston2008, morgenstern1965, hibbeler2004,
-             sspOriginal]
+             sspOriginal, weightWiki]
 
 chen2005, fredlund1977, li2010, karchewski2012, huston2008,
   morgenstern1965, sspOriginal :: Citation

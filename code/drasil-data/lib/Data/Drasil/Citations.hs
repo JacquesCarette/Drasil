@@ -58,7 +58,8 @@ hibbeler2004 = cBookA [rcHibbeler]
 
 -- ** Wikipedia
 
-dampingSource, accelerationWiki, velocityWiki, cartesianWiki, laplaceWiki, pidWiki :: Citation
+dampingSource, accelerationWiki, velocityWiki, cartesianWiki, laplaceWiki, pidWiki,
+  weightWiki :: Citation
 
 dampingSource = cMisc
   [author [wikiAuthors], title "Damping",
@@ -95,6 +96,14 @@ pidWiki
        howPublishedU "https://en.wikipedia.org/wiki/PID_controller", month Oct,
        year 2020]
       "pidWiki"
+
+weightWiki = cMisc
+  [ author [wikiAuthors]
+  , title "Weight"
+  , howPublishedU "https://en.wikipedia.org/wiki/Weight"
+  , month May, year 2019
+  ]
+  "weightWiki"
 
 -- * Common Cite Fields
 

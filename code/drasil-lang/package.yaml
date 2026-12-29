@@ -42,7 +42,6 @@ library:
   - Language.Drasil
   - Language.Drasil.Chunk.Concept.NamedCombinators
   - Language.Drasil.Development
-  - Language.Drasil.Display
   - Language.Drasil.Document
   - Language.Drasil.Expr.Development
   - Language.Drasil.Literal.Development

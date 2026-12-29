@@ -23,9 +23,10 @@ import qualified Language.Drasil.Resolve as Resolve
 import qualified Drasil.Document.Layout.Internal as P
 
 import Language.Drasil.Printing.PrintingInformation (PrintingInformation, notation, stg, sysdb)
+import Language.Drasil.Printing.Expr (renderRealInt)
 import Language.Drasil.Printing.Literal (literal)
 import Language.Drasil.Printing.Space (space)
-import Language.Drasil.Printing.Symbol (symbol)
+import Language.Drasil.Printing.Symbol (symbol, symbol')
 
 -- | A child expression with its already printed form.
 type PSub = Sub S.Symbol P.Expr
@@ -63,7 +64,7 @@ modelExprAlg sm = ModelExprAlg
   , onEq        = \o a b -> case o of
       Eq  -> bop P.Eq a b
       NEq -> bop P.NEq a b
-  , onLA        = \_ a b -> indx a b
+  , onLA        = \_ a b -> indx a (snd b)
   , onOrd       = \o a b -> case o of
       Lt  -> bop P.Lt a b
       Gt  -> bop P.Gt a b
@@ -220,16 +221,9 @@ pow (a, ra) (_, rb) = case a of
   where inParens = P.Row [P.parens ra, P.Sup rb]
 
 -- | For printing indexes.
-indx :: PSub -> PSub -> P.Expr
-indx (C c, _) i = f c
-  where
-    i' = snd i
-    f (S.Corners [] [] [] [b] e) =
-      P.Row [P.Row [symbol e, P.Sub (P.Row [symbol b, P.MO P.Comma, i'])]] -- FIXME, extra Row
-    f a@(S.Variable _) = P.Row [symbol a, P.Sub i']
-    f a@(S.Label _)    = P.Row [symbol a, P.Sub i']
-    f e                = P.Row [P.Row [symbol e], P.Sub i']
-indx a i = P.Row [P.Row [snd a], P.Sub (snd i)]
+indx :: PSub -> P.Expr -> P.Expr
+indx (C c, _) i = symbol' c i
+indx a i = P.Row [P.Row [snd a], P.Sub i]
 
 -- | Big operators (sum, integral, product), over a bounded or an unbounded domain.
 bigOp :: AssocArithOper -> DomainDesc t PSub PSub -> PSub -> P.Expr
@@ -249,18 +243,3 @@ bigOp Mul (BoundedDD v Discrete l h) e =
 bigOp Mul (AllDD _ Discrete) e = P.Row [P.MO P.Prod, P.Row [snd e]]
 bigOp Mul (AllDD _ Continuous) _ = error "Printing/Import.hs Product-Integral not implemented."
 bigOp Mul (BoundedDD _ Continuous _ _) _ = error "Printing/Import.hs Product-Integral not implemented."
-
--- | Print a 'RealInterval'.
-renderRealInt :: S.Symbol -> RealInterval PSub PSub -> P.Expr
-renderRealInt s (Bounded (Inc,a) (Inc,b)) =
-  P.Row [snd a, P.MO P.LEq, symbol s, P.MO P.LEq, snd b]
-renderRealInt s (Bounded (Inc,a) (Exc,b)) =
-  P.Row [snd a, P.MO P.LEq, symbol s, P.MO P.Lt, snd b]
-renderRealInt s (Bounded (Exc,a) (Inc,b)) =
-  P.Row [snd a, P.MO P.Lt, symbol s, P.MO P.LEq, snd b]
-renderRealInt s (Bounded (Exc,a) (Exc,b)) =
-  P.Row [snd a, P.MO P.Lt, symbol s, P.MO P.Lt, snd b]
-renderRealInt s (UpTo (Inc,a))   = P.Row [symbol s, P.MO P.LEq, snd a]
-renderRealInt s (UpTo (Exc,a))   = P.Row [symbol s, P.MO P.Lt,  snd a]
-renderRealInt s (UpFrom (Inc,a)) = P.Row [symbol s, P.MO P.GEq, snd a]
-renderRealInt s (UpFrom (Exc,a)) = P.Row [symbol s, P.MO P.Gt,  snd a]

@@ -1,6 +1,6 @@
 {-# Language TemplateHaskell #-}
 -- | Defines the chunk type to hold citations.
-module Language.Drasil.Document.Citation.Core (
+module Language.Drasil.Citation.Core (
   -- * Types
   Citation, BibRef, EntryID,
   -- * Class
@@ -22,7 +22,7 @@ import Drasil.Database (HasUID(..), UID, showUID, mkUid, HasChunkRefs(..))
 
 import Language.Drasil.Nugget.People (People, comparePeople)
 import Language.Drasil.Document.ShortName (HasShortName(..), ShortName, shortname')
-import Language.Drasil.Document.Citation.Components (CitationKind(..),
+import Language.Drasil.Citation.Components (CitationKind(..),
   CiteField(Author, Year, Title),
   author, chapter, pages, editor, bookTitle, title,
   year, school, journal, institution, note, publisher)

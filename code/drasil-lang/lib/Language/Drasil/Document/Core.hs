@@ -13,7 +13,7 @@ import qualified Data.Set as S
 import Drasil.Database (HasChunkRefs(..), HasUID(..), UID)
 
 import Language.Drasil.Expr.Lang (Expr)
-import Language.Drasil.Document.Citation.Core (BibRef)
+import Language.Drasil.Citation.Core (BibRef)
 import Language.Drasil.Document.ShortName (HasShortName(shortname))
 import Language.Drasil.ModelExpr.Lang (ModelExpr)
 import Language.Drasil.Document.Labels (getAdd, prepend, IRefProg,

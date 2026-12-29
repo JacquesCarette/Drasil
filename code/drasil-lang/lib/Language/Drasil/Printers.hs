@@ -10,9 +10,9 @@ module Language.Drasil.Printers (
 ) where
 
 import Language.Drasil.Nugget.Notation (Notation(..))
-import Language.Drasil.Printing.Document (makeDocument, makeProject)
-import Language.Drasil.Printing.Expr (expr, renderRealInt)
-import Language.Drasil.Printing.Literal (literal)
-import Language.Drasil.Printing.Sentence (spec)
-import Language.Drasil.Printing.Symbol (symbol, symbol')
-import Language.Drasil.Printing.PrintingInformation (PrintingInformation, piSys, notation)
+import Language.Drasil.Layout.Document (makeDocument, makeProject)
+import Language.Drasil.Layout.Expr (expr, renderRealInt)
+import Language.Drasil.Layout.Literal (literal)
+import Language.Drasil.Layout.Sentence (spec)
+import Language.Drasil.Layout.Symbol (symbol, symbol')
+import Language.Drasil.Layout.PrintingInformation (PrintingInformation, piSys, notation)

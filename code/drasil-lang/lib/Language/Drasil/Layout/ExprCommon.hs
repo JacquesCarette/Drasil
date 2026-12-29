@@ -1,5 +1,5 @@
--- | Printing helpers.
-module Language.Drasil.Printing.ExprCommon (
+-- | Layout helpers.
+module Language.Drasil.Layout.ExprCommon (
   -- * Symbol and Term Resolution
   lookupC, lookupC'
 ) where
@@ -13,7 +13,7 @@ import Language.Drasil.Nugget.Stages (Stage(..))
 import Language.Drasil.Nugget.Symbol (Symbol)
 import Language.Drasil.Nugget.Symbol.Constructors (codeSymb, eqSymb)
 
-import Language.Drasil.Printing.PrintingInformation (PrintingInformation, stg, sysdb)
+import Language.Drasil.Layout.PrintingInformation (PrintingInformation, stg, sysdb)
 
 -- * Lookup/Term Resolution Functions
 

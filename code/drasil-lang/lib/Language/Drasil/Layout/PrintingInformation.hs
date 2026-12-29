@@ -1,7 +1,7 @@
 {-# LANGUAGE TemplateHaskell #-}
 -- | Defines types and functions to gather all the information needed for
 -- printing.
-module Language.Drasil.Printing.PrintingInformation (
+module Language.Drasil.Layout.PrintingInformation (
     PrintingInformation
   , sysdb, stg, notation
   , piSys
@@ -10,6 +10,7 @@ module Language.Drasil.Printing.PrintingInformation (
 import Control.Lens (makeLenses)
 
 import Drasil.Database (ChunkDB)
+
 import Language.Drasil.Nugget.Notation (Notation)
 import Language.Drasil.Nugget.Stages (Stage)
 

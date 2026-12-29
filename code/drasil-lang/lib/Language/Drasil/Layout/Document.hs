@@ -1,5 +1,5 @@
 -- | Defines functions to transform Drasil-based documents into a printable version.
-module Language.Drasil.Printing.Document (
+module Language.Drasil.Layout.Document (
   makeDocument, makeProject
 ) where
 
@@ -14,13 +14,13 @@ import Language.Drasil.Document.Core (ItemType(..),
   accessContents, HasCaption(..))
 import Language.Drasil.Document.Labels (Referable(refAdd), getRefAdd, getAdd)
 
-import Language.Drasil.Printing.Citation (layCite)
-import Language.Drasil.Printing.Expr (expr)
-import Language.Drasil.Printing.ModelExpr (modelExpr)
-import Language.Drasil.Printing.Sentence (spec)
+import Language.Drasil.Layout.Citation (layCite)
+import Language.Drasil.Layout.Expr (expr)
+import Language.Drasil.Layout.ModelExpr (modelExpr)
+import Language.Drasil.Layout.Sentence (spec)
 import Drasil.Document.Layout (mkProject)
 import qualified Drasil.Document.Layout.Internal as P
-import Language.Drasil.Printing.PrintingInformation (PrintingInformation)
+import Language.Drasil.Layout.PrintingInformation (PrintingInformation)
 
 -- * Main Function
 

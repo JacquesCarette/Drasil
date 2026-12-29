@@ -29,7 +29,7 @@ resolve :: ChunkDB -> Stage -> CodeExpr -> CodeExprF Symbol
 resolve = toSymbol
 
 codeExpr' :: LayoutOptions -> CodeExprF Symbol -> P.Expr
-codeExpr' lo e = paraCodeExpr (codeAlg lo) e
+codeExpr' lo = paraCodeExpr (codeAlg lo)
 
 -- | Translate 'CodeExpr's to printable layout AST.
 codeExpr :: ChunkDB -> LayoutOptions -> CodeExpr -> P.Expr

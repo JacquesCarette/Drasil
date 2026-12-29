@@ -35,7 +35,7 @@ resolve :: ChunkDB -> Stage -> Expr -> ExprF S.Symbol
 resolve = Resolve.toSymbol
 
 expr' :: LayoutOptions -> ExprF S.Symbol -> P.Expr
-expr' lo e = paraExprF (exprAlg lo) e
+expr' lo = paraExprF (exprAlg lo)
 
 -- | Translate Exprs to printable layout AST.
 expr :: ChunkDB -> LayoutOptions -> Expr -> P.Expr

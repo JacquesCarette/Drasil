@@ -37,7 +37,7 @@ resolve :: ChunkDB -> Stage -> ModelExpr -> ModelExprF S.Symbol
 resolve = Resolve.toSymbol
 
 modelExpr' :: LayoutOptions -> ModelExprF S.Symbol -> P.Expr
-modelExpr' lo e = paraModelExpr (modelExprAlg lo) e
+modelExpr' lo = paraModelExpr (modelExprAlg lo)
 
 -- | Translate Exprs to printable layout AST.
 modelExpr :: ChunkDB -> LayoutOptions -> ModelExpr -> P.Expr

@@ -7,14 +7,6 @@
 #ifndef HelloWorld_h
 #define HelloWorld_h
 
-#include <set>
-#include <string>
-#include <vector>
-
-using std::set;
-using std::string;
-using std::vector;
-
 class TestClass {
     public:
         int a;

@@ -11,8 +11,8 @@ import Prelude hiding (return,print,log,exp,sin,cos,tan)
 import Drasil.FileHandling (FileLayout, directory, ps, ps, (</>))
 import Drasil.GOOL (OOProg, Literal, Comparison, GetSet, StrategyPattern,
   ObserverPattern, DeclStatement, ControlStatement, unJC, javaProg, unPC, pyProg,
-  unCSC, csProg, unCPPC, cppProg, unSC, swiftProg, initialState, ProgData(..),
-  headers, sources, mainMod, GOOLState)
+  unCSC, csProg, unCPPSC, cppSProg, unCPPHC, cppHProg, unSC, swiftProg,
+  initialState, ProgData(..), headers, sources, mainMod, GOOLState)
 import qualified Drasil.GOOL as OO (unCI, gsUnwrap, GSProgram)
 import Drasil.GProc (ProcProg, NativeVectorType, NativeVector, unJLC, jlProg,
   unMLC, mlProg)
@@ -74,9 +74,28 @@ goolTestGroup n p =
     [ goldenTest "java" $ directory [ps|java|] $ genCodeGOOL Java (javaProg . unJC) p,
       goldenTest "python" $ directory [ps|python|] $ genCodeGOOL Python (pyProg . unPC) p,
       goldenTest "csharp" $ directory [ps|csharp|] $ genCodeGOOL CSharp (csProg . unCSC) p,
-      goldenTest "cpp" $ directory [ps|cpp|] $ genCodeGOOL Cpp (cppProg . unCPPC) p,
+      goldenTest "cpp" $ directory [ps|cpp|] $ genCodeCpp p,
       goldenTest "swift" $ directory [ps|swift|] $ genCodeGOOL Swift (swiftProg . unSC) p
     ]
+
+genCodeCpp
+  :: ( forall s prg' file' mod' cls' stvr' mthd' attch' vis' param' bod' block' stmt' var' scope' val' binder' typ'.
+       ( OOProg s prg' file' mod' cls' stvr' mthd' attch' vis' param' bod' block' stmt' var' scope' val' binder' typ'
+       , GetSet s var' val'
+       , StrategyPattern s bod' block' var' val'
+       , ObserverPattern s stmt' typ'
+       ) => OO.GSProgram s prg'
+     )
+  -> [FileLayout]
+genCodeCpp p =
+  let
+    gs = OO.gsUnwrap $ OO.unCI (evalState p initialState)
+    (pHdr, _) = runState p gs
+    pdHdr = cppHProg $ unCPPHC pHdr
+    (pSrc, gsSrc) = runState p gs
+    pdSrc = cppSProg $ unCPPSC pSrc
+    fileInfoState = mkSourceManifest (reverse $ gsSrc ^. headers) (reverse $ gsSrc ^. sources) (gsSrc ^. mainMod)
+  in toFileLayout (progMods pdSrc <> progMods pdHdr) <> [genMakefile Cpp [] Program Nothing fileInfoState (pdSrc {progMods = progMods pdHdr <> progMods pdSrc})]
 
 gProcTestGroup
   :: String

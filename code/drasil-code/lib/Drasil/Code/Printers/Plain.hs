@@ -21,7 +21,7 @@ import Language.Drasil (Symbol, USymb(..), codeSymb, Stage)
 import qualified Language.Drasil as L (HasSymbol(..), Sentence, Expr)
 import Drasil.Document.Layout.Internal (Expr(..), Spec(..), Ops(..), Fence(..),
   OverSymb(..), Fonts(..), Spacing(..), LinkType(..), Special(..))
-import Language.Drasil.Printers (PrintingInformation, expr, spec, symbol)
+import Language.Drasil.Printers (LayoutOptions, expr, spec, symbol)
 import Drasil.Code.Printers.CodeExpr (codeExpr)
 
 import Drasil.Document.Printers.Common
@@ -34,14 +34,14 @@ oneLineCodeSymbolDoc :: L.HasSymbol x Stage => x -> String
 oneLineCodeSymbolDoc = render . pExprDoc OneLine . symbol . codeSymb
 
 -- | Creates a 'OneLine' 'Implementation'-stage 'sentenceDoc'.
-oneLineSentenceDoc :: PrintingInformation -> L.Sentence -> Doc
+oneLineSentenceDoc :: LayoutOptions -> L.Sentence -> Doc
 oneLineSentenceDoc pinfo = specDoc OneLine . spec pinfo
 
 -- | Creates a 'OneLine' 'Implementation'-stage 'exprDoc'.
-oneLineExprDoc :: PrintingInformation -> L.Expr -> Doc
+oneLineExprDoc :: LayoutOptions -> L.Expr -> Doc
 oneLineExprDoc pinfo e = pExprDoc OneLine (expr e pinfo)
 
-oneLineCodeExprDoc :: PrintingInformation -> CodeExpr -> Doc
+oneLineCodeExprDoc :: LayoutOptions -> CodeExpr -> Doc
 oneLineCodeExprDoc pinfo = pExprDoc OneLine . codeExpr pinfo
 
 -- | Creates a 'OneLine' 'unitDoc'.

@@ -18,7 +18,7 @@ import Text.PrettyPrint.HughesPJ (Doc, ($$))
 
 import Drasil.Database (UID, findOrErr)
 import Language.Drasil (Space, Expr, DefinedQuantityDict)
-import Language.Drasil.Printers (PrintingInformation)
+import Language.Drasil.Printers (LayoutOptions)
 import Drasil.GOOL (VisibilityTag(..), CodeType)
 import Drasil.System (systemdb, HasSystemMeta(..), HasProjectName(..))
 
@@ -87,7 +87,7 @@ type GenState = State DrasilState
 -- | Private State, used to push these options around the generator.
 data DrasilState = DrasilState {
   _dsCodeSpec :: CodeSpec,
-  printfo :: PrintingInformation,
+  printfo :: LayoutOptions,
   -- Choices
   _choices :: ChoicesInfo,
   -- Reference materials

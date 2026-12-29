@@ -108,7 +108,7 @@ data CodeExprF a where
 -- | Code expressions whose identifiers are 'UID's.
 type CodeExpr = CodeExprF UID
 
-instance LiteralC CodeExpr where
+instance LiteralC (CodeExprF a) where
   str      = Lit . str
   int      = Lit . int
   dbl      = Lit . dbl

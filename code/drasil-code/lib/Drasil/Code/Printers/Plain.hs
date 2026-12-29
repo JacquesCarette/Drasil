@@ -16,12 +16,15 @@ import Text.PrettyPrint.HughesPJ (Doc, (<>), (<+>), comma, double,
   empty, hcat, hsep, integer, punctuate, space, text,
   vcat, render)
 
+import Control.Lens ((^.))
+
 import Drasil.Code.CodeExpr.Lang (CodeExpr)
 import Language.Drasil (Symbol, USymb(..), codeSymb, Stage)
 import qualified Language.Drasil as L (HasSymbol(..), Sentence, Expr)
 import Drasil.Document.Layout.Internal (Expr(..), Spec(..), Ops(..), Fence(..),
   OverSymb(..), Fonts(..), Spacing(..), LinkType(..), Special(..))
-import Language.Drasil.Printers (LayoutOptions, expr, spec, symbol)
+import Language.Drasil.Printers (expr, spec, symbol)
+import qualified Language.Drasil.Layout.Hacky as Hack
 import Drasil.Code.Printers.CodeExpr (codeExpr)
 
 import Drasil.Document.Printers.Common
@@ -34,15 +37,15 @@ oneLineCodeSymbolDoc :: L.HasSymbol x Stage => x -> String
 oneLineCodeSymbolDoc = render . pExprDoc OneLine . symbol . codeSymb
 
 -- | Creates a 'OneLine' 'Implementation'-stage 'sentenceDoc'.
-oneLineSentenceDoc :: LayoutOptions -> L.Sentence -> Doc
+oneLineSentenceDoc :: Hack.LayoutOptions -> L.Sentence -> Doc
 oneLineSentenceDoc pinfo = specDoc OneLine . spec pinfo
 
 -- | Creates a 'OneLine' 'Implementation'-stage 'exprDoc'.
-oneLineExprDoc :: LayoutOptions -> L.Expr -> Doc
-oneLineExprDoc pinfo e = pExprDoc OneLine (expr e pinfo)
+oneLineExprDoc :: Hack.LayoutOptions -> L.Expr -> Doc
+oneLineExprDoc pinfo e = pExprDoc OneLine (expr (pinfo ^. Hack.sysdb) (Hack.lo pinfo) e)
 
-oneLineCodeExprDoc :: LayoutOptions -> CodeExpr -> Doc
-oneLineCodeExprDoc pinfo = pExprDoc OneLine . codeExpr pinfo
+oneLineCodeExprDoc :: Hack.LayoutOptions -> CodeExpr -> Doc
+oneLineCodeExprDoc pinfo = pExprDoc OneLine . codeExpr (pinfo ^. Hack.sysdb) (Hack.lo pinfo)
 
 -- | Creates a 'OneLine' 'unitDoc'.
 oneLineUnitDoc :: USymb -> Doc

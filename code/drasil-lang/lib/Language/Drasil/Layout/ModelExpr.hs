@@ -4,6 +4,8 @@ module Language.Drasil.Layout.ModelExpr (modelExpr, modelExpr') where
 import Control.Lens ((^.))
 import Data.List (intersperse)
 
+import Drasil.Database (ChunkDB)
+
 import Language.Drasil.Expr.Lang (UFunc(..), UFuncB(..), UFuncVV(..), UFuncVN(..)
   , ArithBinOp(..), EqBinOp(..), LABinOp(..), OrdBinOp(..)
   , VVVBinOp(..), VVNBinOp(..), NVVBinOp(..), ESSBinOp(..), ESBBinOp(..)
@@ -12,6 +14,7 @@ import Language.Drasil.Expr.Precedence (precA, precC)
 import Language.Drasil.Expr.Literal.Class (LiteralC(int))
 import Language.Drasil.Expr.Literal (Literal(..))
 import Language.Drasil.Nugget.Domains (DomainDesc(..), RTopology(..))
+import Language.Drasil.Nugget.Stages (Stage)
 import qualified Language.Drasil.Nugget.Symbol as S (Symbol(..))
 import Language.Drasil.ModelExpr.Fold (ModelExprAlg(..), Sub, paraModelExpr)
 import Language.Drasil.ModelExpr.Lang (ModelExpr, ModelExprF(..), SpaceBinOp(..),
@@ -21,7 +24,7 @@ import qualified Language.Drasil.Resolve as Resolve
 
 import qualified Drasil.Document.Layout.Internal as P
 
-import Language.Drasil.Layout.Options (LayoutOptions, notation, stg, sysdb)
+import Language.Drasil.Layout.Options (LayoutOptions, notation, stg)
 import Language.Drasil.Layout.Expr (renderRealInt)
 import Language.Drasil.Layout.Literal (literal)
 import Language.Drasil.Layout.Space (space)
@@ -30,14 +33,15 @@ import Language.Drasil.Layout.Symbol (symbol, symbol')
 -- | A child expression with its already printed form.
 type PSub = Sub S.Symbol P.Expr
 
--- | Helper that adds parenthesis to a display expression where appropriate.
-modelExpr' :: LayoutOptions -> Int -> ModelExpr -> P.Expr
-modelExpr' s p e = fence p (e, modelExpr e s)
+resolve :: ChunkDB -> Stage -> ModelExpr -> ModelExprF S.Symbol
+resolve = Resolve.toSymbol
+
+modelExpr' :: LayoutOptions -> ModelExprF S.Symbol -> P.Expr
+modelExpr' lo e = paraModelExpr (modelExprAlg lo) e
 
 -- | Translate Exprs to printable layout AST.
-modelExpr :: ModelExpr -> LayoutOptions -> P.Expr
-modelExpr e sm = paraModelExpr (modelExprAlg sm) $
-  Resolve.toSymbol (sm ^. stg) (sm ^. sysdb) e
+modelExpr :: ChunkDB -> LayoutOptions -> ModelExpr -> P.Expr
+modelExpr cdb lo = modelExpr' lo . resolve cdb (lo ^. stg)
 
 -- | One handler per kind of expression.
 modelExprAlg :: LayoutOptions -> ModelExprAlg S.Symbol P.Expr
@@ -132,8 +136,8 @@ mulRow sm p (x:y:rest) = fence p x : P.MO sep : mulRow sm p (y : rest)
       Lit (Dbl _)      -> P.Dot
       _                -> P.Mul
 mulRow _ p [x] = [fence p x]
-mulRow sm p [] = [fence p (one, modelExpr one sm)]
-  where one = int 1 :: ModelExpr
+mulRow sm p [] = [fence p (one, modelExpr' sm one)]
+  where one = int 1 :: ModelExprF S.Symbol
 
 -- | For printing expressions that call something.
 call :: S.Symbol -> [PSub] -> P.Expr

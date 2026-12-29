@@ -176,7 +176,7 @@ instance Eq ModelExpr where
 --   fromRational r = ArithBinaryOp Frac (fromInteger $ numerator   r)
 --                                       (fromInteger $ denominator r)
 
-instance LiteralC ModelExpr where
+instance LiteralC (ModelExprF a) where
   int = Lit . int
   str = Lit . str
   dbl = Lit . dbl

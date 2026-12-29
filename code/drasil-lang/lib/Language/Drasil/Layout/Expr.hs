@@ -21,7 +21,7 @@ import qualified Language.Drasil.Nugget.Symbol as S (Symbol(..))
 import qualified Language.Drasil.Resolve as Resolve
 
 import qualified Drasil.Document.Layout.Internal as P
-import Language.Drasil.Layout.PrintingInformation (PrintingInformation, notation, stg, sysdb)
+import Language.Drasil.Layout.Options (LayoutOptions, notation, stg, sysdb)
 import Language.Drasil.Layout.Literal (literal)
 import Language.Drasil.Layout.Symbol (symbol, symbol')
 
@@ -29,11 +29,11 @@ import Language.Drasil.Layout.Symbol (symbol, symbol')
 type PSub = Sub S.Symbol P.Expr
 
 -- | Translate Exprs to printable layout AST.
-expr :: Expr -> PrintingInformation -> P.Expr
+expr :: Expr -> LayoutOptions -> P.Expr
 expr e sm = paraExprF (exprAlg sm) $ Resolve.toSymbol (sm ^. stg) (sm ^. sysdb) e
 
 -- | One handler per kind of expression.
-exprAlg :: PrintingInformation -> ExprAlg S.Symbol P.Expr
+exprAlg :: LayoutOptions -> ExprAlg S.Symbol P.Expr
 exprAlg sm = ExprAlg
   { onLit       = \l -> literal l (sm ^. notation)
   , onAssocA    = assocArith sm
@@ -93,13 +93,13 @@ mkCall o u = P.Row [P.MO o, P.parens (snd u)]
 assoc :: P.Ops -> Int -> [PSub] -> P.Expr
 assoc op p xs = P.Row $ intersperse (P.MO op) $ fence p <$> xs
 
-assocArith :: PrintingInformation -> AssocArithOper -> [PSub] -> P.Expr
+assocArith :: LayoutOptions -> AssocArithOper -> [PSub] -> P.Expr
 assocArith sm o xs = case o of
   Add -> P.Row $ P.addExprFilter (fence (precA o) <$> xs)
   Mul -> P.Row $ mulRow sm (precA o) xs
 
 -- | Multiplication uses a dot when the next factor is a number.
-mulRow :: PrintingInformation -> Int -> [PSub] -> [P.Expr]
+mulRow :: LayoutOptions -> Int -> [PSub] -> [P.Expr]
 mulRow sm p (x:y:rest) = fence p x : P.MO sep : mulRow sm p (y : rest)
   where
     sep = case fst y of

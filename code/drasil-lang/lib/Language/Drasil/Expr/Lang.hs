@@ -435,7 +435,7 @@ instance Typed Expr Space where
   check = typeCheckByInfer
 
   infer :: TypingContext Space -> Expr -> Either TypeError Space
-  infer cxt (Lit lit) = infer cxt lit
+  infer cxt (Lit lt) = infer cxt lt
 
   infer cxt (AssocA _ (e:exs)) = do
     et <- infer cxt e
@@ -466,17 +466,17 @@ instance Typed Expr Space where
 
   infer _ (AssocC SUnion _) = Left "Associative addition requires at least one operand."
 
-  infer cxt (C uid) = inferFromContext cxt uid
+  infer cxt (C u) = inferFromContext cxt u
 
   infer cxt (Variable _ n) = infer cxt n
 
-  infer cxt (FCall uid exs) = do
-    ft <- inferFromContext cxt uid
-    (params, out) <- assertFunction ft $ \t -> "Function application on non-function `" <> show uid <> "` (" <> t <> ")."
+  infer cxt (FCall u exs) = do
+    ft <- inferFromContext cxt u
+    (params, out) <- assertFunction ft $ \t -> "Function application on non-function `" <> show u <> "` (" <> t <> ")."
     let exst = infer cxt <$> exs
     if NE.toList params == rights exst
       then pure out
-      else Left $ "Function `" <> show uid <> "` expects parameters of types: " <> show params <> ", but received: " <> show (rights exst) <> "."
+      else Left $ "Function `" <> show u <> "` expects parameters of types: " <> show params <> ", but received: " <> show (rights exst) <> "."
 
   infer   _ (Case _ []) = Left "Case contains no expressions, no type to infer."
   infer cxt (Case _ ers) = do
@@ -667,11 +667,11 @@ instance Typed Expr Space where
     -- FIXME: We have a `Symbol` in the `S.BoundedDD` but it's not used in type-checking.
     pure bodyTy
 
-  infer cxt (RealI uid ri) = do
-    uidT <- inferFromContext cxt uid
+  infer cxt (RealI u ri) = do
+    uidT <- inferFromContext cxt u
     riT <- riTy ri
     assertReal uidT $
-      \sp -> "Real interval expects variable to be of type Real, but received `" <> show uid <> "` of type `" <> sp <> "`."
+      \sp -> "Real interval expects variable to be of type Real, but received `" <> show u <> "` of type `" <> sp <> "`."
     assertReal riT $
       \sp -> "Real interval expects interval bounds to be of type Real, but received: " <> sp <> "."
     pure S.Boolean

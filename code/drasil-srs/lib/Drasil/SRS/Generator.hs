@@ -11,7 +11,7 @@ import Drasil.FileHandling (FileLayout, directory, file, ps)
 import Language.Drasil (Stage(Equational))
 import Language.Drasil.Document (Document(..), checkToC)
 import Language.Drasil.Printers (Notation(Engineering), piSys,
-  PrintingInformation, makeDocument, makeProject)
+  LayoutOptions, makeDocument, makeProject)
 import Drasil.Document.Printers (genericCSS, genHTML, genTeX, genMDBook,
   genJupyter, CellLayout(SingleCell), defaultHTMLGO)
 import Drasil.Makefile ((+:+), makeS, mkCheckedCommand, mkCommand,
@@ -40,14 +40,14 @@ genSmithEtAlSrs syst srsDecl srsFileName =
   where
     (srsDoc, syst') = mkDoc syst srsDecl S.forT'
 
-    pinfo = piSys (syst' ^. systemdb) Equational Engineering
+    opts = piSys (syst' ^. systemdb) Equational Engineering
     srsLayout =
       directory [ps|SRS|] $
         fmap
           ( \x ->
               let x' = show x
               in directory [ps|{x'}|] $
-                    prntDoc srsDoc pinfo srsFileName x
+                    prntDoc srsDoc opts srsFileName x
           )
           [HTML, TeX, Jupyter, MDBook]
     -- Documents without a traceability section get empty traceability graphs.
@@ -59,24 +59,24 @@ genSmithEtAlSrs syst srsDecl srsFileName =
 
 -- | Internal: Render an SRS in a specified 'Format' and lay out artifacts into
 -- a `[FileLayout]`.
-prntDoc :: Document -> PrintingInformation -> String -> Format -> [FileLayout]
-prntDoc d pinfo _ MDBook =
-  mdBookMakefile : genMDBook (makeProject pinfo d)
-prntDoc d pinfo fn Jupyter =
+prntDoc :: Document -> LayoutOptions -> String -> Format -> [FileLayout]
+prntDoc d opts _ MDBook =
+  mdBookMakefile : genMDBook (makeProject opts d)
+prntDoc d opts fn Jupyter =
   [ file [ps|{fn}.ipynb|]
       $ renderJupyter' defaultNotebookRenderOptions pretty
       $ genJupyter SingleCell
-      $ makeDocument pinfo d
+      $ makeDocument opts d
   ]
-prntDoc d pinfo fn HTML =
+prntDoc d opts fn HTML =
   [ file [ps|{fn}.html|]
       $ renderHTML defaultHTMLRO
       $ genHTML defaultHTMLGO fn
-      $ makeDocument pinfo d,
+      $ makeDocument opts d,
     file [ps|{fn}.css|] genericCSS
   ]
-prntDoc d@(Document _ _ st _) pinfo fn TeX =
-  [ file [ps|{fn}.tex|] $ genTeX (makeDocument pinfo $ checkToC d) st,
+prntDoc d@(Document _ _ st _) opts fn TeX =
+  [ file [ps|{fn}.tex|] $ genTeX (makeDocument opts $ checkToC d) st,
     teXMakefile fn
   ]
 prntDoc Notebook {} _ _ TeX = error "cannot render notebooks into LaTeX"

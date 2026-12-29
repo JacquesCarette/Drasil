@@ -17,18 +17,18 @@ import Language.Drasil.Expr.Development (ArithBinOp(..), EqBinOp(..),
 import Language.Drasil.Literal.Development (Literal(..))
 
 import qualified Drasil.Document.Layout.Internal as P
-import Language.Drasil.Printers (PrintingInformation, notation,
+import Language.Drasil.Printers (LayoutOptions, notation,
   literal, symbol, symbol', renderRealInt)
 
 -- | A child expression with its already printed form.
 type PSub = Sub Symbol P.Expr
 
 -- | Translate 'CodeExpr's to printable layout AST 'Expr's.
-codeExpr :: PrintingInformation -> CodeExpr -> P.Expr
+codeExpr :: LayoutOptions -> CodeExpr -> P.Expr
 codeExpr sm e = paraCodeExpr (codeAlg sm) $ toSymbolFor sm e
 
 -- | One handler per kind of expression.
-codeAlg :: PrintingInformation -> CodeExprAlg Symbol P.Expr
+codeAlg :: LayoutOptions -> CodeExprAlg Symbol P.Expr
 codeAlg sm = CodeExprAlg
   { onLit       = \l -> literal l (sm ^. notation)
   , onAssocA    = assocArith sm
@@ -95,7 +95,7 @@ mkCall o u = P.Row [P.MO o, P.parens (snd u)]
 assoc :: P.Ops -> Int -> [PSub] -> P.Expr
 assoc op p xs = P.Row $ intersperse (P.MO op) $ fence p <$> xs
 
-assocArith :: PrintingInformation -> AssocArithOper -> [PSub] -> P.Expr
+assocArith :: LayoutOptions -> AssocArithOper -> [PSub] -> P.Expr
 assocArith sm o xs = case o of
   Add -> P.Row $ addExprFilter (fence (precA o) <$> xs)
   Mul -> P.Row $ mulRow sm (precA o) xs
@@ -108,7 +108,7 @@ addExprFilter (x1:P.Row[P.MO P.Neg, x2]:xs) = x1 : addExprFilter (P.Row[P.MO P.N
 addExprFilter (x:xs) = x : P.MO P.Add : addExprFilter xs
 
 -- | Multiplication uses a dot when the next factor is a number.
-mulRow :: PrintingInformation -> Int -> [PSub] -> [P.Expr]
+mulRow :: LayoutOptions -> Int -> [PSub] -> [P.Expr]
 mulRow sm p (x:y:rest) = fence p x : P.MO sep : mulRow sm p (y : rest)
   where
     sep = case fst y of

@@ -16,7 +16,7 @@ import Language.Drasil.Development.Sentence (toSent)
 import Language.Drasil.Document.Labels (IRefProg(..), LblType(..), HasRefAddress(..))
 import Language.Drasil.Document.ShortName ( ShortName, getSentSN, HasShortName(..))
 import qualified Drasil.Document.Layout.Internal as P
-import Language.Drasil.Layout.PrintingInformation (PrintingInformation, sysdb)
+import Language.Drasil.Layout.Options (LayoutOptions, sysdb)
 import Language.Drasil.Layout.ExprCommon (lookupC')
 import Language.Drasil.Layout.ModelExpr (modelExpr)
 import Language.Drasil.Layout.Symbol (symbol)
@@ -25,7 +25,7 @@ import Language.Drasil.Layout.Units (pUnit)
 -- * Main Function
 
 -- | Translates 'Sentence' to the printable representation of a 'Sentence' ('Spec').
-spec :: PrintingInformation -> Sentence -> P.Spec
+spec :: LayoutOptions -> Sentence -> P.Spec
   -- make sure these optimizations are clear
 spec sm (EmptyS :+: b)          = spec sm b
 spec sm (a :+: EmptyS)          = spec sm a
@@ -55,7 +55,7 @@ spec sm (E e)              = P.E $ modelExpr e sm
 -- | Render a chunk reference. Displays the given name, or a default one if it
 -- is empty.
 specRef :: forall t. (IsChunk t, HasRefAddress t, HasShortName t) =>
-  PrintingInformation -> UIDRef t -> Sentence -> RefInfo -> P.Spec
+  LayoutOptions -> UIDRef t -> Sentence -> RefInfo -> P.Spec
 specRef sm u dName notes = case getRefAdd c of
     RP rp ra    -> P.Ref P.Internal ra $ spec sm $ named $ renderShortName sm rp sn
     Citation ra -> P.Ref (P.Cite2 $ spec sm $ renderCitInfo notes) ra $ spec sm $ named $ S ra
@@ -68,7 +68,7 @@ specRef sm u dName notes = case getRefAdd c of
       _      -> dName
 
 -- | Renders the shortname of a reference/domain.
-renderShortName :: PrintingInformation -> IRefProg -> ShortName -> Sentence
+renderShortName :: LayoutOptions -> IRefProg -> ShortName -> Sentence
 renderShortName pinfo (RConcat a b) sn = renderShortName pinfo a sn :+: renderShortName pinfo b sn
 renderShortName _ (RS s) _ = S s
 renderShortName _ Name sn = getSentSN sn
@@ -85,7 +85,7 @@ renderCitInfo (Page      i ) = sParen (S "pp." +:+ foldNums "-" i)
 -- | Look up the tooltip and acronym/abbreviation of a term (falling back to the
 -- singular form if there is no abbreviation). Takes a chunk database and a
 -- 'UIDRef' associated with the term.
-lookupS :: Idea t => PrintingInformation -> UIDRef t -> TermCapitalization -> (Sentence, Sentence)
+lookupS :: Idea t => LayoutOptions -> UIDRef t -> TermCapitalization -> (Sentence, Sentence)
 lookupS sm c sCap = (tooltip, maybe tooltip S $ getA ch >>= capHelper sCap)
   where
     ch = unhideOrErr c (sm ^. sysdb)
@@ -100,7 +100,7 @@ lookupS sm c sCap = (tooltip, maybe tooltip S $ getA ch >>= capHelper sCap)
 
 -- | Look up a term given a chunk database and a 'UIDRef' associated with the term.
 -- Also specifies capitalization
-lookupT :: NamedIdea t => PrintingInformation -> UIDRef t -> TermCapitalization -> Sentence
+lookupT :: NamedIdea t => LayoutOptions -> UIDRef t -> TermCapitalization -> Sentence
 lookupT sm c tCap = resolveCapT tCap $ unhideOrErr c (sm ^. sysdb) ^. term
 
 -- | Get the right function for capitalizing a 'NP' based on its
@@ -112,7 +112,7 @@ resolveCapT CapW = toSent . titleizeNP
 
 -- | Look up the plural form of a term given a chunk database and a 'UIDRef'
 -- associated with the term.
-lookupP :: NamedIdea t => PrintingInformation -> UIDRef t -> TermCapitalization -> Sentence
+lookupP :: NamedIdea t => LayoutOptions -> UIDRef t -> TermCapitalization -> Sentence
 lookupP sm c pCap = resolveCapP pCap $ unhideOrErr c (sm ^. sysdb) ^. term
   where
     -- | Get the right function for capitalizing a 'NP' based on its

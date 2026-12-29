@@ -1,5 +1,5 @@
 -- | Converts a 'SmithEtAlSRS' into a 'CodeSpec'.
-module Drasil.Generator.Code.CodeSpec (
+module Drasil.Dossier.Generator.Code.CodeSpec (
   srs2CodeSpec
 ) where
 
@@ -21,7 +21,7 @@ import Language.Drasil.Code (Choices(extLibs, maps, handWiredDefs,
   DefiningCodeExpr(codeExpr))
 import Theory.Drasil (DataDefinition, qdEFromDD, getEqModQdsFromIm)
 
-import Drasil.Generator.Code.ICOSolutionSearch (solveExecOrder)
+import Drasil.Dossier.Generator.Code.ICOSolutionSearch (solveExecOrder)
 
 -- | Creates a 'CodeSpec' from a 'SmithEtAlSRS' and 'Choices'.
 srs2CodeSpec :: S.SmithEtAlSRS -> Choices -> CodeSpec

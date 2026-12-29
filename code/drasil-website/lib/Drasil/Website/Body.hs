@@ -9,7 +9,7 @@ import Data.List (partition)
 import qualified Data.Set as Set
 
 import Drasil.Database (ChunkDB, mkUid, insertAll, HasChunkRefs(..), HasUID(..))
-import Drasil.Generator (withCommonKnowledge)
+import Drasil.Dossier.Generator (withCommonKnowledge)
 import Drasil.System (mkSystemMeta, ProjectName, mkCommonProjName)
 import Drasil.Website.Core (DrasilWebsite, mkDrasilWebsite)
 import Language.Drasil

@@ -1,6 +1,6 @@
 module Main (main) where
 
-import Drasil.Generator (caseStudyMainSRSWCodeZoo)
+import Drasil.Dossier.Generator (caseStudyMainSRSWCodeZoo)
 
 import Drasil.Projectile.Body (si, mkSRS)
 import Drasil.Projectile.Choices (choiceCombos)

@@ -12,7 +12,7 @@ import qualified Language.Drasil.Sentence.Combinators as S
 import Drasil.System (projTitleS, projAbrvS)
 
 import Drasil.SRS
-import Drasil.Generator (withCommonKnowledge)
+import Drasil.Dossier.Generator (withCommonKnowledge)
 import Data.Drasil.People (thulasi)
 
 import Data.Drasil.Concepts.Documentation as Doc (material_)

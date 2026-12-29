@@ -12,7 +12,7 @@ import Language.Drasil.Document (ulcc, Section, Contents(..),
 import qualified Language.Drasil.Development as D
 import Theory.Drasil (TheoryModel)
 import Drasil.SRS hiding (constants, genDefns)
-import Drasil.Generator (withCommonKnowledge)
+import Drasil.Dossier.Generator (withCommonKnowledge)
 import qualified Drasil.SRS.Concepts as SRS
 
 import Language.Drasil.Chunk.Concept.NamedCombinators

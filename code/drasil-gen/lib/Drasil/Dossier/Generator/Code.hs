@@ -1,5 +1,5 @@
 {-# LANGUAGE QuasiQuotes #-}
-module Drasil.Generator.Code (
+module Drasil.Dossier.Generator.Code (
   -- * Generators
   genCode, genCodeZoo,
   -- * Internal Functions
@@ -31,7 +31,7 @@ import Language.Drasil.Code (getSampleData, generateCode, generateCodeProc,
 import Drasil.SRS (SmithEtAlSRS)
 import Drasil.System (HasProjectName(..))
 
-import Drasil.Generator.Code.CodeSpec (srs2CodeSpec)
+import Drasil.Dossier.Generator.Code.CodeSpec (srs2CodeSpec)
 
 genLangCode :: Lang -> Choices -> CodeSpec -> IO FileLayout
 genLangCode Java = genCall Java unJC javaProg

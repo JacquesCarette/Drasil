@@ -1,6 +1,6 @@
 module Main (main) where
 
-import Drasil.Generator (caseStudyMainSRS)
+import Drasil.Dossier.Generator (caseStudyMainSRS)
 
 import Drasil.SWHS.Body (mkSRS, si)
 

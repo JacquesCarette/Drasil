@@ -2,7 +2,7 @@ module Drasil.HGHC.Body (si, mkSRS) where
 
 import Drasil.Database (ChunkDB)
 import Drasil.SRS
-import Drasil.Generator (withCommonKnowledge)
+import Drasil.Dossier.Generator (withCommonKnowledge)
 import Language.Drasil
 
 import Drasil.HGHC.HeatTransfer (fp, dataDefs, htInputs, htOutputs,

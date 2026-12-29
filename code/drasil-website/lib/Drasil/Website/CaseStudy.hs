@@ -10,7 +10,7 @@ import Language.Drasil.Code (Choices(..), Architecture(..), DataInfo(..),
   Maps(..), OptionalFeatures(..), Modularity(..), ImplementationType(..),
   Logging, LogConfig(logging), Structure(..), ConstantStructure(..),
   ConstantRepr(..))
-import Drasil.Generator (codedHRName)
+import Drasil.Dossier.Generator (codedHRName)
 import Drasil.GOOL (CodeType(..))
 import Drasil.SRS (SmithEtAlSRS)
 import Drasil.System (HasProjectName(..))

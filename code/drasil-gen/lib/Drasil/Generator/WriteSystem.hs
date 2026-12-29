@@ -3,7 +3,6 @@
 module Drasil.Generator.WriteSystem
   ( drasilMakefileReqOpts,
     concretizeAndWrite,
-    setSystemLocale,
     WriteOptions (..),
     DebugDataPolicy (..)
   )
@@ -17,13 +16,6 @@ import Drasil.FileHandling (OverwritePolicy (..), PathSegment, directory, localP
 import Drasil.System (HasSystemMeta (..), ToFiles (..), HasProjectName(..))
 
 import Drasil.Generator.ChunkDump (buildDebuggingFiles)
-
--- | Internal: Set system locale encoding to UTF-8.
-setSystemLocale :: IO ()
-setSystemLocale = setLocaleEncoding utf8
-
-{-# DEPRECATED setSystemLocale
-  "Use `concretizeAndWrite` instead of directly setting system locale before file-writing." #-}
 
 -- | When should debugging data be written?
 data DebugDataPolicy

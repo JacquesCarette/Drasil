@@ -21,9 +21,9 @@ import Language.Drasil.Expr.Lang
    UFunc(..), UFuncB(..), UFuncVV(..), UFuncVN(..))
 import Language.Drasil.Expr.Class (ExprC(..), square)
 import Language.Drasil.Expr.Literal (Literal(..))
-import Language.Drasil.Domains (DomainDesc(..), RTopology(..))
-import Language.Drasil.Intervals (RealInterval)
 import Language.Drasil.Expr.Literal.Class (LiteralC(..))
+import Language.Drasil.Nugget.Domains (DomainDesc(..), RTopology(..))
+import Language.Drasil.Nugget.Intervals (RealInterval)
 import Language.Drasil.Nugget.Space (Space)
 
 -- Binary functions

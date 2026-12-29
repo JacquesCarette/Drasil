@@ -23,8 +23,8 @@ import Drasil.Database (UID, HasChunkRefs(..), HasUID(..))
 import Language.Drasil.Expr.Class (ExprC(..), square)
 import Language.Drasil.Expr.Literal.Class (LiteralC (..))
 import Language.Drasil.Expr.Literal (Literal (..))
-import Language.Drasil.Domains (DiscreteDomainDesc, DomainDesc(BoundedDD), RTopology(..))
-import Language.Drasil.Intervals (RealInterval(..))
+import Language.Drasil.Nugget.Domains (DiscreteDomainDesc, DomainDesc(BoundedDD), RTopology(..))
+import Language.Drasil.Nugget.Intervals (RealInterval(..))
 import Language.Drasil.Nugget.Space (Space,
   assertVector, assertNumericVector, assertNumeric, assertFunction,
   assertNonNatNumVector, assertRealVector, assertEquivNumeric, assertNonNatNumeric,

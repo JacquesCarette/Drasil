@@ -1,5 +1,5 @@
 -- | Interval-related types
-module Language.Drasil.Intervals (
+module Language.Drasil.Nugget.Intervals (
   -- * Types
   RealInterval(..), Inclusive(..),
 ) where

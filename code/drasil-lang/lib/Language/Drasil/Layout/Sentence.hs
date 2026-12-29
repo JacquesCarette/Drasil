@@ -18,10 +18,10 @@ import Language.Drasil.Document.Labels (IRefProg(..), LblType(..), HasRefAddress
 import Language.Drasil.Document.ShortName ( ShortName, getSentSN, HasShortName(..))
 import qualified Drasil.Document.Layout.Internal as P
 import qualified Language.Drasil.Layout.Hacky as Hack
-import Language.Drasil.Layout.ExprCommon (lookupC)
 import Language.Drasil.Layout.ModelExpr (modelExpr)
 import Language.Drasil.Layout.Symbol (symbol)
 import Language.Drasil.Layout.Units (pUnit)
+import Language.Drasil.Resolve (lookupC)
 
 -- * Main Function
 

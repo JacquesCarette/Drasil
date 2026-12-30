@@ -10,8 +10,8 @@ import Control.Lens ((^.))
 import Drasil.FileHandling (FileLayout, directory, file, ps)
 import Language.Drasil (Stage(Equational))
 import Language.Drasil.Document (Document(..), checkToC)
-import Language.Drasil.Printers (Notation(Engineering), piSys,
-  LayoutOptions, makeDocument, makeProject)
+import Language.Drasil.Printers (Notation(Engineering), makeDocument, makeProject)
+import qualified Language.Drasil.Layout.Hacky as Hack
 import Drasil.Document.Printers (genericCSS, genHTML, genTeX, genMDBook,
   genJupyter, CellLayout(SingleCell), defaultHTMLGO)
 import Drasil.Makefile ((+:+), makeS, mkCheckedCommand, mkCommand,
@@ -40,7 +40,7 @@ genSmithEtAlSrs syst srsDecl srsFileName =
   where
     (srsDoc, syst') = mkDoc syst srsDecl S.forT'
 
-    opts = piSys (syst' ^. systemdb) Equational Engineering
+    opts = Hack.piSys (syst' ^. systemdb) Equational Engineering
     srsLayout =
       directory [ps|SRS|] $
         fmap
@@ -59,7 +59,7 @@ genSmithEtAlSrs syst srsDecl srsFileName =
 
 -- | Internal: Render an SRS in a specified 'Format' and lay out artifacts into
 -- a `[FileLayout]`.
-prntDoc :: Document -> LayoutOptions -> String -> Format -> [FileLayout]
+prntDoc :: Document -> Hack.LayoutOptions -> String -> Format -> [FileLayout]
 prntDoc d opts _ MDBook =
   mdBookMakefile : genMDBook (makeProject opts d)
 prntDoc d opts fn Jupyter =

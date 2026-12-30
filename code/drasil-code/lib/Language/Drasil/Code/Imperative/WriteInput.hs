@@ -10,7 +10,7 @@ import Text.PrettyPrint.HughesPJ (Doc, (<+>), char, empty, hcat, parens, space,
 import Drasil.Code.CodeVar (ccv, qc)
 import Drasil.FileHandling.Legacy (blank)
 import Language.Drasil hiding (space)
-import Language.Drasil.Printers (LayoutOptions)
+import qualified Language.Drasil.Layout.Hacky as Hack
 import Drasil.Code.Printers.Plain (oneLineSentenceDoc, oneLineExprDoc,
   oneLineUnitDoc)
 
@@ -18,12 +18,12 @@ import Language.Drasil.Code.DataDesc (DataDesc, Data(..), Delim,
   LinePattern(..), getDataInputs, isJunk)
 
 -- | Generate a sample input file.
-makeInputFile :: LayoutOptions -> DataDesc -> [Expr] -> Doc
+makeInputFile :: Hack.LayoutOptions -> DataDesc -> [Expr] -> Doc
 makeInputFile db dd sampData = vcat (convDataDesc db dd sampData)
 
 -- | Writes a data file formatted according to the given 'DataDesc', where the data
 -- values come from the passed \['Expr'\].
-convDataDesc :: LayoutOptions -> DataDesc -> [Expr] -> [Doc]
+convDataDesc :: Hack.LayoutOptions -> DataDesc -> [Expr] -> [Doc]
 convDataDesc _ [] (_:_) = error $ "makeInputFile received more inputs" <>
           " than expected, should be impossible"
 convDataDesc _ ds [] = if all isJunk ds then replicate (length ds) blank
@@ -61,11 +61,11 @@ convDataDesc db (JunkData : ds) es = blank : convDataDesc db ds es
 -- helpers
 
 -- | Helper to create a data line with the given delimeter.
-dataLine :: LayoutOptions -> Delim -> [Expr] -> Doc
+dataLine :: Hack.LayoutOptions -> Delim -> [Expr] -> Doc
 dataLine db dl = hcat . intersperse (char dl) . fmap (oneLineExprDoc db)
 
 -- | Helper to create the comment line that names the inputs in a piece of data.
-docLine :: LayoutOptions -> Data -> Delim -> Doc
+docLine :: Hack.LayoutOptions -> Data -> Delim -> Doc
 docLine db d dl = text "#" <+> hcat (intersperse (char dl <> space)
   ((\di -> (oneLineSentenceDoc db . phrase) (di ^. ccv . qc) <+>
   maybe empty (parens . oneLineUnitDoc . usymb) (getUnit di)) <$> getDataInputs d))

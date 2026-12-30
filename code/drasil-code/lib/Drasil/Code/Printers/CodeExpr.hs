@@ -4,12 +4,14 @@ module Drasil.Code.Printers.CodeExpr (codeExpr) where
 import Control.Lens ((^.))
 import Data.List (intersperse)
 
+import Drasil.Database (ChunkDB)
+
 import Drasil.Code.CodeExpr.Fold (CodeExprAlg(..), Sub, paraCodeExpr)
 import Drasil.Code.CodeExpr.Lang (CodeExpr, CodeExprF(..))
 import Drasil.Code.CodeExpr.Precedence (eprec, precA, precB)
 
 import Language.Drasil (DiscreteDomainDesc, DomainDesc(..),
-  RTopology(..), LiteralC (int), toSymbolFor, Symbol)
+  RTopology(..), LiteralC (int), toSymbol, Stage, Symbol)
 import Language.Drasil.Expr.Development (ArithBinOp(..), EqBinOp(..),
   LABinOp(..), OrdBinOp(..), VVVBinOp(..), VVNBinOp(..), NVVBinOp(..),
   ESSBinOp(..), ESBBinOp(..), AssocArithOper(..), AssocBoolOper(..),
@@ -18,14 +20,20 @@ import Language.Drasil.Literal.Development (Literal(..))
 
 import qualified Drasil.Document.Layout.Internal as P
 import Language.Drasil.Printers (LayoutOptions, notation,
-  literal, symbol, symbol', renderRealInt)
+  literal, symbol, symbol', renderRealInt, stg)
 
 -- | A child expression with its already printed form.
 type PSub = Sub Symbol P.Expr
 
--- | Translate 'CodeExpr's to printable layout AST 'Expr's.
-codeExpr :: LayoutOptions -> CodeExpr -> P.Expr
-codeExpr sm e = paraCodeExpr (codeAlg sm) $ toSymbolFor sm e
+resolve :: ChunkDB -> Stage -> CodeExpr -> CodeExprF Symbol
+resolve = toSymbol
+
+codeExpr' :: LayoutOptions -> CodeExprF Symbol -> P.Expr
+codeExpr' lo = paraCodeExpr (codeAlg lo)
+
+-- | Translate 'CodeExpr's to printable layout AST.
+codeExpr :: ChunkDB -> LayoutOptions -> CodeExpr -> P.Expr
+codeExpr cdb lo = paraCodeExpr (codeAlg lo) . resolve cdb (lo ^. stg)
 
 -- | One handler per kind of expression.
 codeAlg :: LayoutOptions -> CodeExprAlg Symbol P.Expr
@@ -117,8 +125,8 @@ mulRow sm p (x:y:rest) = fence p x : P.MO sep : mulRow sm p (y : rest)
       Lit (Dbl _)      -> P.Dot
       _                -> P.Mul
 mulRow _ p [x] = [fence p x]
-mulRow sm p [] = [fence p (one, codeExpr sm one)]
-  where one = int 1 :: CodeExpr
+mulRow sm p [] = [fence p (one, codeExpr' sm one)]
+  where one = int 1 :: CodeExprF a
 
 -- | For printing expressions that call something.
 call :: Symbol -> [PSub] -> [(Symbol, PSub)] -> P.Expr

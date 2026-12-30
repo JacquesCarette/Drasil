@@ -6,6 +6,7 @@ import Data.Char (toUpper)
 import Data.List.Extras (containsNoneOf)
 
 import Drasil.Database (UIDRef, raw, findOrErr, unhideOrErr, IsChunk)
+
 import Language.Drasil.Sentence (Sentence(..), (+:+), sParen,
   SentenceStyle(..), TermCapitalization(..), RefInfo(..))
 import Language.Drasil.NaturalLanguage.English.NounPhrase (
@@ -16,7 +17,7 @@ import Language.Drasil.Development.Sentence (toSent)
 import Language.Drasil.Document.Labels (IRefProg(..), LblType(..), HasRefAddress(..))
 import Language.Drasil.Document.ShortName ( ShortName, getSentSN, HasShortName(..))
 import qualified Drasil.Document.Layout.Internal as P
-import Language.Drasil.Layout.Options (LayoutOptions, sysdb)
+import Language.Drasil.Layout.Hacky (LayoutOptions, sysdb, lo)
 import Language.Drasil.Layout.ExprCommon (lookupC')
 import Language.Drasil.Layout.ModelExpr (modelExpr)
 import Language.Drasil.Layout.Symbol (symbol)
@@ -36,7 +37,7 @@ spec _  (Sy s)                  = P.E $ pUnit s
 spec sm (NP np)                 = spec sm (toSent $ phraseNP np)
 spec _  Percent                 = P.E $ P.MO P.Perc
 spec _  (P s)                   = P.E $ symbol s
-spec sm (SyCh s)                = P.E $ symbol $ lookupC' sm (raw s)
+spec sm (SyCh s)                = P.E $ symbol $ lookupC' (sm ^. sysdb) (lo sm) (raw s)
 
 -- First term is the tooltip, second term is the rendered short form
 spec sm (Ch ShortStyle caps s)  =
@@ -48,7 +49,7 @@ spec sm (Ch PluralTerm caps s) = spec sm $ lookupP sm s caps
 spec sm (Ref u dName notes)     = specRef sm u dName notes
 spec sm (Quote q)          = P.Quote $ spec sm q
 spec _  EmptyS             = P.EmptyS
-spec sm (E e)              = P.E $ modelExpr e sm
+spec sm (E e)              = P.E $ modelExpr (sm ^. sysdb) (lo sm) e
 
 -- * Helpers
 

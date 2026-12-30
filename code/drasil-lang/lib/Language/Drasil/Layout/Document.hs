@@ -20,7 +20,7 @@ import Language.Drasil.Layout.ModelExpr (modelExpr)
 import Language.Drasil.Layout.Sentence (spec)
 import Drasil.Document.Layout (mkProject)
 import qualified Drasil.Document.Layout.Internal as P
-import Language.Drasil.Layout.Options (LayoutOptions)
+import Language.Drasil.Layout.Hacky (LayoutOptions, lo, sysdb)
 
 -- * Main Function
 
@@ -117,7 +117,7 @@ layUnlabelled :: LayoutOptions -> RawContent -> P.LayoutObj
 layUnlabelled sm (Table hdr lls t b) = P.Table ["table"]
   (fmap (spec sm) hdr : fmap (fmap (spec sm)) lls) (P.S "nolabel0") b (spec sm t)
 layUnlabelled sm (Para c)         = P.Paragraph (spec sm $ foldlSent_ c)
-layUnlabelled sm (EqnBlock c)     = P.EqnBlock (P.E (modelExpr c sm))
+layUnlabelled sm (EqnBlock c)     = P.EqnBlock (P.E (modelExpr (sm ^. sysdb) (lo sm) c))
 layUnlabelled sm (DerivBlock h d) = P.HDiv ["subsubsubsection"]
   (P.Header 3 (spec sm h) refr : fmap (layUnlabelled sm) d) refr
   where refr = P.S "nolabel1"
@@ -131,7 +131,7 @@ layUnlabelled sm (Defini pairs)  = P.Definition (layPairs pairs) (P.S "nolabel7"
         temp  y   = layUnlabelled sm (y ^. accessContents)
 layUnlabelled  _ (Bib bib)              = P.Bib $ layCite <$> bib
 -- FIXME: `CodeBlock` should accept rendered `Doc`s rather than raw `Expr`s.
-layUnlabelled sm (CodeBlock c)     = P.CodeBlock (P.E (expr c sm))
+layUnlabelled sm (CodeBlock c)     = P.CodeBlock (P.E (expr (sm ^. sysdb) (lo sm) c))
 
 -- | Translates lists to be printable.
 makeL :: LayoutOptions -> ListType -> P.ListType

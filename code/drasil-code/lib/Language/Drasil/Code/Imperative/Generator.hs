@@ -20,7 +20,8 @@ import Drasil.GOOL (OOProg, FS, VisibilityTag(..), headers, sources, mainMod,
 import qualified Drasil.GOOL as OO (GS, ProgramSym(..), gsUnwrap)
 import Drasil.GProc (ProcProg, NativeVector)
 import qualified Drasil.GProc as Proc (GS, ProgramSym(..))
-import Language.Drasil.Printers (piSys, Notation(..))
+import Language.Drasil.Printers (Notation(..))
+import qualified Language.Drasil.Layout.Hacky as Hack
 import Drasil.Code.Printers.Plain (oneLineSentenceDoc)
 import Drasil.System (HasSystemMeta(..), HasProjectName(..))
 
@@ -97,7 +98,7 @@ generator l dt sd chs cs = let
   _loggedSpaces = [], -- Used to prevent duplicate logs added to design log
   currentScope = Global
 }
-  where pinfo = piSys (cs ^. systemdb) Implementation Scientific
+  where pinfo = Hack.piSys (cs ^. systemdb) Implementation Scientific
         (mcm, concLog) = runState (chooseConcept chs) []
         showDate Show = dt
         showDate Hide = ""

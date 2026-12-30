@@ -6,6 +6,8 @@ module Language.Drasil.Layout.Expr (expr, renderRealInt) where
 import Control.Lens ((^.))
 import Data.List (intersperse)
 
+import Drasil.Database (ChunkDB)
+
 import Language.Drasil.Expr.Literal.Class (LiteralC(int))
 import Language.Drasil.Expr.Lang (Expr, ArithBinOp(..), AssocArithOper(..),
   AssocBoolOper(..), Completeness(..), EqBinOp(..),
@@ -17,20 +19,27 @@ import Language.Drasil.Expr.Fold (ExprAlg(..), paraExprF, Sub)
 import Language.Drasil.Expr.Literal (Literal(..))
 import Language.Drasil.Nugget.Domains (DomainDesc(..), DiscreteDomainDesc, RTopology(..))
 import Language.Drasil.Nugget.Intervals (RealInterval(..), Inclusive(..))
+import Language.Drasil.Nugget.Stages (Stage)
 import qualified Language.Drasil.Nugget.Symbol as S (Symbol(..))
 import qualified Language.Drasil.Resolve as Resolve
 
 import qualified Drasil.Document.Layout.Internal as P
-import Language.Drasil.Layout.Options (LayoutOptions, notation, stg, sysdb)
+import Language.Drasil.Layout.Options (LayoutOptions, notation, stg)
 import Language.Drasil.Layout.Literal (literal)
 import Language.Drasil.Layout.Symbol (symbol, symbol')
 
 -- | A child expression with its already printed form.
 type PSub = Sub S.Symbol P.Expr
 
+resolve :: ChunkDB -> Stage -> Expr -> ExprF S.Symbol
+resolve = Resolve.toSymbol
+
+expr' :: LayoutOptions -> ExprF S.Symbol -> P.Expr
+expr' lo = paraExprF (exprAlg lo)
+
 -- | Translate Exprs to printable layout AST.
-expr :: Expr -> LayoutOptions -> P.Expr
-expr e sm = paraExprF (exprAlg sm) $ Resolve.toSymbol (sm ^. stg) (sm ^. sysdb) e
+expr :: ChunkDB -> LayoutOptions -> Expr -> P.Expr
+expr cdb lo = paraExprF (exprAlg lo) . resolve cdb (lo ^. stg)
 
 -- | One handler per kind of expression.
 exprAlg :: LayoutOptions -> ExprAlg S.Symbol P.Expr
@@ -108,7 +117,7 @@ mulRow sm p (x:y:rest) = fence p x : P.MO sep : mulRow sm p (y : rest)
       Lit (Dbl _)      -> P.Dot
       _                -> P.Mul
 mulRow _ p [x] = [fence p x]
-mulRow sm p [] = [fence p (one, expr one sm)]
+mulRow sm p [] = [fence p (one, expr' sm one)]
   where one = int 1 :: ExprF a
 
 call :: S.Symbol -> [PSub] -> P.Expr

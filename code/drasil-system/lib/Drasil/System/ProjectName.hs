@@ -12,7 +12,7 @@ import Data.Char (toLower, isAlphaNum, isPrint)
 import Data.List.Extras (replaceAll)
 
 import Drasil.Database (UID, HasUID(..), hide, HasChunkRefs(..))
-import Language.Drasil (NP, NamedIdea(..), Idea(..), Sentence(Ch), SentenceStyle(..), TermCapitalization(CapW))
+import Language.Drasil (NP, NamedIdea(..), Idea(..), Sentence, sentenceTermCapW)
 
 -- | General software projects generally have at least 3 names: a human-readable
 -- title, a human-preferred abbreviation, and a preferred repository name
@@ -76,8 +76,8 @@ mkCommonProjName u ttl ab = mkProjectName u ttl ab frmtr
 
 -- | Get the title of a 'ProjectName' (as a 'Sentence').
 projTitleS :: ProjectName -> Sentence
-projTitleS = Ch TermStyle CapW . hide
+projTitleS = sentenceTermCapW . hide
 
 -- | Get the human-readable abbreviation of a 'ProjectName' (as a 'Sentence').
 projAbrvS :: ProjectName -> Sentence
-projAbrvS = Ch ShortStyle CapW . hide
+projAbrvS = sentenceTermCapW . hide

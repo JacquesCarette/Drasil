@@ -5,12 +5,13 @@ module Language.Drasil.Sentence (
   Sentence(..),
   -- ** Context Types
   SentenceStyle(..), RefInfo(..), TermCapitalization(..),
+  TermRef(..),
   -- ** Short Names
   ShortName, HasShortName(..), shortname', getSentSN,
   -- * Functions
   (+:+), (+:+.), (+:), (!.), capSent, ch, eS, eS', sC, sDash, sParen,
   sentencePlural, sentenceShort,
-  sentenceTerm,
+  sentenceTerm, sentenceTermCapW,
   sdep, ideaDeps, lnames
 ) where
 
@@ -62,6 +63,12 @@ newtype ShortName = ShortNm Sentence
 class HasShortName  s where
   shortname :: s -> ShortName
 
+data TermRef t = TermRef
+  { sentStyle :: SentenceStyle t
+  , termCap   :: TermCapitalization
+  , uidref    :: UIDRef t
+  }
+
 -- | For writing 'Sentence's via combining smaller elements.
 -- 'Sentence's are made up of some known vocabulary of things:
 --
@@ -74,7 +81,7 @@ infixr 5 :+:
 data Sentence where
   -- | Ch looks up the term for a given 'UIDRef' and displays the term with a given 'SentenceStyle' and 'CapitalizationRule'.
   -- This allows Sentences to hold plural forms of 'NamedIdea's.
-  Ch    :: SentenceStyle t -> TermCapitalization -> UIDRef t -> Sentence
+  Ch    :: TermRef t -> Sentence
   -- | A branch of Ch dedicated to SymbolStyle only.
   SyCh  :: (Idea t, HasSpace t, HasSymbol t Stage) => UIDRef t -> Sentence
   -- | Converts a unit symbol into a usable Sentence form.
@@ -133,15 +140,16 @@ ch :: (Idea t, HasSpace t, HasSymbol t Stage) => t -> Sentence
 ch s = SyCh $ hide s
 
 -- | Smart constructors for turning a 'UIDRef' into a 'Sentence'.
-sentencePlural, sentenceTerm :: NamedIdea t => UIDRef t -> Sentence
+sentencePlural, sentenceTerm, sentenceTermCapW :: NamedIdea t => UIDRef t -> Sentence
 -- | Gets plural term of 'UIDRef'.
-sentencePlural = Ch PluralTerm NoCap
+sentencePlural   = Ch . TermRef PluralTerm NoCap
 -- | Gets singular form of 'UIDRef'.
-sentenceTerm   = Ch TermStyle NoCap
+sentenceTerm     = Ch . TermRef TermStyle NoCap
+sentenceTermCapW = Ch . TermRef TermStyle CapW
 
 -- | Gets short form of 'UIDRef'.
 sentenceShort :: Idea t => UIDRef t -> Sentence
-sentenceShort  = Ch ShortStyle NoCap
+sentenceShort  = Ch . TermRef ShortStyle NoCap
 
 -- | Helper for wrapping 'Sentence's in parentheses.
 sParen :: Sentence -> Sentence
@@ -185,9 +193,7 @@ capSent x          = x
 
 -- | Generic traverse of all positions that could lead to /symbolic/ 'UID's from 'Sentence's.
 getUIDs :: Sentence -> [UID]
-getUIDs (Ch ShortStyle _ _) = []
-getUIDs (Ch TermStyle _ _)  = []
-getUIDs (Ch PluralTerm _ _) = []
+getUIDs (Ch _) = []
 getUIDs (SyCh a)            = [raw a]
 getUIDs Sy {}               = []
 getUIDs NP {}               = []
@@ -212,9 +218,9 @@ sdep = Set.fromList . getUIDs
 ideaDeps :: Sentence -> Set.Set IdeaUIDRef
 ideaDeps (Quote a)           = ideaDeps a
 ideaDeps ((:+:) a b)         = ideaDeps a `Set.union` ideaDeps b
-ideaDeps (Ch ShortStyle _ a) = Set.singleton (IdeaUIDRef a)
-ideaDeps (Ch TermStyle _ _)  = mempty
-ideaDeps (Ch PluralTerm _ _) = mempty
+ideaDeps (Ch (TermRef ShortStyle _ a)) = Set.singleton (IdeaUIDRef a)
+ideaDeps (Ch (TermRef TermStyle _ _))  = mempty
+ideaDeps (Ch (TermRef PluralTerm _ _)) = mempty
 ideaDeps SyCh {}             = mempty
 ideaDeps Sy {}               = mempty
 ideaDeps NP {}               = mempty
@@ -243,7 +249,7 @@ lnames EmptyS      = Set.empty
 {-# INLINE lnames #-}
 
 instance HasChunkRefs Sentence where
-  chunkRefs (Ch _ _ u)   = Set.singleton (raw u)
+  chunkRefs (Ch tr)      = Set.singleton (raw $ uidref tr)
   chunkRefs (SyCh u)     = Set.singleton (raw u)
   chunkRefs (Sy _)       = mempty
   chunkRefs NP {}        = mempty

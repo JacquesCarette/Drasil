@@ -23,8 +23,8 @@ import Language.Drasil.Classes (DefiningExpr(defnExpr), Definition(defn),
 import Language.Drasil.ExprClasses (Express(express))
 import Language.Drasil.Chunk.DefinedQuantity (DefinedQuantityDict, DefinesQuantity(defLhs),
   quant', quantNoUnit', quantAU)
-import Language.Drasil.Expr.Lang (Expr)
-import Language.Drasil.Expr.Class (ExprC(apply, sy, ($=)), syUID)
+import Language.Drasil.Expr.Lang (Expr, syUID)
+import Language.Drasil.Expr.Class (ExprC(apply, sy, ($=)))
 import Language.Drasil.Expr.Literal (Literal)
 import Language.Drasil.ModelExpr.Class (ModelExprC(defines))
 import qualified Language.Drasil.ModelExpr.Lang as M (ModelExpr, ModelExprF(C))

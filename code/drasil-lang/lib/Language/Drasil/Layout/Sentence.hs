@@ -2,123 +2,142 @@
 module Language.Drasil.Layout.Sentence (spec) where
 
 import Control.Lens ((^.))
-import Data.Char (toUpper)
-import Data.List.Extras (containsNoneOf)
+import Data.List.Extras (containsNoneOf, foldle1)
+import Data.String.Extras (numList)
 
-import Drasil.Database (UIDRef, raw, findOrErr, unhideOrErr, IsChunk)
+import Drasil.NaturalLanguage.English.NounPhrase.Core (NPStructG(SC, PC, (:-!:), (:+!:)))
 
-import Language.Drasil.Sentence (Sentence(..), (+:+), sParen,
-  SentenceStyle(..), TermCapitalization(..), RefInfo(..))
+import Language.Drasil.Sentence (Sentence, TermCapitalization(..), RefInfo(..))
 import Language.Drasil.NaturalLanguage.English.NounPhrase (
-  NP, NounPhrase(..), atStartNP, atStartNP', titleizeNP, titleizeNP')
-import Language.Drasil.Sentence.Fold (foldNums)
-import Language.Drasil.Chunk.NamedIdea (NamedIdea(term), Idea(getA))
-import Language.Drasil.Development.Sentence (toSent)
-import Language.Drasil.Document.Labels (IRefProg(..), LblType(..), HasRefAddress(..))
-import Language.Drasil.Document.ShortName ( ShortName, getSentSN, HasShortName(..))
+  NP, NounPhrase(..), atStartNP, atStartNP', titleizeNP, titleizeNP', NPStruct)
+import Language.Drasil.Sentence.Fold (SepType(..), FoldType(..))
+import Language.Drasil.Document.Labels (IRefProg(..), LblType(..))
 import qualified Drasil.Document.Layout.Internal as P
 import qualified Language.Drasil.Layout.Hacky as Hack
-import Language.Drasil.Layout.ModelExpr (modelExpr)
+import Language.Drasil.Layout.ModelExpr (modelExpr')
 import Language.Drasil.Layout.Symbol (symbol)
 import Language.Drasil.Layout.Units (pUnit)
-import Language.Drasil.Resolve (lookupC)
+import Language.Drasil.Resolve.Sentence (resolve, RSentence(..))
 
--- * Main Function
+-- * Main Functions
 
--- | Translates 'Sentence' to the printable representation of a 'Sentence' ('Spec').
+-- | Layout a 'Sentence' (first resolve, then actual layout)
 spec :: Hack.LayoutOptions -> Sentence -> P.Spec
+spec lo s = layout lo (resolve (lo ^. Hack.sysdb) s)
+
+-- | Layout a resolved sentence
+layout :: Hack.LayoutOptions -> RSentence -> P.Spec
   -- make sure these optimizations are clear
-spec sm (EmptyS :+: b)          = spec sm b
-spec sm (a :+: EmptyS)          = spec sm a
-spec sm (a :+: b)               = spec sm a P.:+: spec sm b
-spec _  (S s)                   = either error P.S $ s `containsNoneOf` invalidChars
+layout sm (EmptyS :+: b)          = layout sm b
+layout sm (a :+: EmptyS)          = layout sm a
+layout sm (a :+: b)               = layout sm a P.:+: layout sm b
+layout _  (S s)                   = either error P.S $ s `containsNoneOf` invalidChars
   where invalidChars = ['<', '>', '\"', '&', '$', '%', '&', '~', '^', '\\', '{', '}']
-spec _  (Sy s)                  = P.E $ pUnit s
-spec sm (NP np)                 = spec sm (toSent $ phraseNP np)
-spec _  Percent                 = P.E $ P.MO P.Perc
-spec _  (P s)                   = P.E $ symbol s
-spec sm (SyCh s)                = P.E $ symbol $ lookupC (sm ^. Hack.sysdb) (sm ^. Hack.stg) (raw s)
-
+layout _  (Sy s)                  = P.E $ pUnit s
+layout _  (NP np)                 = lnp $ phraseNP np
+layout _  Percent                 = P.E $ P.MO P.Perc
+layout _  (P s)                   = P.E $ symbol s
+layout sm (SyCh s)                = P.E $ symbol (s (sm ^. Hack.stg))
 -- First term is the tooltip, second term is the rendered short form
-spec sm (Ch ShortStyle caps s)  =
-  let (tooltip, shortSent) = lookupS sm s caps
-  in P.Tooltip (spec sm tooltip) (spec sm shortSent)
+layout sm (TT caps tt ss)         =
+  P.Tooltip (lnp $ resolveCapT caps tt) (layout sm ss)
+layout _  (TrmS caps s)           = lnp $ lookupT s caps
+layout _  (TrmP caps s)           = lnp $ lookupP s caps
+layout sm (Ref sn dn ra notes)    = ref sm sn dn ra notes
+layout sm (Quote q)               = P.Quote $ layout sm q
+layout _  EmptyS                  = P.EmptyS
+layout sm (E e)                   = P.E $ modelExpr' (Hack.lo sm) (e (sm ^. Hack.stg))
 
-spec sm (Ch TermStyle caps s)   = spec sm $ lookupT sm s caps
-spec sm (Ch PluralTerm caps s) = spec sm $ lookupP sm s caps
-spec sm (Ref u dName notes)     = specRef sm u dName notes
-spec sm (Quote q)          = P.Quote $ spec sm q
-spec _  EmptyS             = P.EmptyS
-spec sm (E e)              = P.E $ modelExpr (sm ^. Hack.sysdb) (Hack.lo sm) e
+-- * Helpers; copied from Sentence or Sentence.Fold
+-- TODO: deal with this duplication once Sentence and RSentence are re-joined
 
--- * Helpers
+(+:+) :: RSentence -> RSentence -> RSentence
+EmptyS +:+ b = b
+a +:+ EmptyS = a
+a +:+ b = a :+: S " " :+: b
+
+-- | Inserts a String between two Sentences
+sentHelper :: String -> RSentence -> RSentence -> RSentence
+sentHelper inStr a b = a +:+ S inStr +:+ b
+
+-- | Separator type helper function to foldlList - not exported.
+sep :: SepType -> (RSentence -> RSentence -> RSentence)
+sep Comma   = sC
+sep SemiCol = \a b -> a :+: S ";" +:+ b
+
+-- | Helper for concatenating two 'Sentence's with a comma and space between them.
+sC :: RSentence -> RSentence -> RSentence
+a `sC` b = a :+: S "," +:+ b
+
+-- | Ending type helper functions to foldlList - not exported.
+end :: FoldType -> (RSentence -> RSentence -> RSentence)
+end List    = sentHelper "and"
+end Options = sentHelper "or"
+
+-- | Creates a list of elements separated by a "separator", ending with "and" or "or".
+foldlList :: SepType -> FoldType -> [RSentence] -> RSentence
+foldlList _ _ []     = EmptyS
+foldlList _ f [a, b] = end f a b
+foldlList s f lst    = foldle1 (sep s) (\a b -> end f (sep s a EmptyS) b) lst
+
+-- | Parses a list of integers into a nice sentence (ie. S "1, 4-7, and 13").
+foldNums :: String -> [Int] -> RSentence
+foldNums s x = foldlList Comma List $ S <$> numList s x
+
+-- | adds parens around an RSentence
+paren :: RSentence -> RSentence
+paren x = S "(" :+: x :+: S ")"
+
+-- | Layout an NP
+lnp :: NPStruct -> P.Spec
+lnp (SC s) = P.S s
+lnp (s1 :-!: s2) = lnp s1 P.:+: lnp s2
+lnp (s1 :+!: s2) = lnp s1 P.:+: (P.S " " P.:+: lnp s2)
+lnp (PC s) = P.E $ symbol s
 
 -- | Render a chunk reference. Displays the given name, or a default one if it
 -- is empty.
-specRef :: forall t. (IsChunk t, HasRefAddress t, HasShortName t) =>
-  Hack.LayoutOptions -> UIDRef t -> Sentence -> RefInfo -> P.Spec
-specRef sm u dName notes = case getRefAdd c of
-    RP rp ra    -> P.Ref P.Internal ra $ spec sm $ named $ renderShortName sm rp sn
-    Citation ra -> P.Ref (P.Cite2 $ spec sm $ renderCitInfo notes) ra $ spec sm $ named $ S ra
-    URI ra      -> P.Ref P.External ra $ spec sm $ named $ getSentSN sn
+ref :: Hack.LayoutOptions -> RSentence -> Maybe RSentence -> LblType -> RefInfo -> P.Spec
+ref sm sn dName refa notes = case refa of
+    RP rp ra    -> P.Ref P.Internal ra $ defTo $ layout sm $ renderShortName rp sn
+    Citation ra -> P.Ref (P.Cite2 $ layout sm $ renderCitInfo notes) ra $ layout sm $ S ra
+    URI ra      -> P.Ref P.External ra $ defTo $ layout sm sn
   where
-    c = findOrErr (raw u) (sm ^. Hack.sysdb) :: t
-    sn = shortname c
-    named d = case dName of
-      EmptyS -> d
-      _      -> dName
+    defTo :: P.Spec -> P.Spec
+    defTo d = maybe d (layout sm) dName
 
--- | Renders the shortname of a reference/domain.
-renderShortName :: Hack.LayoutOptions -> IRefProg -> ShortName -> Sentence
-renderShortName pinfo (RConcat a b) sn = renderShortName pinfo a sn :+: renderShortName pinfo b sn
-renderShortName _ (RS s) _ = S s
-renderShortName _ Name sn = getSentSN sn
+renderShortName :: IRefProg -> RSentence -> RSentence
+renderShortName (RConcat a b) sn = renderShortName a sn :+: renderShortName b sn
+renderShortName (RS s)        _  = S s
+renderShortName Name          sn = sn
 
 -- | Renders citation information.
-renderCitInfo :: RefInfo -> Sentence
+renderCitInfo :: RefInfo -> RSentence
 renderCitInfo  None          = EmptyS
-renderCitInfo (RefNote   rn) = sParen (S rn)
-renderCitInfo (Equation [x]) = sParen (S "Eq." +:+ S (show x))
-renderCitInfo (Equation  i ) = sParen (S "Eqs." +:+ foldNums "-" i)
-renderCitInfo (Page     [x]) = sParen (S "pg." +:+ S (show x))
-renderCitInfo (Page      i ) = sParen (S "pp." +:+ foldNums "-" i)
-
--- | Look up the tooltip and acronym/abbreviation of a term (falling back to the
--- singular form if there is no abbreviation). Takes a chunk database and a
--- 'UIDRef' associated with the term.
-lookupS :: Idea t => Hack.LayoutOptions -> UIDRef t -> TermCapitalization -> (Sentence, Sentence)
-lookupS sm c sCap = (tooltip, maybe tooltip S $ getA ch >>= capHelper sCap)
-  where
-    ch = unhideOrErr c (sm ^. Hack.sysdb)
-    tooltip = resolveCapT sCap $ ch ^. term
-
-    -- | Get the capital case of an abbreviation based on
-    -- 'TermCapitalization'. For sentence and title cases.
-    capHelper :: TermCapitalization -> String -> Maybe String
-    capHelper NoCap s      = pure s
-    capHelper _     []     = Nothing
-    capHelper _     (x:xs) = Just (toUpper x : xs)
+renderCitInfo (RefNote   rn) = paren (S rn)
+renderCitInfo (Equation [x]) = paren (S "Eq." +:+ S (show x))
+renderCitInfo (Equation  i ) = paren (S "Eqs." +:+ foldNums "-" i)
+renderCitInfo (Page     [x]) = paren (S "pg." +:+ S (show x))
+renderCitInfo (Page      i ) = paren (S "pp." +:+ foldNums "-" i)
 
 -- | Look up a term given a chunk database and a 'UIDRef' associated with the term.
 -- Also specifies capitalization
-lookupT :: NamedIdea t => Hack.LayoutOptions -> UIDRef t -> TermCapitalization -> Sentence
-lookupT sm c tCap = resolveCapT tCap $ unhideOrErr c (sm ^. Hack.sysdb) ^. term
+lookupT :: NP -> TermCapitalization -> NPStruct
+lookupT c tCap = resolveCapT tCap c
 
 -- | Get the right function for capitalizing a 'NP' based on its
 -- 'TermCapitalization'. Singular case.
-resolveCapT :: TermCapitalization -> (NP -> Sentence)
-resolveCapT NoCap = toSent . phraseNP
-resolveCapT CapF = toSent . atStartNP
-resolveCapT CapW = toSent . titleizeNP
+resolveCapT :: TermCapitalization -> (NP -> NPStruct)
+resolveCapT NoCap = phraseNP
+resolveCapT CapF = atStartNP
+resolveCapT CapW = titleizeNP
 
--- | Look up the plural form of a term given a chunk database and a 'UIDRef'
--- associated with the term.
-lookupP :: NamedIdea t => Hack.LayoutOptions -> UIDRef t -> TermCapitalization -> Sentence
-lookupP sm c pCap = resolveCapP pCap $ unhideOrErr c (sm ^. Hack.sysdb) ^. term
+lookupP :: NP -> TermCapitalization -> NPStruct
+lookupP c pCap = resolveCapP pCap c
   where
     -- | Get the right function for capitalizing a 'NP' based on its
     -- 'TermCapitalization'. Plural case.
-    resolveCapP :: TermCapitalization -> (NP -> Sentence)
-    resolveCapP NoCap = toSent . pluralNP
-    resolveCapP CapF = toSent . atStartNP'
-    resolveCapP CapW = toSent . titleizeNP'
+    resolveCapP :: TermCapitalization -> (NP -> NPStruct)
+    resolveCapP NoCap = pluralNP
+    resolveCapP CapF = atStartNP'
+    resolveCapP CapW = titleizeNP'

@@ -17,16 +17,16 @@ import Language.Drasil.Development.Sentence (toSent)
 import Language.Drasil.Document.Labels (IRefProg(..), LblType(..), HasRefAddress(..))
 import Language.Drasil.Document.ShortName ( ShortName, getSentSN, HasShortName(..))
 import qualified Drasil.Document.Layout.Internal as P
-import Language.Drasil.Layout.Hacky (LayoutOptions, sysdb, lo)
-import Language.Drasil.Layout.ExprCommon (lookupC')
+import qualified Language.Drasil.Layout.Hacky as Hack
 import Language.Drasil.Layout.ModelExpr (modelExpr)
 import Language.Drasil.Layout.Symbol (symbol)
 import Language.Drasil.Layout.Units (pUnit)
+import Language.Drasil.Resolve (lookupC)
 
 -- * Main Function
 
 -- | Translates 'Sentence' to the printable representation of a 'Sentence' ('Spec').
-spec :: LayoutOptions -> Sentence -> P.Spec
+spec :: Hack.LayoutOptions -> Sentence -> P.Spec
   -- make sure these optimizations are clear
 spec sm (EmptyS :+: b)          = spec sm b
 spec sm (a :+: EmptyS)          = spec sm a
@@ -37,7 +37,7 @@ spec _  (Sy s)                  = P.E $ pUnit s
 spec sm (NP np)                 = spec sm (toSent $ phraseNP np)
 spec _  Percent                 = P.E $ P.MO P.Perc
 spec _  (P s)                   = P.E $ symbol s
-spec sm (SyCh s)                = P.E $ symbol $ lookupC' (sm ^. sysdb) (lo sm) (raw s)
+spec sm (SyCh s)                = P.E $ symbol $ lookupC (sm ^. Hack.sysdb) (sm ^. Hack.stg) (raw s)
 
 -- First term is the tooltip, second term is the rendered short form
 spec sm (Ch ShortStyle caps s)  =
@@ -49,27 +49,27 @@ spec sm (Ch PluralTerm caps s) = spec sm $ lookupP sm s caps
 spec sm (Ref u dName notes)     = specRef sm u dName notes
 spec sm (Quote q)          = P.Quote $ spec sm q
 spec _  EmptyS             = P.EmptyS
-spec sm (E e)              = P.E $ modelExpr (sm ^. sysdb) (lo sm) e
+spec sm (E e)              = P.E $ modelExpr (sm ^. Hack.sysdb) (Hack.lo sm) e
 
 -- * Helpers
 
 -- | Render a chunk reference. Displays the given name, or a default one if it
 -- is empty.
 specRef :: forall t. (IsChunk t, HasRefAddress t, HasShortName t) =>
-  LayoutOptions -> UIDRef t -> Sentence -> RefInfo -> P.Spec
+  Hack.LayoutOptions -> UIDRef t -> Sentence -> RefInfo -> P.Spec
 specRef sm u dName notes = case getRefAdd c of
     RP rp ra    -> P.Ref P.Internal ra $ spec sm $ named $ renderShortName sm rp sn
     Citation ra -> P.Ref (P.Cite2 $ spec sm $ renderCitInfo notes) ra $ spec sm $ named $ S ra
     URI ra      -> P.Ref P.External ra $ spec sm $ named $ getSentSN sn
   where
-    c = findOrErr (raw u) (sm ^. sysdb) :: t
+    c = findOrErr (raw u) (sm ^. Hack.sysdb) :: t
     sn = shortname c
     named d = case dName of
       EmptyS -> d
       _      -> dName
 
 -- | Renders the shortname of a reference/domain.
-renderShortName :: LayoutOptions -> IRefProg -> ShortName -> Sentence
+renderShortName :: Hack.LayoutOptions -> IRefProg -> ShortName -> Sentence
 renderShortName pinfo (RConcat a b) sn = renderShortName pinfo a sn :+: renderShortName pinfo b sn
 renderShortName _ (RS s) _ = S s
 renderShortName _ Name sn = getSentSN sn
@@ -86,10 +86,10 @@ renderCitInfo (Page      i ) = sParen (S "pp." +:+ foldNums "-" i)
 -- | Look up the tooltip and acronym/abbreviation of a term (falling back to the
 -- singular form if there is no abbreviation). Takes a chunk database and a
 -- 'UIDRef' associated with the term.
-lookupS :: Idea t => LayoutOptions -> UIDRef t -> TermCapitalization -> (Sentence, Sentence)
+lookupS :: Idea t => Hack.LayoutOptions -> UIDRef t -> TermCapitalization -> (Sentence, Sentence)
 lookupS sm c sCap = (tooltip, maybe tooltip S $ getA ch >>= capHelper sCap)
   where
-    ch = unhideOrErr c (sm ^. sysdb)
+    ch = unhideOrErr c (sm ^. Hack.sysdb)
     tooltip = resolveCapT sCap $ ch ^. term
 
     -- | Get the capital case of an abbreviation based on
@@ -101,8 +101,8 @@ lookupS sm c sCap = (tooltip, maybe tooltip S $ getA ch >>= capHelper sCap)
 
 -- | Look up a term given a chunk database and a 'UIDRef' associated with the term.
 -- Also specifies capitalization
-lookupT :: NamedIdea t => LayoutOptions -> UIDRef t -> TermCapitalization -> Sentence
-lookupT sm c tCap = resolveCapT tCap $ unhideOrErr c (sm ^. sysdb) ^. term
+lookupT :: NamedIdea t => Hack.LayoutOptions -> UIDRef t -> TermCapitalization -> Sentence
+lookupT sm c tCap = resolveCapT tCap $ unhideOrErr c (sm ^. Hack.sysdb) ^. term
 
 -- | Get the right function for capitalizing a 'NP' based on its
 -- 'TermCapitalization'. Singular case.
@@ -113,8 +113,8 @@ resolveCapT CapW = toSent . titleizeNP
 
 -- | Look up the plural form of a term given a chunk database and a 'UIDRef'
 -- associated with the term.
-lookupP :: NamedIdea t => LayoutOptions -> UIDRef t -> TermCapitalization -> Sentence
-lookupP sm c pCap = resolveCapP pCap $ unhideOrErr c (sm ^. sysdb) ^. term
+lookupP :: NamedIdea t => Hack.LayoutOptions -> UIDRef t -> TermCapitalization -> Sentence
+lookupP sm c pCap = resolveCapP pCap $ unhideOrErr c (sm ^. Hack.sysdb) ^. term
   where
     -- | Get the right function for capitalizing a 'NP' based on its
     -- 'TermCapitalization'. Plural case.

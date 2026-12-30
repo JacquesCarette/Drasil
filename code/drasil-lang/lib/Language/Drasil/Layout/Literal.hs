@@ -1,4 +1,4 @@
-module Language.Drasil.Printing.Literal (literal) where
+module Language.Drasil.Layout.Literal (literal) where
 
 import Numeric (floatToDigits)
 

@@ -1,5 +1,5 @@
 -- | Defines functions for printing symbols.
-module Language.Drasil.Printing.Symbol (symbol) where
+module Language.Drasil.Layout.Symbol (symbol, symbol') where
 
 import Language.Drasil.ShortHands (cDelta)
 import Language.Drasil.Nugget.Symbol (Decoration(..), Symbol(..))
@@ -30,3 +30,12 @@ sFormat Vector     s = P.Font P.Bold $ symbol s
 sFormat Prime      s = P.Row [symbol s, P.MO P.Prime]
 sFormat Delta      s = P.Row [symbol cDelta, symbol s]
 sFormat Magnitude  s = P.Fenced P.Norm P.Norm $ symbol s
+
+-- | A Specialized version for dealing with indices
+symbol' :: Symbol -> P.Expr -> P.Expr
+symbol' (Corners [] [] [] [b] e) i =
+      P.Row [P.Row [symbol e, P.Sub (P.Row [symbol b, P.MO P.Comma, i])]] -- FIXME, extra Row
+symbol' a@(Variable _) i = P.Row [symbol a, P.Sub i]
+symbol' a@(Label _)    i = P.Row [symbol a, P.Sub i]
+symbol' e              i = P.Row [P.Row [symbol e], P.Sub i]
+

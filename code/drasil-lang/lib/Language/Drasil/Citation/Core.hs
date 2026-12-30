@@ -1,26 +1,29 @@
 {-# Language TemplateHaskell #-}
 -- | Defines the chunk type to hold citations.
-module Language.Drasil.Document.Citation.Core (
+module Language.Drasil.Citation.Core (
   -- * Types
   Citation, BibRef, EntryID,
   -- * Class
   HasCitation(..),
   -- * Accessors
-  citeID, citeKind,
+  citeID, citeKind, fields,
   -- * Citation smart constructors
   cArticle, cBookA, cBookE, cBooklet,
   cInBookACP, cInBookECP, cInBookAC, cInBookEC, cInBookAP, cInBookEP,
   cInCollection, cInProceedings, cManual, cMThesis, cMisc, cPhDThesis,
-  cProceedings, cTechReport, cUnpublished
+  cProceedings, cTechReport, cUnpublished,
+  -- * Comparators
+  compareAuthYearTitle
 ) where
 
-import Control.Lens (makeLenses, Lens')
+import Control.Lens (makeLenses, Lens', (^.))
 
 import Drasil.Database (HasUID(..), UID, showUID, mkUid, HasChunkRefs(..))
 
-import Language.Drasil.Nugget.People (People)
+import Language.Drasil.Nugget.People (People, comparePeople)
 import Language.Drasil.Document.ShortName (HasShortName(..), ShortName, shortname')
-import Language.Drasil.Document.Citation.Components (HasFields(..), CitationKind(..), CiteField,
+import Language.Drasil.Citation.Components (CitationKind(..),
+  CiteField(Author, Year, Title),
   author, chapter, pages, editor, bookTitle, title,
   year, school, journal, institution, note, publisher)
 import Language.Drasil.Sentence (Sentence(S))
@@ -57,8 +60,6 @@ class HasCitation c where
 instance HasUID       Citation where uid       = citeID
 -- | Finds 'ShortName' of the 'Citation'.
 instance HasShortName Citation where shortname = sn
--- | Finds 'Fields' of the 'Citation'.
-instance HasFields    Citation where getFields = fields
 -- | Gets the reference information of a 'Citation'.
 instance Referable    Citation where
   refAdd    = showUID -- Citation UID should be unique as a reference address.
@@ -201,3 +202,46 @@ stdFields t pub yr opt = title t : publisher pub : year yr : opt
 -- | Helper function (do not export) for creating thesis reference.
 thesis :: People -> String -> String -> Int -> [CiteField] -> [CiteField]
 thesis auth t sch yr opt = author auth : title t : school sch : year yr : opt
+
+-- | Orders two authors. If given two of the exact same authors, year, and
+-- title, returns an error.
+compareAuthYearTitle :: Citation -> Citation -> Ordering
+compareAuthYearTitle c1 c2
+  | cp /= EQ  = cp
+  | y1 /= y2  = y1 `compare` y2
+  | otherwise = t1 `compare` t2
+  where
+    (a1, y1, t1) = getAuthorYearTitle c1
+    (a2, y2, t2) = getAuthorYearTitle c2
+
+    cp = comparePeople a1 a2
+
+-- | Search for the Author, Year, and Title of a Citation-like data type, and
+-- error out if it doesn't have them.
+getAuthorYearTitle :: Citation -> (People, Int, String)
+getAuthorYearTitle c = (a, y, t)
+  where
+    fs :: [CiteField]
+    fs = c ^. fields
+
+    findFirst :: (CiteField -> Maybe a) -> String -> [CiteField] -> a
+    findFirst _     err  [] = error err
+    findFirst xtract err (x : xs) =
+       case xtract x of
+         Just z    -> z
+         Nothing -> findFirst xtract err xs
+
+    justAuthor (Author x) = Just x
+    justAuthor _          = Nothing
+
+    a = findFirst justAuthor "No author found" fs
+
+    justYear (Year x) = Just x
+    justYear _        = Nothing
+
+    y = findFirst justYear "No year found" fs
+
+    justTitle (Title x) = Just x
+    justTitle _         = Nothing
+
+    t = findFirst justTitle "No title found" fs

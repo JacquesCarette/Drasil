@@ -29,7 +29,7 @@ import Drasil.Code.CodeVar (CodeChunk, CodeVarChunk, CodeFuncChunk, quantvar,
 import Language.Drasil.Code.SourceManifest (SourceManifest, mkSourceManifest)
 import Language.Drasil.Code.Imperative.Build.Import (genMakefile)
 import Language.Drasil.Code.Imperative.Generator
-  ( generator, generateCode
+  ( generator, generateCode, generateCodeCpp
   , generateCodeProc, toFileLayout
   , SomeProgGenerator(..)
   )

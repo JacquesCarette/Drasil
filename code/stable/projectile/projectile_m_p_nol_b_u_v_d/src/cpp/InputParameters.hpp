@@ -7,12 +7,8 @@
 #ifndef InputParameters_h
 #define InputParameters_h
 
-#define _USE_MATH_DEFINES
-
-#include <math.h>
 #include <string>
 
-using std::ifstream;
 using std::string;
 
 /** \brief Structure for holding the input values

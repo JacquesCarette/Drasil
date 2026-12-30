@@ -24,9 +24,7 @@
         }
       };
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript" id="MathJax-script" async>
-      
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript" id="MathJax-script" async></script>
   </head>
   <body>
     <div class="title">
@@ -42,41 +40,62 @@
       </p>
       <ul class="list">
         <li><a href="#Sec:ToC">Table of Contents</a></li>
-        <li><a href="#Sec:RefMat">Reference Material</a><ul class="list">
-          <li><a href="#Sec:ToU">Table of Units</a></li>
-          <li><a href="#Sec:ToS">Table of Symbols</a></li>
-          <li><a href="#Sec:TAbbAcc">Abbreviations and Acronyms</a></li>
-        </ul></li>
-        <li><a href="#Sec:Intro">Introduction</a><ul class="list">
-          <li><a href="#Sec:DocPurpose">Purpose of Document</a></li>
-          <li><a href="#Sec:ReqsScope">Scope of Requirements</a></li>
-          <li><a href="#Sec:ReaderChars">Characteristics of Intended Reader</a></li>
-          <li><a href="#Sec:DocOrg">Organization of Document</a></li>
-        </ul></li>
-        <li><a href="#Sec:GenSysDesc">General System Description</a><ul class="list">
-          <li><a href="#Sec:SysContext">System Context</a></li>
-          <li><a href="#Sec:UserChars">User Characteristics</a></li>
-          <li><a href="#Sec:SysConstraints">System Constraints</a></li>
-        </ul></li>
-        <li><a href="#Sec:SpecSystDesc">Specific System Description</a><ul class="list">
-          <li><a href="#Sec:ProbDesc">Problem Description</a><ul class="list">
-            <li><a href="#Sec:TermDefs">Terminology and Definitions</a></li>
-            <li><a href="#Sec:PhysSyst">Physical System Description</a></li>
-            <li><a href="#Sec:GoalStmt">Goal Statements</a></li>
-          </ul></li>
-          <li><a href="#Sec:SolCharSpec">Solution Characteristics Specification</a><ul class="list">
-            <li><a href="#Sec:Assumps">Assumptions</a></li>
-            <li><a href="#Sec:TMs">Theoretical Models</a></li>
-            <li><a href="#Sec:GDs">General Definitions</a></li>
-            <li><a href="#Sec:DDs">Data Definitions</a></li>
-            <li><a href="#Sec:IMs">Instance Models</a></li>
-            <li><a href="#Sec:DataConstraints">Data Constraints</a></li>
-          </ul></li>
-        </ul></li>
-        <li><a href="#Sec:Requirements">Requirements</a><ul class="list">
-          <li><a href="#Sec:FRs">Functional Requirements</a></li>
-          <li><a href="#Sec:NFRs">Non-Functional Requirements</a></li>
-        </ul></li>
+        <li>
+          <a href="#Sec:RefMat">Reference Material</a>
+          <ul class="list">
+            <li><a href="#Sec:ToU">Table of Units</a></li>
+            <li><a href="#Sec:ToS">Table of Symbols</a></li>
+            <li><a href="#Sec:TAbbAcc">Abbreviations and Acronyms</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:Intro">Introduction</a>
+          <ul class="list">
+            <li><a href="#Sec:DocPurpose">Purpose of Document</a></li>
+            <li><a href="#Sec:ReqsScope">Scope of Requirements</a></li>
+            <li><a href="#Sec:ReaderChars">Characteristics of Intended Reader</a></li>
+            <li><a href="#Sec:DocOrg">Organization of Document</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:GenSysDesc">General System Description</a>
+          <ul class="list">
+            <li><a href="#Sec:SysContext">System Context</a></li>
+            <li><a href="#Sec:UserChars">User Characteristics</a></li>
+            <li><a href="#Sec:SysConstraints">System Constraints</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:SpecSystDesc">Specific System Description</a>
+          <ul class="list">
+            <li>
+              <a href="#Sec:ProbDesc">Problem Description</a>
+              <ul class="list">
+                <li><a href="#Sec:TermDefs">Terminology and Definitions</a></li>
+                <li><a href="#Sec:PhysSyst">Physical System Description</a></li>
+                <li><a href="#Sec:GoalStmt">Goal Statements</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#Sec:SolCharSpec">Solution Characteristics Specification</a>
+              <ul class="list">
+                <li><a href="#Sec:Assumps">Assumptions</a></li>
+                <li><a href="#Sec:TMs">Theoretical Models</a></li>
+                <li><a href="#Sec:GDs">General Definitions</a></li>
+                <li><a href="#Sec:DDs">Data Definitions</a></li>
+                <li><a href="#Sec:IMs">Instance Models</a></li>
+                <li><a href="#Sec:DataConstraints">Data Constraints</a></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <a href="#Sec:Requirements">Requirements</a>
+          <ul class="list">
+            <li><a href="#Sec:FRs">Functional Requirements</a></li>
+            <li><a href="#Sec:NFRs">Non-Functional Requirements</a></li>
+          </ul>
+        </li>
         <li><a href="#Sec:LCs">Likely Changes</a></li>
         <li><a href="#Sec:TraceMatrices">Traceability Matrices and Graphs</a></li>
         <li><a href="#Sec:References">References</a></li>
@@ -386,15 +405,21 @@
           PD Controller is self-contained. The only external interaction is with the user. The responsibilities of the user and the system are as follows:
         </p>
         <ul class="list">
-          <li>User Responsibilities<ul class="list">
-            <li>Feed inputs to the model</li>
-            <li>Review the response of the Power Plant</li>
-            <li>Tune the controller gains</li>
-          </ul></li>
-          <li>PD Controller Responsibilities<ul class="list">
-            <li>Check the validity of the inputs</li>
-            <li>Calculate the outputs of the PD Controller and Power Plant</li>
-          </ul></li>
+          <li>
+            User Responsibilities
+            <ul class="list">
+              <li>Feed inputs to the model</li>
+              <li>Review the response of the Power Plant</li>
+              <li>Tune the controller gains</li>
+            </ul>
+          </li>
+          <li>
+            PD Controller Responsibilities
+            <ul class="list">
+              <li>Check the validity of the inputs</li>
+              <li>Calculate the outputs of the PD Controller and Power Plant</li>
+            </ul>
+          </li>
         </ul>
       </section>
       <section id="Sec:UserChars" class="subsection">
@@ -544,9 +569,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Laplace Transform
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Laplace Transform
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -554,32 +581,40 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>F<sub>s</sub></em> is the Laplace Transform of a function (Unitless)</li>
-                <li><em>f<sub>t</sub></em> is the Function in the time domain (Unitless)</li>
-                <li><em>s</em> is the Complex frequency-domain parameter (Unitless)</li>
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em>-∞</em> is the Negative Infinity (Unitless)</li>
-                <li><em>∞</em> is the Positive Infinity (Unitless)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>F<sub>s</sub></em> is the Laplace Transform of a function (Unitless)</li>
+                  <li><em>f<sub>t</sub></em> is the Function in the time domain (Unitless)</li>
+                  <li><em>s</em> is the Complex frequency-domain parameter (Unitless)</li>
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em>-∞</em> is the Negative Infinity (Unitless)</li>
+                  <li><em>∞</em> is the Positive Infinity (Unitless)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                Bilateral Laplace Transform. The Laplace transforms are typically inferred from a pre-computed table of Laplace Transforms (<a href="#laplaceWiki">laplaceWiki</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Bilateral Laplace Transform. The Laplace transforms are typically inferred from a pre-computed table of Laplace Transforms (<a href="#laplaceWiki">laplaceWiki</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#laplaceWiki">laplaceWiki</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#laplaceWiki">laplaceWiki</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:gdPowerPlant">GD:gdPowerPlant</a>, <a href="#DD:ddPropCtrl">DD:ddPropCtrl</a>, <a href="#DD:ddProcessError">DD:ddProcessError</a>, and <a href="#DD:ddDerivCtrl">DD:ddDerivCtrl</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:gdPowerPlant">GD:gdPowerPlant</a>, <a href="#DD:ddPropCtrl">DD:ddPropCtrl</a>, <a href="#DD:ddProcessError">DD:ddProcessError</a>, and <a href="#DD:ddDerivCtrl">DD:ddDerivCtrl</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="TM:invLaplaceTransform" class="defn-table">
@@ -589,9 +624,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Inverse Laplace Transform
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Inverse Laplace Transform
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -599,28 +636,36 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>f<sub>t</sub></em> is the Function in the time domain (Unitless)</li>
-                <li><em>L⁻¹[F(s)]</em> is the Inverse Laplace Transform of a function (Unitless)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>f<sub>t</sub></em> is the Function in the time domain (Unitless)</li>
+                  <li><em>L⁻¹[F(s)]</em> is the Inverse Laplace Transform of a function (Unitless)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                Inverse Laplace Transform of F(S). The Inverse Laplace transforms are typically inferred from a pre-computed table of Laplace Transforms (<a href="#laplaceWiki">laplaceWiki</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Inverse Laplace Transform of F(S). The Inverse Laplace transforms are typically inferred from a pre-computed table of Laplace Transforms (<a href="#laplaceWiki">laplaceWiki</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#laplaceWiki">laplaceWiki</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#laplaceWiki">laplaceWiki</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:pdEquationIM">IM:pdEquationIM</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:pdEquationIM">IM:pdEquationIM</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="TM:tmSOSystem" class="defn-table">
@@ -630,9 +675,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Second Order Mass-Spring-Damper System
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Second Order Mass-Spring-Damper System
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -640,30 +687,38 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>m</em> is the mass (<em>kg</em>)</li>
-                <li><em>s</em> is the Complex frequency-domain parameter (Unitless)</li>
-                <li><em>c</em> is the Damping coefficient of the spring (Unitless)</li>
-                <li><em>k</em> is the Stiffness coefficient (<em>s</em>)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>m</em> is the mass (<em>kg</em>)</li>
+                  <li><em>s</em> is the Complex frequency-domain parameter (Unitless)</li>
+                  <li><em>c</em> is the Damping coefficient of the spring (Unitless)</li>
+                  <li><em>k</em> is the Stiffness coefficient (<em>s</em>)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The Transfer Function (from <a href="#pwrPlantTxFnx">A:Transfer Function</a>) of a Second Order System (mass-spring-damper) is characterized by this equation.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The Transfer Function (from <a href="#pwrPlantTxFnx">A:Transfer Function</a>) of a Second Order System (mass-spring-damper) is characterized by this equation.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#abbasi2015">abbasi2015</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#abbasi2015">abbasi2015</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#GD:gdPowerPlant">GD:gdPowerPlant</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#GD:gdPowerPlant">GD:gdPowerPlant</a>
+                </p>
+              </td>
             </tr>
           </table>
         </section>
@@ -679,9 +734,11 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                The Transfer Function of the Power Plant
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The Transfer Function of the Power Plant
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -689,27 +746,35 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>s</em> is the Complex frequency-domain parameter (Unitless)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>s</em> is the Complex frequency-domain parameter (Unitless)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The Transfer Function of the Second Order System (from <a href="#TM:tmSOSystem">TM:tmSOSystem</a>) is reduced to this equation by substituting the mass (m) to 1 Kg (from <a href="#massSpring">A:Spring Mass</a>), the Damping Coefficient (<em>c</em>) to 1 (from <a href="#dampingCoeffSpring">A:Spring Damping Coefficient</a>), and the Stiffness coefficient (<em>k</em>) to 20 (from <a href="#stiffnessCoeffSpring">A:Spring Stiffness Coefficient</a>). The equation is converted to the frequency domain by applying the Laplace transform (from <a href="#TM:laplaceTransform">TM:laplaceTransform</a>). Additionally, there are no external disturbances to the power plant (from <a href="#externalDisturb">A:External disturbance</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The Transfer Function of the Second Order System (from <a href="#TM:tmSOSystem">TM:tmSOSystem</a>) is reduced to this equation by substituting the mass (m) to 1 Kg (from <a href="#massSpring">A:Spring Mass</a>), the Damping Coefficient (<em>c</em>) to 1 (from <a href="#dampingCoeffSpring">A:Spring Damping Coefficient</a>), and the Stiffness coefficient (<em>k</em>) to 20 (from <a href="#stiffnessCoeffSpring">A:Spring Stiffness Coefficient</a>). The equation is converted to the frequency domain by applying the Laplace transform (from <a href="#TM:laplaceTransform">TM:laplaceTransform</a>). Additionally, there are no external disturbances to the power plant (from <a href="#externalDisturb">A:External disturbance</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#pidWiki">pidWiki</a> and <a href="#abbasi2015">abbasi2015</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#pidWiki">pidWiki</a> and <a href="#abbasi2015">abbasi2015</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:pdEquationIM">IM:pdEquationIM</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:pdEquationIM">IM:pdEquationIM</a>
+                </p>
+              </td>
             </tr>
           </table>
         </section>
@@ -725,21 +790,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Process Error in the frequency domain
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Process Error in the frequency domain
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>E<sub>s</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>E<sub>s</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                Unitless
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Unitless
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -747,29 +818,37 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>E<sub>s</sub></em> is the Process Error in the frequency domain (Unitless)</li>
-                <li><em>R<sub>s</sub></em> is the Set-Point in the frequency domain (Unitless)</li>
-                <li><em>Y<sub>s</sub></em> is the Process Variable in the frequency domain (Unitless)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>E<sub>s</sub></em> is the Process Error in the frequency domain (Unitless)</li>
+                  <li><em>R<sub>s</sub></em> is the Set-Point in the frequency domain (Unitless)</li>
+                  <li><em>Y<sub>s</sub></em> is the Process Variable in the frequency domain (Unitless)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The Process Error is the difference between the Set-Point and Process Variable. The equation is converted to the frequency domain by applying the Laplace transform (from <a href="#TM:laplaceTransform">TM:laplaceTransform</a>). The Set-Point is assumed to be constant throughout the simulation (from <a href="#setPointConstant">A:Set-Point</a>). The initial value of the Process Variable is assumed to be zero (from <a href="#initialValue">A:Initial Value</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The Process Error is the difference between the Set-Point and Process Variable. The equation is converted to the frequency domain by applying the Laplace transform (from <a href="#TM:laplaceTransform">TM:laplaceTransform</a>). The Set-Point is assumed to be constant throughout the simulation (from <a href="#setPointConstant">A:Set-Point</a>). The initial value of the Process Variable is assumed to be zero (from <a href="#initialValue">A:Initial Value</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#johnson2008">johnson2008</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#johnson2008">johnson2008</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:pdEquationIM">IM:pdEquationIM</a>, <a href="#DD:ddPropCtrl">DD:ddPropCtrl</a>, and <a href="#DD:ddDerivCtrl">DD:ddDerivCtrl</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:pdEquationIM">IM:pdEquationIM</a>, <a href="#DD:ddPropCtrl">DD:ddPropCtrl</a>, and <a href="#DD:ddDerivCtrl">DD:ddDerivCtrl</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:ddPropCtrl" class="defn-table">
@@ -779,21 +858,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Proportional control in the frequency domain
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Proportional control in the frequency domain
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>P<sub>s</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>P<sub>s</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                Unitless
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Unitless
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -801,29 +886,37 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>P<sub>s</sub></em> is the Proportional control in the frequency domain (Unitless)</li>
-                <li><em>K<sub>p</sub></em> is the Proportional Gain (Unitless)</li>
-                <li><em>E<sub>s</sub></em> is the Process Error in the frequency domain (Unitless)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>P<sub>s</sub></em> is the Proportional control in the frequency domain (Unitless)</li>
+                  <li><em>K<sub>p</sub></em> is the Proportional Gain (Unitless)</li>
+                  <li><em>E<sub>s</sub></em> is the Process Error in the frequency domain (Unitless)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The Proportional Controller is the product of the Proportional Gain and the Process Error (from <a href="#DD:ddProcessError">DD:ddProcessError</a>). The equation is converted to the frequency domain by applying the Laplace transform (from <a href="#TM:laplaceTransform">TM:laplaceTransform</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The Proportional Controller is the product of the Proportional Gain and the Process Error (from <a href="#DD:ddProcessError">DD:ddProcessError</a>). The equation is converted to the frequency domain by applying the Laplace transform (from <a href="#TM:laplaceTransform">TM:laplaceTransform</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#johnson2008">johnson2008</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#johnson2008">johnson2008</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#DD:ddCtrlVar">DD:ddCtrlVar</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#DD:ddCtrlVar">DD:ddCtrlVar</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:ddDerivCtrl" class="defn-table">
@@ -833,21 +926,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Derivative control in the frequency domain
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Derivative control in the frequency domain
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>D<sub>s</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>D<sub>s</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                Unitless
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Unitless
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -855,30 +954,38 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>D<sub>s</sub></em> is the Derivative control in the frequency domain (Unitless)</li>
-                <li><em>K<sub>d</sub></em> is the Derivative Gain (Unitless)</li>
-                <li><em>E<sub>s</sub></em> is the Process Error in the frequency domain (Unitless)</li>
-                <li><em>s</em> is the Complex frequency-domain parameter (Unitless)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>D<sub>s</sub></em> is the Derivative control in the frequency domain (Unitless)</li>
+                  <li><em>K<sub>d</sub></em> is the Derivative Gain (Unitless)</li>
+                  <li><em>E<sub>s</sub></em> is the Process Error in the frequency domain (Unitless)</li>
+                  <li><em>s</em> is the Complex frequency-domain parameter (Unitless)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The Derivative Controller is the product of the Derivative Gain and the differential of the Process Error (from <a href="#DD:ddProcessError">DD:ddProcessError</a>). The equation is converted to the frequency domain by applying the Laplace transform (from <a href="#TM:laplaceTransform">TM:laplaceTransform</a>). A pure form of the Derivative controller is used in this application (from <a href="#unfilteredDerivative">A:Unfiltered Derivative</a>).
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The Derivative Controller is the product of the Derivative Gain and the differential of the Process Error (from <a href="#DD:ddProcessError">DD:ddProcessError</a>). The equation is converted to the frequency domain by applying the Laplace transform (from <a href="#TM:laplaceTransform">TM:laplaceTransform</a>). A pure form of the Derivative controller is used in this application (from <a href="#unfilteredDerivative">A:Unfiltered Derivative</a>).
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#johnson2008">johnson2008</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#johnson2008">johnson2008</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#DD:ddCtrlVar">DD:ddCtrlVar</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#DD:ddCtrlVar">DD:ddCtrlVar</a>
+                </p>
+              </td>
             </tr>
           </table>
           <table id="DD:ddCtrlVar" class="defn-table">
@@ -888,21 +995,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Control Variable in the frequency domain
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Control Variable in the frequency domain
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Symbol</th>
-              <td><p class="paragraph">
-                <em>C<sub>s</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>C<sub>s</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Units</th>
-              <td><p class="paragraph">
-                Unitless
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Unitless
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Equation</th>
@@ -910,31 +1023,39 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>C<sub>s</sub></em> is the Control Variable in the frequency domain (Unitless)</li>
-                <li><em>E<sub>s</sub></em> is the Process Error in the frequency domain (Unitless)</li>
-                <li><em>K<sub>p</sub></em> is the Proportional Gain (Unitless)</li>
-                <li><em>K<sub>d</sub></em> is the Derivative Gain (Unitless)</li>
-                <li><em>s</em> is the Complex frequency-domain parameter (Unitless)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>C<sub>s</sub></em> is the Control Variable in the frequency domain (Unitless)</li>
+                  <li><em>E<sub>s</sub></em> is the Process Error in the frequency domain (Unitless)</li>
+                  <li><em>K<sub>p</sub></em> is the Proportional Gain (Unitless)</li>
+                  <li><em>K<sub>d</sub></em> is the Derivative Gain (Unitless)</li>
+                  <li><em>s</em> is the Complex frequency-domain parameter (Unitless)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Notes</th>
-              <td><p class="paragraph">
-                The Control Variable is the output of the controller. In this case, it is the sum of the Proportional (from <a href="#DD:ddPropCtrl">DD:ddPropCtrl</a>) and Derivative (from <a href="#DD:ddDerivCtrl">DD:ddDerivCtrl</a>) controllers. The parallel (from <a href="#parallelEq">A:Parallel Equation</a>) and de-coupled (from <a href="#decoupled">A:Decoupled equation</a>) form of the PD equation is used in this document.
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  The Control Variable is the output of the controller. In this case, it is the sum of the Proportional (from <a href="#DD:ddPropCtrl">DD:ddPropCtrl</a>) and Derivative (from <a href="#DD:ddDerivCtrl">DD:ddDerivCtrl</a>) controllers. The parallel (from <a href="#parallelEq">A:Parallel Equation</a>) and de-coupled (from <a href="#decoupled">A:Decoupled equation</a>) form of the PD equation is used in this document.
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#johnson2008">johnson2008</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#johnson2008">johnson2008</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#IM:pdEquationIM">IM:pdEquationIM</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#IM:pdEquationIM">IM:pdEquationIM</a>
+                </p>
+              </td>
             </tr>
           </table>
         </section>
@@ -950,21 +1071,27 @@
             </tr>
             <tr>
               <th>Label</th>
-              <td><p class="paragraph">
-                Computation of the Process Variable as a function of time
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  Computation of the Process Variable as a function of time
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input</th>
-              <td><p class="paragraph">
-                <em>r<sub>t</sub></em>, <em>K<sub>p</sub></em>, <em>K<sub>d</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>r<sub>t</sub></em>, <em>K<sub>p</sub></em>, <em>K<sub>d</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Output</th>
-              <td><p class="paragraph">
-                <em>y<sub>t</sub></em>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <em>y<sub>t</sub></em>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>Input Constraints</th>
@@ -980,25 +1107,31 @@
             </tr>
             <tr>
               <th>Description</th>
-              <td><ul class="hide-list-style-no-indent">
-                <li><em>t</em> is the time (<em>s</em>)</li>
-                <li><em>y<sub>t</sub></em> is the Process Variable (Unitless)</li>
-                <li><em>K<sub>d</sub></em> is the Derivative Gain (Unitless)</li>
-                <li><em>K<sub>p</sub></em> is the Proportional Gain (Unitless)</li>
-                <li><em>r<sub>t</sub></em> is the Set-Point (Unitless)</li>
-              </ul></td>
+              <td>
+                <ul class="hide-list-style-no-indent">
+                  <li><em>t</em> is the time (<em>s</em>)</li>
+                  <li><em>y<sub>t</sub></em> is the Process Variable (Unitless)</li>
+                  <li><em>K<sub>d</sub></em> is the Derivative Gain (Unitless)</li>
+                  <li><em>K<sub>p</sub></em> is the Proportional Gain (Unitless)</li>
+                  <li><em>r<sub>t</sub></em> is the Set-Point (Unitless)</li>
+                </ul>
+              </td>
             </tr>
             <tr>
               <th>Source</th>
-              <td><p class="paragraph">
-                <a href="#abbasi2015">abbasi2015</a> and <a href="#johnson2008">johnson2008</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#abbasi2015">abbasi2015</a> and <a href="#johnson2008">johnson2008</a>
+                </p>
+              </td>
             </tr>
             <tr>
               <th>RefBy</th>
-              <td><p class="paragraph">
-                <a href="#outputValues">FR:Output-Values</a> and <a href="#calculateValues">FR:Calculate-Values</a>
-              </p></td>
+              <td>
+                <p class="paragraph">
+                  <a href="#outputValues">FR:Output-Values</a> and <a href="#calculateValues">FR:Calculate-Values</a>
+                </p>
+              </td>
             </tr>
           </table>
           <section id="IM:pdEquationIMDeriv" class="subsubsubsection">

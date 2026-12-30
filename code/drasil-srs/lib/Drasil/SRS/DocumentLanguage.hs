@@ -15,7 +15,7 @@ import Data.Maybe (maybeToList, fromMaybe)
 -- General Drasil
 import Drasil.Database (insertAll, HasUID(..))
 import Language.Drasil
-import Language.Drasil.Document
+import Language.Drasil.Document hiding (fields)
 import Drasil.System (HasSystemMeta(..), HasProjectName(..), projTitleS, ProjectName)
 
 -- Vocabulary

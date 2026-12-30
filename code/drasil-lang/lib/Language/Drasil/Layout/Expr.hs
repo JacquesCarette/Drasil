@@ -1,59 +1,49 @@
--- | Defines functions to render 'CodeExpr's as printable 'P.Expr's.
-module Language.Drasil.Printing.ModelExpr (modelExpr, modelExpr') where
+-- | Layout of expressions and their sub-parts.
+-- Given that the sub-parts are shared, export those to avoid code duplication.
+-- TODO: split the shared parts.
+module Language.Drasil.Layout.Expr (expr, renderRealInt) where
 
 import Control.Lens ((^.))
 import Data.List (intersperse)
 
-import Language.Drasil.Domains (DomainDesc(..), RTopology(..))
-import Language.Drasil.Expr.Lang (UFunc(..), UFuncB(..), UFuncVV(..), UFuncVN(..)
-  , ArithBinOp(..), EqBinOp(..), LABinOp(..), OrdBinOp(..)
-  , VVVBinOp(..), VVNBinOp(..), NVVBinOp(..), ESSBinOp(..), ESBBinOp(..)
-  , AssocArithOper(..), Completeness)
-import Language.Drasil.Expr.Precedence (precA, precC)
-import Language.Drasil.Intervals (RealInterval(..), Inclusive(..))
 import Language.Drasil.Expr.Literal.Class (LiteralC(int))
+import Language.Drasil.Expr.Lang (Expr, ArithBinOp(..), AssocArithOper(..),
+  AssocBoolOper(..), Completeness(..), EqBinOp(..),
+  ExprF(..), LABinOp(..), OrdBinOp(..), UFunc(..),
+  UFuncB(..), UFuncVN(..), UFuncVV(..), VVNBinOp(..), VVVBinOp(..),
+  NVVBinOp(..), ESSBinOp(..), ESBBinOp(..))
+import Language.Drasil.Expr.Precedence (eprec, precA, precB, precC)
+import Language.Drasil.Expr.Fold (ExprAlg(..), paraExprF, Sub)
 import Language.Drasil.Expr.Literal (Literal(..))
+import Language.Drasil.Nugget.Domains (DomainDesc(..), DiscreteDomainDesc, RTopology(..))
+import Language.Drasil.Nugget.Intervals (RealInterval(..), Inclusive(..))
 import qualified Language.Drasil.Nugget.Symbol as S (Symbol(..))
-import Language.Drasil.ModelExpr.Fold (ModelExprAlg(..), Sub, paraModelExpr)
-import Language.Drasil.ModelExpr.Lang (ModelExpr, ModelExprF(..), SpaceBinOp(..),
-  StatBinOp(..), AssocBoolOper(..), DerivType(..))
-import Language.Drasil.ModelExpr.Precedence (mePrec, precB)
 import qualified Language.Drasil.Resolve as Resolve
 
 import qualified Drasil.Document.Layout.Internal as P
-
-import Language.Drasil.Printing.PrintingInformation (PrintingInformation, notation, stg, sysdb)
-import Language.Drasil.Printing.Literal (literal)
-import Language.Drasil.Printing.Space (space)
-import Language.Drasil.Printing.Symbol (symbol)
+import Language.Drasil.Layout.Options (LayoutOptions, notation, stg, sysdb)
+import Language.Drasil.Layout.Literal (literal)
+import Language.Drasil.Layout.Symbol (symbol, symbol')
 
 -- | A child expression with its already printed form.
 type PSub = Sub S.Symbol P.Expr
 
--- | Helper that adds parenthesis to a display expression where appropriate.
-modelExpr' :: PrintingInformation -> Int -> ModelExpr -> P.Expr
-modelExpr' s p e = fence p (e, modelExpr e s)
-
 -- | Translate Exprs to printable layout AST.
-modelExpr :: ModelExpr -> PrintingInformation -> P.Expr
-modelExpr e sm = paraModelExpr (modelExprAlg sm) $
-  Resolve.toSymbol (sm ^. stg) (sm ^. sysdb) e
+expr :: Expr -> LayoutOptions -> P.Expr
+expr e sm = paraExprF (exprAlg sm) $ Resolve.toSymbol (sm ^. stg) (sm ^. sysdb) e
 
 -- | One handler per kind of expression.
-modelExprAlg :: PrintingInformation -> ModelExprAlg S.Symbol P.Expr
-modelExprAlg sm = ModelExprAlg
+exprAlg :: LayoutOptions -> ExprAlg S.Symbol P.Expr
+exprAlg sm = ExprAlg
   { onLit       = \l -> literal l (sm ^. notation)
-  , onSpc       = space
   , onAssocA    = assocArith sm
   , onAssocB    = \o -> assoc (boolOp o) (precB o)
   , onAssocC    = assoc P.SUnion . precC
-  , onDeriv     = deriv
   , onC         = symbol
   , onFCall     = call
   , onCase      = caseRow
   , onMatrix    = \m -> P.Mtx (fmap snd <$> m)
-  , onSet       = \_ xs -> P.Fenced P.Curly P.Curly $ P.Row $
-      intersperse (P.MO P.Comma) $ fence (precB And) <$> xs
+  , onSet       = \_ xs -> P.Set (snd <$> xs)
   , onVariable  = \_ inner -> snd inner
   , onUnaryOp   = unary
   , onUnaryOpB  = \Not u -> P.Row [P.MO P.Not, snd u]
@@ -63,14 +53,12 @@ modelExprAlg sm = ModelExprAlg
   , onEq        = \o a b -> case o of
       Eq  -> bop P.Eq a b
       NEq -> bop P.NEq a b
-  , onLA        = \_ a b -> indx a b
+  , onLA        = \_ a b -> indx a (snd b)
   , onOrd       = \o a b -> case o of
       Lt  -> bop P.Lt a b
       Gt  -> bop P.Gt a b
       LEq -> bop P.LEq a b
       GEq -> bop P.GEq a b
-  , onSpace     = \IsIn l r -> P.Row [snd l, P.MO P.IsIn, snd r]
-  , onStat      = \Defines l r -> P.Row [snd l, P.MO P.Eq, snd r]
   , onVVV       = \o a b -> case o of
       Cross -> bop P.Cross a b
       VAdd  -> bop P.VAdd a b
@@ -83,20 +71,15 @@ modelExprAlg sm = ModelExprAlg
   , onESB       = \SContains a b -> bop P.SContains a b
   , onOperator  = bigOp
   , onRealI     = renderRealInt
-  , onForAll    = \c s de -> P.Row [
-      P.MO P.ForAll, symbol c, P.MO P.IsIn, space s,
-      P.MO P.Dot, snd de
-    ]
   }
 
 boolOp :: AssocBoolOper -> P.Ops
-boolOp And         = P.And
-boolOp Or          = P.Or
-boolOp Equivalence = P.Eq
+boolOp And = P.And
+boolOp Or  = P.Or
 
 -- | Wrap a printed child in parentheses when its precedence is below the given one.
-fence :: Int -> Sub a P.Expr -> P.Expr
-fence p (e, r) = if mePrec e < p then P.parens r else r
+fence :: Int -> PSub -> P.Expr
+fence p (e, r) = if eprec e < p then P.parens r else r
 
 -- | Binary operator row.
 bop :: P.Ops -> PSub -> PSub -> P.Expr
@@ -110,20 +93,13 @@ mkCall o u = P.Row [P.MO o, P.parens (snd u)]
 assoc :: P.Ops -> Int -> [PSub] -> P.Expr
 assoc op p xs = P.Row $ intersperse (P.MO op) $ fence p <$> xs
 
-assocArith :: PrintingInformation -> AssocArithOper -> [PSub] -> P.Expr
+assocArith :: LayoutOptions -> AssocArithOper -> [PSub] -> P.Expr
 assocArith sm o xs = case o of
-  Add -> P.Row $ addRow (precA o) xs
+  Add -> P.Row $ P.addExprFilter (fence (precA o) <$> xs)
   Mul -> P.Row $ mulRow sm (precA o) xs
 
--- | Add the plus sign only when the next term is not a 'Neg' negation.
-addRow :: Int -> [PSub] -> [P.Expr]
-addRow _ []  = []
-addRow p [x] = [fence p x]
-addRow p (x : rest@((UnaryOp Neg _, _) : _)) = fence p x : addRow p rest
-addRow p (x : rest) = fence p x : P.MO P.Add : addRow p rest
-
 -- | Multiplication uses a dot when the next factor is a number.
-mulRow :: PrintingInformation -> Int -> [PSub] -> [P.Expr]
+mulRow :: LayoutOptions -> Int -> [PSub] -> [P.Expr]
 mulRow sm p (x:y:rest) = fence p x : P.MO sep : mulRow sm p (y : rest)
   where
     sep = case fst y of
@@ -132,10 +108,9 @@ mulRow sm p (x:y:rest) = fence p x : P.MO sep : mulRow sm p (y : rest)
       Lit (Dbl _)      -> P.Dot
       _                -> P.Mul
 mulRow _ p [x] = [fence p x]
-mulRow sm p [] = [fence p (one, modelExpr one sm)]
-  where one = int 1 :: ModelExpr
+mulRow sm p [] = [fence p (one, expr one sm)]
+  where one = int 1 :: ExprF a
 
--- | For printing expressions that call something.
 call :: S.Symbol -> [PSub] -> P.Expr
 call f [x] = P.Row [symbol f, P.parens $ snd x]
 call f ps  = P.Row [symbol f,
@@ -143,25 +118,8 @@ call f ps  = P.Row [symbol f,
 
 caseRow :: Completeness -> [(PSub, PSub)] -> P.Expr
 caseRow _ ps
-  | length ps < 2 = error "Attempting to use multi-case modelExpr incorrectly"
+  | length ps < 2 = error "Attempting to use multi-case expr incorrectly"
   | otherwise     = P.Case [(snd c, snd v) | (c, v) <- ps]
-
--- | Helper function for display nth derivative
-sup :: Integer -> [P.Expr]
-sup n | n == 1 = []
-      | n > 1 = [P.Sup (P.Int n)]
-      | otherwise = error "non-positive argument to derivative"
-
--- | Render a derivative of the given order and kind.
-deriv :: Integer -> DerivType -> PSub -> S.Symbol -> P.Expr
-deriv 0 _ a _ = P.Row [snd a]
-deriv n t a b =
-  P.Div (P.Row (st <> sup n <> [snd a]))
-    (P.Row (st <> [symbol b] <> sup n))
-  where
-    st = case t of
-      Part  -> [P.Spc P.Thin, P.MO P.Partial]
-      Total -> [P.Spc P.Thin, P.Ident "d"]
 
 unary :: UFunc -> PSub -> P.Expr
 unary Log     u = mkCall P.Log u
@@ -175,7 +133,7 @@ unary Cot     u = mkCall P.Cot u
 unary Arcsin  u = mkCall P.Arcsin u
 unary Arccos  u = mkCall P.Arccos u
 unary Arctan  u = mkCall P.Arctan u
-unary MakeRef _ = error "modelExpr: UnaryOp MakeRef not implemented"
+unary MakeRef _ = error "expr : UnaryOp MakeRef not implemented"
 unary Exp     u = P.Row [P.MO P.Exp, P.Sup $ snd u]
 unary Abs     u = P.Fenced P.Abs P.Abs $ snd u
 unary Sqrt    u = P.Sqrt $ snd u
@@ -191,7 +149,7 @@ arith Pow  a b = pow a b
 arith Subt a b = P.Row [snd a, P.MO P.Subt, snd b]
 
 -- | Helper for properly rendering negation of expressions.
-neg' :: ModelExprF a -> Bool
+neg' :: ExprF a -> Bool
 neg' (Lit (Dbl _))          = True
 neg' (Lit (Int _))          = True
 neg' (Lit (ExactDbl _))     = True
@@ -211,56 +169,44 @@ neg (a, ra) = P.Row [P.MO P.Neg, (if neg' a then id else P.parens) ra]
 -- | Helper for properly rendering exponents.
 pow :: PSub -> PSub -> P.Expr
 pow (a, ra) (_, rb) = case a of
-  AssocA Add _           -> inParens
-  AssocA Mul _           -> inParens
+  AssocA Add _        -> inParens
+  AssocA Mul _        -> inParens
   ArithBinaryOp Subt _ _ -> inParens
   ArithBinaryOp Frac _ _ -> inParens
   ArithBinaryOp Pow _ _  -> inParens
-  _                      -> P.Row [ra, P.Sup rb]
+  _                   -> P.Row [ra, P.Sup rb]
   where inParens = P.Row [P.parens ra, P.Sup rb]
 
 -- | For printing indexes.
-indx :: PSub -> PSub -> P.Expr
-indx (C c, _) i = f c
-  where
-    i' = snd i
-    f (S.Corners [] [] [] [b] e) =
-      P.Row [P.Row [symbol e, P.Sub (P.Row [symbol b, P.MO P.Comma, i'])]] -- FIXME, extra Row
-    f a@(S.Variable _) = P.Row [symbol a, P.Sub i']
-    f a@(S.Label _)    = P.Row [symbol a, P.Sub i']
-    f e                = P.Row [P.Row [symbol e], P.Sub i']
-indx a i = P.Row [P.Row [snd a], P.Sub (snd i)]
+indx :: PSub -> P.Expr -> P.Expr
+indx (C c, _) i = symbol' c i
+indx a        i = P.Row [P.Row [snd a], P.Sub i]
 
--- | Big operators (sum, integral, product), over a bounded or an unbounded domain.
-bigOp :: AssocArithOper -> DomainDesc t PSub PSub -> PSub -> P.Expr
+-- | Big operators (sum, integral, product) over a bounded domain.
+bigOp :: AssocArithOper -> DiscreteDomainDesc PSub PSub -> PSub -> P.Expr
 bigOp Add (BoundedDD v Continuous l h) e =
   P.Row [P.MO P.Inte, P.Sub (snd l), P.Sup (snd h),
          P.Row [snd e], P.Spc P.Thin, P.Ident "d", symbol v]
-bigOp Add (AllDD v Continuous) e =
-  P.Row [P.MO P.Inte, P.Sub (symbol v), P.Row [snd e], P.Spc P.Thin,
-         P.Ident "d", symbol v]
 bigOp Add (BoundedDD v Discrete l h) e =
   P.Row [P.MO P.Summ, P.Sub (P.Row [symbol v, P.MO P.Eq, snd l]), P.Sup (snd h),
          P.Row [snd e]]
-bigOp Add (AllDD _ Discrete) e = P.Row [P.MO P.Summ, P.Row [snd e]]
 bigOp Mul (BoundedDD v Discrete l h) e =
   P.Row [P.MO P.Prod, P.Sub (P.Row [symbol v, P.MO P.Eq, snd l]), P.Sup (snd h),
          P.Row [snd e]]
-bigOp Mul (AllDD _ Discrete) e = P.Row [P.MO P.Prod, P.Row [snd e]]
-bigOp Mul (AllDD _ Continuous) _ = error "Printing/Import.hs Product-Integral not implemented."
-bigOp Mul (BoundedDD _ Continuous _ _) _ = error "Printing/Import.hs Product-Integral not implemented."
+bigOp Mul (BoundedDD _ Continuous _ _) _ =
+  error "Printing/Import.hs Product-Integral not implemented."
 
 -- | Print a 'RealInterval'.
-renderRealInt :: S.Symbol -> RealInterval PSub PSub -> P.Expr
+renderRealInt :: S.Symbol -> RealInterval P.Expr P.Expr -> P.Expr
 renderRealInt s (Bounded (Inc,a) (Inc,b)) =
-  P.Row [snd a, P.MO P.LEq, symbol s, P.MO P.LEq, snd b]
+  P.Row [a, P.MO P.LEq, symbol s, P.MO P.LEq, b]
 renderRealInt s (Bounded (Inc,a) (Exc,b)) =
-  P.Row [snd a, P.MO P.LEq, symbol s, P.MO P.Lt, snd b]
+  P.Row [a, P.MO P.LEq, symbol s, P.MO P.Lt, b]
 renderRealInt s (Bounded (Exc,a) (Inc,b)) =
-  P.Row [snd a, P.MO P.Lt, symbol s, P.MO P.LEq, snd b]
+  P.Row [a, P.MO P.Lt, symbol s, P.MO P.LEq, b]
 renderRealInt s (Bounded (Exc,a) (Exc,b)) =
-  P.Row [snd a, P.MO P.Lt, symbol s, P.MO P.Lt, snd b]
-renderRealInt s (UpTo (Inc,a))   = P.Row [symbol s, P.MO P.LEq, snd a]
-renderRealInt s (UpTo (Exc,a))   = P.Row [symbol s, P.MO P.Lt,  snd a]
-renderRealInt s (UpFrom (Inc,a)) = P.Row [symbol s, P.MO P.GEq, snd a]
-renderRealInt s (UpFrom (Exc,a)) = P.Row [symbol s, P.MO P.Gt,  snd a]
+  P.Row [a, P.MO P.Lt, symbol s, P.MO P.Lt, b]
+renderRealInt s (UpTo (Inc,a))   = P.Row [symbol s, P.MO P.LEq, a]
+renderRealInt s (UpTo (Exc,a))   = P.Row [symbol s, P.MO P.Lt,  a]
+renderRealInt s (UpFrom (Inc,a)) = P.Row [symbol s, P.MO P.GEq, a]
+renderRealInt s (UpFrom (Exc,a)) = P.Row [symbol s, P.MO P.Gt,  a]

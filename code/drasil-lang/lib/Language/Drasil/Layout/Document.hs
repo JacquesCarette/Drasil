@@ -13,43 +13,47 @@ import Language.Drasil.Document.Core (ItemType(..),
   ListType(..), RawContent(..), LabelledContent(..), Contents(..),
   accessContents, HasCaption(..))
 import Language.Drasil.Document.Labels (Referable(refAdd), getRefAdd, getAdd)
+import Drasil.Document.Layout (mkProject)
+import qualified Drasil.Document.Layout.Internal as P
 
 import Language.Drasil.Layout.Citation (layCite)
 import Language.Drasil.Layout.Expr (expr)
 import Language.Drasil.Layout.ModelExpr (modelExpr)
-import Language.Drasil.Layout.Sentence (spec)
-import Drasil.Document.Layout (mkProject)
-import qualified Drasil.Document.Layout.Internal as P
-import Language.Drasil.Layout.Hacky (LayoutOptions, lo, sysdb)
+import qualified Language.Drasil.Layout.Sentence as S (spec)
+import qualified Language.Drasil.Layout.Hacky as Hack (LayoutOptions, lo, sysdb)
+import Language.Drasil.Sentence (Sentence)
 
 -- * Main Function
 
 -- | Translates from 'Document' to a printable representation of 'P.Document'.
-makeDocument :: LayoutOptions -> Document -> P.Document
+makeDocument :: Hack.LayoutOptions -> Document -> P.Document
 makeDocument sm (Document titleLb authorName _ sections) =
   P.Document (spec sm titleLb) (spec sm authorName) (createLayout sm sections)
 makeDocument sm (Notebook titleLb authorName sections) =
   P.Document (spec sm titleLb) (spec sm authorName) (createLayout' sm sections)
 
 -- | Translates from 'Document' to a printable representation of 'P.Project'.
-makeProject :: LayoutOptions -> Document -> P.Project
+makeProject :: Hack.LayoutOptions -> Document -> P.Project
 makeProject _ Notebook {} = error "Unsupported format: Notebook"
 makeProject sm (Document titleLb authorName _ sections) =
   mkProject (spec sm titleLb) (spec sm authorName) (createFiles sm sections)
 
 -- * Helpers
 
+spec :: Hack.LayoutOptions -> Sentence -> P.Spec
+spec lo = S.spec (lo ^. Hack.sysdb) (Hack.lo lo)
+
 -- | Helper function for creating sections as Files.
-createFiles :: LayoutOptions -> [Section] -> [P.File]
+createFiles :: Hack.LayoutOptions -> [Section] -> [P.File]
 createFiles sm secs = file sm <$> secs'
   where
     secs' = concatMap (extractSubS 0) secs
 
 -- | Helper function for creating sections as layout objects.
-createLayout :: LayoutOptions -> [Section] -> [P.LayoutObj]
+createLayout :: Hack.LayoutOptions -> [Section] -> [P.LayoutObj]
 createLayout sm = fmap (sec sm 0)
 
-createLayout' :: LayoutOptions -> [Section] -> [P.LayoutObj]
+createLayout' :: Hack.LayoutOptions -> [Section] -> [P.LayoutObj]
 createLayout' sm = concatMap (cel sm 0)
 
 -- | Helper for extracting subsections into their own sections.
@@ -60,7 +64,7 @@ extractSubS d x@(Section tl pcs ssc r)
       concatMap (extractSubS (d + 1)) ssc
 
 -- | Helper for converting a Section to a File
-file :: LayoutOptions -> (P.Depth, Section) -> P.File
+file :: Hack.LayoutOptions -> (P.Depth, Section) -> P.File
 file sm (d, x@(Section titleLb pcs ssc _)) =
   P.File (spec sm titleLb) fn d los
   where
@@ -70,14 +74,14 @@ file sm (d, x@(Section titleLb pcs ssc _)) =
       fmap (lay sm) pcs <> fmap (sec sm (d + 1)) ssc
 
 -- | Helper function for creating sections at the appropriate depth.
-sec :: LayoutOptions -> Int -> Section -> P.LayoutObj
+sec :: Hack.LayoutOptions -> Int -> Section -> P.LayoutObj
 sec sm depth x@(Section titleLb pcs ssc _) = --FIXME: should ShortName be used somewhere?
   let refr = P.S (refAdd x) in
   P.HDiv [concat (replicate depth "sub") <> "section"]
   (P.Header depth (spec sm titleLb) refr :
    fmap (lay sm) pcs <> fmap (sec sm (depth + 1)) ssc) refr
 
-cel :: LayoutOptions -> Int -> Section -> [P.LayoutObj]
+cel :: Hack.LayoutOptions -> Int -> Section -> [P.LayoutObj]
 cel sm depth x@(Section titleLb pcs ssc _) =
   let refr = P.S (refAdd x) in
   P.Cell [P.Header depth (spec sm titleLb) refr] :
@@ -86,12 +90,12 @@ cel sm depth x@(Section titleLb pcs ssc _) =
 
 -- | Helper that translates 'Contents' to a printable representation of 'P.LayoutObj'.
 -- Called internally by 'layout'.
-lay :: LayoutOptions -> Contents -> P.LayoutObj
+lay :: Hack.LayoutOptions -> Contents -> P.LayoutObj
 lay sm (LlC x) = layLabelled sm x
 lay sm (UlC x) = layUnlabelled sm (x ^. accessContents)
 
 -- | Helper that translates 'LabelledContent's to a printable representation of 'P.LayoutObj'.
-layLabelled :: LayoutOptions -> LabelledContent -> P.LayoutObj
+layLabelled :: Hack.LayoutOptions -> LabelledContent -> P.LayoutObj
 layLabelled sm x@(LblC _ _ (Table hdr lls t b)) = P.Table ["table"]
   (fmap (spec sm) hdr : fmap (fmap (spec sm)) lls)
   (P.S $ getAdd $ getRefAdd x)
@@ -113,11 +117,11 @@ layLabelled sm (LblC _ _ rc)                    = layUnlabelled sm rc
 
 -- | Helper that translates 'RawContent's to a printable representation of 'P.LayoutObj'.
 -- Called internally by 'lay'.
-layUnlabelled :: LayoutOptions -> RawContent -> P.LayoutObj
+layUnlabelled :: Hack.LayoutOptions -> RawContent -> P.LayoutObj
 layUnlabelled sm (Table hdr lls t b) = P.Table ["table"]
   (fmap (spec sm) hdr : fmap (fmap (spec sm)) lls) (P.S "nolabel0") b (spec sm t)
 layUnlabelled sm (Para c)         = P.Paragraph (spec sm $ foldlSent_ c)
-layUnlabelled sm (EqnBlock c)     = P.EqnBlock (P.E (modelExpr (sm ^. sysdb) (lo sm) c))
+layUnlabelled sm (EqnBlock c)     = P.EqnBlock (P.E (modelExpr (sm ^. Hack.sysdb) (Hack.lo sm) c))
 layUnlabelled sm (DerivBlock h d) = P.HDiv ["subsubsubsection"]
   (P.Header 3 (spec sm h) refr : fmap (layUnlabelled sm) d) refr
   where refr = P.S "nolabel1"
@@ -131,10 +135,10 @@ layUnlabelled sm (Defini pairs)  = P.Definition (layPairs pairs) (P.S "nolabel7"
         temp  y   = layUnlabelled sm (y ^. accessContents)
 layUnlabelled  _ (Bib bib)              = P.Bib $ layCite <$> bib
 -- FIXME: `CodeBlock` should accept rendered `Doc`s rather than raw `Expr`s.
-layUnlabelled sm (CodeBlock c)     = P.CodeBlock (P.E (expr (sm ^. sysdb) (lo sm) c))
+layUnlabelled sm (CodeBlock c)     = P.CodeBlock (P.E (expr (sm ^. Hack.sysdb) (Hack.lo sm) c))
 
 -- | Translates lists to be printable.
-makeL :: LayoutOptions -> ListType -> P.ListType
+makeL :: Hack.LayoutOptions -> ListType -> P.ListType
 makeL sm (Bullet bs)      = P.Unordered   $ bimap (item sm) (fmap P.S) <$> bs
 makeL sm (Numeric ns)     = P.Ordered     $ bimap (item sm) (fmap P.S) <$> ns
 makeL sm (Simple ps)      = P.Simple      $ (\(x,y,z) -> (spec sm x, item sm y, P.S <$> z)) <$> ps
@@ -142,6 +146,6 @@ makeL sm (Desc ps)        = P.Desc        $ (\(x,y,z) -> (spec sm x, item sm y, 
 makeL sm (Definitions ps) = P.Definitions $ (\(x,y,z) -> (spec sm x, item sm y, P.S <$> z)) <$> ps
 
 -- | Helper for translating list items to be printable.
-item :: LayoutOptions -> ItemType -> P.ItemType
+item :: Hack.LayoutOptions -> ItemType -> P.ItemType
 item sm (Flat i)     = P.Flat $ spec sm i
 item sm (Nested t s) = P.Nested (spec sm t) (makeL sm s)

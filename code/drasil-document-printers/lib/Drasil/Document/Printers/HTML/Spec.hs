@@ -1,7 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 
 module Drasil.Document.Printers.HTML.Spec (
-  printSpec, specToHTML
+  printSpec, specToHTML, anchor
 ) where
 
 import qualified Data.Text as T (pack, show)
@@ -9,8 +9,8 @@ import Data.Text (Text)
 
 import Drasil.Document.Layout.Internal (Special(..))
 import qualified Drasil.Document.Layout.Internal as AST
-import Drasil.Data.Formats.HTML (attr, bold_, emphasis_, rawText',
-  subscript_, superscript_, HTMLBody(..), span_)
+import Drasil.Data.Formats.HTML (attr, bold_, emphasis_, htmlAnchor,
+  rawText', subscript_, superscript_, HTMLBody(..), span_)
 
 import Drasil.Document.Printers.Common
 import Drasil.Document.Printers.HTML.MathJax (inlineEqn)
@@ -40,11 +40,18 @@ specToHTML (AST.Ref refType r a) = case refType of
   AST.Internal         -> [internalRef]
   AST.Cite2 AST.EmptyS -> [internalRef]
   AST.Cite2 n          -> internalRef : specToHTML n
-  AST.External         -> [Anchor (T.pack r) [] (specToHTML a)]
+  AST.External         -> [anchor (T.pack r) (specToHTML a)]
   where
-    internalRef = Anchor (T.pack ('#' : r)) [] (specToHTML a)
+    internalRef = anchor (T.pack ('#' : r)) (specToHTML a)
 specToHTML AST.EmptyS = []
 specToHTML (AST.Quote q) = ["\""] <> specToHTML q <> ["\""]
+
+-- | Build a link for a reference or citation. Calls 'error' if the label
+-- already holds a link.
+anchor :: Text -- ^ Link destination.
+       -> [HTMLBody] -- ^ Link label.
+       -> HTMLBody
+anchor url label = either error id (htmlAnchor url [] label)
 
 -- | Generates expressions in the HTML document (called by multiple functions).
 exprToHTML :: AST.Expr -> [HTMLBody]

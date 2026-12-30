@@ -5,6 +5,7 @@ import Control.Lens ((^.))
 import Data.List.Extras (containsNoneOf, foldle1)
 import Data.String.Extras (numList)
 
+import Drasil.Database (ChunkDB)
 import Drasil.NaturalLanguage.English.NounPhrase.Core (NPStructG(SC, PC, (:-!:), (:+!:)))
 
 import Language.Drasil.Sentence (Sentence, TermCapitalization(..), RefInfo(..))
@@ -13,7 +14,7 @@ import Language.Drasil.NaturalLanguage.English.NounPhrase (
 import Language.Drasil.Sentence.Fold (SepType(..), FoldType(..))
 import Language.Drasil.Document.Labels (IRefProg(..), LblType(..))
 import qualified Drasil.Document.Layout.Internal as P
-import qualified Language.Drasil.Layout.Hacky as Hack
+import Language.Drasil.Layout.Options (LayoutOptions, stg)
 import Language.Drasil.Layout.ModelExpr (modelExpr')
 import Language.Drasil.Layout.Symbol (symbol)
 import Language.Drasil.Layout.Units (pUnit)
@@ -22,31 +23,31 @@ import Language.Drasil.Resolve.Sentence (resolve, RSentence(..))
 -- * Main Functions
 
 -- | Layout a 'Sentence' (first resolve, then actual layout)
-spec :: Hack.LayoutOptions -> Sentence -> P.Spec
-spec lo s = layout lo (resolve (lo ^. Hack.sysdb) s)
+spec :: ChunkDB -> LayoutOptions -> Sentence -> P.Spec
+spec cdb lo s = layout lo (resolve cdb s)
 
 -- | Layout a resolved sentence
-layout :: Hack.LayoutOptions -> RSentence -> P.Spec
+layout :: LayoutOptions -> RSentence -> P.Spec
   -- make sure these optimizations are clear
-layout sm (EmptyS :+: b)          = layout sm b
-layout sm (a :+: EmptyS)          = layout sm a
-layout sm (a :+: b)               = layout sm a P.:+: layout sm b
+layout lo (EmptyS :+: b)          = layout lo b
+layout lo (a :+: EmptyS)          = layout lo a
+layout lo (a :+: b)               = layout lo a P.:+: layout lo b
 layout _  (S s)                   = either error P.S $ s `containsNoneOf` invalidChars
   where invalidChars = ['<', '>', '\"', '&', '$', '%', '&', '~', '^', '\\', '{', '}']
 layout _  (Sy s)                  = P.E $ pUnit s
 layout _  (NP np)                 = lnp $ phraseNP np
 layout _  Percent                 = P.E $ P.MO P.Perc
 layout _  (P s)                   = P.E $ symbol s
-layout sm (SyCh s)                = P.E $ symbol (s (sm ^. Hack.stg))
+layout lo (SyCh s)                = P.E $ symbol (s (lo ^. stg))
 -- First term is the tooltip, second term is the rendered short form
-layout sm (TT caps tt ss)         =
-  P.Tooltip (lnp $ resolveCapT caps tt) (layout sm ss)
+layout lo (TT caps tt ss)         =
+  P.Tooltip (lnp $ resolveCapT caps tt) (layout lo ss)
 layout _  (TrmS caps s)           = lnp $ lookupT s caps
 layout _  (TrmP caps s)           = lnp $ lookupP s caps
-layout sm (Ref sn dn ra notes)    = ref sm sn dn ra notes
-layout sm (Quote q)               = P.Quote $ layout sm q
+layout lo (Ref sn dn ra notes)    = ref lo sn dn ra notes
+layout lo (Quote q)               = P.Quote $ layout lo q
 layout _  EmptyS                  = P.EmptyS
-layout sm (E e)                   = P.E $ modelExpr' (Hack.lo sm) (e (sm ^. Hack.stg))
+layout lo (E e)                   = P.E $ modelExpr' lo (e (lo ^. stg))
 
 -- * Helpers; copied from Sentence or Sentence.Fold
 -- TODO: deal with this duplication once Sentence and RSentence are re-joined
@@ -97,14 +98,14 @@ lnp (PC s) = P.E $ symbol s
 
 -- | Render a chunk reference. Displays the given name, or a default one if it
 -- is empty.
-ref :: Hack.LayoutOptions -> RSentence -> Maybe RSentence -> LblType -> RefInfo -> P.Spec
-ref sm sn dName refa notes = case refa of
-    RP rp ra    -> P.Ref P.Internal ra $ defTo $ layout sm $ renderShortName rp sn
-    Citation ra -> P.Ref (P.Cite2 $ layout sm $ renderCitInfo notes) ra $ layout sm $ S ra
-    URI ra      -> P.Ref P.External ra $ defTo $ layout sm sn
+ref :: LayoutOptions -> RSentence -> Maybe RSentence -> LblType -> RefInfo -> P.Spec
+ref lo sn dName refa notes = case refa of
+    RP rp ra    -> P.Ref P.Internal ra $ defTo $ layout lo $ renderShortName rp sn
+    Citation ra -> P.Ref (P.Cite2 $ layout lo $ renderCitInfo notes) ra $ layout lo $ S ra
+    URI ra      -> P.Ref P.External ra $ defTo $ layout lo sn
   where
     defTo :: P.Spec -> P.Spec
-    defTo d = maybe d (layout sm) dName
+    defTo d = maybe d (layout lo) dName
 
 renderShortName :: IRefProg -> RSentence -> RSentence
 renderShortName (RConcat a b) sn = renderShortName a sn :+: renderShortName b sn

@@ -2,7 +2,7 @@
 -- the Observer class both work.
 module GOOL.PatternTest (patternTest) where
 
-import Drasil.GOOL (GSProgram, OOProg, MS, VS, ProgramSym(..), FileSym(..),
+import Drasil.GOOL (GS, OOProg, MS, VS, ProgramSym(..), FileSym(..),
   BodySym(..), oneLiner, BlockSym(..), TypeSym(..), OOTypeSym(..),
   ValueStatement(valStmt), DeclStatement(..), PrintConsole(..), initObserverList,
   addObserver, VariableSym(var), ScopeSym(..), Literal(..), VariableValue(..),
@@ -22,39 +22,39 @@ obs2Name = "obs2"
 nName = "n"
 
 -- | Initialize Observer variables.
-observerType :: (OOTypeSym r typ) => VS (r typ)
+observerType :: (OOTypeSym typ) => VS typ
 observerType = obj observerName
 
 -- | Variables used in the generated code.
-n :: (TypeSym r typ, VariableSym r var typ) => VS (r var)
+n :: (TypeSym typ, VariableSym var typ) => VS var
 n = var nName int
-obs1, obs2 :: (OOTypeSym r typ, VariableSym r var typ) => VS (r var)
+obs1, obs2 :: (OOTypeSym typ, VariableSym var typ) => VS var
 obs1 = var obs1Name observerType
 obs2 = var obs2Name observerType
 
 -- | New Observer object.
-newObserver :: (OOTypeSym r typ, OOValueExpression r var val typ) => VS (r val)
+newObserver :: (OOTypeSym typ, OOValueExpression var val typ) => VS val
 newObserver = extNewObj observerName observerType []
 
 -- | Creates the pattern test program.
 patternTest
   ::
-    ( OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-    , GetSet r var val
-    , StrategyPattern r bod block var val
-    , ObserverPattern r stmt typ
-  ) => GSProgram r prg
+    ( OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+    , GetSet var val
+    , StrategyPattern bod block var val
+    , ObserverPattern stmt typ
+  ) => GS prg
 patternTest = prog progName "" [fileDoc (buildModule progName []
   [patternTestMainMethod] []), observer]
 
 -- | Creates the main function for PatternTest.
 patternTestMainMethod
-  ::
-    ( OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-    , GetSet r var val
-    , StrategyPattern r bod block var val
-    , ObserverPattern r stmt typ
-  ) => MS (r mthd)
+  :: forall prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ.
+    ( OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+    , GetSet var val
+    , StrategyPattern bod block var val
+    , ObserverPattern stmt typ
+  ) => MS mthd
 patternTestMainMethod = mainFunction (body [block [
   varDec n mainFn],
 
@@ -70,7 +70,7 @@ patternTestMainMethod = mainFunction (body [block [
   block [
     initObserverList observerType [valueOf obs1] mainFn,
     addObserver (valueOf obs2),
-    notifyObservers (func printNum void []) observerType],
+    notifyObservers ((func @val) printNum void []) observerType],
 
   block [
     valStmt $ set (valueOf obs1) x (litInt 10),

@@ -20,7 +20,7 @@ import Drasil.Shared.RendererClassesCommon (RenderValue(cast),
 import qualified Drasil.Shared.RendererClassesCommon as S (RenderValue)
 import qualified Drasil.Shared.RendererClassesCommon as RC (BodyElim(..),
   StatementElim(statement))
-import Drasil.Shared.Helpers (toCode, onStateValue, on2StateValues)
+import Drasil.Shared.Helpers (onStateValue, on2StateValues)
 import Drasil.Shared.State (MS, VS, MS, lensMStoVS, genVarName, genLoopIndex,
   genVarNameIf, getVarScope)
 import Drasil.Shared.AST (FuncData)
@@ -32,40 +32,39 @@ import Text.PrettyPrint.HughesPJ (Doc, vcat)
 
 ifExists
   ::
-    ( IC.ControlStatement r bod stmt var val
-    , IC.ValueExpression r var val binder typ
+    ( IC.ControlStatement bod stmt var val
+    , IC.ValueExpression var val binder typ
     )
-  => VS (r val) -> MS (r bod) -> MS (r bod) -> MS (r stmt)
+  => VS val -> MS bod -> MS bod -> MS stmt
 ifExists v ifBody = IC.ifCond [(IC.notNull v, ifBody)]
 
 decrement1
-  :: (IC.AssignStatement r stmt var val, IC.Literal r val typ)
-  => VS (r var) -> MS (r stmt)
+  :: (IC.AssignStatement stmt var val, IC.Literal val typ)
+  => VS var -> MS stmt
 decrement1 v = v &-= IC.litInt 1
 
 increment1
-  :: (IC.AssignStatement r stmt var val, IC.Literal r val typ)
-  => VS (r var) -> MS (r stmt)
+  :: (IC.AssignStatement stmt var val, IC.Literal val typ)
+  => VS var -> MS stmt
 increment1 vr = vr &+= IC.litInt 1
 
 strat
-  :: (RC.BodyElim r bod, Monad r, RC.StatementElim r stmt)
-  => MS (r stmt) -> MS (r bod) -> MS (r Doc)
-strat = on2StateValues (\result b -> toCode $ vcat [RC.body b,
+  :: (RC.BodyElim bod, RC.StatementElim stmt)
+  => MS stmt -> MS bod -> MS Doc
+strat = on2StateValues (\result b -> vcat [RC.body b,
   RC.statement result])
 
 runStrategy
-  :: ( EmptyStatement r stmt
-     , IC.AssignStatement r stmt var val
-     , RC.BodyElim r bod
-     , Monad r
-     , RC.StatementElim r stmt
+  :: ( EmptyStatement stmt
+     , IC.AssignStatement stmt var val
+     , RC.BodyElim bod
+     , RC.StatementElim stmt
      )
   => Label
-  -> [(Label, MS (r bod))]
-  -> Maybe (VS (r val))
-  -> Maybe (VS (r var))
-  -> MS (r Doc)
+  -> [(Label, MS bod)]
+  -> Maybe (VS val)
+  -> Maybe (VS var)
+  -> MS Doc
 runStrategy l strats rv av = maybe
   (strError l "RunStrategy called on non-existent strategy")
   (strat resultState) (lookup l strats)
@@ -76,33 +75,33 @@ runStrategy l strats rv av = maybe
 
 listSlice
   ::
-    ( BodySym r bod block
-    , IC.BlockSym r block stmt
-    , EmptyStatement r stmt
-    , IC.ScopeSym r scp
-    , IC.DeclStatement r bod stmt var scp val
-    , AssignStatement r stmt var val
-    , IC.ControlStatement r bod stmt var val
-    , IC.TypeSym r typ
-    , IC.Literal r val typ
-    , BooleanExpression r val
-    , Comparison r val
-    , NumericExpression r val
-    , IC.ValueExpression r var val binder typ
-    , VariableSym r var typ
-    , IC.VariableValue r var val
-    , IC.IndexTranslator r val
-    , IC.List r val
-    , IC.ListStatement r stmt val
-    , ValueElim r val
-    , VariableElim r var typ
+    ( BodySym bod block
+    , IC.BlockSym block stmt
+    , EmptyStatement stmt
+    , IC.ScopeSym scp
+    , IC.DeclStatement bod stmt var scp val
+    , AssignStatement stmt var val
+    , IC.ControlStatement bod stmt var val
+    , IC.TypeSym typ
+    , IC.Literal val typ
+    , BooleanExpression val
+    , Comparison val
+    , NumericExpression val
+    , IC.ValueExpression var val binder typ
+    , VariableSym var typ
+    , IC.VariableValue var val
+    , IC.IndexTranslator val
+    , IC.List val
+    , IC.ListStatement stmt val
+    , ValueElim val
+    , VariableElim var typ
     )
-  => Maybe (VS (r val))
-  -> Maybe (VS (r val))
-  -> Maybe (VS (r val))
-  -> VS (r var)
-  -> VS (r val)
-  -> MS (r block)
+  => Maybe (VS val)
+  -> Maybe (VS val)
+  -> Maybe (VS val)
+  -> VS var
+  -> VS val
+  -> MS block
 listSlice beg end step vnew vold = do
 
   l_temp <- genVarName [] "temp"
@@ -166,24 +165,24 @@ listSlice beg end step vnew vold = do
 --   Output: (VS val): (setter, value) of bound
 makeSetterVal
   ::
-    ( EmptyStatement r stmt
-    , VariableSym r var typ
-    , IC.DeclStatement r bod stmt var scope val
-    , IC.TypeSym r typ
-    , Comparison r val
-    , IC.IndexTranslator r val
-    , IC.Literal r val typ
-    , IC.ValueExpression r var val binder typ
-    , IC.VariableValue r var val
+    ( EmptyStatement stmt
+    , VariableSym var typ
+    , IC.DeclStatement bod stmt var scope val
+    , IC.TypeSym typ
+    , Comparison val
+    , IC.IndexTranslator val
+    , IC.Literal val typ
+    , IC.ValueExpression var val binder typ
+    , IC.VariableValue var val
     )
   => Label
-  -> VS (r val)
+  -> VS val
   -> Maybe Integer
-  -> Maybe (VS (r val))
-  -> VS (r val)
-  -> VS (r val)
-  -> r scope
-  -> (MS (r stmt), VS (r val))
+  -> Maybe (VS val)
+  -> VS val
+  -> VS val
+  -> scope
+  -> (MS stmt, VS val)
 makeSetterVal _     _    _      (Just v) _  _  _   = (emptyStmt, v)
 makeSetterVal _     _   (Just s) _       lb rb _   = (emptyStmt, if s > 0 then lb else rb)
 makeSetterVal vName step _       _       lb rb  scp =
@@ -192,16 +191,16 @@ makeSetterVal vName step _       _       lb rb  scp =
   in (theSetter, IC.intToIndex $ IC.valueOf theVar)
 
 stringListVals
-  :: ( MultiStatement r stmt
-     , IC.AssignStatement r stmt var val
-     , IC.List r val
-     , ValueSym r val typ
-     , IC.Literal r val typ
-     , RenderValue r var val typ
-     , IC.TypeElim r typ
-     , VariableElim r var typ
+  :: ( MultiStatement stmt
+     , IC.AssignStatement stmt var val
+     , IC.List val
+     , ValueSym val typ
+     , IC.Literal val typ
+     , RenderValue var val typ
+     , IC.TypeElim typ
+     , VariableElim var typ
      )
-  => [VS (r var)] -> VS (r val) -> MS (r stmt)
+  => [VS var] -> VS val -> MS stmt
 stringListVals vars sl = zoom lensMStoVS sl >>= (\slst -> multi $ checkList
   (getCodeType $ valueType slst))
   where checkList (List String) = assignVals vars 0
@@ -213,22 +212,22 @@ stringListVals vars sl = zoom lensMStoVS sl >>= (\slst -> multi $ checkList
 
 stringListLists
   ::
-    ( BodySym r bod block
-    , IC.BlockSym r block stmt
-    , IC.ControlStatement r bod stmt var val
-    , IC.TypeSym r typ
-    , ValueSym r val typ
-    , IC.Literal r val typ
-    , NumericExpression r val
-    , VariableSym r var typ
-    , IC.VariableValue r var val
-    , IC.List r val
-    , IC.ListStatement r stmt val
-    , IC.TypeElim r typ
-    , VariableElim r var typ
-    , S.RenderValue r var val typ
+    ( BodySym bod block
+    , IC.BlockSym block stmt
+    , IC.ControlStatement bod stmt var val
+    , IC.TypeSym typ
+    , ValueSym val typ
+    , IC.Literal val typ
+    , NumericExpression val
+    , VariableSym var typ
+    , IC.VariableValue var val
+    , IC.List val
+    , IC.ListStatement stmt val
+    , IC.TypeElim typ
+    , VariableElim var typ
+    , S.RenderValue var val typ
     )
-  => [VS (r var)] -> VS (r val) -> MS (r stmt)
+  => [VS var] -> VS val -> MS stmt
 stringListLists lsts sl = do
   slst <- zoom lensMStoVS sl
   l_i <- genLoopIndex
@@ -255,104 +254,104 @@ stringListLists lsts sl = do
 
 forRange
   ::
-    ( IC.ScopeSym r scope
-    , IC.DeclStatement r bod stmt var scope val
-    , AssignStatement r stmt var val
-    , IC.ControlStatement r bod stmt var val
-    , Comparison r val
-    , IC.VariableValue r var val
+    ( IC.ScopeSym scope
+    , IC.DeclStatement bod stmt var scope val
+    , AssignStatement stmt var val
+    , IC.ControlStatement bod stmt var val
+    , Comparison val
+    , IC.VariableValue var val
     )
-  => VS (r var)
-  -> VS (r val)
-  -> VS (r val)
-  -> VS (r val)
-  -> MS (r bod)
-  -> MS (r stmt)
+  => VS var
+  -> VS val
+  -> VS val
+  -> VS val
+  -> MS bod
+  -> MS stmt
 forRange i initv finalv stepv = IC.for (IC.varDecDef i IC.local initv)
   (IC.valueOf i ?< finalv) (i &+= stepv)
 
-observerIndex :: (IC.TypeSym r typ, VariableSym r var typ) => VS (r var)
+observerIndex :: (IC.TypeSym typ, VariableSym var typ) => VS var
 observerIndex = IC.var "observerIndex" IC.int
 
 observerIdxVal
-  :: (IC.TypeSym r typ, VariableSym r var typ, IC.VariableValue r var val)
-  => VS (r val)
+  :: (IC.TypeSym typ, VariableSym var typ, IC.VariableValue var val)
+  => VS val
 observerIdxVal = IC.valueOf observerIndex
 
 obsList
-  :: (IC.TypeSym r typ, VariableSym r var typ, IC.VariableValue r var val)
-  => VS (r typ) -> VS (r val)
+  :: (IC.TypeSym typ, VariableSym var typ, IC.VariableValue var val)
+  => VS typ -> VS val
 obsList t = IC.valueOf $ listOf observerListName t
 
 notify
   ::
-    ( ValueStatement r stmt val
-    , IC.TypeSym r typ
-    , VariableSym r var typ
-    , VariableValue r var val
-    , List r val
-    , OOFunctionSym r val typ
-    , BodySym r bod block
-    , IC.BlockSym r block stmt
+    ( ValueStatement stmt val
+    , IC.TypeSym typ
+    , VariableSym var typ
+    , VariableValue var val
+    , List val
+    , OOFunctionSym val typ
+    , BodySym bod block
+    , IC.BlockSym block stmt
     )
-  => VS (r typ) -> VS (r FuncData) -> MS (r bod)
+  => VS typ -> VS FuncData -> MS bod
 notify t f = oneLiner $ valStmt $ at (obsList t) observerIdxVal $. f
 
 notifyObservers
   ::
-    ( BodySym r bod block
-    , IC.BlockSym r block stmt
-    , IC.TypeSym r typ
-    , Literal r val typ
-    , VariableSym r var typ
-    , VariableValue r var val
-    , Comparison r val
-    , List r val
-    , ValueStatement r stmt val
-    , IC.ScopeSym r scope
-    , DeclStatement r bod stmt var scope val
-    , AssignStatement r stmt var val
-    , ControlStatement r bod stmt var val
-    , OOFunctionSym r val typ
+    ( BodySym bod block
+    , IC.BlockSym block stmt
+    , IC.TypeSym typ
+    , Literal val typ
+    , VariableSym var typ
+    , VariableValue var val
+    , Comparison val
+    , List val
+    , ValueStatement stmt val
+    , IC.ScopeSym scope
+    , DeclStatement bod stmt var scope val
+    , AssignStatement stmt var val
+    , ControlStatement bod stmt var val
+    , OOFunctionSym val typ
     )
-  => VS (r FuncData) -> VS (r typ) -> MS (r stmt)
+  => VS FuncData -> VS typ -> MS stmt
 notifyObservers f t = IC.for initv (observerIdxVal ?< IC.listSize (obsList t))
   (observerIndex &++) (notify t f)
   where initv = IC.varDecDef observerIndex IC.local $ IC.litInt 0
 
 notifyObservers'
   ::
-    ( BodySym r bod block
-    , IC.BlockSym r block stmt
-    , ValueStatement r stmt val
-    , IC.TypeSym r typ
-    , Literal r val typ
-    , VariableSym r var typ
-    , VariableValue r var val
-    , List r val
-    , ControlStatement r bod stmt var val
-    , OOFunctionSym r val typ
+    ( BodySym bod block
+    , IC.BlockSym block stmt
+    , ValueStatement stmt val
+    , IC.TypeSym typ
+    , Literal val typ
+    , VariableSym var typ
+    , VariableValue var val
+    , List val
+    , ControlStatement bod stmt var val
+    , OOFunctionSym val typ
     )
-  => VS (r FuncData) -> VS (r typ) -> MS (r stmt)
+  => VS FuncData -> VS typ -> MS stmt
 notifyObservers' f t = IC.forRange observerIndex initv (IC.listSize $ obsList t )
     (IC.litInt 1) (notify t f)
     where initv = IC.litInt 0
 
 arrayDecAsList
   ::
-    ( BodySym r bod block
-    , IC.BlockSym r block stmt
-    , MultiStatement r stmt
-    , IC.DeclStatement r bod stmt var scope val
-    , IC.ControlStatement r bod stmt var val
-    , IC.TypeSym r typ
-    , IC.Literal r val typ
-    , VariableSym r var typ
-    , IC.VariableValue r var val
-    , IC.ListStatement r stmt val
-    , VariableElim r var typ
+    ( BodySym bod block
+    , IC.BlockSym block stmt
+    , MultiStatement stmt
+    , IC.DeclStatement bod stmt var scope val
+    , IC.ControlStatement bod stmt var val
+    , IC.TypeSym typ
+    , IC.Literal val typ
+    , VariableSym var typ
+    , IC.VariableValue var val
+    , IC.ListStatement stmt val
+    , VariableElim var typ
     )
-  => Integer -> VS (r val) -> VS (r var) -> r scope -> MS (r stmt)
+  => Integer -> VS val -> VS var -> scope -> MS stmt
 arrayDecAsList len dflt vr scp = do
   vr' <- zoom lensMStoVS vr
   let innerTp = IC.innerType $ pure $ variableType vr'

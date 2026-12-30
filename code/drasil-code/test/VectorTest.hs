@@ -7,7 +7,7 @@ import Drasil.GProc (ProcProg, MS, bodyStatements, TypeSym(..), VariableSym(..),
   Literal(..), VariableValue(..), DeclStatement(..), ScopeSym(..), MethodSym(..),
   VisibilitySym(..), ParameterSym(..), ControlStatement(..),
   NativeVectorType(..), NativeVector(..), List(..))
-import qualified Drasil.GProc as GProc (GSProgram, ProgramSym(..), FileSym(..),
+import qualified Drasil.GProc as GProc (GS, ProgramSym(..), FileSym(..),
   ModuleSym(..))
 import Drasil.Metadata (watermark)
 
@@ -16,11 +16,11 @@ import Prelude hiding (return,print,log,exp,sin,cos,tan)
 -- | A program with one function that applies each vector operation.
 vectorTestProc
   ::
-    ( NativeVectorType r typ
-    , NativeVector r val typ
-    , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
+    ( NativeVectorType typ
+    , NativeVector val typ
+    , ProcProg prg file mod mthd vis param bod block stmt var scope val binder typ
     )
-  => GProc.GSProgram r prg
+  => GProc.GS prg
 vectorTestProc = GProc.prog "VectorTest" ""
   [GProc.docMod "Tests native vector operations." watermark ["Drasil"] "" $
     GProc.fileDoc (GProc.buildModule "VectorTest" [] [vectorOps])]
@@ -29,11 +29,11 @@ vectorTestProc = GProc.prog "VectorTest" ""
 -- their dot product.
 vectorOps
   ::
-    ( NativeVectorType r typ
-    , NativeVector r val typ
-    , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
+    ( NativeVectorType typ
+    , NativeVector val typ
+    , ProcProg prg file mod mthd vis param bod block stmt var scope val binder typ
     )
-  => MS (r mthd)
+  => MS mthd
 vectorOps =
   function "vectorOps" public double [param (var "a" vt), param (var "b" vt)]
   (bodyStatements

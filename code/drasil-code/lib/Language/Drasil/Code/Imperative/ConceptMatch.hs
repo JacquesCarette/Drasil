@@ -29,5 +29,5 @@ chooseConcept chs = sequence $ Map.mapWithKey chooseConcept' (conceptMatch $ map
             pure c
 
 -- | Translates a 'CodeConcept' into GOOL.
-conceptToGOOL :: (MathConstant r val) => CodeConcept -> VS (r val)
+conceptToGOOL :: (MathConstant val) => CodeConcept -> VS val
 conceptToGOOL Pi = pi

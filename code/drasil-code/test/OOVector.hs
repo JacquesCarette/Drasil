@@ -4,14 +4,14 @@ import Drasil.GOOL
 import Prelude hiding (return,print,log,exp,sin,cos,tan)
 
 ooVector
-  :: OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-  => GSProgram r prg
+  :: OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+  => GS prg
 ooVector = prog "OOVector" "" [fileDoc (buildModule "OOVector" []
   [main] [vectorClass])]
 
 vectorClass
-  :: OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-  => CS (r cls)
+  :: OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+  => CS cls
 vectorClass = docClass "Vectors of doubles and common vector-related operations." $
   extraClass "Vector" Nothing [stateVar private instanceLevel localV]
   [docFunc "Construct a vector from an array of doubles." ["The doubles."] Nothing $
@@ -26,42 +26,42 @@ vectorClass = docClass "Vectors of doubles and common vector-related operations.
   where argV = var "v" (arrayType double)
         methods = [dimension, magnitude, norm, dot, add, scale, print_]
 
-vecVar :: (VariableSym r var typ, OOTypeSym r typ) => String -> VS (r var)
+vecVar :: (VariableSym var typ, OOTypeSym typ) => String -> VS var
 vecVar v = var v (obj "Vector")
 
-localV :: (TypeSym r typ, VariableSym r var typ) => VS (r var)
+localV :: (TypeSym typ, VariableSym var typ) => VS var
 localV = var "v" (arrayType double)
 
 thisV
   ::
-    ( TypeSym r typ
-    , VariableSym r var typ
-    , OOVariableSym r var val typ
-    , SelfSym r var
-    , VariableValue r var val
+    ( TypeSym typ
+    , VariableSym var typ
+    , OOVariableSym var val typ
+    , SelfSym var
+    , VariableValue var val
     )
-  => VS (r var)
+  => VS var
 thisV = instanceVarSelf localV
 
 dimension
-  :: OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-  => MS (r mthd)
+  :: OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+  => MS mthd
 dimension = docFunc "Returns the dimension of this vector." [] (Just "The dimension of the vector.") $
   method "dimension" public instanceLevel int [] $ bodyStatements [
     returnStmt $ arrayLength (valueOf thisV)
   ]
 
 magnitude
-  :: OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-  => MS (r mthd)
+  :: OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+  => MS mthd
 magnitude = docFunc "Calculate the Euclidean norm (magnitude) of this vector."
   [] (Just "The magnitude.") $
   pubMethod "magnitude" double [] $ oneLiner $
     returnStmt (classMethodCall double (obj "Vector") "dot" [maybeDeref $ valueOf self, maybeDeref $ valueOf self] #/^)
 
 norm
-  :: OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-  => MS (r mthd)
+  :: OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+  => MS mthd
 norm = docFunc "Calculate unit vector of this vector."
   [] (Just "A new unit vector.") $
   method "norm" public classLevel (obj "Vector") [param v] $ bodyStatements [
@@ -73,8 +73,8 @@ norm = docFunc "Calculate unit vector of this vector."
         mag = var "mag" double
 
 dot
-  :: OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-  => MS (r mthd)
+  :: OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+  => MS mthd
 dot = docFunc "Calculate the dot product of two vectors."
   ["First vector.", "Second vector."] (Just "The dot product.") $
   method "dot" public classLevel double [param v1, param v2] $ bodyStatements [
@@ -94,8 +94,8 @@ dot = docFunc "Calculate the dot product of two vectors."
         i = var "i" int
 
 add
-  :: OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-  => MS (r mthd)
+  :: OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+  => MS mthd
 add = docFunc "Calculate the resultant vector of two vectors."
   ["First vector.", "Second vector."] (Just "The resultant vector.") $
   method "add" public classLevel (obj "Vector") [param v1, param v2] $ bodyStatements [
@@ -114,8 +114,8 @@ add = docFunc "Calculate the resultant vector of two vectors."
         i = var "i" int
 
 scale
-  :: OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-  => MS (r mthd)
+  :: OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+  => MS mthd
 scale = docFunc "Scale this vector by a factor."
   ["Scalar factor."] (Just "A new scaled vector.") $
   method "scale" public classLevel (obj "Vector") [param v, param s] $ bodyStatements [
@@ -131,14 +131,14 @@ scale = docFunc "Scale this vector by a factor."
         i = var "i" int
 
 print_
-  :: OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-  => MS (r mthd)
+  :: OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+  => MS mthd
 print_ = docFunc "Prints the vector elements to console." [] Nothing $
   pubMethod "printSelf" void [] $ oneLiner $ printLn $ valueOf thisV
 
 main
-  :: OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-  => MS (r mthd)
+  :: OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+  => MS mthd
 main = mainFunction $ body [
     block [
       arrayDecDef ds1 mainFn [litDouble 1.0, litDouble 2.0, litDouble 3.0],

@@ -1,5 +1,5 @@
 -- | Contains all necessary types and constructors for citing sources in Drasil.
-module Language.Drasil.Document.Citation.Components (
+module Language.Drasil.Citation.Components (
   -- * Types
   CiteField(..), HP(..), CitationKind(..),
   -- * 'CiteField' Constructors

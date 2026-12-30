@@ -13,7 +13,7 @@ import Data.Maybe (mapMaybe)
 import qualified Data.Set as S
 
 import Drasil.Database (UID, ChunkDB, find)
-import Language.Drasil.Document.Citation.Core (Citation, BibRef, compareAuthYearTitle)
+import Language.Drasil.Citation.Core (Citation, BibRef, compareAuthYearTitle)
 import Language.Drasil.Document.Core (RawContent(..), ListTuple, ItemType(..),
   ListType(..), HasContents(..))
 import Language.Drasil.Document.Sections (Section(Section))

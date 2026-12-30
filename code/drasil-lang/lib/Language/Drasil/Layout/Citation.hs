@@ -6,9 +6,9 @@ import Drasil.Database (showUID)
 import qualified Language.Drasil.Nugget.Date as L (Month(..))
 import qualified Language.Drasil.Nugget.People as L (Person, fullName,
   rendPersLFM, rendPersLFM', rendPersLFM'')
-import Language.Drasil.Document.Citation.Core (Citation, citeKind, fields)
-import qualified Language.Drasil.Document.Citation.Components as L (CitationKind(..))
-import Language.Drasil.Document.Citation.Components (CiteField(..), HP(..))
+import Language.Drasil.Citation.Core (Citation, citeKind, fields)
+import qualified Language.Drasil.Citation.Components as L (CitationKind(..))
+import Language.Drasil.Citation.Components (CiteField(..), HP(..))
 
 import qualified Drasil.Document.Layout.Internal as P
 

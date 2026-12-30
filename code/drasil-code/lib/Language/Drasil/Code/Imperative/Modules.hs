@@ -23,7 +23,7 @@ import Drasil.FileHandling (FileLayout, file, ps)
 import Drasil.Database (HasUID(..))
 import Language.Drasil (Constraint(..), RealInterval(..), HasSpace(typ),
   Space(..))
-import Language.Drasil.Printers (PrintingInformation)
+import Language.Drasil.Printers (LayoutOptions)
 import Drasil.Code.Printers.Plain (oneLineCodeSymbolDoc, oneLineCodeExprDoc)
 import Drasil.GOOL (VS, CS, FS, MS, CSStateVar, OOProg, BodySym(..),
   bodyStatements, oneLiner, BlockSym(..), AttachmentSym(..), TypeSym(..),
@@ -772,7 +772,7 @@ printConstraint v c = do
 -- If expression is more than just a literal, print it in parentheses.
 printExpr
   :: (PrintConsole stmt val)
-  => CodeExpr -> PrintingInformation -> [MS stmt]
+  => CodeExpr -> LayoutOptions -> [MS stmt]
 printExpr Lit{} _     = []
 printExpr e     pinfo = [printStr $ " " <> render (parens (oneLineCodeExprDoc pinfo e))]
 

@@ -1,5 +1,5 @@
--- | Printing helpers.
-module Language.Drasil.Printing.ExprCommon (
+-- | Layout helpers.
+module Language.Drasil.Layout.ExprCommon (
   -- * Symbol and Term Resolution
   lookupC, lookupC'
 ) where
@@ -13,7 +13,7 @@ import Language.Drasil.Nugget.Stages (Stage(..))
 import Language.Drasil.Nugget.Symbol (Symbol)
 import Language.Drasil.Nugget.Symbol.Constructors (codeSymb, eqSymb)
 
-import Language.Drasil.Printing.PrintingInformation (PrintingInformation, stg, sysdb)
+import Language.Drasil.Layout.Options (LayoutOptions, stg, sysdb)
 
 -- * Lookup/Term Resolution Functions
 
@@ -23,5 +23,5 @@ lookupC :: Stage -> ChunkDB -> UID -> Symbol
 lookupC Equational     sm c = eqSymb   (findOrErr c sm :: DefinedQuantityDict)
 lookupC Implementation sm c = codeSymb (findOrErr c sm :: DefinedQuantityDict)
 
-lookupC' :: PrintingInformation -> UID -> Symbol
+lookupC' :: LayoutOptions -> UID -> Symbol
 lookupC' pinfo = lookupC (pinfo ^. stg) (pinfo ^. sysdb)

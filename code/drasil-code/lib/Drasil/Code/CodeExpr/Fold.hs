@@ -44,7 +44,7 @@ data CodeExprAlg a r = CodeExprAlg
   , onESS   :: ESSBinOp -> Sub a r -> Sub a r -> r
   , onESB   :: ESBBinOp -> Sub a r -> Sub a r -> r
   , onOperator :: AssocArithOper -> DiscreteDomainDesc (Sub a r) (Sub a r) -> Sub a r -> r
-  , onRealI    :: a -> RealInterval (Sub a r) (Sub a r) -> r
+  , onRealI    :: a -> RealInterval r r -> r
   }
 
 -- | Fold a 'CodeExpr' with the given handlers. The results are lazy, so a
@@ -85,6 +85,6 @@ paraCodeExpr alg = go
       onOperator alg o (BoundedDD v t (sub lo) (sub hi)) (sub body)
     go (RealI c ri)          = onRealI alg c (subInterval ri)
 
-    subInterval (Bounded (i, a) (j, b)) = Bounded (i, sub a) (j, sub b)
-    subInterval (UpTo (i, a))           = UpTo (i, sub a)
-    subInterval (UpFrom (i, b))         = UpFrom (i, sub b)
+    subInterval (Bounded (i, a) (j, b)) = Bounded (i, go a) (j, go b)
+    subInterval (UpTo (i, a))           = UpTo (i, go a)
+    subInterval (UpFrom (i, b))         = UpFrom (i, go b)

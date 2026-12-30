@@ -1,4 +1,4 @@
-module Language.Drasil.Printing.Citation (layCite) where
+module Language.Drasil.Layout.Citation (layCite) where
 
 import Control.Lens ((^.))
 
@@ -6,15 +6,15 @@ import Drasil.Database (showUID)
 import qualified Language.Drasil.Nugget.Date as L (Month(..))
 import qualified Language.Drasil.Nugget.People as L (Person, fullName,
   rendPersLFM, rendPersLFM', rendPersLFM'')
-import Language.Drasil.Document.Citation.Core (Citation, citeKind)
-import qualified Language.Drasil.Document.Citation.Components as L (CitationKind(..))
-import Language.Drasil.Document.Citation.Components (CiteField(..), HasFields(..), HP(..))
+import Language.Drasil.Citation.Core (Citation, citeKind, fields)
+import qualified Language.Drasil.Citation.Components as L (CitationKind(..))
+import Language.Drasil.Citation.Components (CiteField(..), HP(..))
 
 import qualified Drasil.Document.Layout.Internal as P
 
 -- | For importing a bibliography.
 layCite :: Citation -> P.Citation
-layCite c = P.Cite (showUID c) (layKind $ c ^. citeKind) (layField <$> (c ^. getFields))
+layCite c = P.Cite (showUID c) (layKind $ c ^. citeKind) (layField <$> (c ^. fields))
 
 -- | Helper for translating 'Citefield's into a printable representation of 'P.CiteField's
 layField :: CiteField -> P.CiteField

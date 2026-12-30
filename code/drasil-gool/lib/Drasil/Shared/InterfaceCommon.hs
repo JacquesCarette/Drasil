@@ -31,8 +31,6 @@ import Drasil.Shared.State (MS, VS)
 type Label = String
 type Library = String
 
--- In relation to GOOL, the type variable r can be considered as short for "representation"
-
 -- Functions in GOOL's interface beginning with "ext" are to be used to access items from other modules in the same program/project
 -- Functions in GOOL's interface beginning with "lib" are to be used to access items from different libraries/projects
 
@@ -40,18 +38,18 @@ type Body = Doc
 
 -- | Class for representing a `Body`, which is basically a lexical scope of code.
 -- Examples include a function body, the branch(es) of an `if`-statement, etc.
-class BodySym r  bod block | r -> bod block where
+class BodySym bod block | bod -> block where
   -- | Given a list of `block`s, create a `Body` of them.
-  body           :: [MS (r block)] -> MS (r bod)
+  body           :: [MS block] -> MS bod
   -- | Given a comment and a body, add the comment as a header for the body.
-  addComments :: Label -> MS (r bod) -> MS (r bod)
+  addComments :: Label -> MS bod -> MS bod
 
 bodyStatements
-  :: (BlockSym r block stmt, BodySym r bod block) => [MS (r stmt)] -> MS (r bod)
+  :: (BlockSym block stmt, BodySym bod block) => [MS stmt] -> MS bod
 bodyStatements sts = body [block sts]
 
 oneLiner
-  :: (BlockSym r block stmt, BodySym r bod block) => MS (r stmt) -> MS (r bod)
+  :: (BlockSym block stmt, BodySym bod block) => MS stmt -> MS bod
 oneLiner tp = bodyStatements [tp]
 
 type Block = Doc
@@ -61,96 +59,96 @@ type Block = Doc
 -- not for use by the compiler/interpreter
 -- but to improve readability of the generated code.
 -- See the bottom of page 2 of Brook's GOOL paper from 2020 for more details.
-class BlockSym r block stmt | r -> block stmt where
-  block   :: [MS (r stmt)] -> MS (r block)
+class BlockSym block stmt | block -> stmt where
+  block   :: [MS stmt] -> MS block
 
 -- | Class for representing a type.
-class TypeSym r typ | r -> typ where
-  bool          :: VS (r typ)
-  int           :: VS (r typ) -- This is 32-bit signed ints except in Python,
+class TypeSym typ where
+  bool          :: VS typ
+  int           :: VS typ -- This is 32-bit signed ints except in Python,
                             -- which has unlimited precision ints; and Julia,
                             -- Which defaults to 64-bit signed ints
-  float         :: VS (r typ)
-  double        :: VS (r typ)
-  char          :: VS (r typ)
-  string        :: VS (r typ)
-  infile        :: VS (r typ)
-  outfile       :: VS (r typ)
-  referenceType :: VS (r typ) -> VS (r typ)
-  listType      :: VS (r typ) -> VS (r typ)
-  setType       :: VS (r typ) -> VS (r typ)
-  arrayType     :: VS (r typ) -> VS (r typ)
-  innerType     :: VS (r typ) -> VS (r typ)
-  funcType      :: [VS (r typ)] -> VS (r typ) -> VS (r typ)
-  void          :: VS (r typ)
+  float         :: VS typ
+  double        :: VS typ
+  char          :: VS typ
+  string        :: VS typ
+  infile        :: VS typ
+  outfile       :: VS typ
+  referenceType :: VS typ -> VS typ
+  listType      :: VS typ -> VS typ
+  setType       :: VS typ -> VS typ
+  arrayType     :: VS typ -> VS typ
+  innerType     :: VS typ -> VS typ
+  funcType      :: [VS typ] -> VS typ -> VS typ
+  void          :: VS typ
 
-class TypeString r typ | r -> typ where
-  getTypeString :: r typ -> String
+class TypeString typ where
+  getTypeString :: typ -> String
 
 -- TODO [Brandon Bosman, 06/09/2026]: Think about separating GOOL and GProc implementations of this
--- | A helper function for extracting the String representation from an `r typ`
+-- | A helper function for extracting the String representation from a `typ`
 
 -- TODO [Brandon Bosman, 07/22/2026]: rework this so that GOOL handles scopes automatically
 -- | Class for representing the lexical scope of a variable.
 -- Currently only differentiates `global` and `local`,
 -- allowing individual renderers to define which of them the main function is.
-class ScopeSym r scope | r -> scope where
-  global :: r scope -- Definite global scope
-  mainFn :: r scope -- Main program - either main function or global scope
-  local  :: r scope -- Definite local scope
+class ScopeSym scope where
+  global :: scope -- Definite global scope
+  mainFn :: scope -- Main program - either main function or global scope
+  local  :: scope -- Definite local scope
 
 type Variable = VarData
 
 -- | Class for representing variables.
-class VariableSym r var typ | r -> var typ where
+class VariableSym var typ | var -> typ where
   -- | An instance- or function-level variable, separate from its instance (i.e. `v`, not `o.v`)
-  var       :: Label -> VS (r typ) -> VS (r var)
+  var       :: Label -> VS typ -> VS var
   -- | An instance- or function-level constant, separate from its instance (i.e. `v`, not `o.v`)
-  constant  :: Label -> VS (r typ) -> VS (r var)
+  constant  :: Label -> VS typ -> VS var
   -- | An instance- or module-level variable from an external library.
   -- Given library `Lib`, variable name `v`, and variable type `t`,
   -- it performs the necessary imports and creates `Lib.v`
-  extVar    :: Library -> Label -> VS (r typ) -> VS (r var)
+  extVar    :: Library -> Label -> VS typ -> VS var
 
-class VariableElim r var typ | r -> var typ where
-  variableName :: r var -> String
-  variableType :: r var -> r typ
+class VariableElim var typ | typ -> var, var -> typ where
+  variableName :: var -> String
+  variableType :: var -> typ
 
 listVar
-  :: (TypeSym r typ, VariableSym r var typ)
-  => Label -> VS (r typ) -> VS (r var)
+  :: (TypeSym typ, VariableSym var typ)
+  => Label -> VS typ -> VS var
 listVar n t = var n (listType t)
 
 listOf
-  :: (TypeSym r typ, VariableSym r var typ)
-  => Label -> VS (r typ) -> VS (r var)
+  :: (TypeSym typ, VariableSym var typ)
+  => Label -> VS typ -> VS var
 listOf = listVar
 
 type Value = ValData
 
 -- | Class for representing a value.
-class ValueSym r val typ | r -> val typ where
-  valueType :: r val -> r typ
+class ValueSym val typ | val -> typ where
+  valueType :: val -> typ
 
-class TypeElim r typ | r -> typ where
-  getCodeType :: r typ -> CodeType
+class TypeElim typ where
+  getCodeType :: typ -> CodeType
 
-class Argument r val | r -> val where
-  pointerArg :: VS (r val) -> VS (r val)
+class Argument val where
+  pointerArg :: VS val -> VS val
 
-class Literal r val typ | r -> val typ where
-  litTrue   :: VS (r val)
-  litFalse  :: VS (r val)
-  litChar   :: Char -> VS (r val)
-  litDouble :: Double -> VS (r val)
-  litFloat  :: Float -> VS (r val)
-  litInt    :: Integer -> VS (r val)
-  litString :: String -> VS (r val)
-  litArray  :: VS (r typ) -> [VS (r val)] -> VS (r val)
-  litList   :: VS (r typ) -> [VS (r val)] -> VS (r val)
-  litSet    :: VS (r typ) -> [VS (r val)] -> VS (r val)
+class Literal val typ | val -> typ, typ -> val where
+  litTrue   :: VS val
+  litFalse  :: VS val
+  litChar   :: Char -> VS val
+  litDouble :: Double -> VS val
+  litFloat  :: Float -> VS val
+  litInt    :: Integer -> VS val
+  litString :: String -> VS val
+  litArray  :: VS typ -> [VS val] -> VS val
+  litList   :: VS typ -> [VS val] -> VS val
+  litSet    :: VS typ -> [VS val] -> VS val
 
-litZero :: (Literal r val typ, TypeElim r typ) => VS (r typ) -> VS (r val)
+litZero :: (Literal val typ, TypeElim typ) => VS typ -> VS val
 litZero t = do
   t' <- t
   case getCodeType t' of
@@ -159,201 +157,201 @@ litZero t = do
     Double -> litDouble 0
     _ -> error "litZero expects a numeric type"
 
-class MathConstant r val | r -> val where
-  pi :: VS (r val)
+class MathConstant val where
+  pi :: VS val
 
-class VariableValue r var val | r -> var val where
-  valueOf       :: VS (r var) -> VS (r val)
+class VariableValue var val | val -> var where
+  valueOf       :: VS var -> VS val
 
-class CommandLineArgs r val | r -> val where
-  arg          :: Integer -> VS (r val)
-  argsList     :: VS (r val)
-  argExists    :: Integer -> VS (r val)
+class CommandLineArgs val where
+  arg          :: Integer -> VS val
+  argsList     :: VS val
+  argExists    :: Integer -> VS val
 
-class NumericExpression r val | r -> val where
-  (#~)  :: VS (r val) -> VS (r val)
+class NumericExpression val where
+  (#~)  :: VS val -> VS val
   infixl 8 #~ -- Negation
-  (#/^) :: VS (r val) -> VS (r val)
+  (#/^) :: VS val -> VS val
   infixl 7 #/^ -- Square root
-  (#|)  :: VS (r val) -> VS (r val)
+  (#|)  :: VS val -> VS val
   infixl 7 #| -- Absolute value
-  (#+)  :: VS (r val) -> VS (r val) -> VS (r val)
+  (#+)  :: VS val -> VS val -> VS val
   infixl 5 #+
-  (#-)  :: VS (r val) -> VS (r val) -> VS (r val)
+  (#-)  :: VS val -> VS val -> VS val
   infixl 5 #-
-  (#*)  :: VS (r val) -> VS (r val) -> VS (r val)
+  (#*)  :: VS val -> VS val -> VS val
   infixl 6 #*
-  (#/)  :: VS (r val) -> VS (r val) -> VS (r val)
+  (#/)  :: VS val -> VS val -> VS val
   infixl 6 #/
-  (#%)  :: VS (r val) -> VS (r val) -> VS (r val)
+  (#%)  :: VS val -> VS val -> VS val
   infixl 6 #% -- Modulo
-  (#^)  :: VS (r val) -> VS (r val) -> VS (r val)
+  (#^)  :: VS val -> VS val -> VS val
   infixl 7 #^ -- Exponentiation
 
-  log    :: VS (r val) -> VS (r val)
-  ln     :: VS (r val) -> VS (r val)
-  exp    :: VS (r val) -> VS (r val)
-  sin    :: VS (r val) -> VS (r val)
-  cos    :: VS (r val) -> VS (r val)
-  tan    :: VS (r val) -> VS (r val)
-  csc    :: VS (r val) -> VS (r val)
-  sec    :: VS (r val) -> VS (r val)
-  cot    :: VS (r val) -> VS (r val)
-  arcsin :: VS (r val) -> VS (r val)
-  arccos :: VS (r val) -> VS (r val)
-  arctan :: VS (r val) -> VS (r val)
-  floor  :: VS (r val) -> VS (r val)
-  ceil   :: VS (r val) -> VS (r val)
+  log    :: VS val -> VS val
+  ln     :: VS val -> VS val
+  exp    :: VS val -> VS val
+  sin    :: VS val -> VS val
+  cos    :: VS val -> VS val
+  tan    :: VS val -> VS val
+  csc    :: VS val -> VS val
+  sec    :: VS val -> VS val
+  cot    :: VS val -> VS val
+  arcsin :: VS val -> VS val
+  arccos :: VS val -> VS val
+  arctan :: VS val -> VS val
+  floor  :: VS val -> VS val
+  ceil   :: VS val -> VS val
 
-class BooleanExpression r val | r -> val where
-  (?!)  :: VS (r val) -> VS (r val)
+class BooleanExpression val where
+  (?!)  :: VS val -> VS val
   infixr 6 ?! -- Boolean 'not'
-  (?&&) :: VS (r val) -> VS (r val) -> VS (r val)
+  (?&&) :: VS val -> VS val -> VS val
   infixl 2 ?&&
-  (?||) :: VS (r val) -> VS (r val) -> VS (r val)
+  (?||) :: VS val -> VS val -> VS val
   infixl 1 ?||
 
-class Comparison r val | r -> val where
-  (?<)  :: VS (r val) -> VS (r val) -> VS (r val)
+class Comparison val where
+  (?<)  :: VS val -> VS val -> VS val
   infixl 4 ?<
-  (?<=) :: VS (r val) -> VS (r val) -> VS (r val)
+  (?<=) :: VS val -> VS val -> VS val
   infixl 4 ?<=
-  (?>)  :: VS (r val) -> VS (r val) -> VS (r val)
+  (?>)  :: VS val -> VS val -> VS val
   infixl 4 ?>
-  (?>=) :: VS (r val) -> VS (r val) -> VS (r val)
+  (?>=) :: VS val -> VS val -> VS val
   infixl 4 ?>=
-  (?==) :: VS (r val) -> VS (r val) -> VS (r val)
+  (?==) :: VS val -> VS val -> VS val
   infixl 3 ?==
-  (?!=) :: VS (r val) -> VS (r val) -> VS (r val)
+  (?!=) :: VS val -> VS val -> VS val
   infixl 3 ?!=
 
-type NamedArgs r var val = [(VS (r var), VS (r val))]
+type NamedArgs var val = [(VS var, VS val)]
 -- Function call with both positional and named arguments
-type MixedCall r var val typ = Label -> VS (r typ) -> [VS (r val)] -> NamedArgs r var val -> VS (r val)
+type MixedCall var val typ = Label -> VS typ -> [VS val] -> NamedArgs var val -> VS val
 -- Constructor call with both positional and named arguments
-type MixedCtorCall r var val typ = VS (r typ) -> [VS (r val)] -> NamedArgs r var val -> VS (r val)
+type MixedCtorCall var val typ = VS typ -> [VS val] -> NamedArgs var val -> VS val
 -- Function call with only positional arguments
-type PosCall r val typ = Label -> VS (r typ) -> [VS (r val)] -> VS (r val)
+type PosCall val typ = Label -> VS typ -> [VS val] -> VS val
 -- Constructor call with only positional arguments
-type PosCtorCall r val typ = VS (r typ) -> [VS (r val)] -> VS (r val)
+type PosCtorCall val typ = VS typ -> [VS val] -> VS val
 
 -- | A class for representing a binder, i.e. the binding of a variable name
 -- to a type, scope, etc.
 -- As of July 2026, integration of this typeclass is still WIP, blocked
 -- by issues with our variable map.
-class BinderSym r binder typ | r -> binder typ where
-  binder :: Label -> VS (r typ) -> VS (r binder)
+class BinderSym binder typ | binder -> typ where
+  binder :: Label -> VS typ -> VS binder
 
-class BinderElim r binder typ | r -> binder typ where
-  binderName :: r binder -> String
-  binderType :: r binder -> r typ
+class BinderElim binder typ | binder -> typ, typ -> binder where
+  binderName :: binder -> String
+  binderType :: binder -> typ
 
 -- | A class for representing values that can include expressions
-class ValueExpression r var val binder typ | r -> var val binder typ where
+class ValueExpression var val binder typ | val -> var binder typ where
   -- An inline if-statement, aka the ternary operator.  Inputs:
   -- Condition, True-value, False-value
-  inlineIf     :: VS (r val) -> VS (r val) -> VS (r val) -> VS (r val)
+  inlineIf     :: VS val -> VS val -> VS val -> VS val
 
-  funcAppMixedArgs     ::            MixedCall r var val typ
-  extFuncAppMixedArgs  :: Library -> MixedCall r var val typ
-  libFuncAppMixedArgs  :: Library -> MixedCall r var val typ
+  funcAppMixedArgs     ::            MixedCall var val typ
+  extFuncAppMixedArgs  :: Library -> MixedCall var val typ
+  libFuncAppMixedArgs  :: Library -> MixedCall var val typ
 
-  lambda :: [VS (r binder)] -> VS (r val) -> VS (r val)
+  lambda :: [VS binder] -> VS val -> VS val
 
-  notNull :: VS (r val) -> VS (r val)
+  notNull :: VS val -> VS val
 
-funcApp          :: (ValueExpression r var val binder typ) => PosCall r val typ
+funcApp          :: (ValueExpression var val binder typ) => PosCall val typ
 funcApp n t vs = funcAppMixedArgs n t vs []
 
 funcAppNamedArgs
-  :: (ValueExpression r var val binder typ)
-  => Label -> VS (r typ) -> NamedArgs r var val -> VS (r val)
+  :: (ValueExpression var val binder typ)
+  => Label -> VS typ -> NamedArgs var val -> VS val
 funcAppNamedArgs n t = funcAppMixedArgs n t []
 
-extFuncApp :: (ValueExpression r var val binder typ) => Library -> PosCall r val typ
+extFuncApp :: (ValueExpression var val binder typ) => Library -> PosCall val typ
 extFuncApp l n t vs = extFuncAppMixedArgs l n t vs []
 
-libFuncApp :: (ValueExpression r var val binder typ) => Library -> PosCall r val typ
+libFuncApp :: (ValueExpression var val binder typ) => Library -> PosCall val typ
 libFuncApp l n t vs = libFuncAppMixedArgs l n t vs []
 
-exists :: (ValueExpression r var val binder typ) => VS (r val) -> VS (r val)
+exists :: (ValueExpression var val binder typ) => VS val -> VS val
 exists = notNull
 
 -- | Helper class for representing the conversion between integers and array indices.
 -- GOOL is 0-indexed, so languages like Julia that are not 0-indexed
 -- need to convert between integers and indices.
-class IndexTranslator r val | r -> val where
+class IndexTranslator val where
   -- | Does any necessary conversions from GOOL's zero-indexed assumptions to
   --   the target language's assumptions
-  intToIndex :: VS (r val) -> VS (r val)
+  intToIndex :: VS val -> VS val
   -- | Does any necessary conversions from the target language's indexing
   --   assumptions assumptions to GOOL's zero-indexed assumptions
-  indexToInt :: VS (r val) -> VS (r val)
+  indexToInt :: VS val -> VS val
 
 -- | A class for representing references.
 -- By "reference" we basically mean "C++ pointer" or "OCaml reference".
-class Reference r val | r -> val where
+class Reference val where
   -- | Given a value, convert it to a reference to that value
-  makeRef :: VS (r val) -> VS (r val)
+  makeRef :: VS val -> VS val
   -- | Given a value that may be a reference type,
   -- apply any necessary dereference operation.
-  maybeDeref :: VS (r val) -> VS (r val)
+  maybeDeref :: VS val -> VS val
 
-class Array r var val | r -> var val where
+class Array var val | var -> val, val -> var where
   -- TODO [Brandon Bosman, 05/19/2026]: Change return type to VS val
   -- | Given array `a` and index `i`, creates `a[i]`
-  arrayElem :: VS (r val) -> VS (r val) -> VS (r var)
+  arrayElem :: VS val -> VS val -> VS var
   -- TODO [Brandon Bosman, 06/03/2026]: Consider switching to a polymorphic `length`
   -- for Array, List, and Set
   -- | Given an array, return its length
-  arrayLength :: VS (r val) -> VS (r val)
+  arrayLength :: VS val -> VS val
   -- TODO [Brandon Bosman, 05/21/2026]: Consider switching this to a polymorphic `copy`,
   -- more like how `print` currently works
   -- | Given a source array, create a (shallow) copy of it
-  arrayCopy :: VS (r val) -> VS (r val)
+  arrayCopy :: VS val -> VS val
 
-class List r val | r -> val where
+class List val where
   -- | Finds the size of a list.
   --   Arguments are: List
-  listSize   :: VS (r val) -> VS (r val)
+  listSize   :: VS val -> VS val
   -- | Gets the value of an index of a list.
   --   Arguments are: List, Index
-  listAccess :: VS (r val) -> VS (r val) -> VS (r val)
+  listAccess :: VS val -> VS val -> VS val
   -- | Gets an element from the end of a list.
   --   Arguments are: List, Offset (0 = last, 1 = second-to-last, ...)
-  listAccessFromEnd :: VS (r val) -> VS (r val) -> VS (r val)
+  listAccessFromEnd :: VS val -> VS val -> VS val
   -- | Finds the index of the first occurrence of a value in a list.
   --   Arguments are: List, val
-  indexOf :: VS (r val) -> VS (r val) -> VS (r val)
+  indexOf :: VS val -> VS val -> VS val
 
-class ListStatement r stmt val | r -> stmt val where
+class ListStatement stmt val | stmt -> val where
   -- | Inserts a value into a list.
   --   Arguments are: List, Index, val
-  listAdd    :: VS (r val) -> VS (r val) -> VS (r val) -> MS (r stmt)
+  listAdd    :: VS val -> VS val -> VS val -> MS stmt
   -- | Appens a value to a list.
   --   Arguments are: List, val
-  listAppend :: VS (r val) -> VS (r val) -> MS (r stmt)
+  listAppend :: VS val -> VS val -> MS stmt
   -- | Sets the value of an index of a list.
   --   Arguments are: List, Index, val
-  listSet    :: VS (r val) -> VS (r val) -> VS (r val) -> MS (r stmt)
+  listSet    :: VS val -> VS val -> VS val -> MS stmt
 
-class Set r val | r -> val where
+class Set val where
   -- | Checks membership
   -- Arguments are: Set, val
-  contains :: VS (r val) -> VS (r val) -> VS (r val)
+  contains :: VS val -> VS val -> VS val
   -- | Inserts a value into a set
   -- Arguments are: Set, val
-  setAdd :: VS (r val) -> VS (r val) -> VS (r val) -- TODO [Brandon Bosman, 06/24/2026]: Make this a Statement
+  setAdd :: VS val -> VS val -> VS val -- TODO [Brandon Bosman, 06/24/2026]: Make this a Statement
   -- | Removes a value from a set
   -- Arguments are: Set, val
-  setRemove :: VS (r val) -> VS (r val) -> VS (r val) -- TODO [Brandon Bosman, 06/24/2026]: Make this a SStatement
+  setRemove :: VS val -> VS val -> VS val -- TODO [Brandon Bosman, 06/24/2026]: Make this a SStatement
   -- | Removes a value from a set
   -- Arguments are: Set, Set
-  setUnion :: VS (r val) -> VS (r val) -> VS (r val) -- TODO [Brandon Bosman, 06/24/2026]: See if we should make this a Statement
+  setUnion :: VS val -> VS val -> VS val -- TODO [Brandon Bosman, 06/24/2026]: See if we should make this a Statement
 
 -- | Vector type for languages with native vector support
-class NativeVectorType r typ | r -> typ where
-  vecType :: VS (r typ) -> VS (r typ)
+class NativeVectorType typ where
+  vecType :: VS typ -> VS typ
   -- | A vector literal with the given element type and elements.
   --   For most languages it will be 'litList'.
 
@@ -362,32 +360,32 @@ class NativeVectorType r typ | r -> typ where
 --   operations compose like math (e.g. @vecAdd (vecScale s a) b@).
 --   Vectors have their own 'vecType' and 'litVec' so callers don't depend on
 --   how vectors are represented; these default to 'listType' and 'litList'.
-class NativeVector r val typ | r -> val typ where
+class NativeVector val typ | val -> typ where
   -- | The type of a vector with the given element type.
   --   For most languages it will be 'listType'
-  litVec :: VS (r typ) -> [VS (r val)] -> VS (r val)
+  litVec :: VS typ -> [VS val] -> VS val
   -- | Scales a vector by a scalar.
   --   Arguments are: Scalar, Vector
-  vecScale :: VS (r val) -> VS (r val) -> VS (r val)
+  vecScale :: VS val -> VS val -> VS val
   -- | Adds two vectors elementwise.
   --   Arguments are: Vector, Vector
-  vecAdd :: VS (r val) -> VS (r val) -> VS (r val)
+  vecAdd :: VS val -> VS val -> VS val
   -- | Gets the element of a vector at an index.
   --   Arguments are: Vector, Index
-  vecIndex :: VS (r val) -> VS (r val) -> VS (r val)
+  vecIndex :: VS val -> VS val -> VS val
   -- | Dot product of two vectors (returns a scalar).
   --   Arguments are: Vector, Vector
-  vecDot :: VS (r val) -> VS (r val) -> VS (r val)
+  vecDot :: VS val -> VS val -> VS val
   -- | Euclidean norm (magnitude) of a vector (returns a scalar).
   --   Argument is: Vector
-  vecMag :: VS (r val) -> VS (r val)
+  vecMag :: VS val -> VS val
   -- | Unit vector in the direction of a vector (returns a vector).
   --   Argument is: Vector
-  vecUnit :: VS (r val) -> VS (r val)
+  vecUnit :: VS val -> VS val
 
-class InternalList r block var val | r -> block var val where
-  listSlice'      :: Maybe (VS (r val)) -> Maybe (VS (r val)) -> Maybe (VS (r val))
-    -> VS (r var) -> VS (r val) -> MS (r block)
+class InternalList block var val | block -> var val, var -> block val where
+  listSlice'      :: Maybe (VS val) -> Maybe (VS val) -> Maybe (VS val)
+    -> VS var -> VS val -> MS block
 
 -- | Creates a slice of a list and assigns it to a variable.
 --   Arguments are:
@@ -399,214 +397,211 @@ class InternalList r block var val | r -> block var val where
 --      (if Nothing, then list end if step > 0, list start if step > 0)
 --   (optional) Step (if Nothing, then defaults to 1)
 listSlice
-  :: (InternalList r block var val)
-  => VS (r var)
-  -> VS (r val)
-  -> Maybe (VS (r val))
-  -> Maybe (VS (r val))
-  -> Maybe (VS (r val))
-  -> MS (r block)
+  :: (InternalList block var val)
+  => VS var
+  -> VS val
+  -> Maybe (VS val)
+  -> Maybe (VS val)
+  -> Maybe (VS val)
+  -> MS block
 listSlice vnew vold b e tp = listSlice' b e tp vnew vold
 
 -- | Gets the last element of a list.
-listLast :: (List r val, Literal r val typ) => VS (r val) -> VS (r val)
+listLast :: (List val, Literal val typ) => VS val -> VS val
 listLast v = listAccessFromEnd v (litInt 0)
 
 listIndexExists
-  :: (List r val, Comparison r val)
-  => VS (r val) -> VS (r val) -> VS (r val)
+  :: (List val, Comparison val)
+  => VS val -> VS val -> VS val
 listIndexExists lst index = listSize lst ?> index
 
-at :: (List r val) => VS (r val) -> VS (r val) -> VS (r val)
+at :: (List val) => VS val -> VS val -> VS val
 at = listAccess
 
-class EmptyStatement r stmt | r -> stmt where
+class EmptyStatement stmt where
   -- | Empty statement
-  emptyStmt :: MS (r stmt)
+  emptyStmt :: MS stmt
 
-class MultiStatement r stmt | r -> stmt where
+class MultiStatement stmt where
   -- | Consolidates a list of statements into a single statement
-  multi     :: [MS (r stmt)] -> MS (r stmt)
+  multi     :: [MS stmt] -> MS stmt
 
-class ValueStatement r stmt val | r -> stmt val where
+class ValueStatement stmt val | stmt -> val where
   -- | Converts a value to statement
-  valStmt :: VS (r val) -> MS (r stmt)
+  valStmt :: VS val -> MS stmt
 
-class AssignStatement r stmt var val | r -> stmt var val where
-  (&-=)  :: VS (r var) -> VS (r val) -> MS (r stmt)
+class AssignStatement stmt var val | stmt -> var val, var -> stmt val, val -> stmt var where
+  (&-=)  :: VS var -> VS val -> MS stmt
   infixl 1 &-=
-  (&+=)  :: VS (r var) -> VS (r val) -> MS (r stmt)
+  (&+=)  :: VS var -> VS val -> MS stmt
   infixl 1 &+=
-  (&++)  :: VS (r var) -> MS (r stmt)
+  (&++)  :: VS var -> MS stmt
   infixl 8 &++
-  (&--)  :: VS (r var) -> MS (r stmt)
+  (&--)  :: VS var -> MS stmt
   infixl 8 &--
 
-  assign :: VS (r var) -> VS (r val) -> MS (r stmt)
+  assign :: VS var -> VS val -> MS stmt
 
 (&=)
-  :: (AssignStatement r stmt var val)
-  => VS (r var) -> VS (r val) -> MS (r stmt)
+  :: (AssignStatement stmt var val)
+  => VS var -> VS val -> MS stmt
 infixr 1 &=
 (&=) = assign
 
-class DeclStatement r bod stmt var scope val | r -> bod stmt var scope val where
+class DeclStatement bod stmt var scope val | stmt -> bod var scope val, var -> bod stmt scope val where
   -- | Declare a variable without giving it a value.
   -- Not for use with arrays; use `arrayDec` instead.
-  varDec       :: VS (r var) -> r scope -> MS (r stmt)
+  varDec       :: VS var -> scope -> MS stmt
   -- | Declare a variable and give it a value.
   -- Not for use with arrays; use `arrayDecDef` instead.
-  varDecDef    :: VS (r var) -> r scope -> VS (r val) -> MS (r stmt)
+  varDecDef    :: VS var -> scope -> VS val -> MS stmt
   -- | Given the size of the list, the variable to store the list in,
   -- and the scope of the variable, declare a list of the given size.
-  listDec      :: Integer -> VS (r var) -> r scope -> MS (r stmt)
-  listDecDef   :: VS (r var) -> r scope -> [VS (r val)] -> MS (r stmt)
-  setDec       :: VS (r var) -> r scope -> MS (r stmt)
-  setDecDef    :: VS (r var) -> r scope -> VS (r val) -> MS (r stmt)
+  listDec      :: Integer -> VS var -> scope -> MS stmt
+  listDecDef   :: VS var -> scope -> [VS val] -> MS stmt
+  setDec       :: VS var -> scope -> MS stmt
+  setDecDef    :: VS var -> scope -> VS val -> MS stmt
   -- | Given the size of the aray, the default value to fill the array with,
   -- the variable to store the array in, and the scope of the variable,
   -- declare an array of the given size.
-  arrayDec     :: Integer -> VS (r val) -> VS (r var) -> r scope -> MS (r stmt)
-  arrayDecDef  :: VS (r var) -> r scope -> [VS (r val)] -> MS (r stmt)
-  constDecDef  :: VS (r var) -> r scope -> VS (r val) -> MS (r stmt)
-  funcDecDef   :: VS (r var) -> r scope -> [VS (r var)] -> MS (r bod) -> MS (r stmt)
+  arrayDec     :: Integer -> VS val -> VS var -> scope -> MS stmt
+  arrayDecDef  :: VS var -> scope -> [VS val] -> MS stmt
+  constDecDef  :: VS var -> scope -> VS val -> MS stmt
+  funcDecDef   :: VS var -> scope -> [VS var] -> MS bod -> MS stmt
 
-class PrintConsole r stmt val | r -> stmt val where
-  print      :: VS (r val) -> MS (r stmt)
-  printLn    :: VS (r val) -> MS (r stmt)
+class PrintConsole stmt val | stmt -> val where
+  print      :: VS val -> MS stmt
+  printLn    :: VS val -> MS stmt
   -- TODO [Brandon Bosman, 07/23/2026]: Could these be helpers?
-  printStr   :: String -> MS (r stmt)
-  printStrLn :: String -> MS (r stmt)
+  printStr   :: String -> MS stmt
+  printStrLn :: String -> MS stmt
 
-class ReadConsole r stmt var | r -> stmt var where
-  getInput         :: VS (r var) -> MS (r stmt)
-  discardInput     :: MS (r stmt)
+class ReadConsole stmt var | stmt -> var where
+  getInput         :: VS var -> MS stmt
+  discardInput     :: MS stmt
 
-class FileHandling r stmt var val | r -> stmt var val where
-  openFileR :: VS (r var) -> VS (r val) -> MS (r stmt)
-  openFileW :: VS (r var) -> VS (r val) -> MS (r stmt)
-  openFileA :: VS (r var) -> VS (r val) -> MS (r stmt)
-  closeFile :: VS (r val) -> MS (r stmt)
+class FileHandling stmt var val | stmt -> var val where
+  openFileR :: VS var -> VS val -> MS stmt
+  openFileW :: VS var -> VS val -> MS stmt
+  openFileA :: VS var -> VS val -> MS stmt
+  closeFile :: VS val -> MS stmt
 
-class PrintFile r stmt val | r -> stmt val where
+class PrintFile stmt val | stmt -> val where
   -- | Given the file handle and value to print, print the value to the file.
-  printFile      :: VS (r val) -> VS (r val) -> MS (r stmt)
-  printFileLn    :: VS (r val) -> VS (r val) -> MS (r stmt)
-  printFileStr   :: VS (r val) -> String -> MS (r stmt)
-  printFileStrLn :: VS (r val) -> String -> MS (r stmt)
+  printFile      :: VS val -> VS val -> MS stmt
+  printFileLn    :: VS val -> VS val -> MS stmt
+  printFileStr   :: VS val -> String -> MS stmt
+  printFileStrLn :: VS val -> String -> MS stmt
 
-class ReadFile r stmt var val | r -> stmt var val where
-  getFileInput     :: VS (r val) -> VS (r var) -> MS (r stmt)
-  discardFileInput :: VS (r val) -> MS (r stmt)
-  getFileInputLine :: VS (r val) -> VS (r var) -> MS (r stmt)
-  discardFileLine  :: VS (r val) -> MS (r stmt)
-  getFileInputAll  :: VS (r val) -> VS (r var) -> MS (r stmt)
+class ReadFile stmt var val | stmt -> var val where
+  getFileInput     :: VS val -> VS var -> MS stmt
+  discardFileInput :: VS val -> MS stmt
+  getFileInputLine :: VS val -> VS var -> MS stmt
+  discardFileLine  :: VS val -> MS stmt
+  getFileInputAll  :: VS val -> VS var -> MS stmt
 
-class StringStatement r stmt var val | r -> stmt var val where
+class StringStatement stmt var val | stmt -> var val where
   -- | Given a char to split on, variable to store result in, and string to split,
   -- generates a statement splitting the string into a list of strings
   -- delimited by the char.
-  stringSplit :: Char -> VS (r var) -> VS (r val) -> MS (r stmt)
-  stringListVals  :: [VS (r var)] -> VS (r val) -> MS (r stmt)
+  stringSplit :: Char -> VS var -> VS val -> MS stmt
+  stringListVals  :: [VS var] -> VS val -> MS stmt
   -- | Given a list of variables and a value containing a list of strings,
   -- assign the ith element of the list of strings into the ith variable
-  stringListLists :: [VS (r var)] -> VS (r val) -> MS (r stmt)
+  stringListLists :: [VS var] -> VS val -> MS stmt
 
 -- The three lists are inputs, outputs, and both, respectively
-type InOutCall r stmt var val =
+type InOutCall stmt var val =
      Label
-  -> [VS (r val)]
-  -> [VS (r var)]
-  -> [VS (r var)]
-  -> MS (r stmt)
+  -> [VS val]
+  -> [VS var]
+  -> [VS var]
+  -> MS stmt
 
-class FuncAppStatement r stmt var val | r -> stmt var val where
-  inOutCall    ::            InOutCall r stmt var val
-  extInOutCall :: Library -> InOutCall r stmt var val
+class FuncAppStatement stmt var val | stmt -> var val where
+  inOutCall    ::            InOutCall stmt var val
+  extInOutCall :: Library -> InOutCall stmt var val
 
-class CommentStatement r stmt | r -> stmt where
-  comment :: String -> MS (r stmt)
+class CommentStatement stmt where
+  comment :: String -> MS stmt
 
-class ControlStatement r bod stmt var val | r -> bod stmt var val where
-  break :: MS (r stmt)
-  continue :: MS (r stmt)
+class ControlStatement bod stmt var val | stmt -> bod var val, var -> bod stmt val, val -> bod stmt var, bod -> stmt var val where
+  break :: MS stmt
+  continue :: MS stmt
 
-  returnStmt :: VS (r val) -> MS (r stmt)
+  returnStmt :: VS val -> MS stmt
 
-  throw :: Label -> MS (r stmt)
+  throw :: Label -> MS stmt
 
   -- | String of if-else statements.
   --   Arguments: List of predicates and bodies (if this then that),
   --   Body for else branch
-  ifCond     :: [(VS (r val), MS (r bod))] -> MS (r bod) -> MS (r stmt)
-  switch     :: VS (r val) -> [(VS (r val), MS (r bod))] -> MS (r bod) -> MS (r stmt)
+  ifCond     :: [(VS val, MS bod)] -> MS bod -> MS stmt
+  switch     :: VS val -> [(VS val, MS bod)] -> MS bod -> MS stmt
 
-  ifExists :: VS (r val) -> MS (r bod) -> MS (r bod) -> MS (r stmt)
+  ifExists :: VS val -> MS bod -> MS bod -> MS stmt
 
-  for      :: MS (r stmt) -> VS (r val) -> MS (r stmt) -> MS (r bod) ->
-    MS (r stmt)
+  for      :: MS stmt -> VS val -> MS stmt -> MS bod -> MS stmt
   -- Iterator variable, start value, end value, step value, loop body
-  forRange :: VS (r var) -> VS (r val) -> VS (r val) -> VS (r val) -> MS (r bod) ->
-    MS (r stmt)
-  forEach  :: VS (r var) -> VS (r val) -> MS (r bod) -> MS (r stmt)
-  while    :: VS (r val) -> MS (r bod) -> MS (r stmt)
+  forRange :: VS var -> VS val -> VS val -> VS val -> MS bod -> MS stmt
+  forEach  :: VS var -> VS val -> MS bod -> MS stmt
+  while    :: VS val -> MS bod -> MS stmt
 
-  tryCatch :: MS (r bod) -> MS (r bod) -> MS (r stmt)
+  tryCatch :: MS bod -> MS bod -> MS stmt
 
-  assert :: VS (r val) -> VS (r val) -> MS (r stmt)
+  assert :: VS val -> VS val -> MS stmt
 
 ifNoElse
-  :: (BodySym r bod block, ControlStatement r bod stmt var val)
-  => [(VS (r val), MS (r bod))] -> MS (r stmt)
+  :: (BodySym bod block, ControlStatement bod stmt var val)
+  => [(VS val, MS bod)] -> MS stmt
 ifNoElse bs = ifCond bs $ body []
 
 switchAsIf
-  :: (ControlStatement r bod stmt var val, Comparison r val)
-  => VS (r val) -> [(VS (r val), MS (r bod))] -> MS (r bod) -> MS (r stmt)
+  :: (ControlStatement bod stmt var val, Comparison val)
+  => VS val -> [(VS val, MS bod)] -> MS bod -> MS stmt
 switchAsIf v = ifCond . fmap (first (v ?==))
 
 -- TODO [Brandon Bosman, 07/22/2026]: move this to InterfaceGOOL
 -- | A class for representing "Visibility", of a class member,
 -- i.e. whether it is public or private.
-class VisibilitySym r vis | r -> vis where
-  private :: r vis
-  public  :: r vis
+class VisibilitySym vis where
+  private :: vis
+  public  :: vis
 
 -- | A class for representing function/method parameters.
-class ParameterSym r param var | r -> param var where
-  param :: VS (r var) -> MS (r param)
+class ParameterSym param var | param -> var where
+  param :: VS var -> MS param
   -- | A parameter that is an "alias" type, e.g. a C++ reference.
   -- This is a minor hack, to get around us not having/wanting
   -- "alias types" in GOOL.
-  pointerParam :: VS (r var) -> MS (r param)
+  pointerParam :: VS var -> MS param
 
 -- The three lists are inputs, outputs, and both, respectively
-type InOutFunc r mthd bod var = [VS (r var)] -> [VS (r var)] -> [VS (r var)] ->
-  MS (r bod) -> MS (r mthd)
+type InOutFunc mthd bod var = [VS var] -> [VS var] -> [VS var] ->
+  MS bod -> MS mthd
 -- Parameters are: brief description of function, input descriptions and
 -- variables, output descriptions and variables, descriptions and variables
 -- for parameters that are both input and output, function body
-type DocInOutFunc r mthd bod var = String -> [(String, VS (r var))] ->
-  [(String, VS (r var))] -> [(String, VS (r var))] -> MS (r bod) -> MS (r mthd)
+type DocInOutFunc mthd bod var = String -> [(String, VS var)] ->
+  [(String, VS var)] -> [(String, VS var)] -> MS bod -> MS mthd
 
 -- | A class for representing functions/methods.
 -- Usually 'MethodData' is used for the representation.
-class MethodSym r mthd vis param bod var typ | r -> mthd vis param bod var typ where
-  docMain :: MS (r bod) -> MS (r mthd)
+class MethodSym mthd vis param bod var typ | mthd -> vis param bod var typ, bod -> mthd vis param var typ, param -> mthd vis bod var typ where
+  docMain :: MS bod -> MS mthd
 
-  function :: Label -> r vis -> VS (r typ) -> [MS (r param)] ->
-    MS (r bod) -> MS (r mthd)
-  mainFunction  :: MS (r bod) -> MS (r mthd)
+  function :: Label -> vis -> VS typ -> [MS param] -> MS bod -> MS mthd
+  mainFunction  :: MS bod -> MS mthd
   -- Parameters are: function description, parameter descriptions,
   --   return value description if applicable, function
-  docFunc :: String -> [String] -> Maybe String -> MS (r mthd) -> MS (r mthd)
+  docFunc :: String -> [String] -> Maybe String -> MS mthd -> MS mthd
 
-  inOutFunc :: Label -> r vis -> InOutFunc r mthd bod var
-  docInOutFunc :: Label -> r vis -> DocInOutFunc r mthd bod var
+  inOutFunc :: Label -> vis -> InOutFunc mthd bod var
+  docInOutFunc :: Label -> vis -> DocInOutFunc mthd bod var
 
 -- Utility
 
-convType :: (TypeSym r typ) => CodeType -> VS (r typ)
+convType :: (TypeSym typ) => CodeType -> VS typ
 convType Boolean = bool
 convType Integer = int
 convType Float = float
@@ -623,6 +618,6 @@ convType InFile = infile
 convType OutFile = outfile
 convType (Object _) = error "Objects not supported"
 
-convScope :: (ScopeSym r scope) => ScopeData -> r scope
+convScope :: (ScopeSym scope) => ScopeData -> scope
 convScope (SD {scopeTag = Global}) = global
 convScope (SD {scopeTag = Local}) = local

@@ -10,13 +10,12 @@ import Prelude hiding (return,print,log,exp,sin,cos,tan)
 
 import Drasil.FileHandling (FileLayout, directory, ps, ps, (</>))
 import Drasil.GOOL (OOProg, Literal, Comparison, GetSet, StrategyPattern,
-  ObserverPattern, DeclStatement, ControlStatement, unJC, javaProg, unPC, pyProg,
-  unCSC, csProg, unCPPSC, cppSProg, unCPPHC, cppHProg, unSC, swiftProg,
-  initialState, ProgData(..), headers, sources, mainMod, GOOLState)
-import qualified Drasil.GOOL as OO (unCI, gsUnwrap, GSProgram)
-import Drasil.GProc (ProcProg, NativeVectorType, NativeVector, unJLC, jlProg,
-  unMLC, mlProg)
-import qualified Drasil.GProc as Proc (GSProgram)
+  ObserverPattern, DeclStatement, ControlStatement, javaProg, pyProg, csProg,
+  cppSProg, cppHProg, swiftProg, initialState, ProgData(..), headers, sources,
+  mainMod, GOOLState)
+import qualified Drasil.GOOL as OO (gsUnwrap, GS)
+import Drasil.GProc (ProcProg, NativeVectorType, NativeVector, jlProg, mlProg)
+import qualified Drasil.GProc as Proc (GS)
 import Drasil.TestingKit (testMain)
 import Drasil.TestingKit.Golden (goldenTestingGroup, goldenTest)
 import Language.Drasil.Code (ImplementationType(..), Lang(..), genMakefile,
@@ -58,12 +57,12 @@ codeGenTestGroup =
 
 goolTestGroup
   :: String
-  -> ( forall r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ.
-       ( OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-       , GetSet r var val
-       , StrategyPattern r bod block var val
-       , ObserverPattern r stmt typ
-       ) => OO.GSProgram r prg
+  -> ( forall prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ.
+       ( OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+       , GetSet var val
+       , StrategyPattern bod block var val
+       , ObserverPattern stmt typ
+       ) => OO.GS prg
      )
   -> TestTree
 goolTestGroup n p =
@@ -71,64 +70,64 @@ goolTestGroup n p =
     ([osp|test/build|] </> [ps|{n}|])
     ([osp|test/golden|] </> [ps|{n}|])
     n
-    [ goldenTest "java" $ directory [ps|java|] $ genCodeGOOL Java (javaProg . unJC) p,
-      goldenTest "python" $ directory [ps|python|] $ genCodeGOOL Python (pyProg . unPC) p,
-      goldenTest "csharp" $ directory [ps|csharp|] $ genCodeGOOL CSharp (csProg . unCSC) p,
+    [ goldenTest "java" $ directory [ps|java|] $ genCodeGOOL Java javaProg p,
+      goldenTest "python" $ directory [ps|python|] $ genCodeGOOL Python pyProg p,
+      goldenTest "csharp" $ directory [ps|csharp|] $ genCodeGOOL CSharp csProg p,
       goldenTest "cpp" $ directory [ps|cpp|] $ genCodeCpp p,
-      goldenTest "swift" $ directory [ps|swift|] $ genCodeGOOL Swift (swiftProg . unSC) p
+      goldenTest "swift" $ directory [ps|swift|] $ genCodeGOOL Swift swiftProg p
     ]
 
 genCodeCpp
-  :: ( forall s prg' file' mod' cls' stvr' mthd' attch' vis' param' bod' block' stmt' var' scope' val' binder' typ'.
-       ( OOProg s prg' file' mod' cls' stvr' mthd' attch' vis' param' bod' block' stmt' var' scope' val' binder' typ'
-       , GetSet s var' val'
-       , StrategyPattern s bod' block' var' val'
-       , ObserverPattern s stmt' typ'
-       ) => OO.GSProgram s prg'
+  :: ( forall prg' file' mod' cls' stvr' mthd' attch' vis' param' bod' block' stmt' var' scope' val' binder' typ'.
+       ( OOProg prg' file' mod' cls' stvr' mthd' attch' vis' param' bod' block' stmt' var' scope' val' binder' typ'
+       , GetSet var' val'
+       , StrategyPattern bod' block' var' val'
+       , ObserverPattern stmt' typ'
+       ) => OO.GS prg'
      )
   -> [FileLayout]
 genCodeCpp p =
   let
-    gs = OO.gsUnwrap $ OO.unCI (evalState p initialState)
+    gs = OO.gsUnwrap (evalState p initialState)
     (pHdr, _) = runState p gs
-    pdHdr = cppHProg $ unCPPHC pHdr
+    pdHdr = cppHProg pHdr
     (pSrc, gsSrc) = runState p gs
-    pdSrc = cppSProg $ unCPPSC pSrc
+    pdSrc = cppSProg pSrc
     fileInfoState = mkSourceManifest (reverse $ gsSrc ^. headers) (reverse $ gsSrc ^. sources) (gsSrc ^. mainMod)
   in toFileLayout (progMods pdSrc <> progMods pdHdr) <> [genMakefile Cpp [] Program Nothing fileInfoState (pdSrc {progMods = progMods pdHdr <> progMods pdSrc})]
 
 gProcTestGroup
   :: String
   ->
-    ( forall r prg file mod mthd vis param bod block stmt var scope val binder typ.
+    ( forall prg file mod mthd vis param bod block stmt var scope val binder typ.
       -- TODO [Brandon Bosman, 09/21/2026]: Add Literal, Comparision, DeclStatement, ControlStatement to ProcProg
-      ( Literal r val typ
-      , Comparison r val
-      , DeclStatement r bod stmt var scope val
-      , ControlStatement r bod stmt var val
-      , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
-      ) => Proc.GSProgram r prg)
+      ( Literal val typ
+      , Comparison val
+      , DeclStatement bod stmt var scope val
+      , ControlStatement bod stmt var val
+      , ProcProg prg file mod mthd vis param bod block stmt var scope val binder typ
+      ) => Proc.GS prg)
   -> TestTree
 gProcTestGroup n p =
   goldenTestingGroup
     ([osp|test/build|] </> [ps|{n}|])
     ([osp|test/golden|] </> [ps|{n}|])
     n
-    [ goldenTest "julia" $ directory [ps|julia|] $ genCodeProc Julia (jlProg . unJLC) p,
-      goldenTest "matlab" $ directory [ps|matlab|] $ genCodeProc Matlab (mlProg . unMLC) p
+    [ goldenTest "julia" $ directory [ps|julia|] $ genCodeProc Julia jlProg p,
+      goldenTest "matlab" $ directory [ps|matlab|] $ genCodeProc Matlab mlProg p
     ]
 
 gProcVectorTestGroup
   :: String
   ->
-    ( forall r prg file mod mthd vis param bod block stmt var scope val binder typ.
-      ( Comparison r val
-      , NativeVectorType r typ
-      , NativeVector r val typ
-      , DeclStatement r bod stmt var scope val
-      , ControlStatement r bod stmt var val
-      , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
-      ) => Proc.GSProgram r prg
+    ( forall prg file mod mthd vis param bod block stmt var scope val binder typ.
+      ( Comparison val
+      , NativeVectorType typ
+      , NativeVector val typ
+      , DeclStatement bod stmt var scope val
+      , ControlStatement bod stmt var val
+      , ProcProg prg file mod mthd vis param bod block stmt var scope val binder typ
+      ) => Proc.GS prg
     )
   -> TestTree
 gProcVectorTestGroup n p =
@@ -136,25 +135,25 @@ gProcVectorTestGroup n p =
     ([osp|test/build|] </> [ps|{n}|])
     ([osp|test/golden|] </> [ps|{n}|])
     n
-    [ goldenTest "julia" $ directory [ps|julia|] $ genCodeProcNoMake (jlProg . unJLC) p,
-      goldenTest "matlab" $ directory [ps|matlab|] $ genCodeProcNoMake (mlProg . unMLC) p
+    [ goldenTest "julia" $ directory [ps|julia|] $ genCodeProcNoMake jlProg p,
+      goldenTest "matlab" $ directory [ps|matlab|] $ genCodeProcNoMake mlProg p
     ]
 
 genCodeProcNoMake
   ::
-    ( NativeVectorType r typ
-    , NativeVector r val typ
-    , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
+    ( NativeVectorType typ
+    , NativeVector val typ
+    , ProcProg prg file mod mthd vis param bod block stmt var scope val binder typ
     )
-  => (r prg -> ProgData)
+  => (prg -> ProgData)
   ->
-    ( forall s prg' file' mod' mthd' vis' param' bod' block' stmt' var' scope' val' binder' typ'.
-      ( Comparison s val'
-      , NativeVectorType s typ'
-      , NativeVector s val' typ'
-      , DeclStatement s bod' stmt' var' scope' val'
-      , ProcProg s prg' file' mod' mthd' vis' param' bod' block' stmt' var' scope' val' binder' typ'
-      ) => Proc.GSProgram s prg'
+    ( forall prg' file' mod' mthd' vis' param' bod' block' stmt' var' scope' val' binder' typ'.
+      ( Comparison val'
+      , NativeVectorType typ'
+      , NativeVector val' typ'
+      , DeclStatement bod' stmt' var' scope' val'
+      , ProcProg prg' file' mod' mthd' vis' param' bod' block' stmt' var' scope' val' binder' typ'
+      ) => Proc.GS prg'
     )
   -> [FileLayout]
 genCodeProcNoMake unRepr p =
@@ -165,34 +164,34 @@ genCodeProcNoMake unRepr p =
 
 genCodeGOOL
   ::
-    ( OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-    , GetSet r var val
-    , StrategyPattern r bod block var val
-    , ObserverPattern r stmt typ
+    ( OOProg prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+    , GetSet var val
+    , StrategyPattern bod block var val
+    , ObserverPattern stmt typ
     )
   => Lang
-  -> (r prg -> ProgData)
-  -> ( forall s prg' file' mod' cls' stvr' mthd' attch' vis' param' bod' block' stmt' var' scope' val' binder' typ'.
-       ( OOProg s prg' file' mod' cls' stvr' mthd' attch' vis' param' bod' block' stmt' var' scope' val' binder' typ'
-       , GetSet s var' val'
-       , StrategyPattern s bod' block' var' val'
-       , ObserverPattern s stmt' typ'
-       ) => OO.GSProgram s prg'
+  -> (prg -> ProgData)
+  -> ( forall prg' file' mod' cls' stvr' mthd' attch' vis' param' bod' block' stmt' var' scope' val' binder' typ'.
+       ( OOProg prg' file' mod' cls' stvr' mthd' attch' vis' param' bod' block' stmt' var' scope' val' binder' typ'
+       , GetSet var' val'
+       , StrategyPattern bod' block' var' val'
+       , ObserverPattern stmt' typ'
+       ) => OO.GS prg'
      )
   -> [FileLayout]
 genCodeGOOL l unRepr p =
   let
-    gs = OO.gsUnwrap $ OO.unCI (evalState p initialState)
+    gs = OO.gsUnwrap (evalState p initialState)
     (p', gs') = runState p gs
   in genCode' l (unRepr p') gs'
 
 genCodeProc
-  :: (ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ)
+  :: (ProcProg prg file mod mthd vis param bod block stmt var scope val binder typ)
   => Lang
-  -> (r prg -> ProgData)
-  -> ( forall s prg' file' mod' mthd' vis' param' bod' block' stmt' scope' typ' val' var' binder'.
-       ( ProcProg s prg' file' mod' mthd' vis' param' bod' block' stmt' scope' typ' val' var' binder'
-       ) => Proc.GSProgram s prg'
+  -> (prg -> ProgData)
+  -> ( forall prg' file' mod' mthd' vis' param' bod' block' stmt' scope' typ' val' var' binder'.
+       ( ProcProg prg' file' mod' mthd' vis' param' bod' block' stmt' scope' typ' val' var' binder'
+       ) => Proc.GS prg'
      )
   -> [FileLayout]
 genCodeProc l unRepr p =

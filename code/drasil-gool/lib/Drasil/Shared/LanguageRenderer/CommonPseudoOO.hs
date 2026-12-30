@@ -32,8 +32,7 @@ import Drasil.Shared.RendererClassesCommon (CommonRenderSym, RenderBody(..),
   InternalVarElim(variableBind), MethodTypeSym(mType),
   RenderMethod(commentedFunc, mthdFromData), BlockCommentSym(..))
 import qualified Drasil.Shared.RendererClassesCommon as RC
-import Drasil.Shared.Helpers (vibcat, toCode, toState, onCodeValue, onStateValue,
-  onStateList)
+import Drasil.Shared.Helpers (vibcat, toState, onStateValue, onStateList)
 import Drasil.GOOL.RendererClassesOO (OORenderSym, OORenderMethod(intMethod),
   ParentSpec)
 import qualified Drasil.GOOL.RendererClassesOO as RG
@@ -63,68 +62,68 @@ import Text.PrettyPrint.HughesPJ (Doc, text, empty, render, (<>), (<+>),
 -- Python, Java, C#, C++, and Swift --
 -- | Convert an integer to an index in a 0-indexed language
 --   Since GOOL is 0-indexed, no adjustments need be made
-intToIndex :: VS (r val) -> VS (r val)
+intToIndex :: VS val -> VS val
 intToIndex = id
 
 -- | Convert an index to an integer in a 0-indexed language
 --   Since GOOL is 0-indexed, no adjustments need be made
-indexToInt :: VS (r val) -> VS (r val)
+indexToInt :: VS val -> VS val
 indexToInt = id
 
 -- Global for langauges that don't use declarations for them
-global :: (Monad r) => r ScopeData
-global = toCode $ sd Global
+global :: ScopeData
+global = sd Global
 
 -- Python, Java, C#, and C++ --
 
 intRender :: String
 intRender = "int"
 
-int :: (RenderType r typ) => VS (r typ)
+int :: (RenderType typ) => VS typ
 int = typeFromData Integer intRender (text intRender)
 
 constructor
-  :: (OORenderSym r file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  :: (OORenderSym file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => Label
-  -> [MS (r param)]
-  -> Initializers r var val
-  -> MS (r bod)
-  -> MS (r mthd)
+  -> [MS param]
+  -> Initializers var val
+  -> MS bod
+  -> MS mthd
 constructor fName ps is b = getClassName >>= (\c -> intMethod False fName
   public instanceLevel (RG.construct c) ps (RC.multiBody [initStmts is, b]))
 
 doxFunc
-  :: (BlockCommentSym r stmt, RenderMethod r mthd stmt)
-  => String -> [String] -> Maybe String -> MS (r mthd) -> MS (r mthd)
+  :: (BlockCommentSym stmt, RenderMethod mthd stmt)
+  => String -> [String] -> Maybe String -> MS mthd -> MS mthd
 doxFunc = docFunc functionDox
 
 doxClass
-  :: (BlockCommentSym r stmt, RG.RenderClass r cls stvr mthd vis stmt)
-  => String -> CS (r cls) -> CS (r cls)
+  :: (BlockCommentSym stmt, RG.RenderClass cls stvr mthd vis stmt)
+  => String -> CS cls -> CS cls
 doxClass = docClass classDox
 
 doxMod
-  :: (BlockCommentSym r stmt, RG.RenderFile r file mod stmt)
+  :: (BlockCommentSym stmt, RG.RenderFile file mod stmt)
   => String
   -> String
   -> String
   -> [String]
   -> String
-  -> FS (r file)
-  -> FS (r file)
+  -> FS file
+  -> FS file
 doxMod = docMod moduleDox
 
 -- Python, Java, and C# --
 
 classVarAccess
   ::
-    ( InternalVarElim r var
-    , TypeString r typ
-    , InternalTypeElim r typ
-    , RenderVariable r var typ
-    , VariableElim r var typ
+    ( InternalVarElim var
+    , TypeString typ
+    , InternalTypeElim typ
+    , RenderVariable var typ
+    , VariableElim var typ
     )
-  => (Doc -> Doc -> Doc) -> VS (r typ) -> VS (r var) -> VS (r var)
+  => (Doc -> Doc -> Doc) -> VS typ -> VS var -> VS var
 classVarAccess f c' v'= do
   c <- c'
   v <- v'
@@ -134,47 +133,47 @@ classVarAccess f c' v'= do
   toState $ classVarAccessCheck vr
 
 indexOf
-  :: (TypeSym r typ, IC.IndexTranslator r val, IG.OOFunctionSym r val typ)
-  => Label -> VS (r val) -> VS (r val) -> VS (r val)
+  :: (TypeSym typ, IC.IndexTranslator val, IG.OOFunctionSym val typ)
+  => Label -> VS val -> VS val -> VS val
 indexOf f l v = IC.indexToInt $ IG.objAccess l (IG.func f IC.int [v])
 
 contains
-  :: (TypeSym r typ, IG.OOFunctionSym r val typ)
-  => Label -> VS (r val) -> VS (r val) -> VS (r val)
+  :: (TypeSym typ, IG.OOFunctionSym val typ)
+  => Label -> VS val -> VS val -> VS val
 contains f s v = IG.objAccess s (IG.func f IC.bool [v])
 
 containsInt
-  :: (TypeSym r typ, Comparison r val, IG.OOFunctionSym r val typ)
-  => Label -> Label -> VS (r val) -> VS (r val) -> VS (r val)
-containsInt f fn s v = contains f s v ?!= IG.objAccess s (IG.func fn IC.bool [])
+  :: forall val typ. (TypeSym typ, Comparison val, IG.OOFunctionSym val typ)
+  => Label -> Label -> VS val -> VS val -> VS val
+containsInt f fn s v = contains f s v ?!= IG.objAccess s (IG.func fn (IC.bool @typ) [])
 
 discardFileLine
   ::
-    ( TypeSym r typ
-    , IG.InternalValueExp r var val typ
-    , ValueStatement r stmt val
+    ( TypeSym typ
+    , IG.InternalValueExp var val typ
+    , ValueStatement stmt val
     )
-  => Label -> VS (r val) -> MS (r stmt)
+  => Label -> VS val -> MS stmt
 discardFileLine n f = valStmt $ objMethodCallNoParams IC.string f n
 
 -- | An internal function for creating a class.
 --   Parameters: render function, class name, scope, parent, class variables,
 --               constructor(s), methods
 intClass
-  :: (RC.MethodElim r mthd, Monad r, RG.StateVarElim r stvr, RC.VisibilityElim r vis)
+  :: (RC.MethodElim mthd, RG.StateVarElim stvr, RC.VisibilityElim vis)
   => (Label -> Doc -> Doc -> Doc -> Doc -> Doc)
   -> Label
-  -> r vis
-  -> r ParentSpec
-  -> [CSStateVar r stvr]
-  -> [MS (r mthd)]
-  -> [MS (r mthd)]
-  -> CS (r Doc)
+  -> vis
+  -> ParentSpec
+  -> [CSStateVar stvr]
+  -> [MS mthd]
+  -> [MS mthd]
+  -> CS Doc
 intClass f n s i svrs cstrs mths = do
   modify (setClassName n)
   svs <- onStateList (R.stateVarList . fmap RG.stateVar) svrs
   ms <- onStateList (vibcat . fmap RC.method) (zoom lensCStoMS <$> (cstrs P.<> mths))
-  pure $ onCodeValue (\p -> f n p (RC.visibility s) svs ms) i
+  pure $ f n i (RC.visibility s) svs ms
 
 -- Python and C++ --
 
@@ -182,14 +181,14 @@ intClass f n s i svrs cstrs mths = do
 -- after imports), Doc to put at bottom of module, methods, classes
 -- Renamed top to topDoc to fix shadowing error with RendererClassesOO top
 buildModule
-  :: (RG.ClassElim r cls, RC.MethodElim r mthd, RG.RenderMod r mod)
+  :: (RG.ClassElim cls, RC.MethodElim mthd, RG.RenderMod mod)
   => Label
   -> FS Doc
   -> FS Doc
   -> FS Doc
-  -> [MS (r mthd)]
-  -> [CS (r cls)]
-  -> FS (r mod)
+  -> [MS mthd]
+  -> [CS cls]
+  -> FS mod
 buildModule n imps topDoc bot fs cs = RG.modFromData n (do
   cls <- mapM (zoom lensFStoCS) cs
   fns <- mapM (zoom lensFStoMS) fs
@@ -202,26 +201,26 @@ buildModule n imps topDoc bot fs cs = RG.modFromData n (do
 -- Java and C# --
 
 arrayType
-  :: (TypeElim r typ, TypeString r typ, RenderType r typ, InternalTypeElim r typ)
-  => VS (r typ) -> VS (r typ)
+  :: (TypeElim typ, TypeString typ, RenderType typ, InternalTypeElim typ)
+  => VS typ -> VS typ
 arrayType t' = do
   t <- t'
   typeFromData (Array (getCodeType t))
     (getTypeString t P.<> array) (type' t <> brackets empty)
 
-pi :: (RC.RenderValue r var val typ, TypeSym r typ) => VS (r val)
+pi :: (RC.RenderValue var val typ, TypeSym typ) => VS val
 pi = mkStateVal IC.double (text $ mathFunc "PI")
 
 openFileA
   ::
-    ( IC.AssignStatement r stmt var val
-    , TypeSym r typ
-    , IC.Literal r val typ
+    ( IC.AssignStatement stmt var val
+    , TypeSym typ
+    , IC.Literal val typ
     )
-  => (VS (r val) -> VS (r typ) -> VS (r val) -> VS (r val))
-  -> VS (r var)
-  -> VS (r val)
-  -> MS (r stmt)
+  => (VS val -> VS typ -> VS val -> VS val)
+  -> VS var
+  -> VS val
+  -> MS stmt
 openFileA f vr vl = vr &= f vl outfile IC.litTrue
 
 mainDesc, argsDesc :: String
@@ -229,23 +228,23 @@ mainDesc = "Controls the flow of the program"
 argsDesc = "List of command-line arguments"
 
 docMain
-  :: (OORenderSym r file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
-  => MS (r bod) -> MS (r mthd)
+  :: (OORenderSym file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => MS bod -> MS mthd
 docMain b = commentedFunc (docComment $ toState $ functionDox
   mainDesc [(args, argsDesc)] []) (IC.mainFunction b)
 
 mainFunction
-  :: ( AttachmentSym r attch
-     , TypeSym r typ
-     , RenderType r typ
-     , InternalTypeElim r typ
-     , IC.VariableSym r var typ
-     , MethodTypeSym r typ
-     , OORenderMethod r mthd attch vis param bod typ
-     , IC.ParameterSym r param var
-     , VisibilitySym r vis
+  :: ( AttachmentSym attch
+     , TypeSym typ
+     , RenderType typ
+     , InternalTypeElim typ
+     , IC.VariableSym var typ
+     , MethodTypeSym typ
+     , OORenderMethod mthd attch vis param bod typ
+     , IC.ParameterSym param var
+     , VisibilitySym vis
      )
-  => VS (r typ) -> Label -> MS (r bod) -> MS (r mthd)
+  => VS typ -> Label -> MS bod -> MS mthd
 mainFunction s n = RG.intFunc True n public classLevel (mType IC.void)
   [IC.param (IC.var args (s >>= (\argT -> typeFromData (List String)
   (render (type' argT) P.<> array) (type' argT <> array'))))]
@@ -257,13 +256,13 @@ mainFunction s n = RG.intFunc True n public classLevel (mType IC.void)
 --   ms is the class methods
 --   cs is the classes
 buildModule'
-  :: (OORenderSym r file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  :: (OORenderSym file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
   => Label
-  -> (String -> r stmt)
+  -> (String -> stmt)
   -> [Label]
-  -> [MS (r mthd)]
-  -> [CS (r cls)]
-  -> FS (r mod)
+  -> [MS mthd]
+  -> [CS cls]
+  -> FS mod
 buildModule' n inc is ms cs = RG.modFromData n (do
   cls <- mapM (zoom lensFStoCS)
           (if null ms then cs else IG.buildClass Nothing [] [] ms : cs)
@@ -278,8 +277,8 @@ buildModule' n inc is ms cs = RG.modFromData n (do
 
 -- | First parameter is language name, rest similar to call from RendererClassesCommon
 call'
-  :: (InternalVarElim r var, RC.RenderValue r var val typ, RC.ValueElim r val)
-  => String -> Maybe Library -> Maybe Doc -> MixedCall r var val typ
+  :: (InternalVarElim var, RC.RenderValue var val typ, RC.ValueElim val)
+  => String -> Maybe Library -> Maybe Doc -> MixedCall var val typ
 call' l _ _ _ _ _ (_:_) = error $ namedArgError l
 call' _ l o n t ps ns = call empty l o n t ps ns
 
@@ -287,8 +286,8 @@ namedArgError :: String -> String
 namedArgError l = "Named arguments not supported in " P.<> l
 
 listAccessFunc'
-  :: (ValueSym r val typ, IG.OOFunctionSym r val typ, TypeElim r typ)
-  => Label -> VS (r typ) -> VS (r val) -> VS (r FuncData)
+  :: (ValueSym val typ, IG.OOFunctionSym val typ, TypeElim typ)
+  => Label -> VS typ -> VS val -> VS FuncData
 listAccessFunc' f t i = IG.func f t [intValue i]
 
 -- C# and C++ --
@@ -296,18 +295,18 @@ listAccessFunc' f t i = IG.func f t [intValue i]
 stringRender :: String
 stringRender = "string"
 
-string :: (RenderType r typ) => VS (r typ)
+string :: (RenderType typ) => VS typ
 string = typeFromData String stringRender (text stringRender)
 
 docInOutFunc
-  :: (BlockCommentSym r stmt, RenderMethod r mthd stmt)
-  => ([VS (r var)] -> [VS (r var)] -> [VS (r var)] -> MS (r bod) -> MS (r mthd))
+  :: (BlockCommentSym stmt, RenderMethod mthd stmt)
+  => ([VS var] -> [VS var] -> [VS var] -> MS bod -> MS mthd)
   -> String
-  -> [(String, VS (r var))]
-  -> [(String, VS (r var))]
-  -> [(String, VS (r var))]
-  -> MS (r bod)
-  -> MS (r mthd)
+  -> [(String, VS var)]
+  -> [(String, VS var)]
+  -> [(String, VS var)]
+  -> MS bod
+  -> MS mthd
 docInOutFunc f desc is [o] [] b = docFuncRepr functionDox desc (fst <$> is)
   [fst o] (f (snd <$> is) [snd o] [] b)
 docInOutFunc f desc is [] [both] b = docFuncRepr functionDox desc (fst <$>
@@ -322,79 +321,73 @@ bindingError l = "AttachmentTag unimplemented in " P.<> l
 
 notNull
   ::
-    ( ValueSym r val typ
-    , Comparison r val
-    , IC.VariableSym r var typ
-    , IC.VariableValue r var val
+    ( ValueSym val typ
+    , Comparison val
+    , IC.VariableSym var typ
+    , IC.VariableValue var val
     )
-  => String -> VS (r val) -> VS (r val)
+  => String -> VS val -> VS val
 notNull nil v = v ?!= IC.valueOf (IC.var nil $ onStateValue valueType v)
 
 listDecDef
   ::
-    ( IC.DeclStatement r bod stmt var scope val
-    , TypeSym r typ
-    , IC.Literal r val typ
-    , VariableElim r var typ
+    ( IC.DeclStatement bod stmt var scope val
+    , TypeSym typ
+    , IC.Literal val typ
+    , VariableElim var typ
     )
-  => VS (r var) -> r scope -> [VS (r val)] -> MS (r stmt)
+  => VS var -> scope -> [VS val] -> MS stmt
 listDecDef v scp vals = do
   vr <- zoom lensMStoVS v
   let lst = IC.litList (innerType $ pure $ variableType vr) vals
   IC.varDecDef (pure vr) scp lst
 
 setMethodCall
-  :: (TypeSym r typ, ValueSym r val typ, IG.InternalValueExp r var val typ)
-  => Label -> VS (r val) ->  VS (r val) -> VS (r val)
+  :: (TypeSym typ, ValueSym val typ, IG.InternalValueExp var val typ)
+  => Label -> VS val ->  VS val -> VS val
 setMethodCall n a b = objMethodCall (innerType $ onStateValue valueType a) a n [b]
 
 destructorError :: String -> String
 destructorError l = "Destructors not allowed in " P.<> l
 
 stateVarDef
-  ::
-    ( OORenderSym r file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-    , Monad r
-    )
-  => r vis -> r attch -> VS (r var) -> VS (r val) -> CS (r Doc)
-stateVarDef s p vr vl = zoom lensCStoMS $ onStateValue (toCode . R.stateVar
+  :: (OORenderSym file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => vis -> attch -> VS var -> VS val -> CS Doc
+stateVarDef s p vr vl = zoom lensCStoMS $ onStateValue (R.stateVar
   (RC.visibility  s) (RG.perm p) . RC.statement)
   (IC.varDecDef vr IC.local vl)
 
 constVar
-  ::
-    ( CommonRenderSym r mthd vis param bod block stmt var scope val binder typ
-    , Monad r
-    )
-  => Doc -> r vis -> VS (r var) -> VS (r val) -> CS (r Doc)
-constVar p s vr vl = zoom lensCStoMS $ onStateValue (toCode . R.stateVar
+  :: (CommonRenderSym mthd vis param bod block stmt var scope val binder typ)
+  => Doc -> vis -> VS var -> VS val -> CS Doc
+constVar p s vr vl = zoom lensCStoMS $ onStateValue (R.stateVar
   (RC.visibility s) p . RC.statement) (IC.constDecDef vr IC.local vl)
 
 -- Python, Java, C++, and Swift --
 
 litArray
-  :: (RC.RenderValue r var val typ, IC.TypeSym r typ, RC.ValueElim r val)
-  => (Doc -> Doc) -> VS (r typ) -> [VS (r val)] -> VS (r val)
+  :: (RC.RenderValue var val typ, IC.TypeSym typ, RC.ValueElim val)
+  => (Doc -> Doc) -> VS typ -> [VS val] -> VS val
 litArray f t es = sequence es >>= (\elems -> mkStateVal (IC.arrayType t)
   (f $ valueList elems))
 
 litSet
-  :: (RC.RenderValue r var val typ, IC.TypeSym r typ, RC.ValueElim r val)
-  => (Doc -> Doc) -> (Doc -> Doc) -> VS (r typ) -> [VS (r val)] -> VS (r val)
+  :: (RC.RenderValue var val typ, IC.TypeSym typ, RC.ValueElim val)
+  => (Doc -> Doc) -> (Doc -> Doc) -> VS typ -> [VS val] -> VS val
 litSet f1 f2 t es = sequence es >>= (\elems -> mkStateVal (IC.arrayType t)
   (f1 $ f2 $ valueList elems))
 
 -- Python, C#, C++, and Swift--
 
 extraClass
-  :: (RG.RenderClass r cls stvr mthd vis stmt, VisibilitySym r vis)
-  => (Maybe Label -> r ParentSpec)
+  :: (RG.RenderClass cls stvr mthd vis stmt, VisibilitySym vis)
+  => (Maybe Label -> ParentSpec)
   -> Label
   -> Maybe Label
-  -> [CSStateVar r stvr]
-  -> [MS (r mthd)]
-  -> [MS (r mthd)]
-  -> CS (r cls)
+  -> [CSStateVar stvr]
+  -> [MS mthd]
+  -> [MS mthd]
+  -> CS cls
 extraClass inherit' n = RG.intClass n public . inherit'
 
 -- Java, C#, and Swift --
@@ -402,49 +395,46 @@ extraClass inherit' n = RG.intClass n public . inherit'
 doubleRender :: String
 doubleRender = "Double"
 
-double :: (RenderType r typ) => VS (r typ)
+double :: (RenderType typ) => VS typ
 double = typeFromData Double doubleRender (text doubleRender)
 
 openFileR
-  :: (TypeSym r typ, IC.AssignStatement r stmt var val)
-  => (VS (r val) -> VS (r typ) -> VS (r val))
-  -> VS (r var)
-  -> VS (r val)
-  -> MS (r stmt)
+  :: (TypeSym typ, IC.AssignStatement stmt var val)
+  => (VS val -> VS typ -> VS val)
+  -> VS var
+  -> VS val
+  -> MS stmt
 openFileR f vr vl = vr &= f vl infile
 
 openFileW
-  :: (IC.AssignStatement r stmt var val, TypeSym r typ, IC.Literal r val typ)
-  => (VS (r val) -> VS (r typ) -> VS (r val) -> VS (r val))
-  -> VS (r var)
-  -> VS (r val)
-  -> MS (r stmt)
+  :: (IC.AssignStatement stmt var val, TypeSym typ, IC.Literal val typ)
+  => (VS val -> VS typ -> VS val -> VS val)
+  -> VS var
+  -> VS val
+  -> MS stmt
 openFileW f vr vl = vr &= f vl outfile IC.litFalse
 
 stateVar
-  ::
-    ( Monad r
-    , OORenderSym r file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
-    )
-  => r vis -> r attch -> VS (r var) -> CS (r Doc)
-stateVar s p v = zoom lensCStoMS $ onStateValue (toCode . R.stateVar
+  :: forall file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ. (OORenderSym file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ)
+  => vis -> attch -> VS var -> CS Doc
+stateVar s p v = zoom lensCStoMS $ onStateValue (R.stateVar
   (RC.visibility s) (RG.perm p) . RC.statement) (IC.varDec v IC.local)
 
 -- Python and Swift --
 
-self :: (OOTypeSym r typ, RenderVariable r var typ) => VS (r var)
+self :: (OOTypeSym typ, RenderVariable var typ) => VS var
 self = zoom lensVStoMS getClassName >>= (\l -> mkStateVar R.self (obj l)
   R.self')
 
 multiAssign
-  :: ( TypeSym r typ
-     , IC.AssignStatement r stmt var val
-     , InternalVarElim r var
-     , RC.RenderValue r var val typ
-     , RC.RenderVariable r var typ
-     , RC.ValueElim r val
+  :: ( TypeSym typ
+     , IC.AssignStatement stmt var val
+     , InternalVarElim var
+     , RC.RenderValue var val typ
+     , RC.RenderVariable var typ
+     , RC.ValueElim val
      )
-  => (Doc -> Doc) -> [VS (r var)] -> [VS (r val)] -> MS (r stmt)
+  => (Doc -> Doc) -> [VS var] -> [VS val] -> MS stmt
 multiAssign _ [] _ = error "Attempt to write assign statement for no variables."
 multiAssign _ _ [] = error "Attempt to write assign statement with no values."
 multiAssign f vars vals = if length vals /= 1 && length vars /= length vals
@@ -460,12 +450,12 @@ multiAssign f vars vals = if length vals /= 1 && length vars /= length vals
 
 multiReturn
   ::
-    ( TypeSym r typ
-    , IC.ControlStatement r bod stmt var val
-    , RC.RenderValue r var val typ
-    , RC.ValueElim r val
+    ( TypeSym typ
+    , IC.ControlStatement bod stmt var val
+    , RC.RenderValue var val typ
+    , RC.ValueElim val
     )
-  => (Doc -> Doc) -> [VS (r val)] -> MS (r stmt)
+  => (Doc -> Doc) -> [VS val] -> MS stmt
 multiReturn _ [] = error "Attempt to write return statement with no values."
 multiReturn _ [v] = returnStmt v
 multiReturn f vs = do
@@ -474,27 +464,27 @@ multiReturn f vs = do
 
 listDec
   ::
-    ( IC.DeclStatement r bod stmt var scope val
-    , TypeSym r typ
-    , IC.Literal r val typ
-    , VariableElim r var typ
+    ( IC.DeclStatement bod stmt var scope val
+    , TypeSym typ
+    , IC.Literal val typ
+    , VariableElim var typ
     )
-  => VS (r var) -> r scope -> MS (r stmt)
+  => VS var -> scope -> MS stmt
 listDec v scp = listDecDef v scp []
 
 inOutCall
   ::
-    ( TypeSym r typ
-    , RC.InternalAssignStmt r stmt var val
-    , ValueStatement r stmt val
-    , IC.VariableValue r var val
+    ( TypeSym typ
+    , RC.InternalAssignStmt stmt var val
+    , ValueStatement stmt val
+    , IC.VariableValue var val
     )
-  => (Label -> VS (r typ) -> [VS (r val)] -> VS (r val))
+  => (Label -> VS typ -> [VS val] -> VS val)
   -> Label
-  -> [VS (r val)]
-  -> [VS (r var)]
-  -> [VS (r var)]
-  -> MS (r stmt)
+  -> [VS val]
+  -> [VS var]
+  -> [VS var]
+  -> MS stmt
 inOutCall f n ins [] [] = IC.valStmt $ f n IC.void ins
 inOutCall f n ins outs both = RC.multiAssign rets [f n IC.void (fmap IC.valueOf
   both P.<> ins)]
@@ -505,7 +495,7 @@ forLoopError l = "Classic for loops not available in " P.<> l P.<> ", use " P.<>
   "forRange, forEach, or while instead"
 
 mainBody
-  :: (RC.BodyElim r bod, RC.RenderMethod r mthd stmt) => MS (r bod) -> MS (r mthd)
+  :: (RC.BodyElim bod, RC.RenderMethod mthd stmt) => MS bod -> MS mthd
 mainBody b = do
   modify setCurrMain
   bod <- b
@@ -514,24 +504,24 @@ mainBody b = do
 
 inOutFunc
   ::
-    ( IC.VariableValue r var val
-    , IC.ParameterSym r param var
-    , TypeSym r typ
-    , IC.ScopeSym r scope
-    , IC.DeclStatement r bod stmt var scope val
-    , BlockSym r block stmt
-    , IC.BodySym r bod block
-    , VariableElim r var typ
-    , RenderBody r bod
-    , RenderType r typ
-    , RC.InternalControlStmt r stmt val
+    ( IC.VariableValue var val
+    , IC.ParameterSym param var
+    , TypeSym typ
+    , IC.ScopeSym scope
+    , IC.DeclStatement bod stmt var scope val
+    , BlockSym block stmt
+    , IC.BodySym bod block
+    , VariableElim var typ
+    , RenderBody bod
+    , RenderType typ
+    , RC.InternalControlStmt stmt val
     )
-  => (VS (r typ) -> [MS (r param)] -> MS (r bod) -> MS (r mthd))
-  -> [VS (r var)]
-  -> [VS (r var)]
-  -> [VS (r var)]
-  -> MS (r bod)
-  -> MS (r mthd)
+  => (VS typ -> [MS param] -> MS bod -> MS mthd)
+  -> [VS var]
+  -> [VS var]
+  -> [VS var]
+  -> MS bod
+  -> MS mthd
 inOutFunc f ins [] [] b = f IC.void (IC.param <$> ins) b
 inOutFunc f ins outs both b = f
   (multiType $ onStateValue variableType <$> rets)
@@ -541,14 +531,14 @@ inOutFunc f ins outs both b = f
   where rets = both P.<> outs
 
 docInOutFunc'
-  :: (BlockCommentSym r stmt, RenderMethod r mthd stmt)
+  :: (BlockCommentSym stmt, RenderMethod mthd stmt)
   => FuncDocRenderer
-  -> ([VS (r var)] -> [VS (r var)] -> [VS (r var)] -> MS (r bod) -> MS (r mthd))
+  -> ([VS var] -> [VS var] -> [VS var] -> MS bod -> MS mthd)
   -> String
-  -> [(String, VS (r var))]
-  -> [(String, VS (r var))]
-  -> [(String, VS (r var))]
-  -> MS (r bod) -> MS (r mthd)
+  -> [(String, VS var)]
+  -> [(String, VS var)]
+  -> [(String, VS var)]
+  -> MS bod -> MS mthd
 docInOutFunc' dfr f desc is os bs b = docFuncRepr dfr desc (fst <$> bs P.<> is)
   (fst <$> bs P.<> os) (f (snd <$> is) (snd <$> os) (snd <$> bs) b)
 
@@ -557,22 +547,22 @@ docInOutFunc' dfr f desc is os bs b = docFuncRepr dfr desc (fst <$> bs P.<> is)
 floatRender :: String
 floatRender = "Float"
 
-float :: (RenderType r typ) => VS (r typ)
+float :: (RenderType typ) => VS typ
 float = typeFromData Float floatRender (text floatRender)
 
 stringRender' :: String
 stringRender' = "String"
 
-string' :: (RenderType r typ) => VS (r typ)
+string' :: (RenderType typ) => VS typ
 string' = typeFromData String stringRender' (text stringRender')
 
 -- C# and Swift --
 
-inherit :: (Monad r) => Maybe Label -> r ParentSpec
-inherit n = toCode $ maybe empty ((colon <+>) . text) n
+inherit :: Maybe Label -> ParentSpec
+inherit = maybe empty ((colon <+>) . text)
 
-implements :: (Monad r) => [Label] -> r ParentSpec
-implements is = toCode $ colon <+> text (intercalate listSep is)
+implements :: [Label] -> ParentSpec
+implements is = colon <+> text (intercalate listSep is)
 
 -- | Generates Markdown/DocC style module doc comment.  Useful for Swift, which follows
 -- DocC, Julia, which uses Markdown, and any other language that doesn't have
@@ -619,35 +609,35 @@ fileA = "a"
 
 openFileR', openFileW', openFileA'
   ::
-    ( TypeSym r typ
-    , IC.Literal r val typ
-    , IC.ValueExpression r var val binder typ
+    ( TypeSym typ
+    , IC.Literal val typ
+    , IC.ValueExpression var val binder typ
     )
-  => VS (r val) -> VS (r val)
+  => VS val -> VS val
 openFileR' n = funcApp fileOpen infile [n, IC.litString fileR]
 openFileW' n = funcApp fileOpen infile [n, IC.litString fileW]
 openFileA' n = funcApp fileOpen infile [n, IC.litString fileA]
 
 argExists
   ::
-    ( IC.Literal r val typ
-    , IC.CommandLineArgs r val
-    , Comparison r val
-    , IC.List r val
+    ( IC.Literal val typ
+    , IC.CommandLineArgs val
+    , Comparison val
+    , IC.List val
     )
-  => Integer -> VS (r val)
+  => Integer -> VS val
 argExists i = listSize IC.argsList ?> IC.litInt (fromIntegral $ i+1)
 
 -- Python, C#, Swift, and Julia
 
 listSet
-  :: ( IC.AssignStatement r stmt var val
-     , ValueSym r val typ
-     , IC.IndexTranslator r val
-     , RC.RenderVariable r var typ
-     , RC.ValueElim r val
+  :: ( IC.AssignStatement stmt var val
+     , ValueSym val typ
+     , IC.IndexTranslator val
+     , RC.RenderVariable var typ
+     , RC.ValueElim val
      )
-  => VS (r val) -> VS (r val) -> VS (r val) -> MS (r stmt)
+  => VS val -> VS val -> VS val -> MS stmt
 listSet list idx val = do
   list' <- zoom lensMStoVS list
   idx' <- zoom lensMStoVS (IC.intToIndex idx)
@@ -661,24 +651,24 @@ listSet list idx val = do
 --   Since GOOL is 0-indexed, we need to add 1
 intToIndex'
   ::
-    ( TypeSym r typ
-    , IC.Literal r val typ
-    , IC.NumericExpression r val
-    , RC.RenderValue r var val typ
-    , RC.ValueElim r val
+    ( TypeSym typ
+    , IC.Literal val typ
+    , IC.NumericExpression val
+    , RC.RenderValue var val typ
+    , RC.ValueElim val
     )
-  => VS (r val) -> VS (r val)
+  => VS val -> VS val
 intToIndex' v = v `smartAdd` IC.litInt 1
 
 -- | Convert an index to an integer in a 1-indexed language
 --   Since GOOL is 0-indexed, we need to subtract 1
 indexToInt'
   ::
-    ( TypeSym r typ
-    , IC.Literal r val typ
-    , IC.NumericExpression r val
-    , RC.RenderValue r var val typ
-    , RC.ValueElim r val
+    ( TypeSym typ
+    , IC.Literal val typ
+    , IC.NumericExpression val
+    , RC.RenderValue var val typ
+    , RC.ValueElim val
     )
-  => VS (r val) -> VS (r val)
+  => VS val -> VS val
 indexToInt' v = v `smartSub` IC.litInt 1

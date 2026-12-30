@@ -29,7 +29,7 @@ import Text.PrettyPrint.HughesPJ (Doc, isEmpty, brackets, (<>), render)
 
 -- Files --
 
-fileDoc :: (RP.RenderFile r file mod stmt) => String -> FS (r mod) -> FS (r file)
+fileDoc :: (RP.RenderFile file mod stmt) => String -> FS mod -> FS file
 fileDoc ext md = do
   m <- md
   nm <- getModuleName
@@ -37,8 +37,8 @@ fileDoc ext md = do
   RP.fileFromData fp (toState m)
 
 fileFromData
-  :: (RP.ModuleElim r mod)
-  => (FilePath -> r mod -> r file) -> FilePath -> FS (r mod) -> FS (r file)
+  :: (RP.ModuleElim mod)
+  => (FilePath -> mod -> file) -> FilePath -> FS mod -> FS file
 fileFromData f fpath mdl' = do
   -- Add this file to list of files as long as it is not empty
   mdl <- mdl'
@@ -54,8 +54,8 @@ fileFromData f fpath mdl' = do
 -- Parameters: Module name, Doc for imports, Doc to put at bottom of module,
 -- methods
 buildModule
-  :: (RC.MethodElim r mthd, RP.RenderMod r mod)
-  => Label -> FS Doc -> FS Doc -> [MS (r mthd)] -> FS (r mod)
+  :: (RC.MethodElim mthd, RP.RenderMod mod)
+  => Label -> FS Doc -> FS Doc -> [MS mthd] -> FS mod
 buildModule n imps bot fs = RP.modFromData n (do
   fns <- mapM (zoom lensFStoMS) fs
   is <- imps
@@ -64,52 +64,52 @@ buildModule n imps bot fs = RP.modFromData n (do
   pure $ emptyIfEmpty fnDocs (vibcat (filter (not . isEmpty) [is, fnDocs])))
 
 docMod
-  :: (RC.BlockCommentSym r stmt, RP.RenderFile r file mod stmt)
-  => String -> String -> String -> [String] -> String -> FS (r file) -> FS (r file)
+  :: (RC.BlockCommentSym stmt, RP.RenderFile file mod stmt)
+  => String -> String -> String -> [String] -> String -> FS file -> FS file
 docMod e d wm a dt fl = RP.commentedMod fl
   (RC.docComment $ CP.modDoc' d wm a dt . addExt e <$> getModuleName)
 
-modFromData :: Label -> (Doc -> r mod) -> FS Doc -> FS (r mod)
+modFromData :: Label -> (Doc -> mod) -> FS Doc -> FS mod
 modFromData n f d = modify (setModuleName n) >> onStateValue f d
 
 -- Lists and Arrays --
 
-innerType :: (TypeSym r typ, IC.TypeElim r typ) => VS (r typ) -> VS (r typ)
+innerType :: (TypeSym typ, IC.TypeElim typ) => VS typ -> VS typ
 innerType t = t >>= (convType . getInnerType . getCodeType)
 
 -- | Call to append a value to a list using a function call
 listAppend
   ::
-    ( TypeSym r typ
-    , ValueStatement r stmt val
-    , ValueExpression r var val binder typ
+    ( TypeSym typ
+    , ValueStatement stmt val
+    , ValueExpression var val binder typ
     )
-  => String -> VS (r val) -> VS (r val) -> MS (r stmt)
+  => String -> VS val -> VS val -> MS stmt
 listAppend fnName list val = valStmt $
   funcApp fnName IC.void [list, val]
 
 -- | Call to insert a value into a list as a function call
 listAdd
   ::
-    ( TypeSym r typ
-    , IndexTranslator r val
-    , ValueStatement r stmt val
-    , ValueExpression r var val binder typ
+    ( TypeSym typ
+    , IndexTranslator val
+    , ValueStatement stmt val
+    , ValueExpression var val binder typ
     )
-  => String -> VS (r val) -> VS (r val) -> VS (r val) -> MS (r stmt)
+  => String -> VS val -> VS val -> VS val -> MS stmt
 listAdd fnName list idx val = valStmt $
   funcApp fnName IC.void [list, IC.intToIndex idx, val]
 
 arrayElem
   ::
-    ( TypeSym r typ
-    , IC.ValueSym r val typ
-    , IndexTranslator r val
-    , RC.RenderVariable r var typ
-    , IC.TypeElim r typ
-    , RC.ValueElim r val
+    ( TypeSym typ
+    , IC.ValueSym val typ
+    , IndexTranslator val
+    , RC.RenderVariable var typ
+    , IC.TypeElim typ
+    , RC.ValueElim val
     )
-  => VS (r val) -> VS (r val) -> VS (r var)
+  => VS val -> VS val -> VS var
 arrayElem arr' i' = do
   i <- IC.intToIndex i'
   arr <- arr'
@@ -119,11 +119,11 @@ arrayElem arr' i' = do
   mkStateVar vName vType vRender
 
 function
-  :: (RC.MethodTypeSym r typ, RP.ProcRenderMethod r mthd vis param bod typ)
+  :: (RC.MethodTypeSym typ, RP.ProcRenderMethod mthd vis param bod typ)
   => Label
-  -> r vis
-  -> VS (r typ)
-  -> [MS (r param)]
-  -> MS (r bod)
-  -> MS (r mthd)
+  -> vis
+  -> VS typ
+  -> [MS param]
+  -> MS bod
+  -> MS mthd
 function n s t = RP.intFunc False n s (RC.mType t)

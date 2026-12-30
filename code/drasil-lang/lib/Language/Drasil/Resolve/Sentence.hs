@@ -62,7 +62,7 @@ resolve cdb (S.E e)         = E $ \ stg -> toSymbol cdb stg e
 
 specRef :: forall t. (IsChunk t, HasRefAddress t, HasShortName t) =>
   ChunkDB -> UIDRef t -> S.Sentence -> RefInfo -> RSentence
-specRef cdb u dName notes = Ref d e (getRefAdd c) notes
+specRef cdb u dName = Ref d e (getRefAdd c)
   where
     c = findOrErr (raw u) cdb :: t
     d = resolve cdb $ S.getSentSN $ shortname c

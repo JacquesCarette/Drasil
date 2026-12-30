@@ -4,7 +4,7 @@ module Drasil.Document.Printers.TeX.Preamble (genPreamble) where
 import Data.List (nub)
 import Text.PrettyPrint.HughesPJ (text)
 
-import Drasil.Document.Layout.Internal (LayoutObj(..))
+import Drasil.Document.Layout.Internal (LayoutObj(..), BibURLStyle(..))
 
 import Drasil.Document.Printers.Common (dollar, brak)
 import Drasil.Document.Printers.Config (hyperSettings, fontSize, bibFname)
@@ -71,6 +71,8 @@ addPackage Float     = usepackage "float"
 
 -- | Common LaTeX commands.
 data Def = Bibliography
+         | BibHideURLs
+         | BibLinkTitles
          | GreaterThan
          | LessThan
          | SetMathFont
@@ -82,6 +84,13 @@ data Def = Bibliography
 -- | Define common LaTeX commands.
 addDef :: Def -> D
 addDef Bibliography  = command "bibliography" bibFname
+addDef BibHideURLs   = command "ExecuteBibliographyOptions" "url=false"
+-- Links each title to its entry's URL, keeping biblatex's own title formats.
+addDef BibLinkTitles = vcat $ pure . text <$>
+  [ "\\newbibmacro{linktitle}[1]{\\iffieldundef{url}{#1}{\\href{\\thefield{url}}{#1}}}"
+  , "\\DeclareFieldFormat{title}{\\usebibmacro{linktitle}{\\mkbibemph{#1}}}"
+  , "\\DeclareFieldFormat[article,inbook,incollection,inproceedings,patent,thesis,unpublished]{title}{\\usebibmacro{linktitle}{\\mkbibquote{#1\\isdot}}}"
+  ]
 addDef GreaterThan   = command2 "newcommand" "\\gt" "\\ensuremath >"
 addDef LessThan      = command2 "newcommand" "\\lt" "\\ensuremath <"
 addDef SetMathFont   = command "setmathfont" "Latin Modern Math"
@@ -92,6 +101,12 @@ addDef ResizeExpr = vcat [
     nest 2 $ command2 "adjustbox" "max width=\\linewidth" (dollar "#1"),
     rbrace
   ]
+
+-- | The LaTeX commands that make biblatex present URLs as a 'BibURLStyle' asks.
+bibURLDefs :: BibURLStyle -> [Def]
+bibURLDefs ExplicitURLs                     = []
+bibURLDefs HyperlinkedTitles                = [BibHideURLs, BibLinkTitles]
+bibURLDefs HyperlinkedTitlesAndExplicitURLs = [BibLinkTitles]
 
 -- | Generates LaTeX document preamble.
 genPreamble :: [LayoutObj] -> D
@@ -121,7 +136,7 @@ parseDoc los' =
       (Tabularray:TabularX:BookTabs:pp,SymbDescriptionP1:SymbDescriptionP2:dd)
     parseDoc' Figure{}     = ([Graphics,Caption, SVG, Float],[])
     parseDoc' Graph{}      = ([Caption,Tikz,Dot2Tex,AdjustBox],[])
-    parseDoc' Bib{}        = ([FileContents,BibLaTeX,URL],[Bibliography])
+    parseDoc' (Bib bus _)  = ([FileContents,BibLaTeX,URL], Bibliography : bibURLDefs bus)
     parseDoc' Header{}     = ([], [])
     parseDoc' Paragraph{}  = ([], [])
     parseDoc' List{}       = ([EnumItem], [])

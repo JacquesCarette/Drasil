@@ -28,6 +28,10 @@
   \adjustbox{max width=\linewidth}{$#1$}
 }
 \bibliography{bibfile}
+\ExecuteBibliographyOptions{url=false}
+\newbibmacro{linktitle}[1]{\iffieldundef{url}{#1}{\href{\thefield{url}}{#1}}}
+\DeclareFieldFormat{title}{\usebibmacro{linktitle}{\mkbibemph{#1}}}
+\DeclareFieldFormat[article,inbook,incollection,inproceedings,patent,thesis,unpublished]{title}{\usebibmacro{linktitle}{\mkbibquote{#1\isdot}}}
 \title{Software Requirements Specification for PD Controller}
 \author{Naveen Ganesh Muralidharan}
 \begin{document}
@@ -916,7 +920,7 @@ For convenience, the following graphs can be found at the links below:
 @misc{abbasi2015,
 author={Abbasi, Nasser M.},
 title={A differential equation view of closed loop control systems},
-howpublished={\url{https://www.12000.org/my\_notes/connecting\_systems/report.htm}},
+url={https://www.12000.org/my_notes/connecting_systems/report.htm},
 month=nov,
 year={2020}}
 @book{johnson2008,
@@ -933,7 +937,7 @@ address={Hamilton, ON, Canada}}
 @misc{pdControllerOriginal,
 author={Muralidharan, Naveen Ganesh},
 title={Software Requirements Specification for PD Controller: Simulation of a PID control loop},
-howpublished={\url{https://github.com/muralidn/CAS741-Fall20/tree/master}}}
+url={https://github.com/muralidn/CAS741-Fall20/tree/master}}
 @article{smithKoothoor2016,
 author={Smith, W. Spencer and Koothoor, Nirmitha},
 title={A Document-Driven Method for Certifying Scientific Computing Software for Use in Nuclear Safety Analysis},
@@ -943,7 +947,7 @@ month=apr,
 volume={48},
 number={2},
 pages={404--418},
-howpublished={\url{http://www.sciencedirect.com/science/article/pii/S1738573315002582}}}
+url={http://www.sciencedirect.com/science/article/pii/S1738573315002582}}
 @inproceedings{smithLai2005,
 author={Smith, W. Spencer and Lai, Lei},
 title={A new requirements template for scientific computing},
@@ -962,17 +966,17 @@ month=feb,
 volume={13},
 number={1},
 pages={83--107},
-howpublished={\url{https://doi.org/10.1007/s11155-006-9020-7}}}
+url={https://doi.org/10.1007/s11155-006-9020-7}}
 @misc{laplaceWiki,
 author={Wikipedia Contributors},
 title={Laplace transform},
-howpublished={\url{https://en.wikipedia.org/wiki/Laplace\_transform}},
+url={https://en.wikipedia.org/wiki/Laplace_transform},
 month=nov,
 year={2020}}
 @misc{pidWiki,
 author={Wikipedia Contributors},
 title={PID controller},
-howpublished={\url{https://en.wikipedia.org/wiki/PID\_controller}},
+url={https://en.wikipedia.org/wiki/PID_controller},
 month=oct,
 year={2020}}
 \end{filecontents*}

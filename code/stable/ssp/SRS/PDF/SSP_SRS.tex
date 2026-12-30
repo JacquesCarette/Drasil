@@ -28,6 +28,10 @@
   \adjustbox{max width=\linewidth}{$#1$}
 }
 \bibliography{bibfile}
+\ExecuteBibliographyOptions{url=false}
+\newbibmacro{linktitle}[1]{\iffieldundef{url}{#1}{\href{\thefield{url}}{#1}}}
+\DeclareFieldFormat{title}{\usebibmacro{linktitle}{\mkbibemph{#1}}}
+\DeclareFieldFormat[article,inbook,incollection,inproceedings,patent,thesis,unpublished]{title}{\usebibmacro{linktitle}{\mkbibquote{#1\isdot}}}
 \title{Software Requirements Specification for Slope Stability analysis Program}
 \author{Henry Frankis and Brooks MacLachlan}
 \begin{document}
@@ -3044,7 +3048,7 @@ There are no auxiliary constants.
 @misc{sspOriginal,
 author={Frankis, Henry and MacLachlan, Brooks},
 title={Software Requirements Specification for SSP: Slope Stability Analysis Program},
-howpublished={\url{https://github.com/smiths/caseStudies/blob/master/CaseStudies/ssp}}}
+url={https://github.com/smiths/caseStudies/blob/master/CaseStudies/ssp}}
 @article{fredlund1977,
 author={Fredlund, D. G. and Krahn, J.},
 title={Comparison of slope stability methods of analysis},
@@ -3114,7 +3118,7 @@ month=apr,
 volume={48},
 number={2},
 pages={404--418},
-howpublished={\url{http://www.sciencedirect.com/science/article/pii/S1738573315002582}}}
+url={http://www.sciencedirect.com/science/article/pii/S1738573315002582}}
 @inproceedings{smithLai2005,
 author={Smith, W. Spencer and Lai, Lei},
 title={A new requirements template for scientific computing},
@@ -3133,7 +3137,7 @@ month=feb,
 volume={13},
 number={1},
 pages={83--107},
-howpublished={\url{https://doi.org/10.1007/s11155-006-9020-7}}}
+url={https://doi.org/10.1007/s11155-006-9020-7}}
 @article{li2010,
 author={Yu-Chao, Li and Yun-Min, Chen and Zhan, Tony L. T. and Sao-Sheng, Ling and Cleall, Peter John},
 title={An efficient approach for locating the critical slip surface in slope stability analyses using a real-coded genetic algorithm},

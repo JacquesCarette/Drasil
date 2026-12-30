@@ -63,7 +63,7 @@ lo (Table _ rows r bl t) = toText $ makeTable rows (lspec r) bl (spec t)
 lo (Definition ssPs l)   = toText $ makeDefn ssPs l
 lo (List l)              = toText $ makeList l
 lo (Figure r c f wp)     = toText $ makeFigure (lspec r) (maybe empty spec c) f wp
-lo (Bib bib)             = toText $ makeBib bib
+lo (Bib _ bib)           = toText $ makeBib bib
 lo (Graph ps w h c l)    = toText $ makeGraph
   (bimap spec spec <$> ps)
   (pure $ text $ maybe "" (\x -> "text width = " <> show x <> "em ,") w)
@@ -475,11 +475,13 @@ showBibTeX (Title        t) = showField "title" t
 showBibTeX (Type         t) = showField "type" t
 showBibTeX (Volume       v) = showField "volume" (wrapS v)
 showBibTeX (Year         y) = showField "year" (wrapS y)
-showBibTeX (HowPublished (URL  u)) = showFieldCom "url" "howpublished" u
+-- A @url@ field is read verbatim, so a plain URL must not be escaped.
+showBibTeX (HowPublished (URL (S u))) = pure $ text $ "url={" <> u <> "}"
+showBibTeX (HowPublished (URL  u)) = showField "url" u
 showBibTeX (HowPublished (Verb v)) = showField "howpublished" v
 
--- | Citation fields may be wrapped with braces, nothing, or a command.
-data FieldWrap = Braces | NoDelimiters | Command String
+-- | Citation fields may be wrapped with braces or nothing.
+data FieldWrap = Braces | NoDelimiters
 
 -- | Helper that renders citation fields with a wrapper.
 wrapField :: FieldWrap -> String -> Spec -> D
@@ -487,17 +489,12 @@ wrapField fw f s = pure (text (f <> "=")) <> resolve fw (spec s)
   where
     resolve Braces       = brace
     resolve NoDelimiters = id
-    resolve (Command st) = brace . commandD st
 
 showField, showFieldRaw :: String -> Spec -> D
 -- | Helper that renders citation fields wrapped with braces.
 showField    = wrapField Braces
 -- | Helper that renders citation fields with no delimiters.
 showFieldRaw = wrapField NoDelimiters
-
--- | Helper that renders citation fields with a command.
-showFieldCom   :: String -> String -> Spec -> D
-showFieldCom s = wrapField (Command s)
 
 -- | Render a list of people separated by "and".
 rendPeople :: People -> Spec

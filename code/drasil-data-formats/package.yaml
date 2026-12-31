@@ -33,7 +33,6 @@ ghc-options:
 
 library:
   dependencies:
-  - regex-tdfa
   - prettyprinter
   - transformers
   source-dirs: lib

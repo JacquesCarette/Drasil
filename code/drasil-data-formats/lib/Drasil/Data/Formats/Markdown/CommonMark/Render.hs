@@ -34,7 +34,6 @@ import Prettyprinter
   ( Doc, SimpleDocStream (..), align, angles, annotate, brackets, column,
     concatWith, defaultLayoutOptions, enclose, hardline, layoutPretty, parens,
     pretty, surround, (<+>) )
-import Text.Regex.TDFA (Regex, makeRegex, matchTest)
 
 -- | Marker used to delimit emphasized CommonMark text.
 data EmphasisDelimiter
@@ -430,10 +429,12 @@ renderCodeSpan contents = pure (enclose marker marker body)
 -- Also pad @" x "@ because CommonMark strips one space from each end
 -- unless the entire span consists of spaces.
 needsCodeSpanPadding :: Text -> Bool
-needsCodeSpanPadding = matchTest codeSpanPaddingRegex
-
-codeSpanPaddingRegex :: Regex
-codeSpanPaddingRegex = makeRegex ("^`|`$|^ .*[^ ].* $" :: Text)
+needsCodeSpanPadding text =
+  T.isPrefixOf "`" text ||
+  T.isSuffixOf "`" text ||
+  (T.isPrefixOf " " text &&
+   T.isSuffixOf " " text &&
+   T.any (/= ' ') text)
 
 -- | Internal: Print the code one line at a time, so list indentation and
 -- quote markers reach every line. 'T.lines' consumes the last newline if

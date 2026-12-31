@@ -8,17 +8,19 @@ A `DefinedQuantityDict` is created by taking a `ConceptChunk` and adding the par
 Sometimes, as in Projectile (see below), we create a `ConceptChunk` that is only used in a DQD. What is the rationale for this? Couldn't we just define the `ConceptChunk` locally in the constructor for the DQD, or is there some reason (e.g., to support future changes that might need just the `ConceptChunk` for something else) that we define the `ConceptChunk` separately? I was able to migrate this specific example to just using a local `ConceptChunk` and it worked without a problem, although the code got a bit harder to read (which might be a valid enough reason for this method of building DQDs). (The concept is defined [here](https://github.com/JacquesCarette/Drasil/blob/main/code/drasil-example/projectile/lib/Drasil/Projectile/Concepts.hs) and the `DefinedQuantityDict` is defined [here](https://github.com/JacquesCarette/Drasil/blob/main/code/drasil-example/projectile/lib/Drasil/Projectile/Unitals.hs)).
 
 ```haskell
--- Concepts.hs
-launAngle :: ConceptChunk
-launAngle = cc' launchAngleNC
-  (foldlSent_ [phraseNP (the angle), S "between the", phrase launcher `S.and_` S "a straight line"
-             `S.fromThe` phraseNP (launcher `toThe` target)])
-
 -- Unitals.hs
-import qualified Drasil.Projectile.Concepts as C (launAngle)
+import Data.Drasil.Concepts.Math (angle)
 
-launAngle :: ConstrConcept
-launAngle = constrained' (dqd' C.launAngle (autoStage lTheta) Real (Just radian)) [physc $ Bounded (Exc, exactDbl 0) (Exc, half $ sy pi_)] (sy pi_ $/ exactDbl 4)
+launAngle :: DefinedQuantityDict
+launAngle = quant' (mkUid "launchangle")
+  (compoundPhrase (C.launch ^. term) (angle ^. term))
+  (foldlSent_ [D.toSent $ phraseNP (the angle), S "between the", phrase C.launcher
+    `S.and_` S "a straight line" `S.fromThe` D.toSent (phraseNP (C.launcher `toThe` C.target))])
+  (autoStage lTheta) Real radian
+
+launAngleCon :: ConstrConcept
+launAngleCon = constrained' launAngle
+  [physRange $ Bounded (Exc, exactDbl 0) (Exc, half $ sy pi_)] (sy pi_ $/ exactDbl 4)
 
 ```
 

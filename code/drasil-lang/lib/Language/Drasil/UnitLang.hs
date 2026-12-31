@@ -6,8 +6,7 @@ module Language.Drasil.UnitLang (
   , fromUDefn, compUSymb, getUSymb, getDefn
   ) where
 
-import Language.Drasil.Symbol (Symbol, compsy)
-import Data.Foldable (foldl')
+import Language.Drasil.Nugget.Symbol (Symbol, compsy)
 
 -- UName for the base cases, otherwise build up.
 -- Probably a 7-vector would be better (less error-prone!)

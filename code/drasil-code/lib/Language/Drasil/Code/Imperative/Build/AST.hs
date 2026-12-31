@@ -1,7 +1,16 @@
-module Language.Drasil.Code.Imperative.Build.AST where
+module Language.Drasil.Code.Imperative.Build.AST (
+  -- * Types
+  CommandFragment, BuildName(..), Ext(..), BuildDependencies(..), BuildConfig(..),
+  RunType(..), Runnable(..), DocConfig(..), NameOpts(..), BuildCommand,
+  InterpreterCommand, InterpreterOption,
+  -- * Constructors
+  nameOpts, asFragment, osClassDefault, buildAll, buildAllAdditionalName,
+  buildSingle, nativeBinary, executable, sharedLibrary, interp, interpMM,
+  mainModule, mainModuleFile, inCodePackage, withExt, cCompiler, cppCompiler
+) where
 
-import Build.Drasil (makeS, MakeString, mkImplicitVar, mkWindowsVar, mkOSVar,
-  Command, mkCheckedCommand, Dependencies)
+import Drasil.Makefile (makeS, MakeString, mkImplicitVar, mkWindowsVar, mkOSVar,
+  Command, Dependencies)
 
 -- | Used to build commands. Type synonym of a 'MakeString' for clarity.
 type CommandFragment = MakeString
@@ -101,7 +110,7 @@ sharedLibrary = BWithExt BPackName $ OtherExt $
 -- | Constructor for a runnable command that goes through an interpreter.
 interp :: BuildName -> NameOpts -> InterpreterCommand -> [InterpreterOption]
   -> Maybe Runnable
-interp b n c = Just . Runnable b n . Interpreter . map makeS . (c:)
+interp b n c = Just . Runnable b n . Interpreter . fmap makeS . (c:)
 
 -- | Constructs a runnable command that goes through an interpreter (for main module file).
 interpMM :: InterpreterCommand -> Maybe Runnable
@@ -130,8 +139,3 @@ cCompiler = mkImplicitVar "CC"
 -- | C++ compiler command fragment.
 cppCompiler :: CommandFragment
 cppCompiler = mkImplicitVar "CXX"
-
--- | Helper for configuring doxygen documentation.
-doxygenDocConfig :: FilePath -> DocConfig
-doxygenDocConfig fp = DocConfig [makeS fp]
-  [mkCheckedCommand $ makeS $ "doxygen " ++ fp]

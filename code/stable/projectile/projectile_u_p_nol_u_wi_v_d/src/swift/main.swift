@@ -6,7 +6,7 @@
 
 import Foundation
 
-extension String: Error {}
+extension String: @retroactive Error {}
 
 /** Calculates flight duration (s)
     - Parameter v_launch: launch speed (m/s)
@@ -52,7 +52,7 @@ func get_input(_ filename: String) throws -> (Double, Double, Double) {
     infile = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!.appendingPathComponent(filename)
     var goolContents: [[String]]
     do {
-        goolContents = try String(contentsOf: infile).components(separatedBy: "\n").map({(l: String) -> [String] in l.components(separatedBy: " ")})
+        goolContents = try String(contentsOf: infile, encoding: .utf8).components(separatedBy: "\n").map({(l: String) -> [String] in l.components(separatedBy: " ")})
     } catch {
         throw "Error reading from file."
     }
@@ -143,7 +143,6 @@ func write_output(_ d_offset: Double, _ t_flight: Double) throws -> Void {
 
 var filename: String = CommandLine.arguments[0]
 var g: Double = 9.8
-var epsilon: Double = 2.0e-2
 var v_launch: Double
 var theta: Double
 var p_target: Double

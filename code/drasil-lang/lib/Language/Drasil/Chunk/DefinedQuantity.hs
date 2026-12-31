@@ -6,33 +6,34 @@ module Language.Drasil.Chunk.DefinedQuantity (
   -- * Type classes
   DefinesQuantity(defLhs),
   -- * Constructors
-  dqd, dqdNoUnit, dqdNoUnit', dqd', dqdQd, dqdWr,
-  implVar, implVar', implVarAU, implVarAU'
+  quant, quant', quantAU, quantNoUnit, quantNoUnit',
+  dqdWr
 ) where
 
 import Control.Lens ((^.), makeLenses, view, Getter)
 
-import Drasil.Database (HasChunkRefs(..), HasUID(..))
+import Drasil.Database (HasChunkRefs(..), HasUID(..), UID)
 import qualified Data.Set as Set
 
-import Language.Drasil.Symbol (HasSymbol(symbol), Symbol (Empty))
-import Language.Drasil.Classes (NamedIdea(term), Idea(getA), Concept, Express(..),
-  Definition(defn), ConceptDomain(cdom), IsUnit, Quantity)
-import Language.Drasil.Chunk.Concept (ConceptChunk, cw, dcc, dccWDS, dccA, dccAWDS, cc')
+import Language.Drasil.Chunk.NamedIdea (NamedIdea(term), Idea(getA))
+import Language.Drasil.Chunk.Concept (ConceptChunk, cw, cncpt'', cncpt''')
+import Language.Drasil.Chunk.UnitDefn (UnitDefn, MayHaveUnit(getUnit))
+import Language.Drasil.Classes (Concept, Definition(defn), Quantity)
 import Language.Drasil.Expr.Class (sy)
-import Language.Drasil.Chunk.UnitDefn (UnitDefn, unitWrapper,
-  MayHaveUnit(getUnit))
-import Language.Drasil.Space (Space, HasSpace(..))
-import Language.Drasil.Stages (Stage (Implementation, Equational))
-import Language.Drasil.NaturalLanguage.English.NounPhrase.Core (NP)
-import Language.Drasil.Sentence (Sentence)
+import Language.Drasil.ExprClasses (Express(..))
+import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
+import Language.Drasil.Nugget.Space (Space, HasSpace(..))
+import Language.Drasil.Nugget.Stages (Stage)
+import Language.Drasil.Nugget.Symbol (HasSymbol(symbol), Symbol)
+import Language.Drasil.Sentence (Sentence(..))
 
--- | DefinedQuantityDict is the combination of a 'Concept' and a 'Quantity'.
--- Contains a 'ConceptChunk', a 'Symbol' dependent on 'Stage', a 'Space', and maybe a 'UnitDefn'.
--- Used when we want to assign a quantity to a concept. Includes the space, symbol, and units for that quantity.
+-- | DefinedQuantityDict is a representation of a future value with information about its type ('Space'),
+-- unit (when applicable, 'UnitDefn'), and symbol (in different 'Stage' contexts, 'Symbol').
+-- Additionally, it contains a reference to the general concept the value is an instance of ('ConceptChunk').
 --
 -- Ex. A pendulum arm can be defined as a concept with a symbol (l), space (Real numbers), and units (cm, m, etc.).
-data DefinedQuantityDict = DQD { _con :: ConceptChunk
+data DefinedQuantityDict = DQD { _uu :: UID
+                               , _con :: ConceptChunk
                                , _symb :: Stage -> Symbol
                                , _spa :: Space
                                , _unit' :: Maybe UnitDefn
@@ -43,14 +44,12 @@ class DefinesQuantity d where
   defLhs :: Getter d DefinedQuantityDict
 
 instance HasChunkRefs DefinedQuantityDict where
-  chunkRefs d = Set.unions
-    [ chunkRefs (d ^. con)
-    , chunkRefs (d ^. unit')
-    ]
+  chunkRefs (DQD _ c _ _ mu) = mconcat [chunkRefs c, mu']
+    where mu' = foldMap (Set.singleton . (^. uid)) mu
   {-# INLINABLE chunkRefs #-}
 
 -- | Finds the 'UID' of the 'ConceptChunk' used to make the 'DefinedQuantityDict'.
-instance HasUID        DefinedQuantityDict where uid = con . uid
+instance HasUID        DefinedQuantityDict where uid = uu
 -- | Equal if 'UID's are equal.
 instance Eq            DefinedQuantityDict where a == b = (a ^. uid) == (b ^. uid)
 -- | Finds the term ('NP') of the 'ConceptChunk' used to make the 'DefinedQuantityDict'.
@@ -59,70 +58,95 @@ instance NamedIdea     DefinedQuantityDict where term = con . term
 instance Idea          DefinedQuantityDict where getA = getA . view con
 -- | Finds the definition contained in the 'ConceptChunk' used to make the 'DefinedQuantityDict'.
 instance Definition    DefinedQuantityDict where defn = con . defn
--- | Finds the domain of the 'ConceptChunk' used to make the 'DefinedQuantityDict'.
-instance ConceptDomain DefinedQuantityDict where cdom = cdom . view con
 -- | Finds the 'Space' of the 'DefinedQuantityDict'.
 instance HasSpace      DefinedQuantityDict where typ = spa
 -- | Finds the 'Stage' -> 'Symbol' of the 'DefinedQuantityDict'.
-instance HasSymbol     DefinedQuantityDict where symbol = view symb
--- | 'DefinedQuantityDict's have a 'Quantity'.
-instance Quantity      DefinedQuantityDict where
+instance HasSymbol     DefinedQuantityDict Stage where symbol = view symb
 -- | Finds the units of the 'DefinedQuantityDict'.
 instance MayHaveUnit   DefinedQuantityDict where getUnit = view unit'
 -- | Convert the symbol of the 'DefinedQuantityDict' to a 'ModelExpr'.
 instance Express       DefinedQuantityDict where express = sy
 
--- | Smart constructor that creates a DefinedQuantityDict with a 'ConceptChunk', a 'Symbol' independent of 'Stage', a 'Space', and a unit.
-dqd :: (IsUnit u) => ConceptChunk -> Symbol -> Space -> u -> DefinedQuantityDict
-dqd c s sp = DQD c (const s) sp . Just . unitWrapper
+-- | Construct a 'DefinedQuantityDict' (/with/ a unit)
+quant ::
+  -- | The 'UID'.
+  UID ->
+  -- | The quantity being defined.
+  NP ->
+  -- | The definition of the quantity.
+  Sentence ->
+  -- | The 'Symbol' used for the quantity.
+  Symbol ->
+  -- | The 'Space' of the quantity.
+  Space ->
+  -- | The unit of the quantity.
+  UnitDefn -> DefinedQuantityDict
+quant u trm def s sp un = DQD u (cncpt''' u trm def) (const s) sp (Just un)
 
--- | Similar to 'dqd', but without any units.
-dqdNoUnit :: ConceptChunk -> Symbol -> Space -> DefinedQuantityDict
-dqdNoUnit c s sp = DQD c (const s) sp Nothing
+-- | Construct a 'DefinedQuantityDict' (/with/ a unit and a symbol dependent on stage)
+quant' ::
+  -- | The 'UID'.
+  UID ->
+  -- | The quantity being defined.
+  NP ->
+  -- | The definition of the quantity.
+  Sentence ->
+  -- | The 'Symbol' used for the quantity, dependent on the 'Stage'.
+  (Stage -> Symbol) ->
+  -- | The 'Space' of the quantity.
+  Space ->
+  -- | The unit of the quantity.
+  UnitDefn -> DefinedQuantityDict
+quant' u trm def s sp un = DQD u (cncpt''' u trm def) s sp (Just un)
 
-dqdNoUnit' :: ConceptChunk -> (Stage -> Symbol) -> Space -> DefinedQuantityDict
-dqdNoUnit' c s sp = DQD c s sp Nothing
+-- | Construct a 'DefinedQuantityDict' (/with/ an optional unit, optional
+-- abbreviation and a symbol dependent on stage)
+quantAU ::
+  -- | The 'UID'.
+  UID ->
+  -- | The quantity being defined.
+  NP ->
+  -- | The definition of the quantity.
+  Sentence ->
+  -- | The (optional) abbreviation for the quantity.
+  Maybe String ->
+  -- | The 'Symbol' used for the quantity, dependent on the 'Stage'.
+  (Stage -> Symbol) ->
+  -- | The 'Space' of the quantity.
+  Space ->
+  -- | The (optional) unit of the quantity.
+  Maybe UnitDefn -> DefinedQuantityDict
+quantAU u trm def a = DQD u cc
+  where cc = maybe (cncpt''' u trm def) (cncpt'' u trm def) a
 
--- | Similar to 'dqd', but the 'Symbol' is now dependent on the 'Stage'.
-dqd' :: ConceptChunk -> (Stage -> Symbol) -> Space -> Maybe UnitDefn -> DefinedQuantityDict
-dqd' = DQD
+-- | Construct a 'DefinedQuantityDict' (/without/ a unit)
+quantNoUnit ::
+  -- | The 'UID'.
+  UID ->
+  -- | The quantity being defined.
+  NP ->
+  -- | The definition of the quantity.
+  Sentence ->
+  -- | The 'Symbol' used for the quantity.
+  Symbol ->
+  -- | The 'Space' of the quantity.
+  Space -> DefinedQuantityDict
+quantNoUnit u trm def s sp = DQD u (cncpt''' u trm def) (const s) sp Nothing
+
+-- | Construct a 'DefinedQuantityDict' (/wihout/ a unit and /with/ a symbol dependent on stage)
+quantNoUnit' ::
+  -- | The 'UID'.
+  UID ->
+  -- | The quantity being defined.
+  NP ->
+  -- | The definition of the quantity.
+  Sentence ->
+  -- | The 'Symbol' used for the quantity, dependent on the 'Stage'.
+  (Stage -> Symbol) ->
+  -- | The 'Space' of the quantity.
+  Space -> DefinedQuantityDict
+quantNoUnit' u trm def s sp = DQD u (cncpt''' u trm def) s sp Nothing
 
 -- | When the input already has all the necessary information. A 'projection' operator from some a type with instances of listed classes to a 'DefinedQuantityDict'.
 dqdWr :: (Quantity c, Concept c, MayHaveUnit c) => c -> DefinedQuantityDict
-dqdWr c = DQD (cw c) (symbol c) (c ^. typ) (getUnit c)
-
--- | When we want to merge a quantity and a concept. This is suspicious.
-dqdQd :: (Quantity c, MayHaveUnit c) => c -> Sentence -> DefinedQuantityDict
-dqdQd c cc = DQD (cc' c cc) (symbol c) (c ^. typ) (getUnit c)
-
--- | Makes a variable that is implementation-only.
-implVar :: String -> NP -> String -> Space -> Symbol -> DefinedQuantityDict
-implVar i ter desc sp sym = dqdNoUnit' (dcc i ter desc) f sp
-  where
-    f :: Stage -> Symbol
-    f Implementation = sym
-    f Equational = Empty
-
--- | Similar to 'implVar', but takes in a 'Sentence' for the description rather than a 'String'.
-implVar' :: String -> NP -> Sentence -> Space -> Symbol -> DefinedQuantityDict
-implVar' i ter desc sp sym = dqdNoUnit' (dccWDS i ter desc) f sp
-  where
-    f :: Stage -> Symbol
-    f Implementation = sym
-    f Equational = Empty
-
--- | Similar to 'implVar' but allows specification of abbreviation and unit.
-implVarAU :: String -> NP -> String -> Maybe String -> Space -> Symbol ->
-  Maybe UnitDefn -> DefinedQuantityDict
-implVarAU s np desc a t sym = dqd' (dccA s np desc a) f t
-  where f :: Stage -> Symbol
-        f Implementation = sym
-        f Equational = Empty
-
--- | Similar to 'implVarAU' but takes a Sentence for the description rather than a String.
-implVarAU' :: String -> NP -> Sentence -> Maybe String -> Space -> Symbol ->
-  Maybe UnitDefn -> DefinedQuantityDict
-implVarAU' s np desc a t sym = dqd' (dccAWDS s np desc a) f t
-  where f :: Stage -> Symbol
-        f Implementation = sym
-        f Equational = Empty
+dqdWr c = DQD (c ^. uid) (cw c) (symbol c) (c ^. typ) (getUnit c)

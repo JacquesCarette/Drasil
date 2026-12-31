@@ -20,7 +20,7 @@ build_code () {
     for dr in */; do
       cd "$dr" || exit 1
       if [ -d "$ROOT_DIR/$DF_DIR$EDIR/$dr" ]; then
-        cp -r "$ROOT_DIR/$DF_DIR$EDIR/$dr"* "."
+        cp -R "$ROOT_DIR/$DF_DIR$EDIR/$dr"* "."
       fi
       # shellcheck disable=SC2086
       "$MAKE" $TARGET

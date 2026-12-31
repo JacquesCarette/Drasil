@@ -7,12 +7,7 @@
 #ifndef Calculations_h
 #define Calculations_h
 
-#include <string>
-
 #include "InputParameters.hpp"
-
-using std::ofstream;
-using std::string;
 
 /** \brief Calculates tolerable stress distribution factor
     \param inParams structure holding the input values

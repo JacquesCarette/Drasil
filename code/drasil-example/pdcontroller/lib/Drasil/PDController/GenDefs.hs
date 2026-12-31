@@ -1,7 +1,9 @@
-{-# LANGUAGE PostfixOperators #-}
-module Drasil.PDController.GenDefs where
+module Drasil.PDController.GenDefs (
+  genDefns, gdPowerPlant
+) where
 
 import Language.Drasil
+import Language.Drasil.Document
 import qualified Language.Drasil.Development as D
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Sentence.Combinators as S
@@ -10,7 +12,7 @@ import Data.Drasil.Citations ( pidWiki )
 import Data.Drasil.Quantities.PhysicalProperties (mass)
 import Data.Drasil.Concepts.Math (equation)
 
-import Theory.Drasil (GenDefn, gd, othModel')
+import Theory.Drasil (GenDefn, gd, othModel', RelationConcept, makeRC)
 
 import Drasil.PDController.Unitals
 import Drasil.PDController.Assumptions

@@ -1,48 +1,53 @@
 {-# LANGUAGE TemplateHaskell #-}
 -- | The lowest level of chunks in Drasil. It all starts with an identifier and a term.
 module Language.Drasil.Chunk.NamedIdea (
-  -- * Type
-  IdeaDict,
+  -- * Types
+  IdeaDict, IdeaUIDRef(..),
   -- * Classes
   NamedIdea(..), Idea(..),
   -- * Constructors
-  nc, ncUID, nw, mkIdea,
+  idea, idea',
+  -- * Reference Helpers
+  hideIdea, unhideIdea
 ) where
 
 import Control.Lens ((^.), makeLenses, Lens')
 
-import Drasil.Database (mkUid, UID, HasUID(..), declareHasChunkRefs,
-  Generically(..), IsChunk)
-import Language.Drasil.NaturalLanguage.English.NounPhrase.Core (NP)
+import Drasil.Database (ChunkDB, UID, UIDRef, HasUID(..), HasChunkRefs(..),
+  IsChunk, hide, raw, unhide)
+import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
 
 -- | A NamedIdea is a 'term' that we've identified (has a 'UID') as being worthy
 -- of naming.
 class IsChunk c => NamedIdea c where
-  -- | Lens to the term (a noun phrase).
+  -- | Lens to the term (an 'NP').
   term :: Lens' c NP
 
--- | An 'Idea' is the combination of a 'NamedIdea' and a 'CommonIdea'.
--- In other words, it /may/ have an acronym/abbreviation.
+-- | An 'Idea' is the combination of a 'NamedIdea' and a 'CommonIdea'. In other
+-- words, it /may/ have an acronym/abbreviation.
 class NamedIdea c => Idea c where
-  -- | Gets the acronym/abbreviation.
+  -- | Get the acronym/abbreviation.
   getA :: c -> Maybe String
-  --Get Abbreviation/Acronym? These might need to be separated
-  --depending on contexts, but for now I don't see a problem with it.
 
--- === DATA TYPES/INSTANCES === --
--- TODO: Add in function to check UIDs (see #2788).
--- TODO: Any constructor that takes in a UID should be built off of this one so that
--- the UID may be checked by the first TODO.
+-- | A reference to any chunk that is an 'Idea', retaining its 'Idea' constraint.
+data IdeaUIDRef where
+  IdeaUIDRef :: Idea t => UIDRef t -> IdeaUIDRef
 
--- | 'IdeaDict' constructor, takes a 'String' for its 'UID' and a term.
-nc :: String -> NP -> IdeaDict
-nc s np' = IdeaDict (mkUid s) np' Nothing
+-- | Create an 'IdeaUIDRef' directly from an 'Idea' chunk.
+hideIdea :: Idea t => t -> IdeaUIDRef
+hideIdea = IdeaUIDRef . hide
 
--- | Similar to 'nc', but takes in the 'UID' in the form of a 'UID' rather than a 'String'.
-ncUID :: UID -> NP -> IdeaDict
-ncUID u np' = IdeaDict u np' Nothing
+-- | Unhide an 'IdeaUIDRef's short and full names.
+unhideIdea :: IdeaUIDRef -> ChunkDB -> Maybe (String, NP)
+unhideIdea (IdeaUIDRef u) db = do
+  c <- unhide u db
+  sh <- getA c
+  pure (sh, c ^. term)
 
--- Don't export the record accessors.
+instance Eq           IdeaUIDRef where IdeaUIDRef a == IdeaUIDRef b = raw a == raw b
+instance Ord          IdeaUIDRef where compare (IdeaUIDRef a) (IdeaUIDRef b) = compare (raw a) (raw b)
+instance HasChunkRefs IdeaUIDRef where chunkRefs (IdeaUIDRef u) = chunkRefs u
+
 -- | 'IdeaDict' is the canonical dictionary associated to an 'Idea'.
 -- Contains a 'UID' and a term that could have an abbreviation ('Maybe' 'String').
 --
@@ -52,7 +57,7 @@ data IdeaDict = IdeaDict {
   _np :: NP,
   mabbr :: Maybe String
 }
-declareHasChunkRefs ''IdeaDict
+instance HasChunkRefs IdeaDict where chunkRefs _ = mempty
 makeLenses ''IdeaDict
 
 -- | Equal if 'UID's are equal.
@@ -64,14 +69,20 @@ instance NamedIdea IdeaDict where term = np
 -- | Finds the abbreviation of the 'IdeaDict'.
 instance Idea      IdeaDict where getA = mabbr
 
--- | 'IdeaDict' constructor, takes a 'UID', 'NP', and
--- an abbreviation in the form of 'Maybe' 'String'.
-mkIdea :: String -> NP -> Maybe String -> IdeaDict
-mkIdea s = IdeaDict (mkUid s)
+-- | Construct an 'IdeaDict' (/with/ an acronym/abbreviation).
+idea ::
+  -- | The 'UID'.
+  UID ->
+  -- | The 'term' being declared.
+  NP ->
+  -- | The 'term's acronym/abbreviation.
+  String -> IdeaDict
+idea u t accAbbr = IdeaDict u t (Just accAbbr)
 
--- | Historical name: nw comes from 'named wrapped' from when
--- 'NamedIdea' exported 'getA' (now in 'Idea'). But there are
--- no more wrappers, instead we have explicit dictionaries. Unwraps
--- an 'Idea' and places its 'UID' and 'NP' into an 'IdeaDict'
-nw :: Idea c => c -> IdeaDict
-nw c = IdeaDict (c ^. uid) (c ^. term) (getA c)
+-- | Construct an 'IdeaDict' (/without/ an acronym/abbreviation).
+idea' ::
+  -- | The 'UID'.
+  UID ->
+  -- | The 'term' being declared.
+  NP -> IdeaDict
+idea' u t = IdeaDict u t Nothing

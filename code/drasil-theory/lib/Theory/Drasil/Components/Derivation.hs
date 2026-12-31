@@ -1,8 +1,17 @@
 -- | For deriving equations in examples.
-module Theory.Drasil.Components.Derivation where
+module Theory.Drasil.Components.Derivation (
+  -- * Types
+  Derivation(..),
+  -- * Typeclasses
+  MayHaveDerivation(..),
+  -- * Constructors
+  mkDeriv, mkDerivName, mkDerivNoHeader
+) where
+
+import Control.Lens (Lens')
 
 import Language.Drasil (Sentence(EmptyS, S), (+:))
-import Control.Lens (Lens')
+import Drasil.Database (HasChunkRefs(..))
 
 -- * Type
 
@@ -10,6 +19,9 @@ import Control.Lens (Lens')
 -- They are rendered in order as paragraphs and equation blocks to display
 -- the derivation.
 data Derivation = Derivation Sentence [Sentence]
+
+instance HasChunkRefs Derivation where
+  chunkRefs (Derivation ttl ders) = mconcat [chunkRefs ttl, chunkRefs ders]
 
 -- * Class
 

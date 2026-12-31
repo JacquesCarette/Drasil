@@ -1,11 +1,11 @@
-module Drasil.GlassBR.Choices where
+module Drasil.GlassBR.Choices (choices) where
 
+import Drasil.FileHandling.Legacy (RelativeFile, relativeFile)
 import Language.Drasil.Code (Choices(..), defaultChoices, Comments(..),
   Verbosity(..), ConstraintBehaviour(..), ImplementationType(..), Lang(..),
   Logging(..), Modularity(..), Structure(..), ConstantStructure(..),
   ConstantRepr(..), SoftwareDossierFile(..), Visibility(..), makeArchit,
   makeData, makeConstraints, makeDocConfig, makeLogConfig, makeOptFeats)
-import Utils.Drasil (RelativeFile, relativeFile)
 
 import Drasil.GlassBR.ModuleDefs (allMods)
 
@@ -17,11 +17,11 @@ choices = defaultChoices {
   optFeats = makeOptFeats
     (makeDocConfig [CommentFunc, CommentClass, CommentMod] Quiet Hide)
     (makeLogConfig [LogVar, LogFunc] "log.txt")
-    [SampleInput "../../datafiles/glassbr/sampleInput.txt", ReadME],
+    [SampleInput "../datafiles/glassbr/sampleInput.txt", ReadME],
   srsConstraints = makeConstraints Exception Exception,
   defaultConfigFiles = configFp,
   extraMods = allMods
 }
 
 configFp :: [RelativeFile]
-configFp = map relativeFile ["SDF.txt", "TSD.txt"]
+configFp = relativeFile <$> ["SDF.txt", "TSD.txt"]

@@ -1,0 +1,1076 @@
+\chapter{A Look Under the Hood: \mbox{Our Process}}
+\label{c:process}
+
+This chapter examines the process by which we developed the Drasil 
+framework itself. Rather than describing the general software development 
+process that Drasil is intended to support or automate, we turn our attention 
+inward to examine the steps, decisions, and rationale that guided its creation. 
+Our goal is to provide transparency into the reasoning that shaped Drasil, 
+highlighting the challenges encountered and the strategies employed to address 
+them. By doing so, we aim to give the reader a clear understanding of how the 
+framework's design emerged from a careful analysis of redundancy and knowledge 
+organization across software artifacts.
+
+As one of the central motivations for developing Drasil was the observation 
+that \sfs{} contain significant, unnecessary redundancy, we begin by motivating 
+our approach through concrete examples of redundancy in \sfs{}. We then 
+describe how we selected and analyzed a set of representative case studies, 
+breaking down their artifacts to identify recurring patterns and organizational 
+structures. This analysis leads to a general methodology for knowledge capture 
+and projection, which ultimately shaped the core principles of Drasil. 
+Because this methodology depends on what we mean by \emph{knowledge}, the 
+chapter also introduces a working definition of that term that underlies the 
+framework developed later in the thesis. 
+Throughout, we emphasize the interplay between practical experience and 
+theoretical insight, illustrating how each informed our process and contributed 
+to the framework's evolution.
+
+\section{A Minimal Motivating Example: HGHC}
+\label{sec:hghc-mini}
+
+Before delving into the full complexity of our case studies and artifact
+templates, it is helpful to illustrate the core problem of knowledge redundancy
+with a minimal, toy example. For this, we use the ``HGHC'' system, a simple heat
+transfer case study based on legacy software for the thermal analysis of a fuel
+pin in a nuclear reactor. The case study and its SRS predate this thesis and
+were developed as part of earlier work by \citet{SmithAndKoothoor2016}
+investigating document-driven development for nuclear safety analysis. The
+resulting example is included in the
+\href{https://github.com/JacquesCarette/Drasil}{Drasil repository}%
+\footnote{\url{https://github.com/JacquesCarette/Drasil}}.
+
+The HGHC example's SRS specifies what problem the software is trying to solve.
+In this case, it should model heat transfer coefficients in nuclear fuel rods, 
+specifically $h_g$ (gap conductance) and $h_c$ (effective heat transfer 
+coefficient between clad and coolant). Even in this minimal system, the same 
+core knowledge appears in multiple places within the SRS.
+
+To illustrate, consider the following: The SRS defines variables such as $h_g$, 
+$h_c$, $\tau_c$ (clad thickness), $h_p$ (initial gap film conductance), $h_b$ 
+(initial coolant film conductance), and $k_c$ (clad conductivity). The defining 
+equations for $h_g$ and $h_c$ are also given as:
+    \[
+      h_g = \frac{2k_{c}h_{p}}{2k_{c}+\tau_c h_{p}}
+    \]
+    \[
+      h_c = \frac{2k_{c}h_{b}}{2k_{c}+\tau_c h_{b}}
+    \]
+
+We can already see repeated knowledge ($k_c$ and $\tau_c$) in these two 
+equations. The redundancy goes even deeper in the full SRS (which can be 
+found in Appendix~\ref{appendix:hghc}). In the given SRS we can see repeated 
+descriptions and units for $h_g$ and $h_c$ in the table of symbols and the data 
+definitions. We also observe something more troubling: missing symbols. None of 
+$k_c$, $h_p$, $h_b$, or $\tau_c$ have units associated with them nor are they 
+defined in the table of symbols, despite their presence in the equations and 
+data definitions for $h_g$ and $h_c$.
+
+Although we use HGHC as a toy example here, these omissions are not contrived.
+We ran into exactly these sorts of issues with our real-world case
+studies. In this example, while we can easily identify and rectify omissions, 
+it highlights a key issue: even in a simple system, knowledge is repeated 
+across different sections of a single \sf{}, and critical definitions can be 
+overlooked. This kind of repetitive, reference-style information is also 
+exactly the sort of tedious material that is easy to omit from real-world, 
+manually produced documentation, which helps explain both why practitioners 
+dislike writing it and why manual processes are unreliable for maintaining it 
+consistently. Once we add more complexity, with multiple \sfs{} and larger 
+systems, these issues compound.
+
+Imagine now that we wish to validate the units of both $h_g$ and $h_c$. The 
+knowledge required for this validation is currently missing. Suppose we add the 
+appropriate symbol definitions and units to the SRS; if we then discover an 
+inconsistency in the units due to an error in the defining equations, we would 
+need to update multiple sections of the SRS to correct it, increasing the risk 
+of further mistakes. If additional \sfs{}, particularly code, have already been 
+created based on these definitions, the challenge of maintaining consistency 
+becomes even greater. Corrections would now be required across multiple input 
+languages (for example, \LaTeX{} and Python), significantly increasing the 
+verification burden. Ultimately, these \sfs{} are communicating much of the 
+same knowledge (i.e.\ the definitions of $h_g$ and $h_c$), merely formatted for 
+different audiences. In the case of the SRS and the source code, the audiences 
+are human stakeholders and computers, respectively.
+
+This small example foreshadows the larger patterns of redundancy and risks of 
+inconsistency that we observe in more complex systems. The rest of this chapter 
+generalizes from such examples, showing how we systematically identified, 
+categorized, and addressed these issues in the development of Drasil.
+
+\section{A (Very) Brief Introduction to Our Case Study Systems}
+
+To ground our analysis in reality and move beyond abstract principles, this
+thesis draws on a set of detailed case studies that predate and were developed
+independently of this work. Most of their underlying systems were existing
+scientific computing projects developed by other teams at McMaster University
+to address real engineering problems outside of our research group. Later,
+\citet{SmithJegatheesanAndKelly2016} were involved in redeveloping the
+case-study artifacts using Document Driven Design and software engineering best
+practices to evaluate the effect of these methods on scientific software and
+its documentation.
+Although the artifacts were produced after the original systems, they present
+the requirements and design as if a rational development process had been
+followed.
+
+This history is important for the analysis that follows. The case studies were
+not created for this thesis, and significant effort was devoted to making their
+documentation high quality using the ideas available at the time. The
+omissions and inconsistencies identified later should therefore not be read as
+evidence that the artifacts were produced carelessly. Instead, they show that
+even a concerted manual documentation effort can leave the kinds of duplicated
+or missing knowledge that Drasil is intended to prevent.
+
+These case studies serve not only to illustrate the prevalence and impact of
+redundant knowledge in \sfs{}, but also to provide a concrete basis for
+systematically identifying, comparing, and generalizing patterns of redundancy
+and knowledge organization. By examining systems developed using common
+artifact templates, we are able to motivate the need for the Drasil framework
+and inform its design.
+
+To simplify the process of identifying redundancies and patterns, we selected
+several of these prior case studies because they were developed using common
+artifact templates. Also, as previously mentioned in Section~\ref{sec:scope},
+our case study software systems follow the
+\mbox{\emph{input~$\rightarrow$~compute~$\rightarrow$~output}} pattern. These
+systems cover a variety of use cases, to help avoid over-specializing into one
+particular system type. Table~\ref{tab:case-studies} provides a high-level
+reference to each case study. For each system, the
+\href{https://github.com/smiths/caseStudies}{case studies GitHub repository}%
+\footnote{\url{https://github.com/smiths/caseStudies}}
+contains the
+artifacts relevant to our analysis, namely the documents and implementation
+materials that expose the system's requirements, design decisions, and
+implementation details. These include, where available, the Software
+Requirements Specification (SRS), Module Guide (MG), Module Interface
+Specification (MIS), source code, and other supporting materials.
+
+\begin{table}
+\centering
+\caption{Summary of the case study systems}
+\label{tab:case-studies}
+\begin{tabular}{|p{0.18\linewidth}|p{0.74\linewidth}|}
+\hline
+\textbf{\rule{0pt}{4.5ex}Case study} & \textbf{Problem} \\
+\hline
+\rule{0pt}{4.5ex}\gb{} & Predict whether a glass slab can withstand a blast 
+under specified conditions. \\
+\hline
+\rule{0pt}{4.5ex}\sw{} & Simulate how phase change material (PCM) affects 
+heating and energy storage in a solar water heating tank. \\
+\hline
+\rule{0pt}{4.5ex}\np{} & Simulate heating and energy storage in a solar 
+water heating tank without phase change material. \\
+\hline
+\rule{0pt}{4.5ex}\sp{} & Evaluate slope stability by identifying the critical 
+slip surface and determining the associated factor of safety and interslice 
+forces. \\
+\hline
+\rule{0pt}{4.5ex}\pr{} & Predict the landing position of a projectile. \\
+\hline
+\rule{0pt}{4.5ex}\gp{} & Provide a physics library that simulates objects under 
+varied physical conditions efficiently enough for soft real-time use in games. 
+\\
+\hline
+\end{tabular}
+\end{table}
+
+The NoPCM case study was created as a software family member for the SWHS case
+study. It was manually written, removing all references to PCM and thus 
+remodeling the system.
+
+The Projectile case study, was the first example of a system 
+created solely in Drasil, i.e.\ we did not have a manually created version to 
+compare and contrast with through development. As such, it will not be 
+referenced often since it did not inform Drasil's design or development until 
+much further in our process. The Projectile case study was created post facto
+to provide a simple, understandable example for a general audience as it 
+requires, at most, a high-school level understanding of physics. 
+
+After selecting our case studies, we went about a practical approach
+to find and remove redundancies. The first step was to break down each artifact
+type and understand exactly what they are trying to convey.
+
+
+\section{Breaking Down \SFS{}}
+\label{sec:breakdown}
+
+To meaningfully address redundancy in \sfs{}, we must understand 
+the purpose, content, and audience of each artifact\textemdash{}not just 
+observe repetition. Building on the foundation provided by our case studies, 
+we use the term \emph{core knowledge} to refer to the system information that 
+recurs across artifacts, such as the quantities being modeled, the relations 
+among them, the requirements on acceptable behavior, and the design decisions 
+needed to realize those requirements. This section examines the structure and 
+role of each major \sf{}\footnote{For 
+brevity, we focus our analysis on the SRS, Module Guide, and Source Code, as 
+these artifacts capture complementary aspects of a software system: 
+requirements, design decisions, and implementation. Together, they provide a 
+useful basis for identifying the patterns of knowledge organization and 
+redundancy that informed the later design of Drasil.} 
+in our process. By breaking down these artifacts, we aim to reveal both their 
+commonalities and their differences, setting the stage for identifying patterns 
+of knowledge organization and redundancy that inform the design of Drasil.
+
+As noted earlier, for our approach to work we must understand exactly what each
+of our \sfs{} are trying to say and to whom.\footnote{Refer to 
+Section~\ref{sec:sfs} for a general summary of \sfs{}.} By selecting our case 
+studies from those developed using common artifact templates, we have given 
+ourselves a head start on that process. The following subsections present a 
+brief sampling of our process of breaking down \sfs{}, using the \gb{} case 
+study as a running, motivating example to ground the analysis, acknowledging 
+that a comprehensive overview would be excessively lengthy.
+
+\subsection{SRS}
+\label{sec:breakdown:srs}
+
+To start, we look at the SRS. The SRS (or some incarnation of it) is one of the
+most important artifacts for any software project, as it specifies what problem
+the software is trying to solve.
+There are many ways to state this problem, and the template from \smithea{}\ 
+has given us a strong starting point. Figure~\ref{fig:SRSToC} shows the table 
+of contents for an SRS using the \smithea{}\ template.
+
+\fig{
+  \begin{center}
+\footnotesize
+\begin{enumerate}[nosep, label*=\arabic*.]
+\item Reference Material
+\begin{enumerate}[nosep, label*=\arabic*.]
+  \item Table of Units
+  \item Table of Symbols
+  \item Abbreviations and Acronyms
+\end{enumerate}
+\item Introduction
+\begin{enumerate}[nosep, label*=\arabic*.]
+  \item Purpose of Document
+  \item Scope of Requirements
+  \item Characteristics of Intended Reader
+  \item Organization of Document
+\end{enumerate}
+\item Stakeholders
+\begin{enumerate}[nosep, label*=\arabic*.]
+  \item The Customer
+  \item The Client
+\end{enumerate}
+\item General System Description
+\begin{enumerate}[nosep, label*=\arabic*.]
+  \item System Context
+  \item User Characteristics
+  \item System Constraints
+\end{enumerate}
+\item Specific System Description
+\begin{enumerate}[nosep, label*=\arabic*.]
+  \item Problem Description
+\begin{enumerate}[nosep, label*=\arabic*.]
+    \item Physical System Description
+    \item Goal Statements
+\end{enumerate}
+  \item Solution Characteristics Specification
+\begin{enumerate}[nosep, label*=\arabic*.]
+    \item Assumptions
+    \item Theoretical Models
+    \item General Definitions
+    \item Data Definitions
+    \item Instance Models
+    \item Data Constraints
+    \item Properties of a Correct Solution
+\end{enumerate}
+\end{enumerate}
+\item Requirements
+\begin{enumerate}[nosep, label*=\arabic*.]
+  \item Functional Requirements
+  \item Non-Functional Requirements         
+\end{enumerate}
+\item Likely Changes
+\item Unlikely Changes
+\item Traceability Matrices and Graphs
+\item Values of Auxiliary Constants
+\item References
+\item Appendix
+\end{enumerate}
+  \end{center}
+}{Table of contents from the expanded \smithea{} template}{fig:SRSToC}
+
+With the structure of the document in mind, let us look at several of our case
+studies' SRS documents to get a deeper understanding of what each section truly
+represents. Figures~\ref{fig:gbrtou}, \ref{fig:gbrtos}, 
+and~\ref{fig:gbrtoa} show the reference sections of the SRS for \gb. Each of 
+the case studies' SRS contains a similar section so for 
+brevity we will omit the others here, but they can be found in the
+\href{https://github.com/smiths/caseStudies}{case studies GitHub repository}.
+We will try to ignore any superficial differences (spelling, 
+grammar, phrasing, etc.) in each of the case studies while we look for 
+commonality. We are also trying to determine how the non-superficial 
+differences relate to the document template, general problem domain, and 
+specific system information. The annotated Table of Symbols figures used in this
+chapter distinguish repeated boilerplate (`B') from problem-specific content (`P')
+at a deliberately coarse level. We will refine this distinction later.
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax]
+  {figures/gb_SRS_ToU.png}}
+\caption{Table of units section from the \gb{} SRS}
+\label{fig:gbrtou}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[inner sep=0] 
+(img){\includegraphics[width=\dimexpr\linewidth-7pt\relax]{figures/gb_SRS_ToS.png}};
+
+\begin{scope}[
+  shift={(img.south west)},
+  x={($(img.south east)-(img.south west)$)},
+  y={($(img.north west)-(img.south west)$)}
+]
+\draw[boiler] (0.01,0.63) rectangle (0.99,0.99);
+\node[annotlabel] at (0.97,0.95) {B};
+
+\coordinate (symdomnw) at (0.01,0.62);
+\coordinate (symdomne) at (0.99,0.62);
+\node[annotlabel] at (0.97,0.57) {P};
+\end{scope}
+\node[anchor=north, fill=white, inner sep=1pt] (symdots) at ([yshift=-6pt]img.south) {$\vdots$};
+\coordinate (symdomsw) at ($(img.south west)!0.01!(img.south east)$);
+\coordinate (symdomse) at ($(img.south west)!0.99!(img.south east)$);
+\draw[domainbox]
+  ($(symdomsw |- symdots.south)+(0pt,-2pt)$)
+  rectangle
+  (symdomne);
+\draw ($(img.north west)+(-3pt,3pt)$) rectangle ($(img.south east |- symdots.south)+(3pt,-3pt)$);
+\end{tikzpicture}
+\caption{Table of symbols (truncated) section from the \gb{} SRS}
+\label{fig:gbrtos}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[inner sep=0]
+(img){\includegraphics[width=\dimexpr\linewidth-7pt\relax]{figures/gb_SRS_ToAA.png}};
+
+\begin{scope}[
+  shift={(img.south west)},
+  x={($(img.south east)-(img.south west)$)},
+  y={($(img.north west)-(img.south west)$)}
+]
+\end{scope}
+\node[anchor=north, fill=white, inner sep=1pt] (aadots) at ([yshift=-6pt]img.south) {$\vdots$};
+\draw ($(img.north west)+(-3pt,3pt)$) rectangle ($(img.south east |- aadots.south)+(3pt,-3pt)$);
+\end{tikzpicture}
+\caption[Abbreviations and acronyms from \gb{}]
+{Abbreviations and acronyms (truncated) section from the \gb{} SRS}
+\label{fig:gbrtoa}
+\end{figure}
+
+Looking at the (truncated for space) Table of Symbols, Table of Units, and 
+Table of Abbreviations and Acronyms sections (Figures~\ref{fig:gbrtou}, 
+\ref{fig:gbrtos}, and~\ref{fig:gbrtoa}) across the case studies, we can see 
+that, barring the table values themselves, they are almost identical between 
+the case studies. More importantly, this repetition makes explicit one of the 
+structural patterns that recurs throughout the artifacts: reference-style 
+knowledge is often organized and projected in tabular form. In other words, 
+the recurring feature is not only the specific entries in these sections, but 
+the table structure itself as a reusable way of presenting knowledge. The Table 
+of Symbols is simply a table of values, akin to a glossary, specific to the 
+symbols that appear throughout the rest of the document. For each of those 
+symbols, we see the symbol itself, a brief description of what that symbol 
+represents, and the units it is measured in, if applicable. Similarly, the 
+Table of Units lists the Syst\`eme International d'Unit\'es (SI) Units used 
+throughout the document, their descriptions, and the SI name. Finally, the 
+table of Abbreviations and Acronyms lists the abbreviations and their full 
+forms, which are essentially the symbols and their descriptions for each of the 
+abbreviations.
+
+While the reference material section should be fairly self-explanatory as to 
+what it contains, other sections and subsections are not always so clear from 
+their names alone. For example, a section labeled as a theoretical model, data 
+definition, or instance model does not by itself reveal exactly what kind of 
+knowledge is being presented, how detailed that knowledge is, or how it relates 
+to other sections of the document. This matters for our analysis because, to 
+identify patterns of redundancy and organization across artifacts, we first had 
+to determine what each section was actually saying rather than rely only on the 
+template labels. Refer to Section~\ref{sec:sfs} for more details on the roles 
+of these artifacts; a brief summary is available in Table~\ref{tab:sfsummary}.
+
+Returning to our exercise of breaking down each section of the SRS to determine 
+the subtleties of \emph{what} is contained therein\footnote{The breakdown 
+details are omitted for brevity and due to their monotonous nature, although 
+the overall process is very much akin to the breakdown of the Reference 
+Material section.} it should be unsurprising that each section maps to the 
+definition provided in the \smithea{}\ template. However, the kinds of 
+information contained in those sections differ substantially. Some material is 
+generic boilerplate, such as the introductory text describing the purpose and 
+organization of each section of the SRS. Some is clearly system-specific, such 
+as \gb{}'s goal statements, its instance models, and its data definitions for 
+quantities like demand, stress distribution factor, and probability of 
+breakage. Between those extremes is material that belongs to the problem domain 
+more than to the individual software system. In \gb{}, for example, the 
+theoretical background concerning glass mechanics, load, and resistance is not 
+unique to that one program; rather, it is broader domain knowledge that the SRS 
+uses to derive the system-specific models, constraints, and calculations 
+presented later in the document.
+
+Observing the contents of an SRS template adhere to said template may seem 
+mundane, but it is a necessary step before we can move on to other \sfs{}. 
+Without understanding what the SRS template intends to convey it is hard to 
+assess whether or not the case study SRS conveys that information. With that in 
+mind, we can move on to the MG and, following that, the source code.
+
+\subsection{Module Guide}
+\label{sec:breakdown:mg}
+
+The MG is a \sf{} that details the architecture of a given software system. It
+holds a number of design decisions around sensibly grouping
+functionalities within the system into modules to fulfill the requirements laid 
+out in the SRS. For example, one might have an input/output module for handling 
+user input and giving the user feedback through the display (i.e.\ via print 
+commands or some other output), or a calculations module that contains all of 
+the calculation functions being performed in the normal operation of the given 
+software system. The \smithea{}\ MG template also includes a traceability 
+matrix for ease of verifying which requirements are fulfilled by which modules. 
+Finally, the MG includes considerations for anticipated or unlikely changes 
+that the system may undergo during its lifecycle.
+
+\fig{
+\begin{center}
+\includegraphics[width=\linewidth]{figures/gb_MG_ToC.png}
+\end{center}}
+{Table of contents for the \gb{} Module Guide}
+{fig:gbrmgtoc}
+
+Figure~\ref{fig:gbrmgtoc} shows the table of contents for the \gb{} case 
+study's MG. The full \gb{} MG can be found in 
+Appendix~\ref{appendix:glassbr-mg}. Again, for the sake of brevity we will 
+omit the other case studies 
+here, even though we engaged in the same breakdown process for each of them. 
+Just as with the SRS we are looking for commonality and understanding of 
+what the document is trying to portray to the reader. As such we will ignore 
+superficial differences between the MG sections. As the MG is a fairly short 
+document we will look at each of the most relevant sections as part of this 
+exercise.
+
+Breaking down the MG by section, we can see that the introduction is itself 
+completely generic boilerplate explaining the purpose of the MG, the audience, 
+and some references to other works that explain why we would make certain 
+choices over other (reasonable) ones given the opportunity. There is nothing 
+system-specific, nor specific to the given problem domain of the case study.
+
+Following through the table of contents into the ``Anticipated and Unlikely 
+Changes'' section, we see that again the introductions to this section and
+its subsections are generic boilerplate, however the details of each section 
+are not. Both subsections are written in the same way: as a list of labeled 
+changes (AC\# for anticipated change, UC\# for unlikely change). This is the 
+first place we see both problem-domain and system-specific information. 
+Interestingly, the Module Hierarchy section follows the same general style: it 
+is a list of modules that represent the leaves of the module hierarchy tree 
+and each one is labeled (M\#).
+
+\fig{
+\begin{center}
+\includegraphics[width=\linewidth]{figures/gb_MG_CM.png}
+\end{center}}
+{Calc module from the \gb{} Module Guide}
+{fig:gbrmgcm}
+
+Skipping ahead to the module decomposition, we find a section heading for each 
+Level 1 module in the hierarchy, followed by subsections describing the Level 2 
+modules. The Level 1 headings are almost entirely generic boilerplate, with 
+common examples including Hardware-Hiding, Behaviour-Hiding, and Software 
+Decision modules. The Level 2 modules, by contrast, are problem-domain or 
+system-specific. An example of a system-specific module is shown in 
+Figure~\ref{fig:gbrmgcm}; the complete module decomposition can be found in 
+Appendix~\ref{appendix:glassbr-mg}.
+
+Each module is described by its secrets, services, and what it will be 
+implemented by. For example, a given module could be implemented by the 
+operating system (OS), the system being described (e.g., \gb{}), or a third party
+system/library that will interoperate with the given system.
+
+Finally, the MG includes a traceability matrix and use hierarchy diagram, both 
+of which can be found in Appendix~\ref{appendix:glassbr-mg}. 
+These provide visual summaries of how modules relate to the system's 
+requirements and to one another, respectively. The traceability matrix makes 
+the connection between the SRS and MG especially explicit, whereas many of the 
+other links between these two \sfs{} have been implicit until this point. We do 
+not analyze these representations in detail here, however, because for our 
+purposes they largely restate relationships already visible in the module 
+decomposition. Generally, the next \sf{} would be the MIS, but as it is 
+structured so similarly to the MG (one section per module, each section 
+organized in a very similar way, a repeated use hierarchy, etc.)\ we will skip 
+it for brevity. The MIS includes novel system-specific, implementation-level 
+information denoting the interfaces between modules, but for our current 
+exercise does not provide any revelations beyond that of the MG.
+
+The MG gives us a clear picture of \textit{decisions} made by the system 
+designers, as opposed to the knowledge of the system domain, problem being 
+solved, and requirements of an acceptable solution provided in the SRS. The MG 
+provides platform and implementation-specific decisions, which will eventually 
+be translated into implementation details in the source code. With that in 
+mind, let us move on to dissecting the source code.
+
+\subsection{Source Code}
+\label{sec:breakdown:code}
+
+The source code is arguably the most important \sf{} in any given software 
+system since it serves as the set of instructions that a computer executes
+to solve the given problem. With only the other \sfs{} and without the 
+source code, we would have a well-defined problem and acceptance criteria 
+for a possible solution, but would never actually solve the problem.
+
+\fig{
+\begin{center}
+
+\begin{forest}
+  for tree={
+    font=\ttfamily,
+    grow'=0,
+    child anchor=west,
+    parent anchor=south,
+    anchor=west,
+    calign=first,
+    edge path={
+      \noexpand\path [draw, \forestoption{edge}]
+      (!u.south west) +(7.5pt,0) |- node[fill,inner sep=1.25pt] {} (.child 
+      anchor)\forestoption{edge label};
+    },
+    before typesetting nodes={
+      if n=1
+        {insert before={[,phantom]}}
+        {}
+    },
+    fit=band,
+    before computing xy={l=25pt},
+  }
+[/src/Python
+  [Calc.py]
+  [Constants.py]
+  [ContoursADT.py]
+  [Control.py]
+  [Exceptions.py]
+  [FunctADT.py]
+  [GlassTypeADT.py]
+  [Input.py]
+  [LoadASTM.py]
+  [Output.py]
+  [SeqServices.py]
+  [ThicknessADT.py]
+]
+\end{forest}
+
+\end{center}
+}
+{Python source code directory structure for \gb{}}
+{fig:gbsrcstruct}
+
+As the source code is the executable set of instructions, one would expect much 
+of it to be system- and problem-domain specific. Looking into the source of our 
+case studies, we find this to be largely true for the computational core, while 
+also observing recurring implementation-level boilerplate across projects. For 
+example, tasks such as reading inputs, writing outputs, and managing files are 
+often structured similarly between systems, and some later-added
+numerical components, such as ordinary differential equation (ODE) solvers, are
+generic rather than domain-specific.
+
+Returning to our example of the MG from \gb{} (Figure~\ref{fig:gbrmgtoc}) and 
+comparing it to the python source code structure shown in 
+Figure~\ref{fig:gbsrcstruct}, we can see that in this manually maintained case 
+study the source code follows almost identically in structure to the module 
+decomposition. The only difference is the existence of an exceptions module 
+defining the different types of exceptions that may be thrown by the other 
+modules. While this can be considered a fairly trivial difference, likely made 
+for ease of maintenance, readability, and extensibility, it highlights that 
+\textbf{the two \sfs{} can drift out of sync when maintained separately}. We 
+speculate this difference was caused by a change made during the implementation 
+phase, wherein the MG was not updated to reflect the addition of an exceptions 
+module.
+
+\fig{
+\lstinputlisting[language=Python, firstline=5, 
+lastline=61, firstnumber=5]{code/Calc.py}
+}{Source code of the Calc.py module for \gb{}}{fig:gbrsrccalc}
+
+Let us look deeper into the code for one specific module, for example the Calc 
+module introduced in the MG~(Figure~\ref{fig:gbrmgcm}). The source code for 
+said module can be found in Figure~\ref{fig:gbrsrccalc}. In the source code we 
+see a number of calculation functions, including those that calculate the 
+probability of glass breakage, demand (also known as \emph{load} or $q$), and 
+capacity (also known as \emph{load resistance} or $LR$) as outlined in the 
+\emph{secrets} section of the Calc module definition in the MG. We also see a 
+number of intermediary calculation functions required to calculate these
+values (for example, \code{python}|calc_NFL|, which calculates the non-factored
+load (NFL), and its dependencies).
+
+The source code provides clear instructions to the machine on how to calculate 
+each of these values and their intermediaries; it provides the actionable steps 
+to solve the given problem. When we compare the code with relevant sections of 
+the SRS, specifically the Data Definitions (DDs) for each term, we can see an 
+obvious transformation from one form to the other. For a concrete 
+example, compare the data definition for $\hat{q}$ shown later in 
+Figure~\ref{fig:gbrddq} with its corresponding implementation 
+(\code{python}|calc_q_hat|) in Figure~\ref{fig:gbrsrccalc}: the symbol used by 
+the DD is reflected in the (partial) name of the function in the source code, 
+and the equation from the DD is calculated within the source code. This is one 
+of many patterns we see across our \sfs{} within each case study.
+
+\subsection{Wrapping Up}
+
+A close examination of each major software artifact reveals that, while their 
+purposes and audiences differ, they are all fundamentally built upon the same 
+core knowledge: the system quantities and definitions, the relations among 
+them, the requirements on acceptable behavior, and the decisions needed to 
+realize those requirements. Redundancy is introduced both within and across 
+these artifacts, often as a result of tailoring the same information for 
+different contexts or audiences. Structural similarities emerge across 
+artifacts, highlighting opportunities for systematic knowledge capture and 
+reuse. At the same time, inconsistencies and omissions can easily arise when 
+artifacts are maintained separately, underscoring the risks inherent in manual, 
+disconnected processes. Understanding the intent, content, and audience of each 
+artifact is therefore essential for identifying patterns of redundancy and for 
+informing the design of tools that aim to improve consistency and reduce 
+unnecessary repetition.
+
+By systematically dissecting each artifact type, we clarify what information 
+each artifact carries and how overlapping knowledge is represented across them. 
+That decomposition sets up the more explicit discussion of recurring patterns 
+of redundancy, and of why those patterns arise, in the following sections, 
+while also clarifying the requirements for any framework (Drasil) that aims to 
+automate or improve the generation of these artifacts.
+
+\section{Identifying Repetitive Redundancy}
+\label{sec:patterns}
+
+Having examined how the artifacts are structured, we can now turn to the 
+recurring patterns of redundancy and information organization that appear 
+within and across the case studies. Some of these patterns follow directly from 
+the templates used to construct particular \sfs{}, while others reflect 
+repeated ways of organizing and reusing information within a single artifact. 
+In the examples that follow, we make these patterns more concrete by examining 
+recurring tabular structures, repeated boilerplate text, and repeated 
+references to the same underlying system knowledge across sections and 
+artifacts.
+
+Returning to our example from Section~\ref{sec:breakdown:srs}, and in 
+particular to Figures~\ref{fig:gbrtou}, \ref{fig:gbrtos}, 
+and~\ref{fig:gbrtoa}, the reference section of the SRS template already shows 
+one clear recurring pattern: its three subsections are organized in nearly the 
+same way, each presenting a table of terms with short descriptive information. 
+Figures~\ref{fig:gbrtou} and~\ref{fig:gbrtos} further show that the Table of 
+Units and Table of Symbols include a short introductory blurb before the table 
+itself, whereas Figure~\ref{fig:gbrtoa} shows that the Table of 
+Abbreviations and Acronyms does not. Across case studies, the introduction to 
+the Table of Units is pure boilerplate, repeated verbatim and applicable to 
+\emph{any} software system using SI units. The introduction to the Table of 
+Symbols is similarly boilerplate, although it admits minor variations. This is 
+easy to see by comparing the earlier \gb{} example in Figure~\ref{fig:gbrtos} 
+with Figure~\ref{fig:gptos} (\gp{}): \gp{} explicitly states its vector 
+notation convention, whereas \gb{} does not, because vectors do not arise in 
+that case study. In both figures, `B' highlights repeated boilerplate structure 
+while `P' highlights the problem-specific entries. Here, ``problem-specific'' 
+intentionally bundles together domain-specific and system-specific content, 
+since these figures support that coarser distinction much more clearly than a 
+finer split. The later SWHS/NoPCM example will make that finer split more 
+visible by marking the small number of explicitly system-specific additions. 
+Even at this coarser level, the variability between systems is greater than a 
+mere change in symbol choice, confirming that genuinely problem-specific 
+knowledge is being encoded within this repeated structure.
+
+\fig{
+\centering
+\begin{tikzpicture}
+\node[inner sep=0] 
+(img){\includegraphics[width=\dimexpr\linewidth-7pt\relax]{figures/gp_SRS_ToS.png}};
+
+\begin{scope}[
+  shift={(img.south west)},
+  x={($(img.south east)-(img.south west)$)},
+  y={($(img.north west)-(img.south west)$)}
+]
+\draw[boiler] (0.01,0.51) rectangle (0.99,0.99);
+\node[annotlabel] at (0.95,0.95) {B};
+
+\coordinate (gpdomnw) at (0.01,0.49);
+\coordinate (gpdomne) at (0.99,0.49);
+\node[annotlabel] at (0.95,0.44) {P};
+\end{scope}
+\node[anchor=north, fill=white, inner sep=1pt] (gpdots) at 
+([yshift=-6pt]img.south) {$\vdots$};
+\coordinate (gpdomsw) at ($(img.south west)!0.01!(img.south east)$);
+\coordinate (gpdomse) at ($(img.south west)!0.99!(img.south east)$);
+\draw[domainbox]
+  ($(gpdomsw |- gpdots.south)+(0pt,-2pt)$)
+  rectangle
+  (gpdomne);
+\draw ($(img.north west)+(-3pt,3pt)$) rectangle ($(img.south east |- 
+gpdots.south)+(3pt,-3pt)$);
+\end{tikzpicture}
+}
+{Table of symbols (truncated) section from the \gp{} SRS}
+{fig:gptos}
+
+The reference section of the SRS conveys a substantial amount of knowledge in a 
+straightforward and organized manner. The basic units provided in the 
+table of units give a prime example of fundamental, global knowledge shared 
+across domains. Nearly any system involving physical quantities will use one or 
+more of these units. On the other hand, the table of symbols provides 
+problem-specific knowledge that will not be useful across unrelated domains. 
+For example, the stress distribution factor $J$ from \gb{} may appear in 
+several related problems, but would be unlikely to be seen in something like 
+SWHS, NoPCM, or Projectile. Finally, acronyms are context-dependent. They 
+are often specific to a given domain and, without a coinciding definition, it 
+can be difficult for even the target audience to understand what they 
+refer to. Within and across domains, the same acronym may carry several
+meanings. For example, PM can refer to a Product Manager, Project Manager,
+Program Manager, Portfolio Manager, etc.\ in industry, while in politics it
+commonly refers to a Prime Minister.
+
+\fig{
+\centering
+\begin{tikzpicture}
+\node[inner sep=0] 
+(img){\includegraphics[width=\textwidth]{figures/gb_dd_q.png}};
+
+\begin{scope}[
+  shift={(img.south west)},
+  x={($(img.south east)-(img.south west)$)},
+  y={($(img.north west)-(img.south west)$)}
+]
+\node[callnum] at (0.5,0.84) {1};
+\node[callnum] at (0.78,0.66) {2};
+\node[callnum] at (0.27,0.33) {3};
+\node[callnum] at (0.73,0.24) {4};
+\node[callnum] at (0.24,0.06) {5};
+\end{scope}
+\end{tikzpicture}}
+{Data definition for dimensionless load ($\hat{q}$) from the \gb{} SRS}
+{fig:gbrddq}
+
+By continuing to break down the SRS and other \sfs{}, we are able to find many
+more patterns of knowledge repetition. For example, we see the same concept 
+being introduced in multiple areas within a single artifact and across 
+artifacts in a project.
+Figure~\ref{fig:gbrddq} shows the data definition for $\hat{q}$ in \gb{}. The 
+same term was previously defined with fewer details in the table of symbols, as 
+well as showing up implicitly or in passing in the MG (Figure~\ref{fig:gbrmgcm} 
+and the \emph{loadASTM} module respectively), and implemented in the Source 
+Code (Figure~\ref{fig:gbrsrccalc} lines 11--14). The numbered 
+callouts in Figure~\ref{fig:gbrddq} highlight several of the direct references 
+within the data definition itself:
+
+\begin{itemize}
+\item Callout 1 marks the definition of $\hat{q}$ itself within the data 
+definition.
+\item Callout 2 marks the reference to IM3 in the description.
+\item Callout 3 marks the reference to DD2 in the description.
+\item Callout 4 marks the reference to DD6 in the description.
+\item Callout 5 marks the reverse reference from DD4 in the ``Ref. By'' row.
+\item Beyond this figure, $\hat{q}$ also appears in the SRS table of symbols, 
+in other SRS data definitions such as the Stress Distribution Factor ($J$) and 
+Non-Factored Load ($\mathit{NFL}$), in the SRS calculation of Capacity ($LR$) 
+through intermediary quantities such as $\mathit{NFL}$, in the MG, and in the 
+source code (Figure~\ref{fig:gbrsrccalc}, lines 11--14).
+\end{itemize}
+
+
+Although the full definition of $\hat{q}$ is initially provided 
+for a human audience only once, it is necessary to reference it in different 
+ways for different audiences. Each audience is expected to grasp the symbol's 
+meaning within their given context or consult other \sfs{} for more 
+comprehensive understanding. When reading the SRS, the data definitions and 
+other reference materials play a crucial role in swiftly comprehending the 
+complete definition of $\hat{q}$ in relation to the system's inputs, outputs, 
+functional requirements, and properties of a correct solution.
+
+The MG, on the other hand, briefly mentions $\hat{q}$ when defining the 
+responsibilities of both the \emph{loadASTM} and \emph{Calc} modules (the 
+former being responsible for loading values from a file, and the latter 
+utilizing those values for calculations), whereas the source code provides a 
+highly detailed definition to ensure accurate execution of the relevant 
+calculation(s).
+
+The varying level of detail across the \sfs{} should not come as a surprise 
+since each \sf{} targets a different audience and their specific needs at 
+various stages of the software development process. Although the level of 
+verbosity may differ, the core information remains consistent: the authors are 
+consistently referring to the definition of $\hat{q}$ via its symbolic 
+representation, regardless of the level of detail incorporated. The goal is to 
+convey relevant aspects of knowledge of a given term, while eliding that which 
+is deemed superfluous, based on the context and the specific requirements of 
+our audience. In other words, the authors only \emph{project} some portion of 
+their knowledge of given terms at a given time, depending on their needs 
+(precision, brevity, clarity, etc.), the expectations of the audience, and 
+contextual relevance.\footnote{We have only referred to the term as $\hat{q}$ 
+in this section to emphasize our argument and make a meta-argument that the 
+definition is irrelevant to our audience in this example. What matters is the 
+symbolic reference, which we share a common understanding of.} The audience, on 
+the other hand, engages in \emph{knowledge transformation}, whereby they 
+consume the representation and transform it into their own internal 
+representation, based on their personal knowledge base.
+
+Returning to the context of software systems, if we broaden our view from a 
+single system, to a software family, we can also find patterns of commonality 
+and repeated knowledge across the various \sfs{} of the family members (For 
+example our SWHS and NoPCM case studies) as they have been developed to solve 
+similar, or in our case nearly identical, problems. Software family members are 
+good examples to help determine what types of information or knowledge provided 
+in the \sfs{} belong to the system-domain, problem-domain, or are simply 
+general (boilerplate).
+
+\fig{
+\centering
+\includegraphics[width=\textwidth]{figures/swhs_TM1.png}}
+{Theoretical model of conservation of thermal energy found in both the SWHS and
+NoPCM SRSs}
+{fig:swhstm1}
+
+Looking at SWHS and NoPCM, we can readily identify identical theoretical 
+models~(TMs), because the underlying theory is determined by the shared problem 
+domain. For example, both systems use the principle of conservation of thermal 
+energy, shown in Figure~\ref{fig:swhstm1}, which appears unchanged in both 
+SRS documents. However, when we move from that shared theoretical model to the 
+corresponding instance models~(IMs), the equations change to reflect the 
+system context. In this case, the absence of PCM changes the equations used to 
+calculate the energy balance on water in the tank, as shown in 
+Figure~\ref{fig:swhsnopcmim1}. At the same time, the strong visual similarity 
+between the two IMs shows that most of the content is still shared. The only 
+annotations we need are the `S' markers on the SWHS model, which identify the 
+few PCM-specific inputs and terms that disappear in NoPCM.
+
+\fig{
+\centering
+%\emph{Figure showing the Ref Section of one case 
+%			study, split into multiple subfigures - case study TBD}
+\begin{subfigure}{\textwidth}
+\centering
+\begin{tikzpicture}
+\node[inner sep=0] 
+(img){\fbox{\includegraphics[width=0.8\textwidth]{figures/swhs_IM1.png}}};
+
+\begin{scope}[
+  shift={(img.south west)},
+  x={($(img.south east)-(img.south west)$)},
+  y={($(img.north west)-(img.south west)$)}
+]
+
+\draw[system] (0.37,0.81) rectangle (0.46,0.87);
+\node[annotlabel] at (0.41,0.85) {S};
+
+\draw[system] (0.62,0.81) rectangle (0.83,0.87);
+\node[annotlabel] at (0.81,0.84) {S};
+
+\draw[system] (0.43,0.63) rectangle (0.7,0.69);
+\node[annotlabel] at (0.68,0.67) {S};
+
+\draw[system] (0.17,0.56) rectangle (0.75,0.62);
+\node[annotlabel] at (0.73,0.6) {S};
+
+\draw[system] (0.17,0.44) rectangle (0.75,0.5);
+\node[annotlabel] at (0.73,0.48) {S};
+
+\draw[system] (0.17,0.27) rectangle (0.7,0.33);
+\node[annotlabel] at (0.66,0.31) {S};
+
+\end{scope}
+\end{tikzpicture}
+\caption{SWHS instance model for energy balance on water}
+\label{fig:swhs_im1}
+\end{subfigure}
+\begin{subfigure}{\textwidth}
+\centering
+\begin{tikzpicture}
+\node[inner sep=0] 
+(img){\fbox{\includegraphics[width=0.8\textwidth]{figures/nopcm_IM1.png}}};
+
+\end{tikzpicture}
+\caption{NoPCM instance model for energy balance on water}
+\label{fig:nopcm_im1}
+\end{subfigure}
+}
+{Instance model difference between SWHS and NoPCM}
+{fig:swhsnopcmim1}
+
+While these examples are fairly small and specific, they are indicative of 
+a larger, more generalizable, set of patterns of knowledge organization and 
+repetition. Across the case studies, we repeatedly see the same core knowledge 
+organized in recurring tabular structures, introduced by reusable boilerplate, 
+referenced symbolically across multiple sections, and re-expressed across 
+artifacts such as the SRS, MG, and source code. Across related systems, we 
+also see shared domain knowledge retained while a smaller set of 
+system-specific details varies, as in the SWHS/NoPCM comparison. In these 
+examples, the shared knowledge may be common to \sfs{} as a whole, common to a 
+problem domain, or specific to an individual system, and it may be projected 
+either in full or in abbreviated form depending on the audience and purpose of 
+the given \sf{}. Unnecessary redundancy arises when those repeated projections 
+must be maintained separately: the same definition, equation, table entry, or 
+boilerplate explanation must be updated in multiple places, increasing the 
+risk of omissions, inconsistencies, and drift between artifacts. Improving 
+maintainability therefore means reducing the number of independent edits 
+required to keep these related projections consistent.
+
+These observations are not peculiar to software artifacts alone. More broadly, 
+they reflect a general feature of human communication: we routinely rely on 
+common representations (shared symbols) and elided definitions rather than 
+restating the full context every time. In that sense, what we have called 
+knowledge projection and knowledge transformation are not ad hoc mechanisms 
+invented to describe \sfs{}; they are a domain-specific instance of how people 
+communicate more generally. This matters for Drasil because it suggests that 
+the redundancy we observe across \sfs{} is not simply the result of poor 
+writing or careless process. Rather, it arises in part because the same 
+underlying knowledge must be projected differently for different audiences, 
+contexts, and purposes, even in carefully structured artifacts.
+
+If this is the case, then the central challenge is not merely to eliminate 
+repetition, but to determine how that underlying knowledge should be captured 
+and organized so that appropriate projections can be generated consistently. 
+This is the problem to which we now turn.
+
+\section{Organizing Knowledge: A Fluid Approach}
+
+To this point we have been referring to an intuitive, albeit nebulous concept 
+of \emph{knowledge} without explicitly defining it. Because this concept is 
+central to the remainder of this chapter and to the design of Drasil, we make 
+our intended meaning explicit here. In this thesis, we propose the following 
+working definition of knowledge: 
+\begin{quote} Knowledge is information that has been 
+structured and contextualized to be meaningful and useful.\end{quote}
+With this view, knowledge encompasses facts, concepts, definitions, theories, 
+and relationships relevant to a particular domain or problem. It may be 
+represented in various forms, such as mathematical equations, natural 
+language descriptions, code snippets, diagrams, and more, while remaining the 
+same underlying knowledge. This definition underlies our later discussion of 
+knowledge chunks and projections in Chapter~\ref{c:drasil}, especially 
+Section~\ref{sec:kcChunk}.
+
+To connect this working definition to the patterns observed in the previous 
+section, we need a simple way to describe how a \sf{} presents all or part of 
+some underlying knowledge. \emph{For the following examples, we will use set 
+notation to describe relationships between knowledge and projections. This is 
+not intended as a formalization, but rather as an illustrative juxtaposition 
+with familiar mathematical concepts.} Here, we use $K$ to denote a 
+set, or in our terminology a \emph{chunk}, of one or more related pieces of 
+information. Under the working definition above, each $K$ may represent a 
+single fact, a definition, or a tightly connected set of information relevant 
+to a particular concept or artifact.
+
+Using this notation, we can describe knowledge projections as functions. Identity 
+projection functions directly repeat knowledge verbatim i.e.\ $p(K) \equiv K$ 
+for some set of knowledge $K$. It should be noted in our case that as long as 
+the projection used contains the full definition and context of a piece of 
+knowledge, that projection is considered an identity projection 
+\textbf{regardless of changes to notation} (e.g., ``$x = y$'' vs ``$y = x$'') or
+language (e.g., ``$x = y$'' vs ``$x$ is equal to $y$'' vs ``x est \'egal \`a y'').
+An identity projection is providing the knowledge chunk in full. 
+Non-identity projections require using representations that elide some details 
+of the knowledge at hand to make it more palatable for the audience of the 
+given \sf{} i.e.\ $p(K) \subset K$. Similarly, let $L$ and $M$ denote
+additional sets of knowledge, where $K$, $L$, and $M$ are pairwise distinct
+($K \neq L$, $K \neq M$, and $L \neq M$). We can then have multivariant
+projection functions (whether identity or not) which project knowledge from
+several places into one form, i.e.\
+$p(K,L,M) \subseteq K\cup L\cup M$.
+
+In all cases, we have some fully defined knowledge and then we apply 
+a projection function to retrieve the necessary information for our \sf{}. We 
+can postulate that organizing and grouping knowledge into some type of 
+structure, with an assortment of projection functions (For example, to look up 
+the full definition in different representations, pull out relevant portions 
+for a given audience, or provide useful abstractions) will allow us to reduce 
+the need for manual duplication and remove unnecessary redundancies, as 
+anything we need to include in our \sfs{} can be retrieved from a given source 
+with a given projection function.
+
+Keeping in mind that our core knowledge is used across all \sfs{} via 
+projections, we may naively choose to consolidate all knowledge into a single
+database. This naive approach works well enough for a limited set of examples, 
+but it quickly becomes apparent (refer to the PM example from 
+Section~\ref{sec:patterns}) that context is highly important and the sheer 
+scope of knowledge to be organized may become unwieldy. After breaking down 
+multiple case studies, we believe collecting knowledge chunks into categories 
+based on their domain(s) is a more easily navigable and maintainable approach. 
+This also allows us to keep some context information at a meta-level (e.g.,
+physics knowledge would be categorized into a physics knowledge base). Then for
+any given system, we would likely only need to reference across a handful of 
+contexts (knowledge bases) relevant to the domain.
+
+There is also knowledge fundamental to all \sfs{}\textemdash{}it is contextual 
+to the domain of \sf{} writing itself. This kind of meta-knowledge would be 
+useful to have readily available in its own knowledge base. The same could be
+said for things like SI Unit definitions, while they only apply to measuring 
+physical properties, we see some domains built off of physics that operate at a 
+higher level of assumed understanding (e.g., Chemistry abstracts some of the
+physics details, while being directly reliant on them).
+
+Some of the knowledge used in our \sfs{} is derived from other, more 
+fundamental, knowledge chunks. For example, when using SI units, we may choose 
+to use a derived unit (newton, joule, radian, etc.) that is a better fit for 
+the application domain of the system being documented. While we want to avoid 
+unnecessary redundancy, we can argue that derived units are good candidates for 
+acceptable redundancy. For example, if anywhere we use \emph{Joules} we replace 
+that with the definition ($J = \frac{kg\cdot{}m^2}{s^2}$) we then run into a 
+problem of context and complexity. Generally, the audience for a given \sf{} 
+will have an internal representation of context-specific knowledge, so even 
+something as straightforward as changing the units from $J$ to 
+$\frac{kg\cdot{}m^2}{s^2}$ will put unnecessary load on said audience and force 
+them to engage in more intensive knowledge transformations, while also 
+potentially making the \sfs{} harder to parse for experts in the domain. In 
+these cases, we want to use the derived knowledge in place of the core 
+knowledge.
+
+Being able to specify our level of abstraction through the progressive 
+application of projection functions alludes to another necessary piece of
+knowledge organization: the projection functions themselves. As we project out 
+core knowledge that we know of as otherwise commonly derived concepts (like the 
+Joule example above), we should also like to store them in some form. For 
+example, derived units may end up in the same context as the SI Units, defined 
+by specific projection functions applied to SI Units. Continuing the Joule 
+example, we would be applying a projection function across core knowledge 
+related to energy and specific SI Units, then calling that projection 
+\emph{Joule} and giving it a symbolic representation $J$ that we can refer to 
+later.
+
+We want to take a fluid and practical approach to organizing knowledge, such 
+that we can keep domain-related knowledge chunks together with useful 
+derivations. We want to separate knowledge in unrelated domains, such that it 
+is straightforward to look up whatever we need with relative ease. The 
+specific implementation for organization will be detailed later (see
+Section~\ref{sec:kc}).
+
+In summary, this approach to organizing knowledge (grouping related information 
+into domain-specific knowledge bases and supporting flexible projection) lays
+the conceptual foundation for Drasil's framework. By making explicit how 
+knowledge is structured and accessed, we address the root causes of redundancy 
+and inconsistency identified earlier in this chapter. This organizational 
+strategy not only clarifies the requirements for knowledge capture and reuse, 
+but also directly informs the design principles and implementation choices 
+discussed later in the thesis.
+
+\section{Summary: The Seeds of Drasil}
+
+Through this chapter, as part of our effort to reduce unnecessary redundancy 
+across the software development process, we have taken an approach to breaking 
+down \sfs{} to the core knowledge they present and looked for commonalities in 
+that knowledge between them. We use several case study systems that fit our 
+scope (\mbox{\emph{input~$\rightarrow$~compute~$\rightarrow$~output}}) as
+examples to 
+give a concrete, applied base to the work.
+
+Taken together, the case studies show that the same information recurs in a 
+small number of predictable ways: artifact templates reuse familiar tabular 
+and boilerplate structures, key quantities are referenced repeatedly across 
+sections and artifacts, and software family members preserve shared domain 
+content while varying only limited system-specific details. The recurring 
+material is the substance of the system itself\textemdash{}its quantities, 
+relationships, behavioral expectations, and design decisions\textemdash{}but 
+each \sf{} presents that material differently to suit a particular audience 
+and purpose.
+
+\takeaway{Our artifact breakdowns suggest that three ingredients determine a
+useful \sf{}: the knowledge it contains, the context established by its
+audience and purpose, and the structure used to organize it. The recurring
+templates identified in the case studies give us a way to handle structure,
+while projection functions describe how the same knowledge can be selected or
+transformed for different contexts. The remaining challenge is to capture and
+organize the underlying knowledge independently of any one artifact so that
+those projections can be applied without separately maintaining each
+presentation.}

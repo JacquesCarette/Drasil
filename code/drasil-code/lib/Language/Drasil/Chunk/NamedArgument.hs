@@ -9,9 +9,9 @@ module Language.Drasil.Chunk.NamedArgument (
 import Control.Lens ((^.), makeLenses, view)
 
 import Drasil.Database (HasUID(..), HasChunkRefs(..))
-import Language.Drasil (HasSpace(..), HasSymbol(..),
+import Language.Drasil (HasSpace(..), HasSymbol(..), Stage,
   Idea(..), MayHaveUnit(..), NamedIdea(..), Quantity,
-  DefinedQuantityDict, Concept, dqdWr, Definition (defn), ConceptDomain (cdom))
+  DefinedQuantityDict, Concept, dqdWr, Definition (defn))
 
 import Drasil.Code.Classes (IsArgumentName)
 
@@ -21,8 +21,7 @@ newtype NamedArgument = NA {_qtd :: DefinedQuantityDict}
 makeLenses ''NamedArgument
 
 instance HasChunkRefs NamedArgument where
-  chunkRefs na = chunkRefs (na ^. qtd)
-  {-# INLINABLE chunkRefs #-}
+  chunkRefs (NA q) = chunkRefs q
 
 -- | Finds the 'UID' of the 'DefinedQuantityDict' used to make the 'NamedArgument'.
 instance HasUID         NamedArgument where uid = qtd . uid
@@ -33,13 +32,10 @@ instance Idea           NamedArgument where getA = getA . view qtd
 
 instance Definition     NamedArgument where defn = qtd . defn
 
-instance ConceptDomain  NamedArgument where cdom = cdom . view qtd
 -- | Finds the 'Space' of the 'DefinedQuantityDict' used to make the 'NamedArgument'.
 instance HasSpace       NamedArgument where typ = qtd . typ
 -- | Finds the 'Symbol' of the 'DefinedQuantityDict' used to make the 'NamedArgument'.
-instance HasSymbol      NamedArgument where symbol = symbol . view qtd
--- | 'NamedArgument's have a 'Quantity'.
-instance Quantity       NamedArgument where
+instance HasSymbol      NamedArgument Stage where symbol = symbol . view qtd
 -- | 'NamedArgument's have an argument name.
 instance IsArgumentName NamedArgument where
 -- | Equal if 'UID's are equal.

@@ -11,7 +11,7 @@ module Theory.Drasil (
   -- * Data Definitions
   , DataDefinition
   , ddE, ddENoRefs
-  , ddME, ddMENoRefs
+  , ddMENoRefs
   , qdFromDD, qdEFromDD
   -- * General Definitions
   , GenDefn
@@ -20,16 +20,17 @@ module Theory.Drasil (
   -- * MultiDefn
   , MultiDefn, DefiningExpr
   , mkMultiDefn, mkMultiDefnForQuant, mkDefiningExpr
-  , multiDefnGenQD, multiDefnGenQDByUID
   -- * ModelKinds
   , ModelKind
-  , newDEModel, deModel, equationalConstraints, equationalModel, equationalRealm, othModel
-  , newDEModel', deModel', equationalConstraints', equationalModel', equationalRealm', othModel'
+  , equationalModel
+  , newDEModel', deModel', equationalConstraints', equationalModel', othModel'
   , equationalModelU, equationalModelN, equationalRealmU, equationalRealmN
   -- * Instance Models
   , InstanceModel
   , im, imNoDeriv, imNoRefs, imNoDerivNoRefs
   , qwUC, qwC, getEqModQdsFromIm
+  -- * Relation Concepts
+  , RelationConcept, makeRC
   -- * Theory Models
   , TheoryModel
   , tm, tmNoRefs
@@ -43,7 +44,7 @@ import Theory.Drasil.Classes (HasInputs(..), HasOutput(..))
 import Theory.Drasil.Components.Derivation (
   Derivation(Derivation), mkDeriv, mkDerivName, mkDerivNoHeader, MayHaveDerivation(derivations))
 import Theory.Drasil.ConstraintSet (ConstraintSet, mkConstraintSet)
-import Theory.Drasil.DataDefinition (ddMENoRefs, ddME, ddENoRefs, ddE,
+import Theory.Drasil.DataDefinition (ddMENoRefs, ddENoRefs, ddE,
   DataDefinition, qdFromDD, qdEFromDD)
 import Theory.Drasil.DifferentialModel (
   DifferentialModel(..), ODESolverFormat(..), InitialValueProblem(..),
@@ -52,17 +53,18 @@ import Theory.Drasil.DifferentialModel (
   formEquations)
 import Theory.Drasil.GenDefn (GenDefn, gd, gdNoRefs, getEqModQdsFromGd)
 import Theory.Drasil.ModelKinds (ModelKind,
-  newDEModel, newDEModel',
-  deModel', deModel,
-  equationalConstraints, equationalConstraints',
+  newDEModel',
+  deModel',
+  equationalConstraints',
   equationalModel, equationalModel', equationalModelN, equationalModelU,
-  equationalRealm, equationalRealm', equationalRealmN, equationalRealmU,
-  othModel, othModel')
+  equationalRealmN, equationalRealmU,
+  othModel')
 import Theory.Drasil.InstanceModel (InstanceModel,
   im, imNoDeriv, imNoRefs, imNoDerivNoRefs,
   qwUC, qwC,
   getEqModQdsFromIm)
 import Theory.Drasil.MultiDefn (MultiDefn, DefiningExpr,
   mkDefiningExpr, mkMultiDefn,
-  mkMultiDefnForQuant, multiDefnGenQD, multiDefnGenQDByUID)
+  mkMultiDefnForQuant)
+import Theory.Drasil.RelationConcept (RelationConcept, makeRC)
 import Theory.Drasil.Theory (tm, tmNoRefs, TheoryModel)

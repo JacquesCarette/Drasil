@@ -1,5 +1,3 @@
-{-# LANGUAGE GADTs, PostfixOperators #-}
-{-# OPTIONS_GHC -Wno-redundant-constraints #-}
 -- | Contains Sentences and helpers functions.
 module Language.Drasil.Sentence (
   -- * Types
@@ -7,33 +5,40 @@ module Language.Drasil.Sentence (
   Sentence(..),
   -- ** Context Types
   SentenceStyle(..), RefInfo(..), TermCapitalization(..),
+  -- ** Short Names
+  ShortName, HasShortName(..), shortname', getSentSN,
   -- * Functions
-  (+:+), (+:+.), (+:), (!.), capSent, headSent, ch, eS, eS', sC, sDash, sParen,
+  (+:+), (+:+.), (+:), (!.), capSent, ch, eS, eS', sC, sDash, sParen,
   sentencePlural, sentenceShort,
   sentenceTerm,
-  sdep, lnames, lnames'
+  sdep, ideaDeps, lnames
 ) where
 
 import Data.Char (toUpper)
 
-import Drasil.Database (HasChunkRefs(..), UID, IsChunk, UIDRef, hide, raw)
+import Drasil.Database (HasChunkRefs(..), UID, IsChunk, IsChunk, UIDRef,
+  hide, raw)
 
-import Language.Drasil.Chunk.NamedIdea (Idea)
+import Language.Drasil.Chunk.NamedIdea (NamedIdea, Idea, IdeaUIDRef(..))
+import Language.Drasil.Document.Labels (HasRefAddress)
 import Language.Drasil.ExprClasses (Express(express))
 import Language.Drasil.ModelExpr.Lang (ModelExpr)
 import Language.Drasil.ModelExpr.Extract (meDep)
-import Language.Drasil.NaturalLanguage.English.NounPhrase.Core (NP)
+import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
+import Language.Drasil.Nugget.Space (HasSpace)
+import Language.Drasil.Nugget.Stages (Stage)
+import Language.Drasil.Nugget.Symbol (HasSymbol, Symbol)
 import Language.Drasil.UnitLang (USymb)
-import Language.Drasil.Space (HasSpace)
-import Language.Drasil.Symbol (HasSymbol, Symbol)
 
 import qualified Data.Set as Set
+import Data.String (IsString (..))
 
 -- | Used in 'Ch' constructor to determine the state of a term
 -- (can record whether something is in plural form, a singular term, or in short form).
-data SentenceStyle = PluralTerm
-                   | TermStyle
-                   | ShortStyle
+data SentenceStyle t where
+  PluralTerm :: NamedIdea t => SentenceStyle t
+  TermStyle  :: NamedIdea t => SentenceStyle t
+  ShortStyle :: Idea t      => SentenceStyle t -- TODO: Short plural?
 
 -- | Used in 'Ch' constructor to determine the capitalization of a term.
 -- CapF is for capitalizing the first word from the 'UID' of the given term.
@@ -47,6 +52,16 @@ data RefInfo = None
              | Page [Int]
              | RefNote String
 
+-- | Used for holding the short form of a name (as a 'Sentence' with a wrapper).
+newtype ShortName = ShortNm Sentence
+
+-- | A 'ShortName' is the text to be displayed for a link.
+--
+--   Used for referencing within a document that can include symbols and whatnot if required.
+--   Visible in the typeset documents (pdf).
+class HasShortName  s where
+  shortname :: s -> ShortName
+
 -- | For writing 'Sentence's via combining smaller elements.
 -- 'Sentence's are made up of some known vocabulary of things:
 --
@@ -57,11 +72,11 @@ data RefInfo = None
 --     * references to specific layout objects
 infixr 5 :+:
 data Sentence where
-  -- | Ch looks up the term for a given 'UID' and displays the term with a given 'SentenceStyle' and 'CapitalizationRule'.
+  -- | Ch looks up the term for a given 'UIDRef' and displays the term with a given 'SentenceStyle' and 'CapitalizationRule'.
   -- This allows Sentences to hold plural forms of 'NamedIdea's.
-  Ch    :: SentenceStyle -> TermCapitalization -> UID -> Sentence
+  Ch    :: SentenceStyle t -> TermCapitalization -> UIDRef t -> Sentence
   -- | A branch of Ch dedicated to SymbolStyle only.
-  SyCh  :: (IsChunk t, Idea t, HasSpace t, HasSymbol t) => UIDRef t -> Sentence
+  SyCh  :: (Idea t, HasSpace t, HasSymbol t Stage) => UIDRef t -> Sentence
   -- | Converts a unit symbol into a usable Sentence form.
   Sy    :: USymb -> Sentence
   -- | Directly embeds a 'NP'
@@ -72,8 +87,10 @@ data Sentence where
   P     :: Symbol -> Sentence       -- should not be used in examples?
   -- | Lifts an expression into a Sentence.
   E     :: ModelExpr -> Sentence
-  -- | Takes a 'UID' to a reference, a display name ('Sentence'), and any additional reference display information ('RefInfo'). Resolves the reference later (similar to Ch).
-  Ref   :: UID -> Sentence -> RefInfo -> Sentence
+  -- | Takes a typed reference to a referable chunk, a display name
+  -- ('Sentence'), and any additional reference display information
+  -- ('RefInfo'). Resolves the reference later (similar to 'SyCh').
+  Ref   :: (IsChunk t, HasRefAddress t, HasShortName t) => UIDRef t -> Sentence -> RefInfo -> Sentence
   -- | Adds quotation marks around a Sentence.
   Quote :: Sentence -> Sentence
   -- | Used for a % symbol.
@@ -83,6 +100,28 @@ data Sentence where
   -- | Empty Sentence.
   EmptyS :: Sentence
 
+instance IsString Sentence where
+  fromString [] = EmptyS
+  fromString ss = S ss
+
+-- | Pulls the short form (as a 'Sentence') out of a 'ShortName'.
+getSentSN :: ShortName -> Sentence
+getSentSN (ShortNm s) = s
+
+-- | Smart constructor for making a 'Sentence' into a 'ShortName'.
+shortname' :: Sentence -> ShortName
+shortname' = ShortNm
+
+-- | Sentences can be concatenated.
+instance Semigroup Sentence where
+  l <> EmptyS = l
+  EmptyS <> r = r
+  l <> r = l :+: r
+
+-- | Sentences can be empty or directly concatenated.
+instance Monoid Sentence where
+  mempty = EmptyS
+
 eS :: ModelExpr -> Sentence
 eS = E
 
@@ -90,25 +129,19 @@ eS' :: Express t => t -> Sentence
 eS' = E . express
 
 -- | Gets a symbol and places it in a 'Sentence'.
-ch :: (IsChunk t, Idea t, HasSpace t, HasSymbol t) => t -> Sentence
+ch :: (Idea t, HasSpace t, HasSymbol t Stage) => t -> Sentence
 ch s = SyCh $ hide s
 
--- | Sentences can be concatenated.
-instance Semigroup Sentence where
-  (<>) = (:+:)
-
--- | Sentences can be empty or directly concatenated.
-instance Monoid Sentence where
-  mempty = EmptyS
-
--- | Smart constructors for turning a 'UID' into a 'Sentence'.
-sentencePlural, sentenceShort, sentenceTerm :: UID -> Sentence
--- | Gets plural term of 'UID'.
+-- | Smart constructors for turning a 'UIDRef' into a 'Sentence'.
+sentencePlural, sentenceTerm :: NamedIdea t => UIDRef t -> Sentence
+-- | Gets plural term of 'UIDRef'.
 sentencePlural = Ch PluralTerm NoCap
--- | Gets short form of 'UID'.
-sentenceShort  = Ch ShortStyle NoCap
--- | Gets singular form of 'UID'.
+-- | Gets singular form of 'UIDRef'.
 sentenceTerm   = Ch TermStyle NoCap
+
+-- | Gets short form of 'UIDRef'.
+sentenceShort :: Idea t => UIDRef t -> Sentence
+sentenceShort  = Ch ShortStyle NoCap
 
 -- | Helper for wrapping 'Sentence's in parentheses.
 sParen :: Sentence -> Sentence
@@ -148,10 +181,6 @@ capSent (S (s:ss)) = S (toUpper s : ss)
 capSent (a :+: b)  = capSent a :+: b
 capSent x          = x
 
--- | Helper which creates a Header with size s of the 'Sentence'.
-headSent :: Int -> Sentence -> Sentence
-headSent s x = S (concat (replicate s "#")) :+: S " " :+: x
-
 -- | Helpers for extracting references -----------------------------------------
 
 -- | Generic traverse of all positions that could lead to /symbolic/ 'UID's from 'Sentence's.
@@ -166,7 +195,7 @@ getUIDs S {}                = []
 getUIDs P {}                = []
 getUIDs Ref {}              = []
 getUIDs Percent             = []
-getUIDs ((:+:) a b)         = getUIDs a ++ getUIDs b
+getUIDs ((:+:) a b)         = getUIDs a <> getUIDs b
 getUIDs (Quote a)           = getUIDs a
 getUIDs (E a)               = meDep a
 getUIDs EmptyS              = []
@@ -178,6 +207,25 @@ sdep :: Sentence -> Set.Set UID
 sdep = Set.fromList . getUIDs
 {-# INLINE sdep #-}
 
+-- | Generic traverse of all positions that could lead to /abbreviated/
+-- 'IdeaUIDRef's from 'Sentence's, without descending into expressions.
+ideaDeps :: Sentence -> Set.Set IdeaUIDRef
+ideaDeps (Quote a)           = ideaDeps a
+ideaDeps ((:+:) a b)         = ideaDeps a `Set.union` ideaDeps b
+ideaDeps (Ch ShortStyle _ a) = Set.singleton (IdeaUIDRef a)
+ideaDeps (Ch TermStyle _ _)  = mempty
+ideaDeps (Ch PluralTerm _ _) = mempty
+ideaDeps SyCh {}             = mempty
+ideaDeps Sy {}               = mempty
+ideaDeps NP {}               = mempty
+ideaDeps S {}                = mempty
+ideaDeps Percent             = mempty
+ideaDeps P {}                = mempty
+ideaDeps Ref {}              = mempty
+ideaDeps E {}                = mempty
+ideaDeps EmptyS              = mempty
+{-# INLINE ideaDeps #-}
+
 -- | Generic traverse of all positions that could lead to /reference/ 'UID's from 'Sentence's.
 lnames :: Sentence -> Set.Set UID
 lnames Ch {}       = Set.empty
@@ -187,18 +235,28 @@ lnames NP {}       = Set.empty
 lnames S {}        = Set.empty
 lnames Percent     = Set.empty
 lnames P {}        = Set.empty
-lnames (Ref a _ _) = Set.singleton a
+lnames (Ref a _ _) = Set.singleton (raw a)
 lnames ((:+:) a b) = lnames a `Set.union` lnames b
 lnames Quote {}    = Set.empty
 lnames E {}        = Set.empty
 lnames EmptyS      = Set.empty
 {-# INLINE lnames #-}
 
--- | Get /reference/ 'UID's from 'Sentence's.
-lnames' :: [Sentence] -> [UID]
-lnames' = concatMap (Set.toList . lnames)
-{-# INLINE lnames' #-}
-
 instance HasChunkRefs Sentence where
-  chunkRefs s = Set.unions [lnames s, sdep s]
+  chunkRefs (Ch _ _ u)   = Set.singleton (raw u)
+  chunkRefs (SyCh u)     = Set.singleton (raw u)
+  chunkRefs (Sy _)       = mempty
+  chunkRefs NP {}        = mempty
+  chunkRefs S {}         = mempty
+  chunkRefs (P _)        = mempty
+  chunkRefs (E e)        = chunkRefs e
+  chunkRefs (Ref u dn _) = Set.insert (raw u) (chunkRefs dn)
+  chunkRefs (Quote s)    = chunkRefs s
+  chunkRefs Percent      = mempty
+  chunkRefs (a :+: b)    = chunkRefs a `Set.union` chunkRefs b
+  chunkRefs EmptyS       = mempty
+  {-# INLINABLE chunkRefs #-}
+
+instance HasChunkRefs ShortName where
+  chunkRefs = chunkRefs . getSentSN
   {-# INLINABLE chunkRefs #-}

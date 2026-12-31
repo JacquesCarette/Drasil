@@ -1,21 +1,23 @@
 {-# OPTIONS_GHC -fno-warn-redundant-constraints #-}
-module Language.Drasil.ModelExpr.Class where
+module Language.Drasil.ModelExpr.Class (ModelExprC(..)) where
 
 import Prelude hiding (sqrt, log, sin, cos, tan, exp)
 import Control.Lens ((^.))
 
-import Drasil.Database (HasUID(..))
+import Drasil.Database (HasUID(..), IsChunk)
 
 import Language.Drasil.Expr.Lang (AssocArithOper(..))
-import Language.Drasil.ModelExpr.Lang (ModelExpr(..), DerivType(..),
+import Language.Drasil.ModelExpr.Lang (ModelExpr, ModelExprF(..), DerivType(..),
   SpaceBinOp(..), StatBinOp(..), AssocBoolOper(..))
-import Language.Drasil.Space (DomainDesc(..), RTopology(..), Space)
-import Language.Drasil.Symbol (Symbol, HasSymbol)
+import Language.Drasil.Nugget.Domains (RTopology(..), DomainDesc(..))
+import Language.Drasil.Nugget.Stages (Stage)
+import Language.Drasil.Nugget.Symbol (Symbol, HasSymbol)
+import Language.Drasil.Nugget.Space (Space)
 
 -- | Helper for creating new smart constructors for Associative Binary
 -- operations that require at least 1 expression.
 assocCreate :: AssocBoolOper -> [ModelExpr] -> ModelExpr
-assocCreate abo [] = error $ "Need at least 1 expression to create " ++ show abo
+assocCreate abo [] = error $ "Need at least 1 expression to create " <> show abo
 assocCreate _ [x]  = x
 assocCreate b des  = AssocB b $ assocSanitize b des
 
@@ -23,17 +25,17 @@ assocCreate b des  = AssocB b $ assocSanitize b des
 assocSanitize :: AssocBoolOper -> [ModelExpr] -> [ModelExpr]
 assocSanitize _ [] = []
 assocSanitize b (it@(AssocB c des):r)
-  | b == c    = assocSanitize b des ++ assocSanitize b r
+  | b == c    = assocSanitize b des <> assocSanitize b r
   | otherwise = it : assocSanitize b r
 assocSanitize b (de:des) = de : assocSanitize b des
 
 class ModelExprC r where
   -- This also wants a symbol constraint.
   -- | Gets the derivative of an 'ModelExpr' with respect to a 'Symbol'.
-  deriv, pderiv :: (HasUID c, HasSymbol c) => r -> c -> r
+  deriv, pderiv :: (IsChunk c, HasSymbol c Stage) => r -> c -> r
 
   -- | Gets the nthderivative of an 'ModelExpr' with respect to a 'Symbol'.
-  nthderiv, nthpderiv :: (HasUID c, HasSymbol c) => Integer -> r -> c -> r
+  nthderiv, nthpderiv :: (IsChunk c, HasSymbol c Stage) => Integer -> r -> c -> r
 
   -- | One expression is "defined" by another.
   defines :: r -> r -> r
@@ -71,7 +73,7 @@ instance ModelExprC ModelExpr where
 
   equiv des
     | length des >= 2 = assocCreate Equivalence des
-    | otherwise       = error $ "Need at least 2 expressions to create " ++ show Equivalence
+    | otherwise       = error $ "Need at least 2 expressions to create " <> show Equivalence
 
   -- TODO: All of the below only allow for Reals! Will be easier to fix while we add typing.
   -- | Integrate over some expression (∫).

@@ -6,15 +6,11 @@ module Language.Drasil.Development (
   -- * NounPhrase
   , NounPhrase(phraseNP, pluralNP)
   -- * NounPhrase.Core
-  , NPStruct(S, (:+:), (:-:), P)
+  , NPStruct
   -- Sentence.Extract
-  , sdep, lnames, lnames'
-  -- * UID
-  , showUID
+  , sdep, ideaDeps, lnames
 ) where
 
 import Language.Drasil.Development.Sentence (toSent)
-import Language.Drasil.NaturalLanguage.English.NounPhrase (NounPhrase(..))
-import Language.Drasil.NaturalLanguage.English.NounPhrase.Core (NPStruct(..))
-import Language.Drasil.Sentence (sdep, lnames, lnames')
-import Drasil.Database (showUID)
+import Language.Drasil.NaturalLanguage.English.NounPhrase (NounPhrase(..), NPStruct)
+import Language.Drasil.Sentence (sdep, ideaDeps, lnames)

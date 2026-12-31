@@ -2,26 +2,24 @@
 -- when 'name' and 'nameCT' both appear, 'name' is the Haskell function and
 -- 'nameCT' is the "Code Template" that 'name' builds.
 
-module Drasil.GlassBR.ModuleDefs (allMods, implVars, interpY, interpZ) where
+module Drasil.GlassBR.ModuleDefs (readTableMod, allMods, implVars, interpY, interpZ) where
 
-import Drasil.Code.CodeExpr (CodeExpr, LiteralC(int))
-import Drasil.Database (HasUID)
-import Language.Drasil (Space(..), nounPhraseSP,
-  label, sub, HasSymbol(..), Symbol, ExprC(..), DefinedQuantityDict, implVar)
-import Language.Drasil.Display (Symbol(..))
-import Language.Drasil.ShortHands
+import Drasil.Database (mkUid)
+import Language.Drasil (Space(..), nounPhraseSP, LiteralC(int), Quantity,
+  label, sub, Symbol, ExprC(..), DefinedQuantityDict, numeral)
+import Language.Drasil.ShortHands (lX, lY, lZ, lV, lI, lJ, lK)
 import Language.Drasil.Code (($:=), Func, FuncStmt(..), Mod,
-  asVC, funcDef, fDecDef, ffor, funcData, quantvar,
-  multiLine, packmod, repeated, singleLine)
-import qualified Drasil.GlassBR.Unitals as U
-import Language.Drasil.Printers
+  asVC, funcDef, fDecDef, ffor, funcData, quantvar, implVar,
+  multiLine, packmod, repeated, singleLine, oneLineCodeSymbolDoc)
+import qualified Drasil.GlassBR.Unitals as U (interpY, interpZ)
 
 allMods :: [Mod]
 allMods = [readTableMod, interpMod]
 
 -- It's a bit odd that this has to be explicitly built here...
 implVars :: [DefinedQuantityDict]
-implVars = [v, x_z_1, y_z_1, x_z_2, y_z_2, mat, col,
+implVars = fmap asVC [readTable, findCT, extractColumnCT, linInterpCT] <>
+  [v, x_z_1, y_z_1, x_z_2, y_z_2, mat, col,
   i, j, k, z, zVector, yMatrix, xMatrix, y, arr, filename,
   y_2, y_1, x_2, x_1, x]
 
@@ -35,17 +33,17 @@ readTable :: Func
 readTable = funcData "read_table"
   "Reads glass ASTM data from a file with the given file name"
   [ singleLine (repeated [quantvar zVector]) ',',
-    multiLine (repeated (map quantvar [xMatrix, yMatrix])) ','
+    multiLine (repeated (quantvar <$> [xMatrix, yMatrix])) ','
   ]
 
 -----
 
 one, two :: Symbol
-one = Integ 1
-two = Integ 2
+one = numeral 1
+two = numeral 2
 
 var :: String -> String -> String -> Symbol -> Space -> DefinedQuantityDict
-var nam np desc sym sp = implVar nam (nounPhraseSP np) desc sp sym
+var nam np desc sym sp = implVar (mkUid nam) (nounPhraseSP np) desc sp sym
 
 y_2, y_1, x_2, x_1, x :: DefinedQuantityDict
 y_1  = var "y1" "lower y-coordinate"
@@ -99,40 +97,39 @@ filename = var "filename" "name of file with x y and z data"
 -- Some semantic functions
 
 -- Given two points (x1,y1) and (x2,y2), return the slope of the line going through them
-slope :: (CodeExpr, CodeExpr) -> (CodeExpr, CodeExpr) -> CodeExpr
+slope :: ExprC e => (e, e) -> (e, e) -> e
 slope (x1, y1) (x2, y2) = (y2 $- y1) $/ (x2 $- x1)
 
 -- Given two points (x1,y1) and (x2,y2), and an x ordinate, return
 -- extrapoled y on the straight line in between
-onLine :: (CodeExpr, CodeExpr) -> (CodeExpr, CodeExpr) -> CodeExpr -> CodeExpr
+onLine :: ExprC e => (e, e) -> (e, e) -> e -> e
 onLine p1@(x1, y1) p2 x_ = (m $* (x_ $- x1)) $+ y1
                  where m = slope p1 p2
 
 ------------------------------------------------------------------------------------------
 -- Code Template helper functions
 
-vLook :: (HasSymbol a, HasSymbol i, HasUID a, HasUID i) => a -> i -> CodeExpr -> CodeExpr
+vLook :: (Quantity a, Quantity i, ExprC e) => a -> i -> e -> e
 vLook a i_ p = idx (sy a) (sy i_ $+ p)
 
-aLook :: (HasSymbol a, HasSymbol i, HasSymbol j, HasUID a, HasUID i, HasUID j) =>
-  a -> i -> j -> CodeExpr
+aLook :: (Quantity a, Quantity i, Quantity j, ExprC e) =>
+  a -> i -> j -> e
 aLook a i_ j_ = idx (idx (sy a) (sy i_)) (sy j_)
 
-getCol :: (HasSymbol a, HasSymbol i, HasUID a, HasUID i) => a -> i -> CodeExpr -> CodeExpr
+getCol :: (Quantity a, Quantity i, ExprC e) => a -> i -> e -> e
 getCol a_ i_ p = apply (asVC extractColumnCT) [sy a_, sy i_ $+ p]
 
 call :: Func -> [DefinedQuantityDict] -> FuncStmt
-call f l = FVal $ apply (asVC f) $ map sy l
+call f l = FVal $ apply (asVC f) $ sy <$> l
 
-find :: (HasUID zv, HasUID z, HasSymbol zv, HasSymbol z) => zv -> z -> CodeExpr
+find :: (Quantity zv, Quantity z, ExprC e) => zv -> z -> e
 find zv z_ = apply (asVC findCT) [sy zv, sy z_]
 
-linInterp :: [CodeExpr] -> CodeExpr
+linInterp :: ExprC e => [e] -> e
 linInterp = apply (asVC linInterpCT)
 
-interpOver :: (HasUID ptx, HasUID pty, HasUID ind, HasUID vv,
-  HasSymbol ptx, HasSymbol pty, HasSymbol ind, HasSymbol vv) =>
-  ptx -> pty -> ind -> vv -> [CodeExpr]
+interpOver :: (Quantity ptx, Quantity pty, Quantity ind, Quantity vv, LiteralC e, ExprC e) =>
+  ptx -> pty -> ind -> vv -> [e]
 interpOver ptx pty ind vv =
   [ vLook ptx ind (int 0), vLook pty ind (int 0)
   , vLook ptx ind (int 1), vLook pty ind (int 1)
@@ -169,8 +166,11 @@ extractColumnCT = funcDef "extractColumn" "Extracts a column from a 2D matrix"
     FRet (sy col)
   ]
 
+-- FIXME: interpY and interpZ should not share a `UID` with their `DQD`
+-- counterparts. Unfortunately, cannot change the `UID` here because it creates
+-- an error "call to non-existent function interpY"
 interpY :: Func
-interpY = funcDef (showHasSymbImpl U.interpY)
+interpY = funcDef (oneLineCodeSymbolDoc U.interpY)
   "Linearly interpolates a y value at given x and z values"
   [filename, x, z] Real (Just "y value interpolated at given x and z values")
   [
@@ -196,7 +196,7 @@ interpY = funcDef (showHasSymbImpl U.interpY)
   ]
 
 interpZ :: Func
-interpZ = funcDef (showHasSymbImpl U.interpZ)
+interpZ = funcDef (oneLineCodeSymbolDoc U.interpZ)
   "Linearly interpolates a z value at given x and y values"
   [filename, x, y] Real (Just "z value interpolated at given x and y values")
   [

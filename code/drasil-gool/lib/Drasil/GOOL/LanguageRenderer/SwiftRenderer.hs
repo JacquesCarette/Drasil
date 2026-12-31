@@ -1,114 +1,110 @@
-{-# LANGUAGE TypeFamilies #-}
-{-# LANGUAGE PostfixOperators #-}
-
 -- | The logic to render Swift code is contained in this module
 module Drasil.GOOL.LanguageRenderer.SwiftRenderer (
   -- * Swift Code Configuration -- defines syntax of all Swift code
-  SwiftCode(..), swiftName, swiftVersion
+  SwiftCode(..), swiftProg, swiftName, swiftVersion
 ) where
 
-import Utils.Drasil (indent)
+import Drasil.FileHandling.Legacy (indent)
 
 import Drasil.Shared.CodeType (CodeType(..))
-import Drasil.Shared.InterfaceCommon (SharedProg, Label, MSBody, MSBlock, VSType,
-  SVariable, SValue, MSStatement, MSParameter, SMethod, BodySym(..), oneLiner,
-  bodyStatements, BlockSym(..), TypeSym(..), TypeElim(..), VariableSym(..),
-  VisibilitySym(..), VariableElim(..), ValueSym(..), Argument(..), Literal(..),
-  litZero, MathConstant(..), VariableValue(..), CommandLineArgs(..),
-  NumericExpression(..), BooleanExpression(..), Comparison(..),
-  ValueExpression(..), funcApp, funcAppNamedArgs, extFuncApp, List(..), Set(..),
-  listSlice, InternalList(..), ThunkSym(..), VectorType(..), VectorDecl(..),
-  VectorThunk(..), VectorExpression(..), ThunkAssign(..), StatementSym(..),
-  AssignStatement(..), (&=), DeclStatement(..), IOStatement(..),
-  StringStatement(..), FunctionSym(..), FuncAppStatement(..),
-  CommentStatement(..), ControlStatement(..), ScopeSym(..), ParameterSym(..),
-  MethodSym(..), convScope)
+import Drasil.Shared.InterfaceCommon (Label, BodySym(..), oneLiner,
+  bodyStatements, BlockSym(..), TypeSym(..), TypeElim(..), TypeString(..),
+  VariableSym(..), VisibilitySym(..), VariableElim(..), ValueSym(..),
+  Argument(..), Literal(..), MathConstant(..), VariableValue(..),
+  CommandLineArgs(..), NumericExpression(..), BooleanExpression(..),
+  Comparison(..), ValueExpression(..), funcApp, funcAppNamedArgs, extFuncApp,
+  IndexTranslator(..), Reference(..), Array(..), List(..), ListStatement(..),
+  Set(..), listSlice, InternalList(..), EmptyStatement(..), MultiStatement(..),
+  ValueStatement(..), AssignStatement(..), (&=), DeclStatement(..),
+  PrintConsole(..), ReadConsole(..), FileHandling(..), PrintFile(..),
+  ReadFile(..), StringStatement(..), FuncAppStatement(..), CommentStatement(..),
+  ControlStatement(..), ScopeSym(..), ParameterSym(..), BinderSym(..),
+  BinderElim(..), MethodSym(..), convScope)
 import Drasil.GOOL.InterfaceGOOL (OOProg, ProgramSym(..), FileSym(..),
-  ModuleSym(..), ClassSym(..), OOTypeSym(..), OOVariableSym(..),
-  StateVarSym(..), PermanenceSym(..), OOValueSym, OOVariableValue,
-  OOValueExpression(..), selfFuncApp, newObj, InternalValueExp(..),
-  objMethodCall, objMethodCallNamedArgs, objMethodCallNoParams,
-  OOFunctionSym(..), ($.), GetSet(..), OODeclStatement(..),
-  OOFuncAppStatement(..), ObserverPattern(..), StrategyPattern(..),
-  OOMethodSym(..), Initializers,
-  convTypeOO)
-import Drasil.Shared.RendererClassesCommon (MSMthdType, CommonRenderSym,
-  ImportSym(..), ImportElim, RenderBody(..), BodyElim, RenderBlock(..),
-  BlockElim, RenderType(..), InternalTypeElim, UnaryOpSym(..), BinaryOpSym(..),
-  OpElim(uOpPrec, bOpPrec), RenderVariable(..), InternalVarElim(variableBind),
+  ModuleSym(..), ClassSym(..), OOTypeSym(..), OOVariableSym(..), SelfSym(..),
+  StateVarSym(..), AttachmentSym(..), OOValueExpression(..), selfMethodCall,
+  newObj, InternalValueExp(..), objMethodCall, objMethodCallMixedArgs,
+  objMethodCallNamedArgs, objMethodCallNoParams, OOFunctionSym(..), ($.),
+  GetSet(..), OODeclStatement(..), OOFuncAppStatement(..), ObserverPattern(..),
+  StrategyPattern(..), OOMethodSym(..), Initializers, convTypeOO)
+import Drasil.Shared.RendererClassesCommon (CommonRenderSym, ImportSym(..),
+  RenderBody(..), BodyElim, RenderBlock(..), BlockElim, RenderType(..),
+  InternalTypeElim(..), RenderVariable(..), InternalVarElim(variableBind),
   RenderValue(..), ValueElim(valuePrec, valueInt), InternalListFunc(..),
   RenderFunction(..), FunctionElim(functionType), InternalAssignStmt(..),
   InternalIOStmt(..), InternalControlStmt(..), RenderStatement(..),
-  StatementElim(statementTerm), RenderVisibility(..), VisibilityElim,
-  MethodTypeSym(..), RenderParam(..), ParamElim(parameterName, parameterType),
-  RenderMethod(..), MethodElim, BlockCommentSym(..), BlockCommentElim,
-  ScopeElim(..))
-import qualified Drasil.Shared.RendererClassesCommon as RC (import', body, block,
-  type', uOp, bOp, variable, value, function, statement, visibility, parameter,
-  method, blockComment')
+  StatementElim(..), RenderVisibility(..), VisibilityElim, MethodTypeSym(..),
+  RenderParam(..), ParamElim(parameterName, parameterType), RenderMethod(..),
+  MethodElim, BlockCommentSym(..), ScopeElim(..), InternalBinderElim(..))
+import qualified Drasil.Shared.RendererClassesCommon as RC (body, block,
+  variable, binderElim, value, preStatement, visibility, parameter, method)
 import Drasil.GOOL.RendererClassesOO (OORenderSym, RenderFile(..),
   PermElim(binding), InternalGetSet(..), OOMethodTypeSym(..),
   OORenderMethod(..), StateVarElim, RenderClass(..), ClassElim, RenderMod(..),
   ModuleElim)
 import qualified Drasil.GOOL.RendererClassesOO as RC (perm, stateVar,
   class', module')
-import Drasil.Shared.LanguageRenderer (dot, blockCmtStart, blockCmtEnd,
-  docCmtStart, bodyStart, bodyEnd, commentStart, elseIfLabel, forLabel,
-  inLabel, tryLabel, catchLabel, throwLabel, throwsLabel, importLabel, listSep',
-  printLabel, listSep, piLabel, access, tuple, ClassDocRenderer, parameterList)
+import Drasil.Shared.LanguageRenderer (blockCmtStart, blockCmtEnd, docCmtStart,
+  bodyStart, bodyEnd, commentStart, elseIfLabel, forLabel, inLabel, tryLabel,
+  catchLabel, throwLabel, throwsLabel, importLabel, listSep', printLabel,
+  listSep, piLabel, access, tuple, ClassDocRenderer, parameterList)
 import qualified Drasil.Shared.LanguageRenderer as R (sqrt, abs, log10, log, exp,
-  sin, cos, tan, asin, acos, atan, floor, ceil, pow, class', multiStmt, body,
-  classVar, func, listSetFunc, castObj, static, dynamic, break, continue,
-  private, blockCmt, docCmt, addComments, commentedMod, commentedItem)
-import Drasil.Shared.LanguageRenderer.Constructors (mkStmtNoEnd, mkStateVal,
-  mkVal, VSOp, unOpPrec, powerPrec, unExpr, unExpr', typeUnExpr, binExpr,
-  binExpr', typeBinExpr)
+  sin, cos, tan, asin, acos, atan, floor, ceil, pow, class', body,
+  classVarAccess, func, castObj, classLevel, instanceLevel, break, continue,
+  private, blockCmt, docCmt, addComments, commentedMod, commentedItem, switch,
+  assign, subAssign, return', comment, addAssign)
+import Drasil.Shared.LanguageRenderer.Constructors (mkStateVal, mkVal, VSOp,
+  unOpPrec, powerPrec, unExpr, unExpr', typeUnExpr, binExpr, binExpr',
+  typeBinExpr)
 import qualified Drasil.Shared.LanguageRenderer.LanguagePolymorphic as G (
-  multiBody, block, multiBlock, listInnerType, obj, csc, sec, cot, negateOp,
-  equalOp, notEqualOp, greaterOp, greaterEqualOp, lessOp, lessEqualOp, plusOp,
-  minusOp, multOp, divideOp, moduloOp, var, staticVar, objVar, arrayElem,
+  multiBody, block, multiBlock, obj, csc, sec, cot, negateOp, equalOp,
+  notEqualOp, greaterOp, greaterEqualOp, lessOp, lessEqualOp, plusOp, minusOp,
+  multOp, divideOp, moduloOp, var, classVar, instanceVarAccess, arrayElem,
   litChar, litDouble, litInt, litString, valueOf, arg, argsList, objAccess,
-  objMethodCall, call, funcAppMixedArgs, selfFuncAppMixedArgs, newObjMixedArgs,
-  lambda, func, get, set, listAdd, listAppend, listAccess, listSet, getFunc,
-  setFunc, listAppendFunc, stmt, loopStmt, emptyStmt, assign, subAssign,
-  increment, objDecNew, print, returnStmt, valStmt, comment, throw, ifCond,
-  tryCatch, construct, param, method, getMethod, setMethod, initStmts,
-  function, docFunc, buildClass, implementingClass, docClass, commentedClass,
-  modFromData, fileDoc, fileFromData, defaultOptSpace, local)
+  objMethodCall, call, funcAppMixedArgs, newObjMixedArgs, lambda, func, get, set,
+  listAccess, getFunc, setFunc, objDecNew, print, ifCond, construct, param,
+  method, getMethod, setMethod, initStmts, function, docFunc, buildClass,
+  implementingClass, docClass, commentedClass, modFromData, docMod, fileDoc,
+  fileFromData, defaultOptSpace, local, smartAdd, varDecInit)
 import qualified Drasil.Shared.LanguageRenderer.Common as CS
-import qualified Drasil.Shared.LanguageRenderer.CommonPseudoOO as CP (classVar,
-  objVarSelf, intClass, buildModule, docMod', contains, bindingError,
-  notNull, listDecDef, destructorError, stateVarDef, constVar, litArray, extraClass, doubleRender, double, openFileR,
-  openFileW, self, multiAssign, multiReturn, listDec, funcDecDef,
-  inOutCall, forLoopError, mainBody, inOutFunc, docInOutFunc', float,
-  stringRender', string', inherit, implements, functionDoc, intToIndex,
-  indexToInt, global, setMethodCall)
+import qualified Drasil.Shared.LanguageRenderer.CommonPseudoOO as CP (
+  classVarAccess, intClass, buildModule, modDoc', contains, bindingError,
+  notNull, listDecDef, destructorError, stateVarDef, constVar, litArray,
+  extraClass, doubleRender, double, openFileR, openFileW, self, multiAssign,
+  multiReturn, listDec, listSet, inOutCall, forLoopError, mainBody, inOutFunc,
+  docInOutFunc', float, stringRender', string', inherit, implements, functionDoc,
+  intToIndex, indexToInt, global, setMethodCall)
 import qualified Drasil.Shared.LanguageRenderer.CLike as C (notOp, andOp, orOp,
   litTrue, litFalse, inlineIf, libFuncAppMixedArgs, libNewObjMixedArgs,
-  listSize, varDecDef, setDecDef, extObjDecNew, switch, while)
-import qualified Drasil.Shared.LanguageRenderer.Macros as M (ifExists, decrement1,
-  increment1, runStrategy, stringListVals, stringListLists, notifyObservers',
-  makeSetterVal)
-import Drasil.Shared.AST (Terminator(..), VisibilityTag(..), qualName, FileType(..),
-  FileData(..), fileD, FuncData(..), fd, ModData(..), md, updateMod,
-  MethodData(..), mthd, updateMthd, OpData(..), ParamData(..), pd, ProgData(..),
-  progD, TypeData(..), td, ValData(..), vd, Binding(..), VarData(..), vard,
-  CommonThunk, pureValue, vectorize, vectorize2, sumComponents, commonVecIndex,
-  commonThunkElim, commonThunkDim, ScopeData)
+  listSize', extObjDecNew, while)
+import qualified Drasil.Shared.LanguageRenderer.Macros as M (ifExists,
+  decrement1, increment1, runStrategy, stringListVals, stringListLists,
+  notifyObservers', makeSetterVal, arrayDecAsList)
+import qualified Drasil.GOOL.LanguageRenderer.CommonGOOL as CG (classMethodCall,
+  listAppend, innerType)
+import Drasil.Shared.AST (VisibilityTag(..), qualName, FileType(..), fileD,
+  FuncData(..), fd, ModData(..), md, updateMod, MethodData(..), mthd, updateMthd,
+  ParamData(..), pd, ProgData(..), progD, TypeData(..), td, ValData(..), vd,
+  AttachmentTag(..), VarData(..), vard, ScopeData, BinderD(..), bindFormD,
+  FileData)
 import Drasil.Shared.Helpers (hicat, emptyIfNull, toCode, toState, onCodeValue,
-  onStateValue, on2CodeValues, on2StateValues, onCodeList, onStateList)
+  onStateValue, on2CodeValues, on2StateValues, onCodeList, onStateList, emptyIfEmpty)
 import Drasil.Shared.State (MS, VS, lensGStoFS, lensFStoCS, lensFStoMS,
   lensCStoVS, lensMStoFS, lensMStoVS, lensVStoFS, revFiles, addLangImportVS,
   getLangImports, getLibImports, setFileType, getClassName, setModuleName,
   getModuleName, getCurrMain, getMethodExcMap, getMainDoc, setThrowUsed,
   getThrowUsed, setErrorDefined, getErrorDefined, incrementLine, incrementWord,
-  getLineIndex, getWordIndex, resetIndices, useVarName, genLoopIndex,
-  genVarNameIf, setVarScope, getVarScope)
+  getLineIndex, getWordIndex, resetIndices, useVarName, genVarNameIf,
+  setVarScope, getVarScope, currParameters)
 
 import Prelude hiding (break,print,(<>),sin,cos,tan,floor)
+import qualified Prelude as P ((<>))
+import Control.Lens ((^.))
+import qualified Control.Lens as L
 import Control.Lens.Zoom (zoom)
 import Control.Monad.State (modify)
-import Data.Composition ((.:))
+import qualified Control.Monad.State as M
+import Data.Composition ((.:), (.:.), (.::), (.:::))
 import Data.List (intercalate, sort)
 import Data.Map (findWithDefault)
 import Data.Maybe (fromMaybe, isNothing)
@@ -131,76 +127,82 @@ instance Applicative SwiftCode where
 instance Monad SwiftCode where
   SC x >>= f = f x
 
-instance SharedProg SwiftCode
-instance OOProg SwiftCode
+newtype SwiftProg = SP {swiftProg :: ProgData}
+newtype SwiftFile = SF {swiftFile :: FileData}
+newtype SwiftMod = SMod {swiftMod  :: ModData}
+newtype SwiftClass = SCl {swiftCls :: Doc}
+newtype SwiftStateVar = SSV {swiftStateVar :: Doc}
+newtype SwiftMethod = SMthd {swiftMthd :: MethodData}
+newtype SwiftAttachment = SAttch {swiftAttachment :: Doc}
+newtype SwiftVisibility = SVis {swiftVis :: Doc}
+newtype SwiftParam = SParam {swiftParam :: ParamData}
+newtype SwiftBody = SBody {swiftBody :: Doc}
+newtype SwiftBlock = SBlock {swiftBlock :: Doc}
+newtype SwiftStatement = SStmt {swiftStmt :: Doc}
+newtype SwiftVar = SVar {swiftVar :: VarData}
+newtype SwiftScope = SScp {swiftScp :: ScopeData}
+newtype SwiftVal = SVal {swiftVal :: ValData}
+newtype SwiftBinder = SBind {swiftBind :: BinderD}
+newtype SwiftType = SType {swiftType :: TypeData}
 
-instance ProgramSym SwiftCode where
-  type Program SwiftCode = ProgData
+instance OOProg SwiftCode SwiftProg SwiftFile SwiftMod SwiftClass SwiftStateVar SwiftMethod SwiftAttachment SwiftVisibility SwiftParam SwiftBody SwiftBlock SwiftStatement SwiftVar SwiftScope SwiftVal SwiftBinder SwiftType
+
+instance ProgramSym SwiftCode SwiftProg SwiftFile where
   prog n st files = do
     fs <- mapM (zoom lensGStoFS) files
     modify revFiles
-    pure $ onCodeList (progD n st) fs
+    pure $ onCodeList (SP . progD n st) (fmap (fmap swiftFile) fs)
 
-instance CommonRenderSym SwiftCode
-instance OORenderSym SwiftCode
+instance CommonRenderSym SwiftCode SwiftMethod SwiftVisibility SwiftParam SwiftBody SwiftBlock SwiftStatement SwiftVar SwiftScope SwiftVal SwiftBinder SwiftType
+instance OORenderSym SwiftCode SwiftFile SwiftMod SwiftClass SwiftStateVar SwiftMethod SwiftAttachment SwiftVisibility SwiftParam SwiftBody SwiftBlock SwiftStatement SwiftVar SwiftScope SwiftVal SwiftBinder SwiftType
 
-instance FileSym SwiftCode where
-  type File SwiftCode = FileData
+instance FileSym SwiftCode SwiftFile SwiftMod where
   fileDoc m = do
     modify (setFileType Combined)
-    G.fileDoc swiftExt top bottom m
+    G.fileDoc swiftExt m
 
-  docMod = CP.docMod' swiftExt
+  docMod = G.docMod CP.modDoc' swiftExt
 
-instance RenderFile SwiftCode where
-  top _ = toCode empty
-  bottom = toCode empty
+instance RenderFile SwiftCode SwiftFile SwiftMod SwiftStatement where
+  commentedMod fl' cmt' = do
+    fl <- fl'
+    pure . SF . R.commentedMod (swiftFile $ unSC fl) <$> cmt'
 
-  commentedMod = on2StateValues (on2CodeValues R.commentedMod)
+  fileFromData = G.fileFromData (fmap . (\f -> SF . fileD f . swiftMod))
 
-  fileFromData = G.fileFromData (onCodeValue . fileD)
-
-instance ImportSym SwiftCode where
-  type Import SwiftCode = Doc
-  langImport n = toCode $ importLabel <+> text n
+instance ImportSym SwiftCode SwiftStatement where
+  langImport n = toCode $ SStmt $ importLabel <+> text n
   modImport = langImport
 
-instance ImportElim SwiftCode where
-  import' = unSC
+instance AttachmentSym SwiftCode SwiftAttachment where
+  classLevel = toCode $ SAttch R.classLevel
+  instanceLevel = toCode $ SAttch R.instanceLevel
 
-instance PermanenceSym SwiftCode where
-  type Permanence SwiftCode = Doc
-  static = toCode R.static
-  dynamic = toCode R.dynamic
-
-instance PermElim SwiftCode where
-  perm = unSC
+instance PermElim SwiftCode SwiftAttachment where
+  perm = swiftAttachment . unSC
   binding = error $ CP.bindingError swiftName
 
-instance BodySym SwiftCode where
-  type Body SwiftCode = Doc
-  body = onStateList (onCodeList R.body)
+instance BodySym SwiftCode SwiftBody SwiftBlock where
+  body = onStateList (onCodeList (SBody . R.body . fmap swiftBlock))
 
-  addComments s = onStateValue (onCodeValue (R.addComments s commentStart))
+  addComments s = fmap (fmap (SBody . R.addComments s commentStart . swiftBody))
 
-instance RenderBody SwiftCode where
-  multiBody = G.multiBody
+instance RenderBody SwiftCode SwiftBody where
+  multiBody = fmap (fmap SBody) . G.multiBody
 
-instance BodyElim SwiftCode where
-  body = unSC
+instance BodyElim SwiftCode SwiftBody where
+  body = swiftBody . unSC
 
-instance BlockSym SwiftCode where
-  type Block SwiftCode = Doc
-  block = G.block
+instance BlockSym SwiftCode SwiftBlock SwiftStatement where
+  block = fmap (fmap SBlock) . G.block
 
-instance RenderBlock SwiftCode where
-  multiBlock = G.multiBlock
+instance RenderBlock SwiftCode SwiftBlock where
+  multiBlock = fmap (fmap SBlock) . G.multiBlock
 
-instance BlockElim SwiftCode where
-  block = unSC
+instance BlockElim SwiftCode SwiftBlock where
+  block = swiftBlock . unSC
 
-instance TypeSym SwiftCode where
-  type Type SwiftCode = TypeData
+instance TypeSym SwiftCode SwiftType where
   bool = CS.bool
   int = swiftIntType
   float = CP.float
@@ -209,118 +211,76 @@ instance TypeSym SwiftCode where
   string = CP.string'
   infile = swiftFileType
   outfile = swiftFileHdlType
+  referenceType = id -- Ignore reference types in "high-level" langauges for now; later on think about using boxed/unboxed types
   listType = swiftListType
   arrayType = listType -- For now, treating arrays and lists the same, like we do for Python
   setType = listType
-  listInnerType = G.listInnerType
+  innerType = CG.innerType
   funcType = swiftFuncType
   void = swiftVoidType
 
-instance OOTypeSym SwiftCode where
+instance OOTypeSym SwiftCode SwiftType where
   obj = G.obj
 
-instance TypeElim SwiftCode where
-  getType = cType . unSC
-  getTypeString = typeString . unSC
-
-instance RenderType SwiftCode where
+instance RenderType SwiftCode SwiftType where
   multiType ts = do
     typs <- sequence ts
-    let mt = tuple $ map getTypeString typs
+    let mt = tuple $ getTypeString <$> typs
     typeFromData Void mt (text mt)
-  typeFromData t s d = toState $ toCode $ td t s d
+  typeFromData t s d = toState $ toCode $ SType $ td t s d
 
-instance InternalTypeElim SwiftCode where
-  type' = typeDoc . unSC
+instance TypeElim SwiftCode SwiftType where
+  getCodeType = cType . swiftType . unSC
 
-instance UnaryOpSym SwiftCode where
-  type UnaryOp SwiftCode = OpData
-  notOp = C.notOp
-  negateOp = G.negateOp
-  sqrtOp = swiftUnaryMath R.sqrt
-  absOp = swiftUnaryMath R.abs
-  logOp = swiftUnaryMath R.log10
-  lnOp = swiftUnaryMath R.log
-  expOp = swiftUnaryMath R.exp
-  sinOp = swiftUnaryMath R.sin
-  cosOp = swiftUnaryMath R.cos
-  tanOp = swiftUnaryMath R.tan
-  asinOp = swiftUnaryMath R.asin
-  acosOp = swiftUnaryMath R.acos
-  atanOp = swiftUnaryMath R.atan
-  floorOp = swiftUnaryMath R.floor
-  ceilOp = swiftUnaryMath R.ceil
+instance TypeString SwiftCode SwiftType where
+  getTypeString = typeString . swiftType . unSC
 
-instance BinaryOpSym SwiftCode where
-  type BinaryOp SwiftCode = OpData
-  equalOp = G.equalOp
-  notEqualOp = G.notEqualOp
-  greaterOp = G.greaterOp
-  greaterEqualOp = G.greaterEqualOp
-  lessOp = G.lessOp
-  lessEqualOp = G.lessEqualOp
-  plusOp = G.plusOp
-  minusOp = G.minusOp
-  multOp = G.multOp
-  divideOp = G.divideOp
-  powerOp = addMathImport $ powerPrec R.pow
-  moduloOp = G.moduloOp
-  andOp = C.andOp
-  orOp = C.orOp
+instance InternalTypeElim SwiftCode SwiftType where
+  type' = typeDoc . swiftType . unSC
 
-instance OpElim SwiftCode where
-  uOp = opDoc . unSC
-  bOp = opDoc . unSC
-  uOpPrec = opPrec . unSC
-  bOpPrec = opPrec . unSC
-
-instance ScopeSym SwiftCode where
-  type Scope SwiftCode = ScopeData
-  global = CP.global
+instance ScopeSym SwiftCode SwiftScope where
+  global = fmap SScp CP.global
   mainFn = global
-  local = G.local
+  local = fmap SScp G.local
 
-instance ScopeElim SwiftCode where
+instance ScopeElim SwiftCode SwiftScope where
   scopeData = unSC
 
-instance VariableSym SwiftCode where
-  type Variable SwiftCode = VarData
+instance VariableSym SwiftCode SwiftVar SwiftType where
   var         = G.var
   constant    = var
   extVar _    = var
-  arrayElem i = G.arrayElem (litInt i)
 
-instance OOVariableSym SwiftCode where
-  staticVar' _ = G.staticVar
+instance OOVariableSym SwiftCode SwiftVar SwiftVal SwiftType where
+  classVar = G.classVar
+  classConst = classVar
+  classVarAccess = CP.classVarAccess R.classVarAccess
+  extClassVarAccess = classVarAccess
+  instanceVarAccess = G.instanceVarAccess
+
+instance SelfSym SwiftCode SwiftVar where
   self = CP.self
-  classVar = CP.classVar R.classVar
-  extClassVar = classVar
-  objVar = G.objVar
-  objVarSelf = CP.objVarSelf
 
-instance VariableElim SwiftCode where
-  variableName = varName . unSC
-  variableType = onCodeValue varType
+instance VariableElim SwiftCode SwiftVar SwiftType where
+  variableName = varName . swiftVar . unSC
+  variableType = onCodeValue (SType . varType . swiftVar)
 
-instance InternalVarElim SwiftCode where
-  variableBind = varBind . unSC
-  variable = varDoc . unSC
+instance InternalVarElim SwiftCode SwiftVar where
+  variableBind = varBind . swiftVar . unSC
+  variable = varDoc . swiftVar . unSC
 
-instance RenderVariable SwiftCode where
+instance RenderVariable SwiftCode SwiftVar SwiftType where
   varFromData b n t' d = do
     t <- t'
-    pure $ on2CodeValues (vard b n) t (toCode d)
+    pure $ on2CodeValues (SVar .: vard b n) (fmap swiftType t) (toCode d)
 
-instance ValueSym SwiftCode where
-  type Value SwiftCode = ValData
-  valueType = onCodeValue valType
+instance ValueSym SwiftCode SwiftVal SwiftType where
+  valueType = onCodeValue (SType . valType . swiftVal)
 
-instance OOValueSym SwiftCode
-
-instance Argument SwiftCode where
+instance Argument SwiftCode SwiftVal where
   pointerArg = swiftArgVal
 
-instance Literal SwiftCode where
+instance Literal SwiftCode SwiftVal SwiftType where
   litTrue = C.litTrue
   litFalse = C.litFalse
   litChar = G.litChar doubleQuotes
@@ -332,66 +292,65 @@ instance Literal SwiftCode where
   litSet = litArray
   litList = litArray
 
-instance MathConstant SwiftCode where
+instance MathConstant SwiftCode SwiftVal where
   pi = mkStateVal double swiftPi
 
-instance VariableValue SwiftCode where
+instance VariableValue SwiftCode SwiftVar SwiftVal where
   valueOf = G.valueOf
 
-instance OOVariableValue SwiftCode
-
-instance CommandLineArgs SwiftCode where
+instance CommandLineArgs SwiftCode SwiftVal where
   arg n = G.arg (litInt n) argsList
   argsList = G.argsList (swiftCommLine `access` swiftArgs)
   argExists i = listSize argsList ?> litInt (fromIntegral i)
 
-instance NumericExpression SwiftCode where
-  (#~) = unExpr' negateOp
-  (#/^) = unExpr sqrtOp
-  (#|) = unExpr absOp
-  (#+) = swiftNumBinExpr (binExpr plusOp)
-  (#-) = swiftNumBinExpr (binExpr minusOp)
-  (#*) = swiftNumBinExpr (binExpr multOp)
-  (#/) = swiftNumBinExpr (binExpr divideOp)
-  (#%) = binExpr moduloOp
+instance NumericExpression SwiftCode SwiftVal where
+  (#~) = unExpr' G.negateOp
+  (#/^) = unExpr $ swiftUnaryMath R.sqrt
+  (#|) = unExpr $ swiftUnaryMath R.abs
+  (#+) = swiftNumBinExpr (binExpr G.plusOp)
+  (#-) = swiftNumBinExpr (binExpr G.minusOp)
+  (#*) = swiftNumBinExpr (binExpr G.multOp)
+  (#/) = swiftNumBinExpr (binExpr G.divideOp)
+  (#%) = binExpr G.moduloOp
   (#^) v1' v2' = do
     v1 <- v1'
     v2 <- v2'
-    let swiftPower Integer Integer b e = cast int $ binExpr' powerOp
+    let powerOp = addMathImport $ powerPrec R.pow
+        swiftPower Integer Integer b e = cast int $ binExpr' powerOp
           (cast double b) (cast double e)
         swiftPower _ _ b e = binExpr' powerOp b e
-    swiftPower (getType $ valueType v1) (getType $ valueType v2) (pure v1)
+    swiftPower (getCodeType $ valueType v1) (getCodeType $ valueType v2) (pure v1)
       (pure v2)
 
-  log = unExpr logOp
-  ln = unExpr lnOp
-  exp = unExpr expOp
-  sin = unExpr sinOp
-  cos = unExpr cosOp
-  tan = unExpr tanOp
+  log = unExpr $ swiftUnaryMath R.log10
+  ln = unExpr $ swiftUnaryMath R.log
+  exp = unExpr $ swiftUnaryMath R.exp
+  sin = unExpr $ swiftUnaryMath R.sin
+  cos = unExpr $ swiftUnaryMath R.cos
+  tan = unExpr $ swiftUnaryMath R.tan
   csc = G.csc
   sec = G.sec
   cot = G.cot
-  arcsin = unExpr asinOp
-  arccos = unExpr acosOp
-  arctan = unExpr atanOp
-  floor = unExpr floorOp
-  ceil = unExpr ceilOp
+  arcsin = unExpr $ swiftUnaryMath R.asin
+  arccos = unExpr $ swiftUnaryMath R.acos
+  arctan = unExpr $ swiftUnaryMath R.atan
+  floor = unExpr $ swiftUnaryMath R.floor
+  ceil = unExpr $ swiftUnaryMath R.ceil
 
-instance BooleanExpression SwiftCode where
-  (?!) = typeUnExpr notOp bool
-  (?&&) = typeBinExpr andOp bool
-  (?||) = typeBinExpr orOp bool
+instance BooleanExpression SwiftCode SwiftVal where
+  (?!) = typeUnExpr C.notOp bool
+  (?&&) = typeBinExpr C.andOp bool
+  (?||) = typeBinExpr C.orOp bool
 
-instance Comparison SwiftCode where
-  (?<) = swiftNumBinExpr (typeBinExpr lessOp bool)
-  (?<=) = swiftNumBinExpr (typeBinExpr lessEqualOp bool)
-  (?>) = swiftNumBinExpr (typeBinExpr greaterOp bool)
-  (?>=) = swiftNumBinExpr (typeBinExpr greaterEqualOp bool)
-  (?==) = swiftNumBinExpr (typeBinExpr equalOp bool)
-  (?!=) = swiftNumBinExpr (typeBinExpr notEqualOp bool)
+instance Comparison SwiftCode SwiftVal where
+  (?<) = swiftNumBinExpr (typeBinExpr G.lessOp bool)
+  (?<=) = swiftNumBinExpr (typeBinExpr G.lessEqualOp bool)
+  (?>) = swiftNumBinExpr (typeBinExpr G.greaterOp bool)
+  (?>=) = swiftNumBinExpr (typeBinExpr G.greaterEqualOp bool)
+  (?==) = swiftNumBinExpr (typeBinExpr G.equalOp bool)
+  (?!=) = swiftNumBinExpr (typeBinExpr G.notEqualOp bool)
 
-instance ValueExpression SwiftCode where
+instance ValueExpression SwiftCode SwiftVar SwiftVal SwiftBinder SwiftType where
   inlineIf = C.inlineIf
 
   funcAppMixedArgs = G.funcAppMixedArgs
@@ -402,15 +361,14 @@ instance ValueExpression SwiftCode where
 
   notNull = CP.notNull swiftNil
 
-instance OOValueExpression SwiftCode where
-  selfFuncAppMixedArgs = G.selfFuncAppMixedArgs dot self
+instance OOValueExpression SwiftCode SwiftVar SwiftVal SwiftType where
   newObjMixedArgs = G.newObjMixedArgs ""
   extNewObjMixedArgs m tp vs ns = do
     t <- tp
     call (Just m) Nothing (getTypeString t) (pure t) vs ns
   libNewObjMixedArgs = C.libNewObjMixedArgs
 
-instance RenderValue SwiftCode where
+instance RenderValue SwiftCode SwiftVar SwiftVal SwiftType where
   inputFunc = mkStateVal string empty
   printFunc = mkStateVal void empty
   printLnFunc = mkStateVal void empty
@@ -429,171 +387,172 @@ instance RenderValue SwiftCode where
 
   valFromData p i t' d = do
     t <- t'
-    pure $ on2CodeValues (vd p i) t (toCode d)
+    pure $ on2CodeValues (SVal .: vd p i) (fmap swiftType t) (toCode d)
 
-instance ValueElim SwiftCode where
-  valuePrec = valPrec . unSC
-  valueInt = valInt . unSC
-  value = val . unSC
+instance ValueElim SwiftCode SwiftVal where
+  valuePrec = valPrec . swiftVal . unSC
+  valueInt = valInt . swiftVal . unSC
+  value = val . swiftVal . unSC
 
-instance InternalValueExp SwiftCode where
+instance InternalValueExp SwiftCode SwiftVar SwiftVal SwiftType where
   objMethodCallMixedArgs' = G.objMethodCall
+  classMethodCallMixedArgs' = CG.classMethodCall
 
-instance FunctionSym SwiftCode where
-  type Function SwiftCode = FuncData
-
-instance OOFunctionSym SwiftCode where
+instance OOFunctionSym SwiftCode SwiftVal SwiftType where
   func = G.func
-  objAccess = G.objAccess
+  objAccess vl f' = do
+    f <- f'
+    G.objAccess vl (pure $ unSC f)
 
-instance GetSet SwiftCode where
+instance GetSet SwiftCode SwiftVar SwiftVal where
   get = G.get
   set = G.set
 
-instance List SwiftCode where
+instance IndexTranslator SwiftCode SwiftVal where
   intToIndex = CP.intToIndex
   indexToInt = CP.indexToInt
-  listSize = C.listSize
-  listAdd = G.listAdd
-  listAppend = G.listAppend
-  listAccess = G.listAccess
-  listSet = G.listSet
+
+instance Reference SwiftCode SwiftVal where
+  makeRef = id
+  maybeDeref = id
+
+instance Array SwiftCode SwiftVar SwiftVal where
+  arrayElem = G.arrayElem
+  arrayLength = listSize
+  arrayCopy = id -- Swift uses value semantics for arrays
+
+instance List SwiftCode SwiftVal where
+  listSize = C.listSize' swiftListSize
+  listAccess = G.listAccess unSC
+  listAccessFromEnd v n = listAccess v (listSize v #- G.smartAdd (litInt 1) n)
   indexOf = swiftIndexOf
 
-instance Set SwiftCode where
+instance ListStatement SwiftCode SwiftStatement SwiftVal where
+  listAdd list idx vl = let atArg = var swiftAt int
+    in valStmt $ objMethodCallMixedArgs void list swiftListAdd [vl] [(atArg, idx)]
+  listAppend = CG.listAppend swiftListAppend
+  listSet = CP.listSet
+
+instance Set SwiftCode SwiftVal where
   contains = CP.contains swiftContains
   setAdd = CP.setMethodCall swiftListAdd
   setRemove = CP.setMethodCall swiftListRemove
   setUnion = CP.setMethodCall swiftUnion
 
-instance InternalList SwiftCode where
+instance InternalList SwiftCode SwiftBlock SwiftVar SwiftVal where
   listSlice' b e s vn vo = swiftListSlice vn vo b e (fromMaybe (litInt 1) s)
 
-instance InternalGetSet SwiftCode where
+instance InternalGetSet SwiftCode SwiftVar SwiftVal SwiftType where
   getFunc = G.getFunc
   setFunc = G.setFunc
 
-instance InternalListFunc SwiftCode where
-  listSizeFunc _ = funcFromData (R.func swiftListSize) int
-  listAddFunc _ i v = do
-    f <- swiftListAddFunc i v
-    funcFromData (R.func (RC.value f)) (pure $ valueType f)
-  listAppendFunc _ = G.listAppendFunc swiftListAppend
+instance InternalListFunc SwiftCode SwiftVal SwiftType where
   listAccessFunc = CS.listAccessFunc
-  listSetFunc = CS.listSetFunc R.listSetFunc
 
-instance ThunkSym SwiftCode where
-  type Thunk SwiftCode = CommonThunk VS
+instance BinderSym SwiftCode SwiftBinder SwiftType where
+  binder nm tp = onCodeValue (SBind . bindFormD nm) <$> fmap (fmap swiftType) tp
 
-instance ThunkAssign SwiftCode where
-  thunkAssign v t = do
-    iName <- genLoopIndex
-    let
-      i = var iName int
-      dim = fmap pure $ t >>= commonThunkDim (fmap unSC . listSize . fmap pure) . unSC
-      loopInit = zoom lensMStoVS (fmap unSC t) >>= commonThunkElim
-        (const emptyStmt) (const $ assign v $ litZero $ fmap variableType v)
-      loopBody = zoom lensMStoVS (fmap unSC t) >>= commonThunkElim
-        (valStmt . listSet (valueOf v) (valueOf i) . vecIndex (valueOf i) . pure . pure)
-        ((v &+=) . vecIndex (valueOf i) . pure . pure)
-    multi [loopInit,
-      forRange i (litInt 0) dim (litInt 1) $ body [block [loopBody]]]
+instance BinderElim SwiftCode SwiftBinder SwiftType where
+  binderName = bindName . swiftBind . unSC
+  binderType = onCodeValue (SType . bindType . swiftBind)
 
-instance VectorType SwiftCode where
-  vecType = listType
+instance InternalBinderElim SwiftCode SwiftBinder where
+  binderElim = text . bindName . swiftBind . unSC
 
-instance VectorDecl SwiftCode where
-  vecDec = listDec
-  vecDecDef = listDecDef
+instance RenderFunction SwiftCode SwiftType where
+  funcFromData d = onStateValue (onCodeValue ((`fd` d) . swiftType))
 
-instance VectorThunk SwiftCode where
-  vecThunk = pure . pure . pureValue . fmap unSC . valueOf
+instance FunctionElim SwiftCode SwiftType where
+  functionType = onCodeValue (SType . fType)
 
-instance VectorExpression SwiftCode where
-  vecScale k = fmap $ fmap $ vectorize (fmap unSC . (k #*) . fmap pure)
-  vecAdd = liftA2 $ liftA2 $ vectorize2 (\v1 v2 -> fmap unSC $ fmap pure v1 #+ fmap pure v2)
-  vecIndex i = (>>= fmap pure . commonVecIndex (fmap unSC . flip listAccess i . fmap pure) . unSC)
-  vecDot = liftA2 $ liftA2 $ fmap sumComponents <$> vectorize2 (\v1 v2 -> fmap unSC $ fmap pure v1 #* fmap pure v2)
-
-instance RenderFunction SwiftCode where
-  funcFromData d = onStateValue (onCodeValue (`fd` d))
-
-instance FunctionElim SwiftCode where
-  functionType = onCodeValue fType
-  function = funcDoc . unSC
-
-instance InternalAssignStmt SwiftCode where
+instance InternalAssignStmt SwiftCode SwiftStatement SwiftVar SwiftVal where
   multiAssign = CP.multiAssign parens
 
-instance InternalIOStmt SwiftCode where
+instance InternalIOStmt SwiftCode SwiftStatement SwiftVal where
   printSt = swiftPrint
 
-instance InternalControlStmt SwiftCode where
+instance InternalControlStmt SwiftCode SwiftStatement SwiftVal where
   multiReturn = CP.multiReturn parens
 
-instance RenderStatement SwiftCode where
-  stmt = G.stmt
-  loopStmt = G.loopStmt
-  stmtFromData d t = toState $ toCode (d, t)
+instance RenderStatement SwiftCode SwiftStatement where
+  loopStmt s' = do
+    s <- s'
+    stmtFromData (preStatement s)
 
-instance StatementElim SwiftCode where
-  statement = fst . unSC
-  statementTerm = snd . unSC
+instance StatementElim SwiftCode SwiftStatement where
+  statement = preStatement
+  preStatement = swiftStmt . unSC
 
-instance StatementSym SwiftCode where
-  type Statement SwiftCode = (Doc, Terminator)
-  valStmt = G.valStmt Empty
-  emptyStmt = G.emptyStmt
-  multi = onStateList (onCodeList R.multiStmt)
+instance EmptyStatement SwiftCode SwiftStatement where
+  emptyStmt = stmtFromData empty
 
-instance AssignStatement SwiftCode where
-  assign = G.assign Empty
-  (&-=) = G.subAssign Empty
-  (&+=) = G.increment
+instance MultiStatement SwiftCode SwiftStatement where
+  multi = onStateList (onCodeList (SStmt . vcat . fmap swiftStmt))
+
+instance ValueStatement SwiftCode SwiftStatement SwiftVal where
+  valStmt v' = do
+    v <- zoom lensMStoVS v'
+    stmtFromData (RC.value v)
+
+instance AssignStatement SwiftCode SwiftStatement SwiftVar SwiftVal where
+  assign vr' v' = do
+    vr <- zoom lensMStoVS vr'
+    v <- zoom lensMStoVS v'
+    stmtFromData (R.assign vr v)
+  (&-=) vr' v' = do
+    vr <- zoom lensMStoVS vr'
+    v <- zoom lensMStoVS v'
+    stmtFromData (R.subAssign vr v)
+  (&+=) vr' v' = do
+    vr <- zoom lensMStoVS vr'
+    v <- zoom lensMStoVS v'
+    stmtFromData (R.addAssign vr v)
   (&++) = M.increment1
   (&--) = M.decrement1
 
-instance DeclStatement SwiftCode where
-  varDec = swiftVarDec swiftVar
-  varDecDef = C.varDecDef Empty
-  setDecDef = C.setDecDef Empty
+instance DeclStatement SwiftCode SwiftBody SwiftStatement SwiftVar SwiftScope SwiftVal where
+  varDec = swiftVarDec swiftVar'
+  varDecDef vr scp vl' = do
+    vDec <- varDec vr scp
+    vl <- zoom lensMStoVS vl'
+    stmtFromData (preStatement vDec <+> equals <+> RC.value vl)
+  setDecDef vr scp vl' = do
+    vDec <- setDec vr scp
+    vl <- zoom lensMStoVS vl'
+    stmtFromData (preStatement vDec <+> equals <+> RC.value vl)
   setDec = swiftSetDec swiftConst
   listDec _ = CP.listDec
   listDecDef = CP.listDecDef
-  arrayDec = listDec
+  arrayDec = M.arrayDecAsList
   arrayDecDef = listDecDef
   constDecDef vr scp vl' = do
     vdec <- swiftVarDec swiftConst vr scp
     vl <- zoom lensMStoVS vl'
-    mkStmtNoEnd $ RC.statement vdec <+> equals <+> RC.value vl
-  funcDecDef = CP.funcDecDef
+    stmtFromData (RC.preStatement vdec <+> equals <+> RC.value vl)
+  funcDecDef vr' scp ps b = do
+    vr <- zoom lensMStoVS vr'
+    G.varDecInit (swiftScp . unSC) vr scp
+    s <- M.get
+    f <- function (variableName vr) private (pure $ variableType vr) (param <$> ps) b
+    modify (L.set currParameters (s ^. currParameters))
+    stmtFromData (RC.method f)
 
-instance OODeclStatement SwiftCode where
+instance OODeclStatement SwiftCode SwiftStatement SwiftVar SwiftScope SwiftVal where
   objDecDef = varDecDef
   objDecNew = G.objDecNew
   extObjDecNew = C.extObjDecNew
 
-instance IOStatement SwiftCode where
+instance PrintConsole SwiftCode SwiftStatement SwiftVal where
   print      = swiftOut False Nothing printFunc
   printLn    = swiftOut True  Nothing printLnFunc
   printStr   = swiftOut False Nothing printFunc   . litString
   printStrLn = swiftOut True  Nothing printLnFunc . litString
 
-  printFile f      = swiftOut False (Just f) (printFileFunc f)
-  printFileLn f    = swiftOut True  (Just f) (printFileLnFunc f)
-  printFileStr f   = swiftOut False (Just f) (printFileFunc f)   . litString
-  printFileStrLn f = swiftOut True  (Just f) (printFileLnFunc f) . litString
-
+instance ReadConsole SwiftCode SwiftStatement SwiftVar where
   getInput v = v &= swiftInput v swiftReadLineFunc
   discardInput = valStmt swiftReadLineFunc
-  getFileInput _ v = do
-    wi <- getWordIndex
-    li <- getLineIndex
-    modify incrementWord
-    v &= swiftInput v
-      (listAccess (listAccess swiftContentsVal (litInt li)) (litInt wi))
-  discardFileInput _ = modify incrementWord >> emptyStmt
 
+instance FileHandling SwiftCode SwiftStatement SwiftVar SwiftVal where
   openFileR v pth = do
     v' <- zoom lensMStoVS v
     scpData <- getVarScope $ variableName v'
@@ -604,6 +563,20 @@ instance IOStatement SwiftCode where
   openFileA = swiftOpenFileWA True
   closeFile = swiftCloseFile
 
+instance PrintFile SwiftCode SwiftStatement SwiftVal where
+  printFile f      = swiftOut False (Just f) (printFileFunc f)
+  printFileLn f    = swiftOut True  (Just f) (printFileLnFunc f)
+  printFileStr f   = swiftOut False (Just f) (printFileFunc f)   . litString
+  printFileStrLn f = swiftOut True  (Just f) (printFileLnFunc f) . litString
+
+instance ReadFile SwiftCode SwiftStatement SwiftVar SwiftVal where
+  getFileInput _ v = do
+    wi <- getWordIndex
+    li <- getLineIndex
+    modify incrementWord
+    v &= swiftInput v
+      (listAccess (listAccess swiftContentsVal (litInt li)) (litInt wi))
+  discardFileInput _ = modify incrementWord >> emptyStmt
   getFileInputLine _ v = do
     v' <- zoom lensMStoVS v
     scpData <- getVarScope $ variableName v'
@@ -613,102 +586,125 @@ instance IOStatement SwiftCode where
     modify incrementLine
     slc <- listSlice swiftLineVar (listAccess swiftContentsVal (litInt li))
       (Just $ litInt wi) Nothing Nothing
-    multi [varDec swiftLineVar scp, mkStmtNoEnd $ RC.block slc,
+    multi [varDec swiftLineVar scp, stmtFromData (RC.block slc),
       v &= swiftJoinedFunc ' ' swiftLineVal]
   discardFileLine _ = modify incrementLine >> emptyStmt
   getFileInputAll _ v = do
     li <- getLineIndex
-    let l = var "l" (listType string)
+    let l_binder = binder "l" (listType string)
+        l_var = var "l" (listType string)
     slc <- listSlice swiftContentsVar swiftContentsVal
       (Just $ litInt (li+1)) Nothing Nothing
-    multi [mkStmtNoEnd $ RC.block slc,
+    multi [stmtFromData (RC.block slc),
       v &= swiftMapFunc swiftContentsVal
-        (lambda [l] (swiftJoinedFunc ' ' (valueOf l)))]
+        (lambda [l_binder] (swiftJoinedFunc ' ' (valueOf l_var)))]
 
-instance StringStatement SwiftCode where
+instance StringStatement SwiftCode SwiftStatement SwiftVar SwiftVal where
   stringSplit d vnew s = vnew &= swiftSplitFunc d s
 
   stringListVals = M.stringListVals
   stringListLists = M.stringListLists
 
-instance FuncAppStatement SwiftCode where
+instance FuncAppStatement SwiftCode SwiftStatement SwiftVar SwiftVal where
   inOutCall = CP.inOutCall funcApp
   extInOutCall m = CP.inOutCall (extFuncApp m)
 
-instance OOFuncAppStatement SwiftCode where
-  selfInOutCall = CP.inOutCall selfFuncApp
+instance OOFuncAppStatement SwiftCode SwiftStatement SwiftVar SwiftVal where
+  selfInOutCall = CP.inOutCall selfMethodCall
 
-instance CommentStatement SwiftCode where
-  comment = G.comment commentStart
+instance CommentStatement SwiftCode SwiftStatement where
+  comment c = stmtFromData (R.comment c commentStart)
 
-instance ControlStatement SwiftCode where
-  break = mkStmtNoEnd R.break
-  continue = mkStmtNoEnd R.continue
+instance ControlStatement SwiftCode SwiftBody SwiftStatement SwiftVar SwiftVal where
+  break = stmtFromData R.break
+  continue = stmtFromData R.continue
 
-  returnStmt = G.returnStmt Empty
+  returnStmt v' = do
+    v <- zoom lensMStoVS v'
+    stmtFromData (R.return' [v])
 
-  throw msg = do
+  throw msg' = do
     modify setThrowUsed
-    G.throw swiftThrowDoc Empty msg
+    msg <- zoom lensMStoVS (litString msg')
+    stmtFromData (swiftThrowDoc msg)
 
-  ifCond = G.ifCond id bodyStart G.defaultOptSpace elseIfLabel bodyEnd empty
-  switch = C.switch (space <>) emptyStmt
+  ifCond cs eBody = do
+    let condPair (v, b) = on2StateValues
+          (\val bd -> (RC.value val, RC.body bd)) (zoom lensMStoVS v) b
+    condPair' <- traverse condPair cs
+    elseSec <- onStateValue (\bd -> emptyIfEmpty (RC.body bd) (RC.body bd)) eBody
+    stmtFromData
+      (G.ifCond id bodyStart G.defaultOptSpace elseIfLabel bodyEnd empty condPair' elseSec)
+  switch v cs bod = do
+    st <- emptyStmt
+    vl <- zoom lensMStoVS v
+    vals <- mapM (zoom lensMStoVS . fst) cs
+    bods <- mapM snd cs
+    dflt <- bod
+    stmtFromData (R.switch (space <>) st vl dflt (zip vals bods))
 
   ifExists = M.ifExists
 
   for _ _ _ _ = error $ CP.forLoopError swiftName
   forRange i initv finalv stepv = forEach i (swiftStrideFunc initv finalv stepv)
-  forEach = CS.forEach' swiftForEach
-  while = C.while id bodyStart bodyEnd
+  forEach i' v' b' = do
+    i <- zoom lensMStoVS i'
+    v <- zoom lensMStoVS v'
+    b <- b'
+    stmtFromData (swiftForEach i v b)
+  while val' bod' = do
+    val <- zoom lensMStoVS val'
+    bod <- bod'
+    stmtFromData
+      (C.while id bodyStart bodyEnd (RC.value val) (RC.body bod))
 
-  tryCatch = G.tryCatch swiftTryCatch
+  tryCatch try' catch' = do
+    try <- try'
+    catch <- catch'
+    stmtFromData (swiftTryCatch try catch)
 
   assert condition errorMessage = do
     cond <- zoom lensMStoVS condition
     errMsg <- zoom lensMStoVS errorMessage
-    mkStmtNoEnd (swiftAssert cond errMsg)
+    stmtFromData (swiftAssert cond errMsg)
 
-instance ObserverPattern SwiftCode where
+instance ObserverPattern SwiftCode SwiftStatement SwiftType where
   notifyObservers = M.notifyObservers'
 
-instance StrategyPattern SwiftCode where
-  runStrategy = M.runStrategy
+instance StrategyPattern SwiftCode SwiftBody SwiftBlock SwiftVar SwiftVal where
+  runStrategy = fmap (fmap SBlock) .:: M.runStrategy
 
-instance VisibilitySym SwiftCode where
-  type Visibility SwiftCode = Doc
-  private = toCode R.private
-  public = toCode empty
+instance VisibilitySym SwiftCode SwiftVisibility where
+  private = toCode $ SVis R.private
+  public = toCode $ SVis empty
 
-instance RenderVisibility SwiftCode where
-  visibilityFromData _ = toCode
+instance RenderVisibility SwiftCode SwiftVisibility where
+  visibilityFromData _ = toCode . SVis
 
-instance VisibilityElim SwiftCode where
-  visibility = unSC
+instance VisibilityElim SwiftCode SwiftVisibility where
+  visibility = swiftVis . unSC
 
-instance MethodTypeSym SwiftCode where
-  type MethodType SwiftCode = TypeData
+instance MethodTypeSym SwiftCode SwiftType where
   mType = zoom lensMStoVS
 
-instance OOMethodTypeSym SwiftCode where
+instance OOMethodTypeSym SwiftCode SwiftType where
   construct = G.construct
 
-instance ParameterSym SwiftCode where
-  type Parameter SwiftCode = ParamData
-  param = G.param (swiftParam empty)
-  pointerParam = G.param (swiftParam swiftInOut)
+instance ParameterSym SwiftCode SwiftParam SwiftVar where
+  param = G.param (swiftParam' empty)
+  pointerParam = G.param (swiftParam' swiftInOut)
 
-instance RenderParam SwiftCode where
+instance RenderParam SwiftCode SwiftParam SwiftVar where
   paramFromData v' d = do
     v <- zoom lensMStoVS v'
-    toState $ on2CodeValues pd v (toCode d)
+    toState $ on2CodeValues (SParam .: pd) (fmap swiftVar v) (toCode d)
 
-instance ParamElim SwiftCode where
-  parameterName = variableName . onCodeValue paramVar
-  parameterType = variableType . onCodeValue paramVar
-  parameter = paramDoc . unSC
+instance ParamElim SwiftCode SwiftParam SwiftType where
+  parameterName = variableName . onCodeValue (SVar . paramVar . swiftParam)
+  parameterType = variableType . onCodeValue (SVar . paramVar . swiftParam)
+  parameter = paramDoc . swiftParam . unSC
 
-instance MethodSym SwiftCode where
-  type Method SwiftCode = MethodData
+instance MethodSym SwiftCode SwiftMethod SwiftVisibility SwiftParam SwiftBody SwiftVar SwiftType where
   docMain = mainFunction
   function = G.function
   mainFunction = CP.mainBody
@@ -718,7 +714,7 @@ instance MethodSym SwiftCode where
 
   docInOutFunc n s = CP.docInOutFunc' CP.functionDoc (inOutFunc n s)
 
-instance OOMethodSym SwiftCode where
+instance OOMethodSym SwiftCode SwiftMethod SwiftAttachment SwiftVisibility SwiftParam SwiftBody SwiftVar SwiftVal SwiftType where
   method = G.method
   getMethod = G.getMethod
   setMethod = G.setMethod
@@ -727,52 +723,47 @@ instance OOMethodSym SwiftCode where
   inOutMethod n s p = CP.inOutFunc (method n s p)
   docInOutMethod n s p = CP.docInOutFunc' CP.functionDoc (inOutMethod n s p)
 
-instance RenderMethod SwiftCode where
-  commentedFunc cmt m = on2StateValues (on2CodeValues updateMthd) m
-    (onStateValue (onCodeValue R.commentedItem) cmt)
+instance RenderMethod SwiftCode SwiftMethod SwiftStatement where
+  commentedFunc cmt m = on2StateValues
+    (on2CodeValues (SMthd .: updateMthd))
+    (fmap (fmap swiftMthd) m)
+    (onStateValue (onCodeValue R.commentedItem) (fmap (fmap swiftStmt) cmt))
 
-  mthdFromData _ d = toState $ toCode $ mthd d
+  mthdFromData _ d = toState $ toCode $ SMthd $ mthd "" d
 
-instance OORenderMethod SwiftCode where
+instance OORenderMethod SwiftCode SwiftMethod SwiftAttachment SwiftVisibility SwiftParam SwiftBody SwiftType where
   intMethod _ = swiftMethod
-  intFunc _ n s _ = swiftMethod n s dynamic
+  intFunc _ n s _ = swiftMethod n s instanceLevel
   destructor _ = error $ CP.destructorError swiftName
 
-instance MethodElim SwiftCode where
-  method = mthdDoc . unSC
+instance MethodElim SwiftCode SwiftMethod where
+  method = mthdDoc . swiftMthd . unSC
 
-instance StateVarSym SwiftCode where
-  type StateVar SwiftCode = Doc
+instance StateVarSym SwiftCode SwiftStateVar SwiftAttachment SwiftVisibility SwiftVar SwiftVal where
   stateVar s p vr = do
     v <- zoom lensCStoVS vr
-    stateVarDef s p vr (typeDfltVal $ getType $ variableType v)
-  stateVarDef = CP.stateVarDef
-  constVar = CP.constVar (RC.perm (static :: SwiftCode (Permanence SwiftCode)))
+    stateVarDef s p vr (typeDfltVal $ getCodeType $ variableType v)
+  stateVarDef = fmap (fmap SSV) .:: CP.stateVarDef
+  constVar = fmap (fmap SSV) .:. CP.constVar (RC.perm (classLevel :: SwiftCode SwiftAttachment))
 
-instance StateVarElim SwiftCode where
-  stateVar = unSC
+instance StateVarElim SwiftCode SwiftStateVar where
+  stateVar = swiftStateVar . unSC
 
-instance ClassSym SwiftCode where
-  type Class SwiftCode = Doc
-  buildClass = G.buildClass
-  extraClass = CP.extraClass
-  implementingClass = G.implementingClass
+instance ClassSym SwiftCode SwiftClass SwiftStateVar SwiftMethod where
+  buildClass = G.buildClass CP.inherit
+  extraClass = CP.extraClass CP.inherit
+  implementingClass = G.implementingClass CP.implements
 
   docClass = G.docClass swiftClassDoc
 
-instance RenderClass SwiftCode where
-  intClass = CP.intClass R.class'
+instance RenderClass SwiftCode SwiftClass SwiftStateVar SwiftMethod SwiftVisibility SwiftStatement where
+  intClass = fmap (fmap SCl) .::: CP.intClass R.class'
+  commentedClass = fmap (fmap SCl) .: G.commentedClass
 
-  inherit = CP.inherit
-  implements = CP.implements
+instance ClassElim SwiftCode SwiftClass where
+  class' = swiftCls . unSC
 
-  commentedClass = G.commentedClass
-
-instance ClassElim SwiftCode where
-  class' = unSC
-
-instance ModuleSym SwiftCode where
-  type Module SwiftCode = ModData
+instance ModuleSym SwiftCode SwiftMod SwiftClass SwiftMethod where
   buildModule n is fs cs = do
     modify (setModuleName n) -- This needs to be set before the functions/
                              -- classes are evaluated. CP.buildModule will
@@ -784,27 +775,26 @@ instance ModuleSym SwiftCode where
     CP.buildModule modName (do
       lis <- getLangImports
       libis <- getLibImports
-      pure $ vcat $ map (RC.import' .
-          (langImport :: Label -> SwiftCode (Import SwiftCode)))
-          (sort $ lis ++ is ++ libis))
+      pure $ vcat $ statement .
+          (langImport :: Label -> SwiftCode SwiftStatement)
+          <$> sort (lis P.<> is P.<> libis))
       (zoom lensFStoMS swiftStringError) getMainDoc
-        (map pure fns) (map pure cls)
+        (pure <$> fns) (pure <$> cls)
 
-instance RenderMod SwiftCode where
-  modFromData n = G.modFromData n (toCode . md n)
-  updateModuleDoc f = onCodeValue (updateMod f)
+instance RenderMod SwiftCode SwiftMod where
+  modFromData n = G.modFromData n (toCode . SMod . md n)
+  updateModuleDoc f = onCodeValue (SMod . updateMod f . swiftMod)
 
-instance ModuleElim SwiftCode where
-  module' = modDoc . unSC
+instance ModuleElim SwiftCode SwiftMod where
+  module' = modDoc . swiftMod . unSC
 
-instance BlockCommentSym SwiftCode where
-  type BlockComment SwiftCode = Doc
-  blockComment lns = toCode $ R.blockCmt lns blockCmtStart blockCmtEnd
-  docComment = onStateValue (\lns -> toCode $ R.docCmt lns docCmtStart
+instance BlockCommentSym SwiftCode SwiftStatement where
+  blockComment lns = pure $ SStmt $ R.blockCmt lns blockCmtStart blockCmtEnd
+  docComment = onStateValue (\lns -> pure $ SStmt $ R.docCmt lns docCmtStart
     blockCmtEnd)
 
-instance BlockCommentElim SwiftCode where
-  blockComment' = unSC
+stmtFromData :: Doc -> MS (SwiftCode SwiftStatement)
+stmtFromData = toState . toCode . SStmt
 
 addMathImport :: VS a -> VS a
 addMathImport = (>>) $ modify (addLangImportVS swiftMath)
@@ -816,75 +806,79 @@ swiftName, swiftVersion :: String
 swiftName = "Swift"
 swiftVersion = "5.2.4"
 
-swiftUnwrapVal :: (CommonRenderSym r) => SValue r -> SValue r
+swiftUnwrapVal
+  :: (RenderValue r var val typ, ValueElim r val, ValueSym r val typ)
+  => VS (r val) -> VS (r val)
 swiftUnwrapVal v' = do
   v <- v'
   mkVal (valueType v) (RC.value v <> swiftUnwrap')
 
-swiftTryVal :: (CommonRenderSym r) => SValue r -> SValue r
+swiftTryVal
+  :: (RenderValue r var val typ, ValueElim r val, ValueSym r val typ)
+  => VS (r val) -> VS (r val)
 swiftTryVal v' = do
   v <- v'
   mkVal (valueType v) (tryLabel <+> RC.value v)
 
-swiftArgVal :: (CommonRenderSym r) => SValue r -> SValue r
+swiftArgVal
+  :: (RenderValue r var val typ, ValueElim r val, ValueSym r val typ)
+  => VS (r val) -> VS (r val)
 swiftArgVal v' = do
   v <- v'
   mkVal (valueType v) (swiftInOutArg <> RC.value v)
 
 -- Putting "gool" in these names to avoid name conflicts
--- The `local` is a hack, but Swift doesn't care about scope
--- and I don't want to change the IOStatement API just for this
-swiftContentsVar, swiftLineVar :: SVariable SwiftCode
+swiftContentsVar, swiftLineVar :: VS (SwiftCode SwiftVar)
 swiftContentsVar = var "goolContents" (listType $ listType string)
 swiftLineVar = var "goolLine" (listType string)
 
-swiftContentsVal, swiftLineVal :: SValue SwiftCode
+swiftContentsVal, swiftLineVal :: VS (SwiftCode SwiftVal)
 swiftContentsVal = valueOf swiftContentsVar
 swiftLineVal = valueOf swiftLineVar
 
-swiftIntType :: (CommonRenderSym r) => VSType r
+swiftIntType :: (RenderType r typ) => VS (r typ)
 swiftIntType = typeFromData Integer swiftInt (text swiftInt)
 
-swiftCharType :: (CommonRenderSym r) => VSType r
+swiftCharType :: (RenderType r typ) => VS (r typ)
 swiftCharType = typeFromData Char swiftChar (text swiftChar)
 
-swiftFileType :: (CommonRenderSym r) => VSType r
+swiftFileType :: (RenderType r typ) => VS (r typ)
 swiftFileType = addFoundationImport $ typeFromData InFile swiftURL
   (text swiftURL)
 
-swiftFileHdlType :: (CommonRenderSym r) => VSType r
+swiftFileHdlType :: (RenderType r typ) => VS (r typ)
 swiftFileHdlType = addFoundationImport $ typeFromData OutFile swiftFileHdl
   (text swiftFileHdl)
 
-swiftListType :: (CommonRenderSym r) => VSType r -> VSType r
+swiftListType :: VS (SwiftCode SwiftType) -> VS (SwiftCode SwiftType)
 swiftListType t' = do
   t <- t'
-  typeFromData (List $ getType t) ("[" ++ getTypeString t ++ "]")
-    (brackets $ RC.type' t)
+  typeFromData (List $ getCodeType t) ("[" P.<> getTypeString t P.<> "]")
+    (brackets $ type' t)
 
-swiftFuncType :: (CommonRenderSym r) => [VSType r] -> VSType r -> VSType r
+swiftFuncType :: [VS (SwiftCode SwiftType)] -> VS (SwiftCode SwiftType) -> VS (SwiftCode SwiftType)
 swiftFuncType ps r = do
   pts <- sequence ps
   rt <- r
-  typeFromData (Func (map getType pts) (getType rt))
-    ("(" ++ intercalate listSep (map getTypeString pts) ++ ")" ++ " " ++
-      swiftRetType ++ " " ++ getTypeString rt)
-    (parens (hicat listSep' $ map RC.type' pts) <+> swiftRetType' <+>
-      RC.type' rt)
+  typeFromData
+    (Func (getCodeType <$> pts) (getCodeType rt))
+    ( "(" P.<> intercalate listSep (getTypeString <$> pts) P.<> ")" P.<> " " P.<>
+      swiftRetType P.<> " " P.<> getTypeString rt)
+    ( parens (hicat listSep' $ type' <$> pts) <+> swiftRetType' <+> type' rt)
 
-swiftVoidType :: (CommonRenderSym r) => VSType r
+swiftVoidType :: (RenderType r typ) => VS (r typ)
 swiftVoidType = typeFromData Void swiftVoid (text swiftVoid)
 
-swiftPi, swiftListSize, swiftFirst, swiftDesc, swiftUTF8, swiftVar, swiftConst,
+swiftPi, swiftFirst, swiftDesc, swiftUTF8, swiftVar', swiftConst,
   swiftDo, swiftFunc, swiftCtorName, swiftExtension, swiftInOut, swiftError,
-  swiftDocDir, swiftUserMask, swiftInOutArg, swiftNamedArgSep, swiftTypeSpec,
-  swiftConforms, swiftNoLabel, swiftRetType', swiftUnwrap' :: Doc
+  swiftDocDir, swiftUTF8Enc, swiftUserMask, swiftInOutArg, swiftNamedArgSep,
+  swiftTypeSpec, swiftConforms, swiftNoLabel, swiftRetType', swiftUnwrap',
+  swiftRetroactive :: Doc
 swiftPi = text $ CP.doubleRender `access` piLabel
-swiftListSize = text "count"
 swiftFirst = text "first"
 swiftDesc = text "description"
 swiftUTF8 = text "utf8"
-swiftVar = text "var"
+swiftVar' = text "var"
 swiftConst = text "let"
 swiftDo = text "do"
 swiftFunc = text "func"
@@ -893,6 +887,7 @@ swiftExtension = text "extension"
 swiftInOut = text "inout"
 swiftError = text "Error"
 swiftDocDir = text $ "" `access` "documentDirectory"
+swiftUTF8Enc = text $ "" `access` "utf8"
 swiftUserMask = text $ "" `access` "userDomainMask"
 swiftNamedArgSep = colon <> space
 swiftInOutArg = text "&"
@@ -901,15 +896,17 @@ swiftConforms = colon
 swiftNoLabel = text "_"
 swiftRetType' = text swiftRetType
 swiftUnwrap' = text swiftUnwrap
+swiftRetroactive = text "@retroactive"
 
 swiftMain, swiftFoundation, swiftMath, swiftNil, swiftInt, swiftChar,
   swiftURL, swiftFileHdl, swiftRetType, swiftVoid, swiftCommLine,
   swiftSearchDir, swiftPathMask, swiftArgs, swiftWrite, swiftIndex,
-  swiftStride, swiftMap, swiftListAdd, swiftListRemove, swiftListAppend, swiftReadLine,
-  swiftSeekEnd, swiftClose, swiftJoined, swiftAppendPath, swiftUrls, swiftSplit,
-  swiftData, swiftEncoding, swiftOf, swiftFrom, swiftTo, swiftBy, swiftAt,
-  swiftTerm, swiftFor, swiftIn, swiftContentsOf, swiftWriteTo, swiftSep,
-  swiftSepBy, swiftUnwrap, swiftContains, swiftSet, swiftUnion :: String
+  swiftStride, swiftMap, swiftListAdd, swiftListSize, swiftListRemove,
+  swiftListAppend, swiftReadLine, swiftSeekEnd, swiftClose, swiftJoined,
+  swiftAppendPath, swiftUrls, swiftSplit, swiftData, swiftEncoding, swiftOf,
+  swiftFrom, swiftTo, swiftBy, swiftAt, swiftTerm, swiftFor, swiftIn,
+  swiftContentsOf, swiftWriteTo, swiftSep, swiftSepBy, swiftUnwrap,
+  swiftContains, swiftSet, swiftUnion :: String
 swiftMain = "main"
 swiftFoundation = "Foundation"
 swiftMath = swiftFoundation
@@ -929,6 +926,7 @@ swiftIndex = "firstIndex"
 swiftStride = "stride"
 swiftMap = "map"
 swiftListAdd = "insert"
+swiftListSize = "count"
 swiftListRemove = "remove"
 swiftListAppend = "append"
 swiftReadLine = "readLine"
@@ -957,11 +955,14 @@ swiftContains = "contains"
 swiftSet = "Set"
 swiftUnion = "union"
 
-swiftUnaryMath :: (Monad r) => String -> VSOp r
+swiftUnaryMath :: String -> VSOp
 swiftUnaryMath = addMathImport . unOpPrec
 
-swiftNumBinExpr :: (CommonRenderSym r) => (SValue r -> SValue r -> SValue r) ->
-  SValue r -> SValue r -> SValue r
+swiftNumBinExpr
+  :: (VS (SwiftCode SwiftVal) -> VS (SwiftCode SwiftVal) -> VS (SwiftCode SwiftVal))
+  -> VS (SwiftCode SwiftVal)
+  -> VS (SwiftCode SwiftVal)
+  -> VS (SwiftCode SwiftVal)
 swiftNumBinExpr f v1' v2' = do
   v1 <- v1'
   v2 <- v2'
@@ -971,38 +972,54 @@ swiftNumBinExpr f v1' v2' = do
       exprT' Float _  = f (pure v1) (cast float $ pure v2)
       exprT' _ Float  = f (cast float $ pure v1) (pure v2)
       exprT' _ _      = f (pure v1) (pure v2)
-  exprT (getType $ valueType v1) (getType $ valueType v2)
+  exprT (getCodeType $ valueType v1) (getCodeType $ valueType v2)
 
-swiftLitFloat :: (CommonRenderSym r) => Float -> SValue r
+swiftLitFloat
+  :: (RenderValue r var val typ, TypeSym r typ)
+  => Float -> VS (r val)
 swiftLitFloat = mkStateVal float . D.float
 
-swiftLambda :: (CommonRenderSym r) => [r (Variable r)] -> r (Value r) -> Doc
+swiftLambda :: [SwiftCode SwiftBinder] -> SwiftCode SwiftVal -> Doc
 swiftLambda ps ex = braces $ parens (hicat listSep'
   (zipWith (\n t -> n <> swiftTypeSpec <+> t)
-    (map RC.variable ps)
-    (map (RC.type' . variableType) ps)))
-  <+> swiftRetType' <+> RC.type' (valueType ex) <+> inLabel <+> RC.value ex
+    (RC.binderElim <$> ps)
+    (type' . binderType <$> ps)))
+  <+> swiftRetType' <+> type' (valueType ex) <+> inLabel <+> RC.value ex
 
 swiftReadableTypes :: [CodeType]
 swiftReadableTypes = [Integer, Double, Float, Boolean, Char]
 
-swiftCast :: (CommonRenderSym r) => VSType r -> SValue r -> SValue r
+swiftCast
+  :: VS (SwiftCode SwiftType) -> VS (SwiftCode SwiftVal) -> VS (SwiftCode SwiftVal)
 swiftCast t' v' = do
   t <- t'
   v <- v'
-  let unwrap = if getType t `elem` swiftReadableTypes &&
-        getType (valueType v) == String then swiftUnwrapVal else id
-  unwrap $ mkStateVal (pure t) (R.castObj (RC.type' t) (RC.value v))
+  let unwrap = if getCodeType t `elem` swiftReadableTypes &&
+        getCodeType (valueType v) == String then swiftUnwrapVal else id
+  unwrap $ mkStateVal (pure t) (R.castObj (type' t) (RC.value v))
 
-swiftIndexFunc :: (OORenderSym r) => SValue r -> SValue r -> SValue r
+swiftIndexFunc
+  ::
+    ( TypeSym r typ
+    , ValueSym r val typ
+    , InternalValueExp r var val typ
+    , VariableSym r var typ
+    )
+  => VS (r val) -> VS (r val) -> VS (r val)
 swiftIndexFunc l v' = do
   v <- v'
   let t = pure $ valueType v
       ofArg = var swiftOf t
   objMethodCallNamedArgs int l swiftIndex [(ofArg, pure v)]
 
-swiftStrideFunc :: (CommonRenderSym r) => SValue r -> SValue r -> SValue r
-  -> SValue r
+swiftStrideFunc
+  ::
+    ( TypeSym r typ
+    , VariableSym r var typ
+    , RenderValue r var val typ
+    , ValueExpression r var val binder typ
+    )
+  => VS (r val) -> VS (r val) -> VS (r val) -> VS (r val)
 swiftStrideFunc beg end step = let t = listType int
                                    fromArg = var swiftFrom int
                                    toArg = var swiftTo int
@@ -1010,41 +1027,80 @@ swiftStrideFunc beg end step = let t = listType int
   in cast t (funcAppNamedArgs swiftStride t
     [(fromArg, beg), (toArg, end), (byArg, step)])
 
-swiftMapFunc :: (OORenderSym r) => SValue r -> SValue r -> SValue r
+swiftMapFunc
+  :: (ValueSym r val typ, InternalValueExp r var val typ)
+  => VS (r val) -> VS (r val) -> VS (r val)
 swiftMapFunc lst f = objMethodCall (onStateValue valueType lst) lst swiftMap [f]
 
-swiftListAddFunc :: (CommonRenderSym r) => SValue r -> SValue r -> SValue r
-swiftListAddFunc i v = let atArg = var swiftAt int
-  in funcAppMixedArgs swiftListAdd (listType $ onStateValue valueType v)
-    [v] [(atArg, i)]
-
-swiftWriteFunc :: (OORenderSym r) => SValue r -> SValue r -> SValue r
+swiftWriteFunc
+  :: VS (SwiftCode SwiftVal) -> VS (SwiftCode SwiftVal) -> VS (SwiftCode SwiftVal)
 swiftWriteFunc v f = let contentsArg = var swiftContentsOf (obj swiftData)
   in swiftTryVal $ objMethodCallNamedArgs void f swiftWrite
     [(contentsArg, newObj (obj swiftData) [v $. funcFromData (R.func swiftUTF8)
     (obj swiftEncoding)])]
 
-swiftReadLineFunc :: (CommonRenderSym r) => SValue r
+swiftReadLineFunc
+  ::
+    ( TypeSym r typ
+    , ValueSym r val typ
+    , RenderValue r var val typ
+    , ValueElim r val
+    , ValueExpression r var val binder typ
+    )
+  => VS (r val)
 swiftReadLineFunc = swiftUnwrapVal $ funcApp swiftReadLine string []
 
-swiftReadFileFunc :: (CommonRenderSym r) => SValue r -> SValue r
-swiftReadFileFunc v = let contentsArg = var swiftContentsOf infile
-  in swiftTryVal $ funcAppNamedArgs CP.stringRender' string [(contentsArg, v)]
+swiftReadFileFunc
+  ::
+    ( TypeSym r typ
+    , VariableSym r var typ
+    , ValueSym r val typ
+    , RenderValue r var val typ
+    , ValueElim r val
+    , ValueExpression r var val binder typ
+    )
+  => VS (r val) -> VS (r val)
+swiftReadFileFunc v = swiftTryVal $
+  funcAppNamedArgs CP.stringRender' string [contentsArg, encodingArg]
+  where
+    encVal = mkStateVal string swiftUTF8Enc
+    contentsArg = (var swiftContentsOf infile, v)
+    encodingArg = (var "encoding" string, encVal)
 
-swiftSplitFunc :: (OORenderSym r) => Char -> SValue r -> SValue r
+swiftSplitFunc
+  ::
+    ( InternalValueExp r var val typ
+    , TypeSym r typ
+    , Literal r val typ
+    , VariableSym r var typ
+    )
+  => Char -> VS (r val) -> VS (r val)
 swiftSplitFunc d s = let sepArg = var swiftSepBy char
   in objMethodCallNamedArgs (listType string) s swiftSplit [(sepArg, litChar d)]
 
-swiftJoinedFunc :: (OORenderSym r) => Char -> SValue r -> SValue r
+swiftJoinedFunc
+  ::
+    ( InternalValueExp r var val typ
+    , TypeSym r typ
+    , Literal r val typ
+    , VariableSym r var typ
+    )
+  => Char -> VS (r val) -> VS (r val)
 swiftJoinedFunc d s = let sepArg = var swiftSep char
   in objMethodCallNamedArgs string s swiftJoined [(sepArg, litChar d)]
 
-swiftIndexOf :: (OORenderSym r) => SValue r -> SValue r -> SValue r
+swiftIndexOf
+  :: VS (SwiftCode SwiftVal) -> VS (SwiftCode SwiftVal) -> VS (SwiftCode SwiftVal)
 swiftIndexOf = swiftUnwrapVal .: swiftIndexFunc
 
 -- | Swift's syntactic sugar for list slicing.
-swiftListSlice :: (OORenderSym r) => SVariable r -> SValue r ->
-  Maybe (SValue r) -> Maybe (SValue r) -> SValue r -> MSBlock r
+swiftListSlice
+  :: VS (SwiftCode SwiftVar)
+  -> VS (SwiftCode SwiftVal)
+  -> Maybe (VS (SwiftCode SwiftVal))
+  -> Maybe (VS (SwiftCode SwiftVal))
+  -> VS (SwiftCode SwiftVal)
+  -> MS (SwiftCode SwiftBlock)
 swiftListSlice vn vo beg end step = do
 
   vnew <- zoom lensMStoVS vn
@@ -1061,18 +1117,23 @@ swiftListSlice vn vo beg end step = do
   let (setBeg, begVal) = M.makeSetterVal begName step mbStepV beg (litInt 0)    (listSize vo #- litInt 1) scp
       (setEnd, endVal) = M.makeSetterVal endName step mbStepV end (listSize vo) (litInt (-1)) scp
 
-      i = var "i" int
-      setToSlice = vn &= swiftMapFunc (swiftStrideFunc begVal endVal step) (lambda [i] (listAccess vo (valueOf i)))
+      i_binder = binder "i" int
+      i_var = var "i" int
+      setToSlice = vn &= swiftMapFunc (swiftStrideFunc begVal endVal step) (lambda [i_binder] (listAccess vo (valueOf i_var)))
   block [
       setBeg,
       setEnd,
       setToSlice
     ]
 
-swiftPrint :: Bool -> Maybe (SValue SwiftCode) -> SValue SwiftCode ->
-  SValue SwiftCode -> MSStatement SwiftCode
+swiftPrint
+  :: Bool
+  -> Maybe (VS (SwiftCode SwiftVal))
+  -> VS (SwiftCode SwiftVal)
+  -> VS (SwiftCode SwiftVal)
+  -> MS (SwiftCode SwiftStatement)
 swiftPrint newLn Nothing _ v = do
-  let s = litString "" :: SValue SwiftCode
+  let s = litString "" :: VS (SwiftCode SwiftVal)
       nl = [(var swiftTerm string, s) | not newLn]
   valStmt $ funcAppMixedArgs printLabel void [v] nl
 swiftPrint newLn (Just f) _ v' = do
@@ -1083,26 +1144,36 @@ swiftPrint newLn (Just f) _ v' = do
       prNewLn = if newLn then valStmt (swiftWriteFunc (litString "\\n") f)
         else emptyStmt
   tryCatch (bodyStatements
-    [valStmt $ swiftWriteFunc (valToPrint $ getType $ valueType v) f, prNewLn])
+    [valStmt $ swiftWriteFunc (valToPrint $ getCodeType $ valueType v) f, prNewLn])
     (oneLiner $ throw "Error printing to file.")
 
 -- swiftPrint can handle lists, so don't use G.print for lists.
-swiftOut :: (CommonRenderSym r) => Bool -> Maybe (SValue r) -> SValue r -> SValue r
-  -> MSStatement r
-swiftOut newLn f printFn v = zoom lensMStoVS v >>= swOut . getType . valueType
+swiftOut
+  :: Bool
+  -> Maybe (VS (SwiftCode SwiftVal))
+  -> VS (SwiftCode SwiftVal)
+  -> VS (SwiftCode SwiftVal)
+  -> MS (SwiftCode SwiftStatement)
+swiftOut newLn f printFn v = zoom lensMStoVS v >>= swOut . getCodeType . valueType
   where swOut (List _) = printSt newLn f printFn v
         swOut _ = G.print newLn f printFn v
 
-swiftInput :: SVariable SwiftCode -> SValue SwiftCode -> SValue SwiftCode
+swiftInput
+  :: VS (SwiftCode SwiftVar)
+  -> VS (SwiftCode SwiftVal)
+  -> VS (SwiftCode SwiftVal)
 swiftInput vr vl = do
   vr' <- vr
   let swiftInput' String = vl
       swiftInput' ct
         | ct `elem` swiftReadableTypes = cast (pure $ variableType vr') vl
         | otherwise = error "Attempt to read value of unreadable type"
-  swiftInput' (getType $ variableType vr')
+  swiftInput' (getCodeType $ variableType vr')
 
-swiftOpenFile :: (OORenderSym r) => SValue r -> VSType r -> SValue r
+swiftOpenFile
+  :: VS (SwiftCode SwiftVal)
+  -> VS (SwiftCode SwiftType)
+  -> VS (SwiftCode SwiftVal)
 swiftOpenFile n t = let forArg = var swiftFor (obj swiftSearchDir)
                         dirVal = mkStateVal (obj swiftSearchDir) swiftDocDir
                         inArg = var swiftIn (obj swiftPathMask)
@@ -1111,13 +1182,19 @@ swiftOpenFile n t = let forArg = var swiftFor (obj swiftSearchDir)
     funcAppNamedArgs swiftUrls (listType t) [(forArg, dirVal), (inArg, maskVal)]
     $. funcFromData (R.func swiftFirst) t) swiftAppendPath [n]
 
-swiftOpenFileHdl :: (OORenderSym r) => SValue r -> VSType r -> SValue r
+swiftOpenFileHdl
+  :: VS (SwiftCode SwiftVal)
+  -> VS (SwiftCode SwiftType)
+  -> VS (SwiftCode SwiftVal)
 swiftOpenFileHdl n t = let forWritingArg = var swiftWriteTo swiftFileType
   in swiftTryVal $ funcAppNamedArgs swiftFileHdl outfile
     [(forWritingArg, swiftOpenFile n t)]
 
-swiftOpenFileWA :: (OORenderSym r) => Bool -> SVariable r -> SValue r ->
-  MSStatement r
+swiftOpenFileWA
+  :: Bool
+  -> VS (SwiftCode SwiftVar)
+  -> VS (SwiftCode SwiftVal)
+  -> MS (SwiftCode SwiftStatement)
 swiftOpenFileWA app f' n' = tryCatch
     (bodyStatements [CP.openFileW (\f n _ -> swiftOpenFileHdl f n) f' n',
       if app
@@ -1128,7 +1205,7 @@ swiftOpenFileWA app f' n' = tryCatch
     -- will have no guarantees that the file variable has been initialized.
     (oneLiner $ throw "Error opening file.")
 
-swiftCloseFile :: (OORenderSym r) => SValue r -> MSStatement r
+swiftCloseFile :: VS (SwiftCode SwiftVal) -> MS (SwiftCode SwiftStatement)
 swiftCloseFile f' = do
   f <- zoom lensMStoVS f'
   -- How I've currently implemented file-reading, files don't need to be
@@ -1138,51 +1215,63 @@ swiftCloseFile f' = do
           objMethodCallNoParams void (pure f) swiftClose)
         (oneLiner $ throw "Error closing file.")
       swClose _ = error "closeFile called on non-file-typed value"
-  swClose (getType $ valueType f)
+  swClose (getCodeType $ valueType f)
 
-swiftReadFile :: (OORenderSym r) => SVariable r -> SValue r -> MSStatement r
-swiftReadFile v f = let l = var "l" string
+swiftReadFile
+  :: VS (SwiftCode SwiftVar)
+  -> VS (SwiftCode SwiftVal)
+  -> MS (SwiftCode SwiftStatement)
+swiftReadFile v f =
+  let l_binder = binder "l" string
+      l_var = var "l" string
   in tryCatch
   (oneLiner $ v &= swiftMapFunc (swiftSplitFunc '\n' $ swiftReadFileFunc f)
-    (lambda [l] (swiftSplitFunc ' ' (valueOf l))))
+    (lambda [l_binder] (swiftSplitFunc ' ' (valueOf l_var))))
   (oneLiner $ throw "Error reading from file.")
 
-swiftVarDec :: Doc -> SVariable SwiftCode -> SwiftCode (Scope SwiftCode)
-  -> MSStatement SwiftCode
+swiftVarDec
+  :: Doc
+  -> VS (SwiftCode SwiftVar)
+  -> SwiftCode SwiftScope
+  -> MS (SwiftCode SwiftStatement)
 swiftVarDec dec v' scp = do
   v <- zoom lensMStoVS v'
   modify $ useVarName (variableName v)
-  modify $ setVarScope (variableName v) (scopeData scp)
-  let bind Static = static :: SwiftCode (Permanence SwiftCode)
-      bind Dynamic = dynamic :: SwiftCode (Permanence SwiftCode)
+  modify $ setVarScope (variableName v) (swiftScp $ scopeData scp)
+  let bind ClassLevel = classLevel :: SwiftCode SwiftAttachment
+      bind InstanceLevel = instanceLevel :: SwiftCode SwiftAttachment
       p = bind $ variableBind v
-  mkStmtNoEnd (RC.perm p <+> dec <+> RC.variable v <> swiftTypeSpec
-    <+> RC.type' (variableType v))
+  stmtFromData (RC.perm p <+> dec <+> RC.variable v <> swiftTypeSpec
+    <+> type' (variableType v))
 
-swiftSetDec :: Doc -> SVariable SwiftCode -> SwiftCode (Scope SwiftCode) -> MSStatement SwiftCode
+swiftSetDec
+  :: Doc
+  -> VS (SwiftCode SwiftVar)
+  -> SwiftCode SwiftScope
+  -> MS (SwiftCode SwiftStatement)
 swiftSetDec dec v' scp = do
   v <- zoom lensMStoVS v'
+  innerTp <- zoom lensMStoVS (innerType $ pure $ variableType v)
   modify $ useVarName (variableName v)
-  modify $ setVarScope (variableName v) (scopeData scp)
-  let bind Static = static :: SwiftCode (Permanence SwiftCode)
-      bind Dynamic = dynamic :: SwiftCode (Permanence SwiftCode)
+  modify $ setVarScope (variableName v) (swiftScp $ scopeData scp)
+  let bind ClassLevel = classLevel :: SwiftCode SwiftAttachment
+      bind InstanceLevel = instanceLevel :: SwiftCode SwiftAttachment
       p = bind $ variableBind v
-  mkStmtNoEnd (RC.perm p <+> dec <+> RC.variable v <> swiftTypeSpec
-    <+> text (swiftSet ++ replaceBrackets (getTypeString (variableType v))))
+  stmtFromData (RC.perm p <+> dec <+> RC.variable v <> swiftTypeSpec
+    <+> text (swiftSet P.<> "<" P.<> getTypeString innerTp P.<> ">"))
 
-replaceBrackets :: String -> String
-replaceBrackets str = "<" ++ (init . tail) str ++ ">"
-
-swiftThrowDoc :: (CommonRenderSym r) => r (Value r) -> Doc
+swiftThrowDoc :: SwiftCode SwiftVal -> Doc
 swiftThrowDoc errMsg = throwLabel <+> RC.value errMsg
 
-swiftForEach :: (CommonRenderSym r) => r (Variable r) -> r (Value r) -> r (Body r) -> Doc
+swiftForEach
+  :: (BodyElim r bod, InternalVarElim r var, ValueElim r val)
+  => r var -> r val -> r bod -> Doc
 swiftForEach i lstVar b = vcat [
   forLabel <+> RC.variable i <+> inLabel <+> RC.value lstVar <+> bodyStart,
   indent $ RC.body b,
   bodyEnd]
 
-swiftTryCatch :: (CommonRenderSym r) => r (Body r) -> r (Body r) -> Doc
+swiftTryCatch :: (BodyElim r bod) => r bod -> r bod -> Doc
 swiftTryCatch tb cb = vcat [
   swiftDo <+> lbrace,
   indent $ RC.body tb,
@@ -1190,18 +1279,23 @@ swiftTryCatch tb cb = vcat [
   indent $ RC.body cb,
   rbrace]
 
-swiftAssert :: (CommonRenderSym r) => r (Value r) -> r (Value r) -> Doc
+swiftAssert :: (ValueElim r val) => r val -> r val -> Doc
 swiftAssert condition errorMessage = vcat [
   text "assert(" <+> RC.value condition <+> text "," <+> RC.value errorMessage <> text ")"
   ]
 
-swiftParam :: (CommonRenderSym r) => Doc -> r (Variable r) -> Doc
-swiftParam io v = swiftNoLabel <+> RC.variable v <> swiftTypeSpec <+> io
-  <+> RC.type' (variableType v)
+swiftParam' :: Doc -> SwiftCode SwiftVar -> Doc
+swiftParam' io v = swiftNoLabel <+> RC.variable v <> swiftTypeSpec <+> io
+  <+> type' (variableType v)
 
-swiftMethod :: Label -> SwiftCode (Visibility SwiftCode) ->
-  SwiftCode (Permanence SwiftCode) -> MSMthdType SwiftCode ->
-  [MSParameter SwiftCode] -> MSBody SwiftCode -> SMethod SwiftCode
+swiftMethod
+  :: Label
+  -> SwiftCode SwiftVisibility
+  -> SwiftCode SwiftAttachment
+  -> MS (SwiftCode SwiftType)
+  -> [MS (SwiftCode SwiftParam)]
+  -> MS (SwiftCode SwiftBody)
+  -> MS (SwiftCode SwiftMethod)
 swiftMethod n s p t ps b = do
   tp <- t
   pms <- sequence ps
@@ -1209,15 +1303,19 @@ swiftMethod n s p t ps b = do
   mem <- zoom lensMStoVS getMethodExcMap
   mn <- zoom lensMStoFS getModuleName
   let excs = findWithDefault [] (qualName mn n) mem
-  mthdFromData Pub (vcat [
-    RC.visibility s <+> RC.perm p <+> swiftFunc <+> text n <>
+  mthdFromData Pub (vcat
+    [ RC.visibility s <+> RC.perm p <+> swiftFunc <+> text n <>
       parens (parameterList pms) <+> emptyIfNull excs throwsLabel <+>
-      swiftRetType' <+> RC.type' tp <+> bodyStart,
-    indent $ RC.body bod,
-    bodyEnd])
+      swiftRetType' <+> type' tp <+>
+      bodyStart
+    , indent $ RC.body bod
+    , bodyEnd])
 
-swiftConstructor :: (OORenderSym r) => [MSParameter r] -> Initializers r ->
-  MSBody r -> SMethod r
+swiftConstructor
+  :: [MS (SwiftCode SwiftParam)]
+  -> Initializers SwiftCode SwiftVar SwiftVal
+  -> MS (SwiftCode SwiftBody)
+  -> MS (SwiftCode SwiftMethod)
 swiftConstructor ps is b = do
   pms <- sequence ps
   bod <- multiBody [G.initStmts is, b]
@@ -1238,16 +1336,19 @@ swiftStringError :: MS Doc
 swiftStringError = do
   tu <- getThrowUsed
   errdef <- getErrorDefined
-  str <- zoom lensMStoVS (string :: VSType SwiftCode)
+  str <- zoom lensMStoVS (string :: VS (SwiftCode SwiftType))
   if tu && not errdef then do
     modify setErrorDefined
-    pure (swiftExtension <+> RC.type' str <> swiftConforms <+> swiftError <+> bodyStart <> bodyEnd)
+    pure (swiftExtension <+> type' str <> swiftConforms <+> swiftRetroactive
+      <+> swiftError <+> bodyStart <> bodyEnd)
   else pure empty
 
 swiftClassDoc :: ClassDocRenderer
 swiftClassDoc desc = [desc | not (null desc)]
 
-typeDfltVal :: (OORenderSym r) => CodeType -> SValue r
+typeDfltVal
+  :: (Literal r val typ, TypeSym r typ, OOTypeSym r typ)
+  => CodeType -> VS (r val)
 typeDfltVal Boolean = litFalse
 typeDfltVal Integer = litInt 0
 typeDfltVal Float = litFloat 0.0

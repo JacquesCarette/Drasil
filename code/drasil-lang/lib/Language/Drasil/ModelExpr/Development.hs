@@ -3,7 +3,7 @@ module Language.Drasil.ModelExpr.Development (
   -- * Types
 
   -- ModelExpr.Lang
-    ModelExpr(..)
+    ModelExpr, ModelExprF(..)
   , SpaceBinOp(..), StatBinOp(..)
   , AssocBoolOper(..)
   , DerivType(..)

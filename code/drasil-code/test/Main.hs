@@ -1,109 +1,207 @@
-{-# LANGUAGE PatternSynonyms, TupleSections #-}
+{-# LANGUAGE QuasiQuotes #-}
 
 -- | Main module to gather all the GOOL tests and generate them.
 module Main (main) where
 
-import Drasil.GOOL (Label, OOProg, unJC, unPC, unCSC, unCPPC, unSC,
-  initialState, ProgData(..), headers, sources, mainMod)
-import qualified Drasil.GOOL as OO (unCI, ProgramSym(..))
-import Drasil.GProc (ProcProg, unJLC)
-import qualified Drasil.GProc as Proc (unCI, ProgramSym(..))
-
-import Language.Drasil.Code (ImplementationType(..), makeSds)
-import Language.Drasil.GOOL (SoftwareDossierSym(..), package,
-  PackageData(..), pattern PackageData,
-  unPP, unJP, unCSP, unCPPP, unSP, unJLP)
-
-import Utils.Drasil (createDirIfMissing, createFile)
-import qualified Utils.Drasil.FileData as F (FileAndContents(..),
-  hasPathAndDocToFileAndContents)
-
-import Text.PrettyPrint.HughesPJ (render)
 import Control.Monad.State (evalState, runState)
 import Control.Lens ((^.))
-import Data.Functor ((<&>))
-import Data.Foldable (traverse_)
-import System.Directory (setCurrentDirectory, getCurrentDirectory)
-import System.FilePath ((</>))
+import System.OsPath (osp)
 import Prelude hiding (return,print,log,exp,sin,cos,tan)
+
+import Drasil.FileHandling (FileLayout, directory, ps, ps, (</>))
+import Drasil.GOOL (OOProg, Literal, Comparison, GetSet, StrategyPattern,
+  ObserverPattern, DeclStatement, ControlStatement, unJC, javaProg, unPC, pyProg,
+  unCSC, csProg, unCPPSC, cppSProg, unCPPHC, cppHProg, unSC, swiftProg,
+  initialState, ProgData(..), headers, sources, mainMod, GOOLState)
+import qualified Drasil.GOOL as OO (unCI, gsUnwrap, GSProgram)
+import Drasil.GProc (ProcProg, NativeVectorType, NativeVector, unJLC, jlProg,
+  unMLC, mlProg)
+import qualified Drasil.GProc as Proc (GSProgram)
+import Drasil.TestingKit (testMain)
+import Drasil.TestingKit.Golden (goldenTestingGroup, goldenTest)
+import Language.Drasil.Code (ImplementationType(..), Lang(..), genMakefile,
+  mkSourceManifest, toFileLayout)
 
 import HelloWorld (helloWorldOO, helloWorldProc)
 import GOOL.PatternTest (patternTest)
 import FileTests (fileTestsOO, fileTestsProc)
-import VectorTest (vectorTestOO, vectorTestProc)
+import OOVector (ooVector)
 import NameGenTest (nameGenTestOO, nameGenTestProc)
+import VectorTest (vectorTestProc)
+import Test.Tasty (TestTree, testGroup)
 
--- | Renders five GOOL tests (FileTests, HelloWorld, PatternTest, VectorTest, and NameGenTest)
+-- | Renders five GOOL tests (FileTests, HelloWorld, OOVector, PatternTest, and NameGenTest)
 -- in Java, Python, C#, C++, Swift, and Julia.
-main :: IO()
-main = do
-  workingDir <- getCurrentDirectory
-  createDirIfMissing False "java"
-  setCurrentDirectory "java"
-  genCode (classes unJC unJP)
-  setCurrentDirectory workingDir
-  createDirIfMissing False "python"
-  setCurrentDirectory "python"
-  genCode (classes unPC unPP)
-  setCurrentDirectory workingDir
-  createDirIfMissing False "csharp"
-  setCurrentDirectory "csharp"
-  genCode (classes unCSC unCSP)
-  setCurrentDirectory workingDir
-  createDirIfMissing False "cpp"
-  setCurrentDirectory "cpp"
-  genCode (classes unCPPC unCPPP)
-  setCurrentDirectory workingDir
-  createDirIfMissing False "swift"
-  setCurrentDirectory "swift"
-  genCode (classes unSC unSP)
-  setCurrentDirectory workingDir
-  createDirIfMissing False "julia"
-  setCurrentDirectory "julia"
-  genCode (jlClasses unJLC unJLP)
-  setCurrentDirectory workingDir
+main :: IO ()
+main = testMain codeGenTestGroup
 
--- | Gathers all information needed to generate code, sorts it, and calls the renderers.
-genCode :: [PackageData] -> IO()
-genCode files =
-  createCodeFiles $ files >>= \(PackageData prog aux) ->
-    let label = progName prog
-        modCode = progMods prog <&> \modFileData ->
-          (label, F.hasPathAndDocToFileAndContents modFileData)
-        auxCode = aux <&> (label,)
-    in modCode ++ auxCode
+codeGenTestGroup :: TestTree
+codeGenTestGroup =
+  testGroup
+    "Codegen Test"
+    [ testGroup
+        "GOOL"
+        [ goolTestGroup "HelloWorldOO" helloWorldOO,
+          goolTestGroup "PatternTestOO" patternTest,
+          goolTestGroup "FileTestsOO" fileTestsOO,
+          goolTestGroup "NameGenTestOO" nameGenTestOO,
+          goolTestGroup "OOVector" ooVector
+        ],
+      testGroup
+        "GProc"
+        [ gProcTestGroup "HelloWorldProc" helloWorldProc,
+          gProcTestGroup "FileTestsProc" fileTestsProc,
+          gProcTestGroup "NameGenTestProc" nameGenTestProc,
+          gProcVectorTestGroup "VectorTestProc" vectorTestProc
+        ]
+    ]
 
-classes :: (OOProg r, SoftwareDossierSym r', Monad r') => (r (OO.Program r) -> ProgData) ->
-  (r' PackageData -> PackageData) -> [PackageData]
-classes unRepr unRepr' = zipWith
-  (\p gs -> let (p',gs') = runState p gs
-                pd = unRepr p'
-                fileInfoState = makeSds (gs' ^. headers) (gs' ^. sources)
-                                        (gs' ^. mainMod)
-  in unRepr' $ package pd [makefile [] Program [] fileInfoState pd])
-  [helloWorldOO, patternTest, fileTestsOO, vectorTestOO, nameGenTestOO]
-  (map (OO.unCI . (`evalState` initialState)) [helloWorldOO, patternTest,
-    fileTestsOO, vectorTestOO, nameGenTestOO])
+goolTestGroup
+  :: String
+  -> ( forall r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ.
+       ( OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+       , GetSet r var val
+       , StrategyPattern r bod block var val
+       , ObserverPattern r stmt typ
+       ) => OO.GSProgram r prg
+     )
+  -> TestTree
+goolTestGroup n p =
+  goldenTestingGroup
+    ([osp|test/build|] </> [ps|{n}|])
+    ([osp|test/golden|] </> [ps|{n}|])
+    n
+    [ goldenTest "java" $ directory [ps|java|] $ genCodeGOOL Java (javaProg . unJC) p,
+      goldenTest "python" $ directory [ps|python|] $ genCodeGOOL Python (pyProg . unPC) p,
+      goldenTest "csharp" $ directory [ps|csharp|] $ genCodeGOOL CSharp (csProg . unCSC) p,
+      goldenTest "cpp" $ directory [ps|cpp|] $ genCodeCpp p,
+      goldenTest "swift" $ directory [ps|swift|] $ genCodeGOOL Swift (swiftProg . unSC) p
+    ]
 
--- Classes that Julia is currently able to render
-jlClasses :: (ProcProg r, SoftwareDossierSym r', Monad r') => (r (Proc.Program r) -> ProgData) ->
-  (r' PackageData -> PackageData) -> [PackageData]
-jlClasses unRepr unRepr' = zipWith
-  (\p gs -> let (p',gs') = runState p gs
-                pd = unRepr p'
-                fileInfoState = makeSds (gs' ^. headers) (gs' ^. sources)
-                                        (gs' ^. mainMod)
-  in unRepr' $ package pd [makefile [] Program [] fileInfoState pd])
-  [helloWorldProc, fileTestsProc, vectorTestProc, nameGenTestProc]
-  (map (Proc.unCI . (`evalState` initialState)) [helloWorldProc,
-    fileTestsProc, vectorTestProc, nameGenTestProc])
+genCodeCpp
+  :: ( forall s prg' file' mod' cls' stvr' mthd' attch' vis' param' bod' block' stmt' var' scope' val' binder' typ'.
+       ( OOProg s prg' file' mod' cls' stvr' mthd' attch' vis' param' bod' block' stmt' var' scope' val' binder' typ'
+       , GetSet s var' val'
+       , StrategyPattern s bod' block' var' val'
+       , ObserverPattern s stmt' typ'
+       ) => OO.GSProgram s prg'
+     )
+  -> [FileLayout]
+genCodeCpp p =
+  let
+    gs = OO.gsUnwrap $ OO.unCI (evalState p initialState)
+    (pHdr, _) = runState p gs
+    pdHdr = cppHProg $ unCPPHC pHdr
+    (pSrc, gsSrc) = runState p gs
+    pdSrc = cppSProg $ unCPPSC pSrc
+    fileInfoState = mkSourceManifest (reverse $ gsSrc ^. headers) (reverse $ gsSrc ^. sources) (gsSrc ^. mainMod)
+  in toFileLayout (progMods pdSrc <> progMods pdHdr) <> [genMakefile Cpp [] Program Nothing fileInfoState (pdSrc {progMods = progMods pdHdr <> progMods pdSrc})]
 
-------------------
--- IO Functions --
-------------------
+gProcTestGroup
+  :: String
+  ->
+    ( forall r prg file mod mthd vis param bod block stmt var scope val binder typ.
+      -- TODO [Brandon Bosman, 09/21/2026]: Add Literal, Comparision, DeclStatement, ControlStatement to ProcProg
+      ( Literal r val typ
+      , Comparison r val
+      , DeclStatement r bod stmt var scope val
+      , ControlStatement r bod stmt var val
+      , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
+      ) => Proc.GSProgram r prg)
+  -> TestTree
+gProcTestGroup n p =
+  goldenTestingGroup
+    ([osp|test/build|] </> [ps|{n}|])
+    ([osp|test/golden|] </> [ps|{n}|])
+    n
+    [ goldenTest "julia" $ directory [ps|julia|] $ genCodeProc Julia (jlProg . unJLC) p,
+      goldenTest "matlab" $ directory [ps|matlab|] $ genCodeProc Matlab (mlProg . unMLC) p
+    ]
 
--- | Creates the requested 'Code' by producing files.
-createCodeFiles :: [(Label, F.FileAndContents)] -> IO ()
-createCodeFiles = traverse_ $ \(name, file) -> do
-  let path = name </> F.filePath file -- FIXME [Brandon Bosman, Feb. 10, 2026]: make GOOL allow us to add name to path internally
-  createFile path (render $ F.fileDoc file)
+gProcVectorTestGroup
+  :: String
+  ->
+    ( forall r prg file mod mthd vis param bod block stmt var scope val binder typ.
+      ( Comparison r val
+      , NativeVectorType r typ
+      , NativeVector r val typ
+      , DeclStatement r bod stmt var scope val
+      , ControlStatement r bod stmt var val
+      , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
+      ) => Proc.GSProgram r prg
+    )
+  -> TestTree
+gProcVectorTestGroup n p =
+  goldenTestingGroup
+    ([osp|test/build|] </> [ps|{n}|])
+    ([osp|test/golden|] </> [ps|{n}|])
+    n
+    [ goldenTest "julia" $ directory [ps|julia|] $ genCodeProcNoMake (jlProg . unJLC) p,
+      goldenTest "matlab" $ directory [ps|matlab|] $ genCodeProcNoMake (mlProg . unMLC) p
+    ]
+
+genCodeProcNoMake
+  ::
+    ( NativeVectorType r typ
+    , NativeVector r val typ
+    , ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ
+    )
+  => (r prg -> ProgData)
+  ->
+    ( forall s prg' file' mod' mthd' vis' param' bod' block' stmt' var' scope' val' binder' typ'.
+      ( Comparison s val'
+      , NativeVectorType s typ'
+      , NativeVector s val' typ'
+      , DeclStatement s bod' stmt' var' scope' val'
+      , ProcProg s prg' file' mod' mthd' vis' param' bod' block' stmt' var' scope' val' binder' typ'
+      ) => Proc.GSProgram s prg'
+    )
+  -> [FileLayout]
+genCodeProcNoMake unRepr p =
+  let
+    (p', gs') = runState p initialState
+    prog = unRepr p'
+  in seq gs' $ toFileLayout (progMods prog)
+
+genCodeGOOL
+  ::
+    ( OOProg r prg file mod cls stvr mthd attch vis param bod block stmt var scope val binder typ
+    , GetSet r var val
+    , StrategyPattern r bod block var val
+    , ObserverPattern r stmt typ
+    )
+  => Lang
+  -> (r prg -> ProgData)
+  -> ( forall s prg' file' mod' cls' stvr' mthd' attch' vis' param' bod' block' stmt' var' scope' val' binder' typ'.
+       ( OOProg s prg' file' mod' cls' stvr' mthd' attch' vis' param' bod' block' stmt' var' scope' val' binder' typ'
+       , GetSet s var' val'
+       , StrategyPattern s bod' block' var' val'
+       , ObserverPattern s stmt' typ'
+       ) => OO.GSProgram s prg'
+     )
+  -> [FileLayout]
+genCodeGOOL l unRepr p =
+  let
+    gs = OO.gsUnwrap $ OO.unCI (evalState p initialState)
+    (p', gs') = runState p gs
+  in genCode' l (unRepr p') gs'
+
+genCodeProc
+  :: (ProcProg r prg file mod mthd vis param bod block stmt var scope val binder typ)
+  => Lang
+  -> (r prg -> ProgData)
+  -> ( forall s prg' file' mod' mthd' vis' param' bod' block' stmt' scope' typ' val' var' binder'.
+       ( ProcProg s prg' file' mod' mthd' vis' param' bod' block' stmt' scope' typ' val' var' binder'
+       ) => Proc.GSProgram s prg'
+     )
+  -> [FileLayout]
+genCodeProc l unRepr p =
+  let
+    (p', gs') = runState p initialState
+  in genCode' l (unRepr p') gs'
+
+genCode' :: Lang -> ProgData -> GOOLState -> [FileLayout]
+genCode' l pd gs' =
+  let
+    fileInfoState = mkSourceManifest (gs' ^. headers) (gs' ^. sources) (gs' ^. mainMod)
+  in toFileLayout (progMods pd) <> [genMakefile l [] Program Nothing fileInfoState pd]

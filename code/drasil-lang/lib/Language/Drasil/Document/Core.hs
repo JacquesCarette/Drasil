@@ -1,18 +1,24 @@
 {-# Language TemplateHaskell #-}
 -- | Contains types and functions common to aspects of generating documents.
-module Language.Drasil.Document.Core where
+module Language.Drasil.Document.Core (
+  Contents(..), ListType(..), ItemType(..), RawContent(..),
+  ListTuple, MaxWidthPercent, HasContents(..), LabelledContent(..),
+  UnlabelledContent(..), HasCaption(..), Lbl, Filepath, Author, Title,
+  Paragraph
+) where
 
 import Control.Lens ((^.), makeLenses, Lens', set, view)
+import qualified Data.Set as S
 
 import Drasil.Database (HasChunkRefs(..), HasUID(..), UID)
 
 import Language.Drasil.Expr.Lang (Expr)
-import Language.Drasil.Chunk.Citation (BibRef)
-import Language.Drasil.ShortName (HasShortName(shortname))
+import Language.Drasil.Citation.Core (BibRef)
+import Language.Drasil.Document.ShortName (HasShortName(shortname))
 import Language.Drasil.ModelExpr.Lang (ModelExpr)
-import Language.Drasil.Label.Type (getAdd, prepend, IRefProg,
+import Language.Drasil.Document.Labels (getAdd, prepend, IRefProg,
   LblType(..), Referable(..), HasRefAddress(..))
-import Language.Drasil.Reference (Reference)
+import Language.Drasil.Document.Reference (Reference)
 import Language.Drasil.Sentence (Sentence)
 
 -- * Lists
@@ -37,12 +43,15 @@ type MaxWidthPercent = Float
 type Title    = Sentence
 type Author   = Sentence
 type Header   = Sentence -- ^ Used when creating sublists.
-type Depth    = Int
 type Width    = Float
 type Height   = Float
 type ListTuple = (Title, ItemType, Maybe String) -- ^ Formats as Title: Item. For use in lists.
 type Filepath = String
 type Lbl      = Sentence  -- ^ Label.
+
+-- | A paragraph is a group of 'Sentence's that are folded into one when
+-- rendered.
+type Paragraph = [Sentence]
 
 -- * Contents
 
@@ -56,12 +65,6 @@ data Contents = UlC UnlabelledContent
 --   gdefn, General, mkGDField [Para, EqnBlock, Enumeration]
 --   instanceModel, Instance, mkIMField [Para, EqnBlock, Enumeration]
 
--- | Types of definitions (general, instance, theory, or data).
-data DType = General
-           | Instance
-           | Theory
-           | Data
-
 -- | Indicates whether a figure has a caption or not.
 data HasCaption = NoCaption | WithCaption
   deriving (Eq)
@@ -69,11 +72,11 @@ data HasCaption = NoCaption | WithCaption
 -- | Types of layout objects we deal with explicitly.
 data RawContent =
     Table [Sentence] [[Sentence]] Title Bool -- ^ table has: header-row, data(rows), label/caption, and a bool that determines whether or not to show label.
-  | Paragraph Sentence                       -- ^ Paragraphs are just sentences.
+  | Para Paragraph                           -- ^ A paragraph of 'Sentence's.
   | EqnBlock ModelExpr                       -- ^ Block of Equations holds an expression.
   | DerivBlock Sentence [RawContent]         -- ^ Grants the ability to label a group of 'RawContent'.
   | Enumeration ListType                     -- ^ For enumerated lists.
-  | Defini DType [(Identifier, [Contents])]  -- ^ Defines something with a type, identifier, and 'Contents'.
+  | Defini [(Identifier, [Contents])]        -- ^ Defines something with a type, identifier, and 'Contents'.
   | Figure Lbl Filepath MaxWidthPercent HasCaption
                                              -- ^ For creating figures in a document includes whether the figure has a caption.
   | Bib BibRef                               -- ^ Grants the ability to reference something.
@@ -101,8 +104,60 @@ class HasContents c where
   -- | Provides a 'Lens' to the 'RawContent'.
   accessContents :: Lens' c RawContent
 
+-- | Neither case has references of its own, but listing both constructors
+-- means a new one fails to compile until someone decides what it refers to.
+instance HasChunkRefs ItemType where
+  chunkRefs (Flat sent)         = chunkRefs sent
+  chunkRefs (Nested hdr nested) = chunkRefs hdr `S.union` chunkRefs nested
+  {-# INLINABLE chunkRefs #-}
+
+-- | References from the (item, optional tag) pairs of bulleted/numbered lists.
+bulletRefs :: [(ItemType, Maybe String)] -> S.Set UID
+bulletRefs = S.unions . (chunkRefs . fst <$>)
+
+-- | References from the (title, item, optional tag) triples of the other lists.
+titledRefs :: [ListTuple] -> S.Set UID
+titledRefs = S.unions . fmap (\(ttl, itm, _) -> chunkRefs ttl `S.union` chunkRefs itm)
+
+instance HasChunkRefs ListType where
+  chunkRefs (Bullet items)       = bulletRefs items
+  chunkRefs (Numeric items)      = bulletRefs items
+  chunkRefs (Simple tuples)      = titledRefs tuples
+  chunkRefs (Desc tuples)        = titledRefs tuples
+  chunkRefs (Definitions tuples) = titledRefs tuples
+  {-# INLINABLE chunkRefs #-}
+
+instance HasChunkRefs RawContent where
+  chunkRefs (Table hdr rows caption _) =  -- last field: caption on/off flag, no refs
+    S.unions [chunkRefs hdr, chunkRefs rows, chunkRefs caption]
+  chunkRefs (Para sents)           = chunkRefs sents
+  chunkRefs (EqnBlock me)          = chunkRefs me
+  chunkRefs (DerivBlock hdr steps) = chunkRefs hdr `S.union` chunkRefs steps
+  chunkRefs (Enumeration lst)      = chunkRefs lst
+  chunkRefs (Defini defs)          = S.unions (chunkRefs . snd <$> defs)
+  chunkRefs (Figure lbl _ _ _)     = chunkRefs lbl
+  chunkRefs (Bib cites)            = S.fromList $ (^. uid) <$> cites
+  chunkRefs (Graph pts _ _ lbl)    =  -- width and height: plain numbers
+    S.unions [ S.unions [chunkRefs a `S.union` chunkRefs b | (a, b) <- pts]
+             , chunkRefs lbl
+             ]
+  chunkRefs (CodeBlock ex)         = chunkRefs ex
+  {-# INLINABLE chunkRefs #-}
+
+instance HasChunkRefs UnlabelledContent where
+  chunkRefs (UnlblC rc) = chunkRefs rc
+  {-# INLINABLE chunkRefs #-}
+
+instance HasChunkRefs Contents where
+  chunkRefs (UlC unlabelled) = chunkRefs unlabelled
+  chunkRefs (LlC labelled)   = S.singleton $ labelled ^. uid
+  {-# INLINABLE chunkRefs #-}
+
 instance HasChunkRefs LabelledContent where
-  chunkRefs l = chunkRefs (l ^. ref)
+  chunkRefs (LblC _ reference rc) = S.unions
+    [ chunkRefs reference
+    , chunkRefs rc
+    ]
   {-# INLINABLE chunkRefs #-}
 
 -- | Finds 'UID' of the 'LabelledContent'.
@@ -121,8 +176,8 @@ instance HasContents  UnlabelledContent where accessContents = cntnts
 
 -- | Access the 'RawContent' within 'Contents'.
 instance HasContents Contents where
-  accessContents f (UlC c) = fmap (UlC . (\x -> set cntnts x c)) (f $ c ^. cntnts)
-  accessContents f (LlC c) = fmap (LlC . (\x -> set ctype x c)) (f $ c ^. ctype)
+  accessContents f (UlC c) = UlC . (\x -> set cntnts x c) <$> f (c ^. cntnts)
+  accessContents f (LlC c) = LlC . (\x -> set ctype x c) <$> f (c ^. ctype)
 
 -- | Finds the reference information of 'LabelledContent'.
 instance Referable LabelledContent where
@@ -141,7 +196,7 @@ prependLabel EqnBlock{}     = prepend "EqnB"
 prependLabel CodeBlock{}    = prepend "CodeB"
 prependLabel DerivBlock{}   = prepend "Deriv"
 prependLabel Enumeration{}  = prepend "Lst"
-prependLabel Paragraph{}    = error "Shouldn't reference paragraphs"
+prependLabel Para{}         = prepend "Par" -- error "Shouldn't reference paragraphs"
 prependLabel Bib{}          = error $
-    "Bibliography list of references cannot be referenced. " ++
+    "Bibliography list of references cannot be referenced. " <>
     "You must reference the Section or an individual citation."

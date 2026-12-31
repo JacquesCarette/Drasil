@@ -14,6 +14,7 @@ module Language.Drasil (
   , square, half
   , oneHalf, oneThird
   , apply1, apply2
+  , matrixRows
   , m2x2, vec2D, dgnl2x2, rowVec, columnVec, mkSet
   , Completeness, Relation
 
@@ -25,15 +26,10 @@ module Language.Drasil (
   -- | Defines display-related expression functions. Used in models.
 
   -- Language.Drasil.ModelExpr
-  , ModelExpr(Spc)
+  , ModelExpr, ModelExprF(Spc)
   , DerivType
   , ModelExprC(..)
 
-  -- ** Unicode symbols
-  -- | Some expressions need special unicode characters.
-
-  -- Language.Drasil.Unicode
-  , Special(..), RenderSpecial(..)
   -- * The Drasil Language (Information Encoding)
   -- | This is the basis of the Drasil language for encoding information.
   -- Every chunk used in Drasil is defined here, along with some classes
@@ -61,106 +57,59 @@ module Language.Drasil (
   , IsUnit(getUnits)
   , DefiningExpr(defnExpr)
   , Express(..)
-  -- *** References
-  -- Language.Drasil.Symbol
-  , HasRefAddress(getRefAdd)
-  , Referable(..)
-  -- Language.Drasil.Classes
-  , HasReference(getReferences)
   -- ** Types
   -- | Contains helper functions and smart constructors for each type.
   -- Similar types are grouped together.
 
   -- *** Basic types
   -- Language.Drasil.Chunk.NamedIdea
-  , nc, ncUID, IdeaDict , mkIdea
-  , nw -- bad name (historical)
+  , IdeaDict, IdeaUIDRef, idea, idea', hideIdea, unhideIdea
   -- Language.Drasil.Chunk.CommonIdea
-  , CI, commonIdeaWithDict, prependAbrv
+  , CI, commonIdea, prependAbrv
 
   -- *** Concepts
   -- Language.Drasil.Chunk.Concept.Core
-  , ConceptChunk, ConceptInstance, sDom
+  , ConceptChunk
   -- Language.Drasil.Chunk.Concept
-  , dcc, dccAWDS, dccA, dccWDS, cc', ccs, cw, cic
-  -- Language.Drasil.Chunk.Relation
-  , RelationConcept, makeRC
+  , cncpt, cncpt', cncpt'', cncpt''', cw
 
   -- *** Quantities and Units
   -- Language.Drasil.Chunk.Eq
-  , QDefinition, fromEqn, fromEqn', fromEqnSt, fromEqnSt', fromEqnSt''
-  , mkQDefSt, mkQuantDef, mkQuantDef', ec
-  , mkFuncDef, mkFuncDef', mkFuncDefByQ
-  -- Language.Drasil.Chunk.Unitary
-  , unit_symb
+  , QDefinition, fromEqnSt, fromEqnSt'
+  , mkQuantDef, mkQuantDef', mkQuantDefQd
+  , mkFuncDefByQ
   -- Language.Drasil.Chunk.DefinedQuantity
-  , DefinedQuantityDict, dqd, dqd', dqdNoUnit, dqdNoUnit', dqdQd, dqdWr
-  , DefinesQuantity(defLhs), implVar, implVar', implVarAU'
-  -- Language.Drasil.Chunk.Unital
-  , UnitalChunk(..), uc, uc', ucStaged, ucStaged', ucuc, ucw
+  , DefinedQuantityDict, quant, quant', quantAU, quantNoUnit, quantNoUnit'
+  , dqdWr
+  , DefinesQuantity(defLhs)
   -- Language.Drasil.Chunk.UnitDefn
   , UnitDefn(..)
-  , fromUDefn, unitCon, makeDerU
-  , (^:), (/:), (*:), (*$), (/$), (^$), newUnit
-  , scale, shift
-  , derUC, derUC', derUC''
-  , fund, fund', compUnitDefn, derCUC, derCUC', derCUC''
-  , unitWrapper, getCu, MayHaveUnit(getUnit)
+  , fromUDefn
+  , (^:), (/:), (*:), (*$), (/$), (^$)
+  , baseUnit, derivedUnit, derivedUnitScale, derivedUnitShift
+  , compoundUnit, compoundUnitScale, compoundUnitShift, compUnitDefn
+  , MayHaveUnit(getUnit), unitSymbol, UnitSymbol(..)
 
   -- *** Constrained and Uncertain Values
   -- Language.Drasil.Constraint
   , ConstraintReason(..), Constraint(..), ConstraintE
-  , physRange, sfwrRange, physElem, sfwrElem, isPhysC, isSfwrC
+  , physRange, sfwrRange, physElem, sfwrElem, physEqn, isPhysC, isSfwrC
   -- Language.Drasil.Chunk.Constrained
   , ConstrConcept(..)
-  , constrained', cuc', cuc'', cucNoUnit', constrainedNRV'
+  , constrained', constrainedWithRationale, cuc'', constrainedNRV'
   , cnstrw'
+  -- Language.Drasil.ReasonableValue
+  , ReasonableValue, reasonableValue, reasV, rationale
   -- Language.Drasil.Chunk.UncertainQuantity
-  , UncertQ, uq, uqc, uqcND
+  , UncertQ, uq, uqDirect
   -- Language.Drasil.Uncertainty
   , Uncertainty, uncty, HasUncertainty(..)
   , defaultUncrt, uncVal, uncPrec, exact
 
-  -- ** Referencing
-  -- Language.Drasil.Label.Type
-  , getAdd, prepend
-  , LblType(RP, Citation, URI), IRefProg(..)
-  -- Language.Drasil.Reference
-  , Reference(..), ref, refS, namedRef, complexRef, namedComplexRef
-  -- Language.Drasil.Decorated Reference
-  , DecRef(refInfo), dRefInfo, dRef, HasDecRef(..)
-
-  -- *** Citations
-  -- Language.Drasil.Chunk.Citation
-  , EntryID, Citation, BibRef
-  , HasCitation(getCitations)
-  , HasFields(getFields)
-  -- accessors
-  , citeID, citeKind
-  -- smart constructors
-  , cArticle, cBookA, cBookE, cBooklet
-  , cInBookACP, cInBookECP, cInBookAC, cInBookEC, cInBookAP, cInBookEP
-  , cInCollection, cInProceedings, cManual, cMThesis, cMisc, cPhDThesis
-  , cProceedings, cTechReport, cUnpublished
-  -- Language.Drasil.Data.Date
+  -- Language.Drasil.Nugget.Date
   , Month(..)
-  -- Language.Drasil.Data.Citation; should be moved to Language.Drasil.Development
-  , CiteField(..), HP(..), CitationKind(..)
-  , compareAuthYearTitle
-    -- CiteFields smart constructors
-      -- People -> CiteField
-  , author, editor
-      -- Sentence -> CiteField
-  , address, bookTitle, howPublished, howPublishedU, institution, journal, note
-  , organization, publisher, school, series, title, typeField
-      -- Int -> CiteField
-  , chapter, edition, number, volume, year
-      -- [Int] -> CiteField
-  , pages
-      -- Month -> CiteField
-  , month
-  -- Language.Drasil.People
-  , People, Person, person, HasName, name, person', personWM
+  -- Language.Drasil.Nugget.People
+  , People, Person, person, HasName, fullName, person', personWM
   , personWM', mononym, nameStr, rendPersLFM, rendPersLFM', rendPersLFM''
   , comparePeople
 
@@ -169,22 +118,21 @@ module Language.Drasil (
   -- We also use 'NounPhrase's to record the proper pluralization and capitalization of terms.
 
   -- Language.Drasil.Sentence
-  , Sentence(..), SentenceStyle(..), TermCapitalization(..), RefInfo(..), (+:+), (+:+.), (+:), (!.), capSent, headSent
+  , Sentence(..), SentenceStyle(..), TermCapitalization(..), RefInfo(..), (+:+), (+:+.), (+:), (!.), capSent
   , ch, eS, eS', sC, sDash, sParen
   -- Language.Drasil.Sentence.Generators
-  , fromSource, fterms, getTandS, checkValidStr
+  , fterms, getTandS
   -- Language.Drasil.NounPhrase
   , NounPhrase(..), NP, pn, pn', pn'', pn''', pnIrr, cn, cn', cn'', cn''', cnIP
   , cnIrr, cnIES, cnICES, cnIS, cnUM, nounPhrase, nounPhrase'
-  , CapitalizationRule(..), atStartNP, atStartNP'
+  , CapitalizationRuleG(..), CapitalizationRule, atStartNP, atStartNP'
+  , npS, npP, (.-.), (.+.)
   , PluralRule(..)
   , compoundPhrase, compoundPhrase', compoundPhrase'', compoundPhrase''', compoundPhraseP1
   , titleizeNP, titleizeNP', nounPhrase'', nounPhraseSP, nounPhraseSent
   -- Language.Drasil.Development.Sentence
-  , introduceAbb, phrase, plural, phrasePoss, pluralPoss, atStart, atStart'
+  , introduceAbb, introduceAbbPlrl, phrase, plural, phrasePoss, pluralPoss, atStart, atStart'
   , titleize, titleize', short
-  -- Language.Drasil.ShortName
-  , ShortName, shortname', getSentSN, HasShortName(..)
 
   -- * Sentence Fold-type utilities.
   -- | From "Utils.Drasil.Fold". Defines many general fold functions
@@ -194,49 +142,34 @@ module Language.Drasil (
   , EnumType(..), WrapType(..), SepType(..), FoldType(..)
 
   -- ** Folding functions
-  -- *** Expression-related
-  , foldConstraints
-
   -- *** Sentence-related
   , foldlEnumList, foldlList, foldlSent
-  , foldlSent_,foldlSentCol, foldlsC, foldNums, numList
-
-  -- * Basic Document Language
-  -- | Holds all the types and helper functions needed especially in @drasil-docLang@
-  -- Language.Drasil.Document
-  , Document(..), ShowTableOfContents(..), DType(..), Section(..)
-  , Contents(..), SecCons(..), ListType(..), ItemType(..), ListTuple
-  , LabelledContent(..), UnlabelledContent(..), HasCaption(..)
-  , mkParagraph, mkRawLC, checkToC
-  , llcc, llccFig, llccTab, llccEqn, llccFig', llccTab', llccEqn', ulcc
-  , section, fig, figNoCap, figWithWidth, figNoCapWithWidth
-  , MaxWidthPercent
-  , HasContents(accessContents)
-  , RawContent(..)
-  , mkFig
-  , makeTabRef, makeFigRef, makeSecRef, makeEqnRef, makeURI
-  , makeTabRef', makeFigRef', makeSecRef', makeEqnRef', makeURI'
+  , foldlSent_,foldlSentCol, foldOpts, foldNums
 
   -- * Symbols, Stages, Spaces
   -- | Used for rendering mathematical symbols in Drasil.
 
-  -- Language.Drasil.Space
+  -- Language.Drasil.Nugget.Space
   , Space(..)
   , RealInterval(..), Inclusive(..)
   , DomainDesc(..), RTopology(..), ContinuousDomainDesc, DiscreteDomainDesc
   , getActorName, getInnerSpace
   , mkFunction, Primitive
-  -- Language.Drasil.Symbol
-  , Decoration, Symbol
+  -- Language.Drasil.Nugget.Symbol
+  , Symbol
   -- Language.Drasil.UnitLang
   , USymb(US)
-  -- Language.Drasil.Stages
+  -- Language.Drasil.Nugget.Stages
   , Stage(Equational,Implementation)
-  -- Language.Drasil.Symbol.Helpers
-  , eqSymb, codeSymb, hasStageSymbol
+  -- Language.Drasil.Nugget.Symbol.Constructors
+  , eqSymb, codeSymb, codeOnly, hasStageSymbol
   , sortBySymbol, sortBySymbolTuple
-  , autoStage, hat, prime, staged, sub, subStr, sup , unicodeConv, upperLeft, vec
-  , label, variable
+  , autoStage, hat, prime, circle, staged, sub, subStr, sup , unicodeConv, upperLeft, vec
+  , magOf, deltaOf, smash, numeral, label, variable
+
+  -- * Resolving UIDs
+  -- Language.Drasil.Resolve
+  , toSymbolFor
 
   -- * Type Synonyms
   , ConstQDef, SimpleQDef, ModelQDef
@@ -259,86 +192,57 @@ import Language.Drasil.WellTyped (RequiresChecking(..), Typed(..), TypingContext
 import Language.Drasil.Expr.Class (ExprC(..),
   frac, recip_, square, half, oneHalf, oneThird, apply1, apply2,
   m2x2, vec2D, dgnl2x2, rowVec, columnVec, mkSet, PExpr)
+import Language.Drasil.Expr.Extract (matrixRows)
 import Language.Drasil.Expr.Lang (Expr, Completeness, Relation)
 import Language.Drasil.ExprClasses (Express(..))
-import Language.Drasil.Literal.Class (LiteralC(..))
-import Language.Drasil.Literal.Lang (Literal)
+import Language.Drasil.Expr.Literal.Class (LiteralC(..))
+import Language.Drasil.Expr.Literal (Literal)
 import Language.Drasil.ModelExpr.Class (ModelExprC(..))
-import Language.Drasil.ModelExpr.Lang (ModelExpr, DerivType, ModelExpr(Spc))
-import Language.Drasil.Document (section, fig, figNoCap, figWithWidth, figNoCapWithWidth
-  , Section(..), SecCons(..) , llcc, llccFig, llccTab, llccEqn, llccFig', llccTab', llccEqn', ulcc, Document(..)
-  , mkParagraph, mkFig, mkRawLC, ShowTableOfContents(..), checkToC
-  , makeTabRef, makeFigRef, makeSecRef, makeEqnRef, makeURI
-  , makeTabRef', makeFigRef', makeSecRef', makeEqnRef', makeURI')
-import Language.Drasil.Document.Core (Contents(..), ListType(..), ItemType(..), DType(..)
-  , RawContent(..), ListTuple, MaxWidthPercent
-  , HasContents(accessContents)
-  , LabelledContent(..), UnlabelledContent(..), HasCaption(..))
-import Language.Drasil.Unicode (RenderSpecial(..), Special(..))
-import Language.Drasil.Symbol (HasSymbol(symbol), Decoration, Symbol)
-import Language.Drasil.Classes (Definition(defn), ConceptDomain(cdom), Concept, HasUnitSymbol(usymb),
+import Language.Drasil.ModelExpr.Lang (ModelExpr, ModelExprF(Spc), DerivType)
+import Language.Drasil.Nugget.Symbol (HasSymbol(symbol), Symbol)
+import Language.Drasil.Classes (Definition(defn), Concept, HasUnitSymbol(usymb),
   IsUnit(getUnits), CommonIdea(abrv), HasAdditionalNotes(getNotes), Constrained(constraints),
   HasReasVal(reasVal), DefiningExpr(defnExpr), Quantity)
-import Language.Drasil.Data.Date (Month(..))
-import Language.Drasil.Chunk.Citation (
-    Citation, EntryID, BibRef
-  , HasCitation(..)
-  , citeID, citeKind
-  , cArticle, cBookA, cBookE, cBooklet
-  , cInBookACP, cInBookECP, cInBookAC, cInBookEC, cInBookAP, cInBookEP
-  , cInCollection, cInProceedings, cManual, cMThesis, cMisc, cPhDThesis
-  , cProceedings, cTechReport, cUnpublished)
+import Language.Drasil.Nugget.Date (Month(..))
 import Language.Drasil.Chunk.CommonIdea
 import Language.Drasil.Chunk.Concept
-import Language.Drasil.Chunk.Concept.Core (sDom)
+import Language.Drasil.Chunk.Concept.Core (ConceptDomain(cdom))
 import Language.Drasil.Chunk.Constrained
-import Language.Drasil.Constraint (physRange, sfwrRange, physElem, sfwrElem, isSfwrC, isPhysC,
+import Language.Drasil.Constraint (physRange, sfwrRange, physElem, sfwrElem, physEqn, isSfwrC, isPhysC,
   Constraint(..), ConstraintE, ConstraintReason(..))
 import Language.Drasil.Chunk.DefinedQuantity
-import Language.Drasil.Chunk.Eq (QDefinition, fromEqn, fromEqn', fromEqnSt,
-  fromEqnSt', fromEqnSt'', mkQDefSt, mkQuantDef, mkQuantDef', ec,
-  mkFuncDef, mkFuncDef', mkFuncDefByQ, ConstQDef, SimpleQDef, ModelQDef)
+import Language.Drasil.Chunk.Eq (QDefinition, fromEqnSt,
+  fromEqnSt', mkQuantDef, mkQuantDef', mkQuantDefQd,
+  mkFuncDefByQ, ConstQDef, SimpleQDef, ModelQDef)
 import Language.Drasil.Chunk.NamedIdea
-import Language.Drasil.Chunk.Relation(RelationConcept, makeRC)
 import Language.Drasil.Chunk.UncertainQuantity
-import Language.Drasil.Chunk.Unital(UnitalChunk(..), uc, uc', ucStaged, ucStaged',
-  ucuc, ucw)
-import Language.Drasil.Data.Citation (CiteField(..), HP(..), CitationKind(..)
-  , HasFields(getFields)
-  , author, editor
-  , address, bookTitle, howPublished, howPublishedU, institution, journal, note
-  , organization, publisher, school, series, title, typeField
-  , chapter, edition, number, volume, year, month, pages
-  , compareAuthYearTitle)
 import Language.Drasil.NaturalLanguage.English.NounPhrase
-import Language.Drasil.ShortName (ShortName, shortname', getSentSN, HasShortName(..))
-import Language.Drasil.Space (Space(..), RealInterval(..), Inclusive(..),
-  RTopology(..), DomainDesc(..), ContinuousDomainDesc, DiscreteDomainDesc,
+import Language.Drasil.ReasonableValue (ReasonableValue, rationale, reasV, reasonableValue)
+import Language.Drasil.Resolve (toSymbolFor)
+import Language.Drasil.Nugget.Space (Space(..),
   getActorName, getInnerSpace, HasSpace(..), mkFunction, Primitive)
+import Language.Drasil.Nugget.Intervals (RealInterval(..), Inclusive(..))
+import Language.Drasil.Nugget.Domains (RTopology(..), DomainDesc(..), ContinuousDomainDesc, DiscreteDomainDesc)
 import Language.Drasil.Sentence (Sentence(..), SentenceStyle(..), TermCapitalization(..), RefInfo(..), (+:+),
-  (+:+.), (+:), (!.), capSent, headSent, ch, eS, eS', sC, sDash, sParen)
+  (+:+.), (+:), (!.), capSent, ch, eS, eS', sC, sDash, sParen)
 import Language.Drasil.Sentence.Fold
-import Language.Drasil.Sentence.Generators (fromSource, fterms, getTandS, checkValidStr)
-import Language.Drasil.Reference (Reference(..), namedRef, complexRef, namedComplexRef, ref, refS, HasReference(..))
-import Language.Drasil.DecoratedReference(DecRef(refInfo), dRefInfo, dRef, HasDecRef(..))
-import Language.Drasil.Symbol.Helpers (eqSymb, codeSymb, hasStageSymbol,
-  autoStage, hat, prime, staged, sub, subStr, sup, unicodeConv, upperLeft, vec,
-  label, variable, sortBySymbol, sortBySymbolTuple)
-import Language.Drasil.Stages (Stage(..))
-import Language.Drasil.People (People, Person, person, HasName(..),
-  person', personWM, personWM', mononym, name, nameStr, rendPersLFM,
+import Language.Drasil.Sentence.Generators (fterms, getTandS)
+import Language.Drasil.Nugget.Symbol.Constructors (eqSymb, codeSymb, codeOnly, hasStageSymbol,
+  autoStage, hat, prime, circle, staged, sub, subStr, sup, unicodeConv, upperLeft, vec,
+  magOf, deltaOf, smash, numeral, label, variable, sortBySymbol, sortBySymbolTuple)
+import Language.Drasil.Nugget.Stages (Stage(..))
+import Language.Drasil.Nugget.People (People, Person, person, HasName(..),
+  person', personWM, personWM', mononym, fullName, nameStr, rendPersLFM,
   rendPersLFM', rendPersLFM'', comparePeople)
-import Language.Drasil.Label.Type hiding (name)
 
-import Language.Drasil.UnitLang (USymb(US))
-import Language.Drasil.Uncertainty
+import Language.Drasil.UnitLang (USymb(US), UnitSymbol(..))
+import Language.Drasil.Nugget.Uncertainty (Uncertainty, uncty, HasUncertainty(..),
+  defaultUncrt, uncVal, uncPrec, exact)
 
 import Language.Drasil.Development.Sentence -- are these really development?
 import Language.Drasil.Chunk.UnitDefn (UnitDefn(..)
-  , fromUDefn, unitCon, makeDerU
-  , (^:), (/:), (*:), (*$), (/$),(^$), newUnit
-  , scale, shift
-  , derUC, derUC', derUC''
-  , fund, fund', compUnitDefn, derCUC, derCUC', derCUC''
-  , unitWrapper, getCu, MayHaveUnit(getUnit))
-import Language.Drasil.Chunk.Unitary (unit_symb)
+  , fromUDefn
+  , (^:), (/:), (*:), (*$), (/$),(^$)
+  , baseUnit, derivedUnit, derivedUnitScale, derivedUnitShift
+  , compoundUnit, compoundUnitScale, compoundUnitShift, compUnitDefn
+  , MayHaveUnit(getUnit), unitSymbol)

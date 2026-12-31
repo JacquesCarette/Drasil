@@ -18,10 +18,18 @@ FULL_DOCS_FOLDER="${DOCS_FOLDER}full/"
 rm -rf "$DOCS_FOLDER"
 mkdir -p "$FULL_DOCS_FOLDER"
 
-# Get location of buildable docs location
+# Get list of target packages to build documentation for. That is, projectile
+# and its `drasil-*` dependencies ONLY. Showing too many case studies is very
+# noisy for readers.
+TARGETS=("projectile")
+for dir in drasil-*; do
+  if [ -f "$dir/package.yaml" ] && [ "$dir" != "drasil-website" ] && [ "$dir" != "drasil-example" ]; then
+    TARGETS+=("$(basename "$dir")")
+  fi
+done
 
 # Build full variant
-if stack haddock --haddock-arguments "--show-all" --ghc-options="$GHC_FLAGS"; then
+if stack haddock "${TARGETS[@]}" --haddock-arguments "--show-all" --ghc-options="$GHC_FLAGS"; then
   echo "Successfully created fully exposed variant of Haddock docs!"
 else
   echo "Fully exposed Haddock build failed!"
@@ -37,14 +45,14 @@ fi
 DOCS_LOC="$(stack path --local-install-root)/doc"
 
 # Copy over full docs
-cp -rf "$DOCS_LOC/." "$FULL_DOCS_FOLDER"
+cp -Rf "$DOCS_LOC/." "$FULL_DOCS_FOLDER"
 
 # Clean up build artifacts
 # Unfortunately, this is needed because haddock requires a compilation
 stack clean
 
 # Build small variant
-if stack haddock --ghc-options="$GHC_FLAGS"; then
+if stack haddock "${TARGETS[@]}" --ghc-options="$GHC_FLAGS"; then
   echo "Successfully created normal Haddock docs!"
 else
   echo "Normal Haddock build failed!"
@@ -55,7 +63,7 @@ fi
 DOCS_LOC="$(stack path --local-install-root)/doc"
 
 # Copy over small docs
-cp -rf "$DOCS_LOC/." "$DOCS_FOLDER"
+cp -Rf "$DOCS_LOC/." "$DOCS_FOLDER"
 
 echo "-------------------------------------------"
 echo "- Docs: ./$DOCS_FOLDER"

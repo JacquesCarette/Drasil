@@ -1,0 +1,49 @@
+spec-version: 0.36.0
+name:         drasil-meta-analysis
+version:      0.1.1.0
+author:       "Dan Szymczak, Steven Palmer, Jacques Carette, Spencer Smith"
+maintainer:   "Jacques Carette"
+synopsis:     A framework for code and document generation for scientific software - meta-analysis SubPackage
+github:       JacquesCarette/Drasil
+homepage:     https://jacquescarette.github.io/Drasil/
+description:  Please see the README on GitHub at <https://github.com/JacquesCarette/Drasil#readme>
+
+language: GHC2024
+default-extensions:
+- OverloadedStrings
+- StrictData
+
+extra-source-files: []
+
+dependencies:
+- base >= 4.7 && < 5
+- directory
+
+ghc-options:
+- -Wall
+- -Wredundant-constraints
+- -Wmissing-export-lists
+- -Wunused-packages
+
+library:
+  dependencies:
+  - containers
+  - filepath
+  - split
+  - text
+  source-dirs: lib
+
+executables:
+  classinstdepgen:
+    main: ClassInstDepGen
+    source-dirs: app/classinstdepgen
+    dependencies:
+    - containers
+    - split
+    - drasil-meta-analysis
+
+  typedepgen:
+    main: TypeDepGen
+    source-dirs: app/typedepgen
+    dependencies:
+    - drasil-meta-analysis

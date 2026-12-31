@@ -1,9 +1,12 @@
-{-# LANGUAGE PostfixOperators #-}
-module Drasil.PDController.TModel where
+module Drasil.PDController.TModel (
+  theoreticalModels,
+  tmLaplace, tmSOSystem, tmInvLaplace
+) where
 
 import Control.Lens ((^.))
 
 import Language.Drasil
+import Language.Drasil.Document
 import qualified Language.Drasil as DrasilLang
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Development as D
@@ -14,7 +17,7 @@ import Data.Drasil.Quantities.PhysicalProperties (mass)
 import Data.Drasil.Quantities.Physics (time)
 import Data.Drasil.Quantities.Math (posInf, negInf)
 
-import Theory.Drasil (TheoryModel, tm, othModel')
+import Theory.Drasil (TheoryModel, tm, othModel', RelationConcept, makeRC)
 
 import Drasil.PDController.Assumptions
 import Drasil.PDController.Concepts

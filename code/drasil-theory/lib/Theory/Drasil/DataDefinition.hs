@@ -1,15 +1,16 @@
-{-# LANGUAGE RankNTypes, NoMonomorphismRestriction, GADTs, TemplateHaskell, MultiParamTypeClasses #-}
+{-# LANGUAGE NoMonomorphismRestriction, TemplateHaskell #-}
 -- | Defines types and functions for Data Definitions.
 module Theory.Drasil.DataDefinition (
   DataDefinition,
-  ddQD, ddE, ddME, ddENoRefs, ddMENoRefs,
+  ddQD, ddE, ddENoRefs, ddMENoRefs,
   qdFromDD, qdEFromDD
 ) where
 
 import Control.Lens
 
-import Drasil.Database (UID, HasUID(..), showUID, HasChunkRefs(..), nsUid)
+import Drasil.Database (UID, HasUID(..), showUID, nsUid, HasChunkRefs(..))
 import Language.Drasil
+import Language.Drasil.Document
 import Drasil.Metadata.TheoryConcepts (dataDefn)
 import Theory.Drasil.Classes (HasOutput(..))
 import Theory.Drasil.Components.Derivation (Derivation,MayHaveDerivation(derivations))
@@ -40,15 +41,7 @@ ddQD lqde lqdme = lens g s
     s (DDE  qd pkt) u = DDE  (qd & lqde .~ u)  pkt
     s (DDME qd pkt) u = DDME (qd & lqdme .~ u) pkt
 
--- The type signature is really
---
---     ddQDGetter :: Getter SimpleQDef a -> Getter ModelQDef a -> Getter DataDefinition a
---
--- But we need this more general type signature to avoid GHC warning us of
--- "redundant constraints"
-ddQDGetter :: (Profunctor p, Contravariant f) => Getter SimpleQDef a
-  -> Getter ModelQDef a
-  -> Optic' p f DataDefinition a
+ddQDGetter :: Getter SimpleQDef a -> Getter ModelQDef a -> Getter DataDefinition a
 ddQDGetter gsqd gmqd = to g
   where
     g (DDE qd _) = qd ^. gsqd
@@ -62,13 +55,16 @@ ddPkt lpkt = lens g s
     s (DDE  qd pkt) a' = DDE  qd (pkt & lpkt .~ a')
     s (DDME qd pkt) a' = DDME qd (pkt & lpkt .~ a')
 
+instance HasChunkRefs DDPkt where
+  chunkRefs (DDPkt _ drs md s _ ns) = mconcat
+    [chunkRefs drs, chunkRefs md, chunkRefs s, chunkRefs ns]
+
 instance HasChunkRefs DataDefinition where
-  chunkRefs dd = mconcat
-    [ either chunkRefs chunkRefs (qdFromDD dd)
-    , chunkRefs (dd ^. ddPkt pktSN)
-    , chunkRefs (dd ^. ddPkt pktSS)
-    ]
-  {-# INLINABLE chunkRefs #-}
+  -- FIXME: Asking the 'QDefinition' is strictly incorrect, but what we need
+  -- right now or else Drasil will fail. 'QDefinition's are not placed in the
+  -- ChunkDB.
+  chunkRefs (DDE  qd pkt) = mconcat [chunkRefs qd, chunkRefs pkt]
+  chunkRefs (DDME qd pkt) = mconcat [chunkRefs qd, chunkRefs pkt]
 
 -- | Finds the 'UID' of a 'DataDefinition where'.
 instance HasUID             DataDefinition where uid = ddPkt pktUID
@@ -85,8 +81,6 @@ instance HasOutput          DataDefinition where
   out_constraints = to (const [])
 -- | Converts the defining expression of a 'DataDefinition where' into the model expression language.
 instance Express            DataDefinition where express = either express express . qdFromDD
-{-- Finds 'Reference's contained in the 'DataDefinition where'.
-instance HasReference       DataDefinition where getReferences = rf-}
 -- | Finds 'DecRef's contained in the 'DataDefinition where'.
 instance HasDecRef          DataDefinition where getDecRefs = ddPkt pktDR
 -- | Equal if 'UID's are equal.
@@ -99,8 +93,6 @@ instance HasAdditionalNotes DataDefinition where getNotes = ddPkt pktSS
 instance HasShortName       DataDefinition where shortname = (^. ddPkt pktSN)
 -- | Finds the reference address of a 'DataDefinition where'.
 instance HasRefAddress      DataDefinition where getRefAdd l = RP (prepend $ abrv l) (l ^. ddPkt pktS)
--- | Finds the domain of the 'QDefinition' used to make the 'DataDefinition where'.
-instance ConceptDomain      DataDefinition where cdom _ = cdom dataDefn
 -- | Finds the idea of a 'DataDefinition where' (abbreviation).
 instance CommonIdea         DataDefinition where abrv _ = abrv dataDefn
 -- | Finds the reference address of a 'DataDefinition where'.
@@ -119,17 +111,12 @@ ddUid = nsUid "dataDefn" . (^. uid)
 
 -- | Smart constructor for data definitions.
 ddE :: SimpleQDef -> [DecRef] -> Maybe Derivation -> String -> [Sentence] -> DataDefinition
-ddE q []   _   _  = error $ "Source field of " ++ showUID q ++ " is empty"
+ddE q []   _   _  = error $ "Source field of " <> showUID q <> " is empty"
 ddE q refs der sn = DDE q . DDPkt (ddUid q) refs der (shortname' $ S sn) (prependAbrv dataDefn sn)
 
 -- | Smart constructor for data definitions with no references.
 ddENoRefs :: SimpleQDef -> Maybe Derivation -> String -> [Sentence] -> DataDefinition
 ddENoRefs q der sn = DDE q . DDPkt (ddUid q) [] der (shortname' $ S sn) (prependAbrv dataDefn sn)
-
--- | Smart constructor for data definitions.
-ddME :: ModelQDef -> [DecRef] -> Maybe Derivation -> String -> [Sentence] -> DataDefinition
-ddME q []   _   _  = error $ "Source field of " ++ showUID q ++ " is empty"
-ddME q refs der sn = DDME q . DDPkt (ddUid q) refs der (shortname' $ S sn) (prependAbrv dataDefn sn)
 
 -- | Smart constructor for data definitions with no references.
 ddMENoRefs :: ModelQDef -> Maybe Derivation -> String -> [Sentence] -> DataDefinition

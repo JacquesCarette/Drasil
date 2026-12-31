@@ -6,7 +6,7 @@
 
 import Foundation
 
-extension String: Error {}
+extension String: @retroactive Error {}
 
 /** Structure for holding the input values and constant values
 */
@@ -15,7 +15,6 @@ class InputParameters {
     var theta: Float = 0.0
     var p_target: Float = 0.0
     var g: Float = 9.8
-    var epsilon: Float = 2.0e-2
     
     /** Initializes input object by reading inputs and checking physical constraints on the input
         - Parameter filename: name of the input file
@@ -105,7 +104,7 @@ class InputParameters {
         infile = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!.appendingPathComponent(filename)
         var goolContents: [[String]]
         do {
-            goolContents = try String(contentsOf: infile).components(separatedBy: "\n").map({(l: String) -> [String] in l.components(separatedBy: " ")})
+            goolContents = try String(contentsOf: infile, encoding: .utf8).components(separatedBy: "\n").map({(l: String) -> [String] in l.components(separatedBy: " ")})
         } catch {
             throw "Error reading from file."
         }

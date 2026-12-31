@@ -5,10 +5,11 @@ module Drasil.SWHSNoPCM.Requirements (
 import Control.Lens ((^.))
 
 import Language.Drasil
+import Language.Drasil.Document
 import qualified Language.Drasil.Development as D
 import Language.Drasil.Chunk.Concept.NamedCombinators
 
-import Drasil.DocLang (inReqWTab)
+import Drasil.SRS (inReqWTab)
 
 import Theory.Drasil (InstanceModel)
 
@@ -46,7 +47,7 @@ findMass = findMassConstruct inputValues (phrase mass) [eBalanceOnWtr]
 
 --
 oIDQVals :: [Sentence]
-oIDQVals = map foldlSent_ [
+oIDQVals = foldlSent_ <$> [
   [D.toSent (pluralNP (the value)), fromSource inputValues],
   [D.toSent (phraseNP (the mass)), fromSource findMass],
   [ch (balanceDecayRate ^. defLhs), fromSource balanceDecayRate]

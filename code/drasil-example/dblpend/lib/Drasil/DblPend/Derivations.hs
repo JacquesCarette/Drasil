@@ -1,4 +1,13 @@
-module Drasil.DblPend.Derivations where
+module Drasil.DblPend.Derivations (
+  angularAccelDerivEqns,
+  velDerivEqn1, accelDerivEqn1,
+  velXDerivEqn2_1, velXDerivEqn3_1, velXDerivEqn4_1, velXDerivEqn2_2,
+  velXDerivEqn3_2,
+  velYDerivEqn2_1, velYDerivEqn3_1, velYDerivEqn4_1, velYDerivEqn2_2,
+  velYDerivEqn3_2,
+  accelXDerivEqn3_1, accelXDerivEqn4_1, accelXDerivEqn3_2,
+  accelYDerivEqn3_1, accelYDerivEqn4_1, accelYDerivEqn3_2
+) where
 
 import Prelude hiding (sin, cos)
 import Control.Lens ((^.))
@@ -37,7 +46,7 @@ velYDerivEqn3_2 = sy yVel_2 $= neg (deriv positionYEqn_2 time)
 -- Acceleration X/Y First Object
 
 accelDerivEqn1, accelXDerivEqn3_1, accelXDerivEqn4_1 :: ModelExpr
-accelDerivEqn1    = sy acceleration $= accelGQD ^. defnExpr
+accelDerivEqn1    = sy acceleration $= deriv (sy velocity) time
 accelXDerivEqn3_1 = sy xAccel_1 $= deriv (sy angularVel_1 $* sy lenRod_1 $* cos (sy pendDisAngle_1)) time
 accelXDerivEqn4_1 = sy xAccel_1 $= deriv (sy angularVel_1) time $* sy lenRod_1 $* cos (sy pendDisAngle_1)
                     $- (sy angularVel_1 $* sy lenRod_1 $* sin (sy pendDisAngle_1) $* deriv (sy pendDisAngle_1) time)

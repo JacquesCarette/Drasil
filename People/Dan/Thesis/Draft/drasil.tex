@@ -1,0 +1,1292 @@
+\chapter{Drasil}
+\label{c:drasil}
+
+Drasil is a framework designed to address the challenges of generating 
+consistent, traceable, and maintainable scientific software artifacts from a 
+single source of domain knowledge. In this chapter, we provide a guided tour of 
+Drasil's architecture and implementation, focusing on how knowledge is 
+captured, organized, and operationalized to produce both documentation and 
+executable code. 
+
+We begin by motivating the need for Drasil and outlining its core principles
+(Section~\ref{sec:nutshell}). Next, we delve into the mechanisms for capturing
+and classifying knowledge (Section~\ref{sec:kc}), introducing the concept of
+``chunks'' and their role in building a reusable knowledge base. We then
+describe how this knowledge is structured into recipes
+(Section~\ref{sec:recipes}) that specify the content and organization of
+generated artifacts. The chapter continues with a detailed look at Drasil's
+generation and rendering pipeline (Section~\ref{sec:gen}), illustrating how
+abstract representations are transformed into concrete outputs. Finally, we
+discuss the iterative refinement process that underpins Drasil's development
+(Section~\ref{sec:iterefine}) and summarize the key takeaways for our approach
+to software generation (Section~\ref{sec:drasil_summary}).
+
+Throughout, our aim is to show not just what Drasil does, but why each 
+component is necessary and how the pieces fit together to support reliable, 
+maintainable software.
+      
+\section{Drasil in a Nutshell}
+\label{sec:nutshell}
+
+This section provides a high-level overview of Drasil's motivation and 
+approach, setting the stage for the technical details that follow. To 
+understand why Drasil is needed, recall the challenges of manually writing 
+and maintaining multiple \sfs{}: the process is redundant, tedious, and
+often causes these artifacts to diverge. Drasil is a purpose-built framework created to
+tackle these problems. It is designed to generate a wide range of \sfs{} from a 
+single, unified source of domain knowledge. By capturing the essential 
+concepts, relationships, and requirements of a software system as reusable, 
+well-typed ``chunks,'' Drasil enables the automatic production of consistent, 
+traceable, and maintainable artifacts tailored to different stakeholders. The 
+framework emphasizes reducing manual duplication, ensuring traceability, and 
+supporting long-lived, well-understood domains where frequent maintenance or 
+evolution is expected. 
+
+Unlike documentation generators like Doxygen and Javadoc
+that take a code-centric view of the problem and rely on manual
+redundancy (e.g., comments that repeat information already expressed in
+the code) Drasil takes a knowledge-centric,
+redundancy-limiting, fully traceable, single-source approach to generating
+\sfs{}. The framework builds up knowledge
+\emph{as needed} to solve concrete problems rather than attempting to encode 
+all possible information from the start, allowing it to be flexible and 
+adaptable to different domains and contexts early in its development.
+
+However, Drasil is not, nor is it intended to be, a panacea for all the woes of 
+software development. Even the seemingly well-defined problems of unnecessary 
+redundancy and manual duplication turn out to be large, many-headed beasts, 
+which exist across a multitude of software domains; each with their own 
+benefits, drawbacks, and challenges.
+
+To reiterate: Drasil has not been designed as a silver-bullet. It is a 
+specialized tool meant to be used in well-understood domains for software that 
+will undergo frequent maintenance and/or changes. In deciding whether Drasil 
+would be useful for developing software to tackle a given problem, we recommend 
+identifying those projects that are long-lived (10+ years) with \sfs{} 
+relevant to multiple stakeholders. For our purposes, as mentioned earlier, we 
+have focused on SC software that follows the 
+\mbox{\emph{input~$\rightarrow$~compute~$\rightarrow$~output}} pattern.
+Scientific computing often appears both stable 
+and change-prone, and that distinction is important for understanding 
+Drasil's intended scope. The underlying scientific knowledge is often 
+well-understood~\citep{CaretteEtAl2023} enough to be captured explicitly,
+even when the software built around it still evolves through maintenance, 
+changing assumptions, revised constraints, new outputs, or iterative model 
+refinement. In other words, Drasil is aimed at domains where the foundational 
+theory is stable enough to encode, while the artifacts derived from that theory 
+still benefit from frequent regeneration as the software changes. SC software 
+has the benefit of being grounded in relatively stable theories, so even when 
+models are revised or refined, older formulations are often still applicable under a set of 
+assumptions or within acceptable margins for error.
+
+The Drasil framework relies on a knowledge-centric approach to software 
+specification and development. We attempt to codify the foundational theory 
+behind the problems we are attempting to solve and operationalize it through 
+the use of generative technologies. By doing so, we can reuse common knowledge 
+across projects and maintain a single source of truth in our knowledge database.
+
+Given how important knowledge is to Drasil, one might think we are building 
+ontologies or ontology generators. We must make it clear this is \emph{not} the 
+case. We are not attempting to create a source for all knowledge and 
+relationships inside a given field. We are merely using the information we have 
+available to build up knowledge as needed to solve problems. Over time, this 
+may take on the appearance of an ontology, but Drasil does not currently 
+enforce any strict rules on how knowledge should be captured, outside of its 
+type system and some best practice recommendations. We will explore knowledge 
+capture in more depth in Section~\ref{sec:kc}.
+
+\section{Our Ingredients: Organizing and Capturing Knowledge}
+\label{sec:kc}
+
+Before we can generate useful software artifacts, we must first capture and 
+organize the underlying domain knowledge in a form that is both reusable and 
+operational. To illustrate what this entails, consider a concrete example from 
+the domain of scientific computing: Newton's Second Law of 
+motion~\citep{Newton1687}. To use this law in both documentation and code, we
+need to capture several distinct pieces of knowledge:
+
+\begin{itemize}
+    \item The name (or label) for the law (``Newton's Second Law'').
+    \item A natural language definition (``the net force on a body at any 
+    instant of time is equal to the body's acceleration multiplied by its 
+    mass'').
+    \item The mathematical relationship ($F = ma$).
+    \item The symbolic representation (in this case is identical to the 
+    equation).
+    \item The definitions and symbols for each variable ($F$, $m$, $a$).
+    \item The units associated with each quantity (newtons, kilograms, metres 
+    per second squared).
+\end{itemize}
+
+Capturing all of this information in a way that is reusable, extensible, and 
+traceable is non-trivial. We need a knowledge capture method robust enough to 
+represent not only the specific information needed for the software systems we 
+are building, but also common knowledge relevant across the entire target 
+domain of SC software.
+
+To address this, Drasil introduces a set of mechanisms for representing and 
+structuring knowledge, centered around the concept of ``chunks'' and the 
+progressive refinement of knowledge structures. By understanding these building 
+blocks, the reader will be equipped to follow how Drasil supports traceability 
+and reuse throughout the software generation process.
+
+Before we can design a knowledge capture mechanism, we must first define what 
+exactly we believe we need to capture. It is nearly impossible to consider 
+every case of knowledge that could be used in the domain of SC software, not to 
+mention an extremely large undertaking to begin with ``all the things''. As
+such we have decided to take an iterative, progressive refinement approach to 
+our knowledge capture mechanisms. This should come as no surprise and follows 
+from our general process for developing the Drasil framework.
+
+\subsection{Capturing Knowledge via Chunks}
+\label{sec:kcChunk}
+
+Having identified some of the kinds of information we need to 
+capture\textemdash{}\allowbreak names/labels, definitions, symbols, units,
+and equations
+(as illustrated by our Newton's Second Law example)\textemdash{}we now turn to 
+the mechanism Drasil uses to represent this knowledge in a reusable and 
+extensible way. To address these requirements, we borrow and repurpose the
+\emph{chunk} term from Literate Programming (LP), creating a simplified, 
+extensible, and ever-expanding hierarchy of chunks based on the needs for 
+capturing individual pieces of knowledge. A chunk hierarchy is the 
+organization of chunk types from simple, general building blocks to more 
+specialized ones that add additional structure or meaning. In Drasil, this 
+means later chunk types are constructed by extending earlier ones and reusing 
+the information they already encode. We use a hierarchy because many pieces of 
+scientific knowledge share common properties, and factoring those shared 
+properties into simpler chunk types reduces duplication while making it easier 
+to build richer, more specialized representations as needed.
+
+Our base chunk, \codeH{NamedChunk} is defined in Figure~\ref{fig:namedchunk} 
+and can be thought of as any uniquely identifiable term. It is composed of a 
+\codeH{UID}, or unique identifier, and a \codeH{NP}, or noun phrase, 
+representing the term.
+
+\fig{
+\lstinputlisting[language=Haskell, firstline=33, lastline=43, 
+firstnumber=33]{code/NamedIdea.hs}}{\codeH{NamedChunk} definition}{fig:namedchunk}
+
+A single node does not a hierarchy make, but with the root \codeH{NamedChunk} 
+defined, we can begin to progressively extend it to cover any new chunk types 
+we may need for our knowledge capture requirements. For example, if we want to 
+capture a simple term with its definition, we need more than just a 
+\codeH{NamedChunk}. We need to extend \codeH{NamedChunk} to include a 
+definition, and we refer to this particular variant chunk as a 
+\codeH{ConceptChunk}. For ease of creation, we define a number of semantic, 
+so-called \emph{smart constructors} for each chunk type which allow us to more 
+simply define our chunks and their intermediate data types (i.e., \codeH{UID} and
+\codeH{NP} from the \codeH{NamedChunk} example). An example of such smart 
+constructors being used to create simple instances of \codeH{ConceptChunk} can 
+be seen in Figure~\ref{fig:conceptchunk}. Note there are smart constructors 
+for each datatype when multiple variants exist and could be used in a given 
+place. Looking at the \codeH{ConceptChunk} example, we can see two different 
+smart constructors (\codeH{cnIES} and \codeH{cn'}) being used to create the 
+\codeH{NP} instance. Both smart constructors create an instance of \codeH{NP}, 
+but in this case the smart constructor used defines given properties (i.e.,
+pluralization rules of the noun phrase used as a term) for the instance to 
+simplify construction.
+
+\fig{
+\lstinputlisting[language=Haskell, firstline=76, 
+lastline=82, firstnumber=76]{code/Math.hs}}{Some example instances of 
+\codeH{ConceptChunk} 
+using the \codeH{dcc} smart constructor}{fig:conceptchunk}
+
+These simple chunks are fine as a starting point; however, knowing the SC 
+domain we can already foresee the need for a variety of other chunks. For 
+brevity, we will only expand upon the chunks needed for the examples used in 
+this thesis. More information, including detailed definitions of all the types 
+and current state of Drasil can be found in the 
+\href{https://github.com/JacquesCarette/Drasil/wiki}{wiki}%
+\footnote{\url{https://github.com/JacquesCarette/Drasil/wiki}} or the
+\href{https://jacquescarette.github.io/Drasil/docs/full/index.html}{Haddock
+documentation}%
+\footnote{\url{https://jacquescarette.github.io/Drasil/docs/full/index.html}},
+which can be generated from the Drasil source code.
+
+\subsection{Chunk Combinatorics}
+\label{sec:chunky}
+
+The flexibility and extensibility of Drasil's knowledge capture comes not just 
+from the variety of chunk types, but from the ways in which chunks can be 
+constructed, referenced, and composed. In this section, we explore how 
+extending our chunk hierarchy multiplies the possible combinations and 
+relationships between chunks, and how this enables us to build richer knowledge 
+structures. This approach is essential for reducing duplication and supporting 
+traceability, as it allows definitions and relationships to be constructed from 
+reusable components. To facilitate this, we introduce a domain-specific
+language (DSL) for constructing and combining English-language sentences
+(\codeH{Sentence}), which lets us define terms and their relationships in a
+flexible, compositional way.
+
+Even in the small progression we have already seen, the need for multiple 
+chunk types is apparent. A \codeH{NamedChunk} is sufficient for naming a 
+concept, but once we also want to capture its definition we must move to a 
+more specialized \codeH{ConceptChunk}. The more we extend our chunk 
+hierarchy to capture additional information such as symbols, units, and 
+equations, the larger the number of possible combinations we will need to 
+account for. This is not only relevant to chunks themselves, but 
+also to the information they encode. For instance, rather than defining 
+acceleration in isolation, we may want to define it as the rate of change of 
+velocity, where velocity is itself already a captured term. In our effort to 
+reduce duplication and maintain a single source of information, we therefore 
+intend to create chunks with references to other chunks such that a definition 
+can reuse already-captured terminology.
+
+To define terms (such as acceleration) in relation to previously captured terms
+(such as velocity), we need a way to project existing knowledge into new
+definitions while retaining the flexibility to extend that knowledge. With that
+in mind, we created the \codeH{Sentence} DSL for creating and combining 
+English-language sentences. In its most basic
+form, \codeH{Sentence} will simply wrap a string. However, by defining a number 
+of helper functions and other useful utilities, our \codeH{Sentence} DSL can be 
+used to combine, change case, pluralize, and more. A simple example of a series 
+of chunks that utilize the \codeH{Sentence} DSL to derive their definitions can 
+be seen in Figure~\ref{fig:acceleration}. We use the \codeH{phrase} helper 
+function to pull the appropriate sentence out of the \codeH{velocity} chunk and 
+the combinator (\codeH{+:+}) to concatenate the sentences. Note that 
+\codeH{position} uses a different smart constructor (for non-derived 
+definitions as it is not derived from existing chunks) and so doesn't require 
+the sentence constructor (\codeH{S}) around its definition.
+
+We also make opportunistic use of composable accessors (commonly known in the 
+Haskell ecosystem as ``lenses'') to help manage complexity when combining and
+projecting chunks. Conceptually, these are lightweight, composable getters and 
+setters that let us focus on the logical structure of a chunk (its name, 
+symbol, sentence, expression, units, etc.) without repeatedly writing 
+boilerplate navigation code for nested fields\footnote{Concrete lens usage and 
+examples are available in the code found in the 
+\href{https://github.com/JacquesCarette/Drasil}{project repository} for
+readers who want the implementation details.}. In practice they let us build 
+derived chunks by projecting the subparts we need, update specific components 
+(for instance a symbol or an attached unit) in a principled, immutable way, and 
+compose transformations cleanly when constructing larger chunks from smaller 
+ones. For example, starting from an existing concept for force, we can reuse 
+its name and definition while attaching a symbol and unit to construct a more 
+specialized chunk without rewriting the underlying knowledge.
+
+\fig{
+\lstinputlisting[language=Haskell, linerange={59-60,135-136,174-175}, 
+numbers=none]{code/Physics.hs}
+}{Projecting knowledge into a chunk's definition}{fig:acceleration}
+
+As seen in our earlier case studies (see, for example, 
+Figure~\ref{fig:gbrddq}), the types of knowledge we need to capture often go 
+well beyond simple names and definitions. Those examples highlighted the need 
+for symbolic representations, equations, units, and explicit relationships 
+between concepts. While our motivating example of Newton's Second Law ($F=ma$) 
+covers some of these aspects, it also reveals gaps in our current chunk 
+definitions particularly in our ability to capture symbols, units, equations, 
+and relationships between related quantities in a reusable, traceable way.
+
+Building on those gaps, let us return to Newton's Second Law and examine what
+is required to achieve an operational definition of \emph{Force} as a chunk 
+in Drasil. To fully represent force, we need not only a name and definition, 
+but also a symbolic representation ($F$), a mathematical equation ($F=ma$), and 
+associated units ($N$). Likewise, mass and acceleration require their own 
+symbols ($m$, $a$), definitions, and units ($kg$, $m/s^2$).
+
+\fig{
+\lstinputlisting[language=Haskell, linerange={91-92}, 
+firstnumber=91]{code/Physics.hs}
+}{The force \codeH{ConceptChunk}}{fig:forceCC}
+
+\fig{
+\lstinputlisting[language=Haskell, linerange={47-47,57-57}, 
+numbers=none]{code/PhysicsQuantities.hs}
+}{The force and acceleration \codeH{UnitalChunk}s}{fig:forceUC}
+
+We start by building a \codeH{ConceptChunk} for the Force concept as seen in 
+Figure~\ref{fig:forceCC}. It is built from a common noun (``force'') and a
+definition. Next we need to capture the units of measurement for the force 
+concept by defining what we have named a \codeH{UnitalChunk}. This definition 
+for force can be seen in Figure~\ref{fig:forceUC}. Note that we are not 
+re-defining force in this instance. We are instead using a smart constructor to 
+build atop the existing force chunk (\codeH{CP.force}) and adding a symbolic 
+representation (\codeH{vec cF}, which is shorthand for the selected vector 
+representation\footnote{More on this in Section~\ref{sec:recipes}.} of the 
+capital letter \emph{F}). We also must capture the units used to measure force
+(\codeH{newton}) which are defined in \codeH{Data.Drasil.SI_Units} and can be 
+seen in Figure~\ref{fig:Data.Drasil.SI}. The SI Units are captured using 
+another type of chunk known as a \codeH{UnitDefn} which are built atop a 
+\codeH{ConceptChunk} and \codeH{UnitSymbol}. The \codeH{UnitSymbol} is also a 
+chunk that can be one of several other chunk types\footnote{For brevity we are 
+glossing over many chunk definitions and the differences between them as there 
+are a large variety in use for even simple examples. They are covered in more 
+depth in the full technical documentation found on our 
+\href{https://github.com/JacquesCarette/Drasil}{GitHub repository}.}.
+Returning to the force \codeH{UnitalChunk}, the smart constructor \codeH{uc} we 
+are using will assume we are working in the real number space. There are 
+other smart constructors for other spaces, which are also captured using other 
+chunks elsewhere in Drasil (see: \codeH{Language.Drasil.Space}).
+
+\fig{
+\lstinputlisting[language=Haskell, linerange={21-30}, 
+firstnumber=21]{code/SI_Units.hs}
+}{The fundamental SI units as captured in Drasil}{fig:Data.Drasil.SI}
+
+\fig{
+\lstinputlisting[language=Haskell, linerange={11-20}, 
+firstnumber=11]{code/PhysicsUnits.hs}
+}{Examples of chunks for units derived from other SI unit chunks}{fig:accelU}
+
+Now we approach the terms mass and acceleration in a similar manner. To 
+clarify, for each physical quantity we wish to represent in Drasil (such as 
+mass or acceleration), we follow a two-step process. First, we define a 
+\codeH{ConceptChunk} for the term, which captures its name and a natural 
+language definition. For example, the concept of acceleration is defined in 
+relation to velocity and position, as shown earlier in 
+Figure~\ref{fig:acceleration}. Second, we create a \codeH{UnitalChunk} for each 
+quantity, which extends the concept by associating it with a specific symbol 
+(such as $a$ for acceleration or $m$ for mass) and its units of measurement 
+(for example, metres per second squared for acceleration, or kilograms for 
+mass). 
+
+This approach ensures that each quantity is not only described in words but is 
+also fully specified for use in both documentation and code generation. For 
+instance, acceleration's units are derived from other SI units, and this 
+relationship is captured explicitly in Drasil (see Figure~\ref{fig:accelU}). By 
+systematically defining both the conceptual meaning and the quantitative 
+properties of each term, Drasil enables consistent reuse and traceability 
+throughout the generated artifacts.
+
+Now we have almost everything we need to finish our definition of Newton's 
+second law. Everything thus far has been defined in natural language using our 
+\codeH{Sentence} DSL, but it is not well-suited to the one piece we are 
+currently missing: a way to define expressions relating chunks in a 
+language-agnostic (mathematics) representation.
+
+\subsection{Relating Chunks via Expressions}
+\label{sec:expr}
+
+Continuing our Newton's Second Law example from Section~\ref{sec:chunky}, we 
+need a means to capture how force is calculated. We know it is calculated 
+relative to mass and acceleration, so we need a way to encode that, preferably 
+in an operational manner. We also know acceleration is itself derived from 
+time and velocity, which is derived from time and position.
+
+When thinking about the types of information we would like to encode with 
+expressions, we have some obvious candidates. We should be able to encode 
+common arithmetic operations (addition, subtraction, multiplication, division, 
+exponentiation, etc.), boolean operations (and, or, not, etc.), comparisons 
+(equal, not equal, less than, greater than), trigonometric functions (sin, tan, 
+cos, arctan, etc.), calculus (derivation, integration, etc.), and vector/matrix 
+operations (dot product, cross product, etc.). For the sake of our example 
+we'll focus on only those we need to define Newton's Second Law of motion: 
+multiplication and derivatives.
+
+\fig{
+\lstinputlisting[language=Haskell, linerange={194-202}, 
+firstnumber=194]{code/Expr.hs}
+}{Defining real number multiplication in \codeH{Expr}}{fig:mulRe}
+
+As an aside, we will elide the full implementation history of the expression 
+DSL known as \codeH{Expr} and instead focus on the design pressures that 
+shaped it. We needed a representation that was language-agnostic, 
+compositional, and expressive enough to capture the recurring mathematical 
+relationships seen across our case studies, while remaining simple enough to 
+support projection into multiple generated artifacts. As such, \codeH{Expr} 
+was designed by identifying the common operations required in practice and 
+factoring them into a reusable core rather than attempting to encode all of 
+mathematics at once. With that in mind, 
+we have encoded multiplication (for real numbers) as seen in 
+Figure~\ref{fig:mulRe}. \codeH{AssocA} refers to an associative arithmetic 
+operator which can be applied across a list of expressions (in this case, 
+\codeH{mulRe}, though addition and other associative operations look very 
+similar). Differentiation is represented structurally: \codeH{deriv a b} records the 
+expression \codeH{a} and the quantity \codeH{b} with respect to which it is 
+differentiated. This is enough for Drasil to render the corresponding 
+mathematical notation, but Drasil does not currently maintain a semantic 
+understanding of what it \emph{means} (mathematically) to differentiate.
+
+\fig{
+\lstinputlisting[language=Haskell, linerange={16-16, 20-23}, 
+numbers=none]{code/PhysicsEquations.hs}
+}{Encoding Newton's second law of motion}{fig:newton}
+
+Continuing our example, we see (Figure~\ref{fig:newton}) it is fairly trivial 
+to encode the expression for Newton's Second Law using the \codeH{Expr} DSL. We 
+are still not done building our Newton's Second Law chunk however, as this 
+specific law should be referable by its own identifier. It is not simply 
+``force'', nor the relationship between mass and acceleration, but a combination
+of both with its own natural language semantics that allow us to refer to it 
+specifically. The full definition for this particular chunk can then be found 
+in Figure~\ref{fig:newtonChunk}. The chunk is defined relative to force and the 
+expression captured in Figure~\ref{fig:newton}, alongside a new identifier and 
+description. Notice that we are building off of other chunks throughout each 
+piece of the chunk's definition, thus giving us perfect traceability from 
+beginning to end, regardless of whether we are looking at a defining expression 
+or natural language description.
+
+\fig{
+\lstinputlisting[language=Haskell, linerange={34-42}, 
+numbers=none]{code/PhysicsEquations.hs}
+}{Newton's second law of motion as a \emph{chunk}}{fig:newtonChunk}
+
+The \codeH{Expr} DSL grants us flexibility in defining relationships without 
+imposing any particular structure on a chunk other than ``contains an 
+\codeH{Expr}'', or more specifically ``can be modeled using an \codeH{Expr}.''
+Our example also shows us that a few simple chunk types can be combined 
+repeatedly to build much more robust, complex, and information-dense chunks. On 
+the other hand, encoding even a relatively simple theory like Newton's Second 
+Law of motion requires us to define chunks down to the fundamentals. 
+Luckily, that is another area where chunks shine as they are infinitely 
+reusable. Once a chunk has been defined and added to our knowledge base, we
+never need to redefine it. We simply use it wherever it is needed.
+
+On the topic of using chunks, we now need a means for taking our chunks and 
+structuring them such that we can actually do something useful with them. For 
+example, how would we go from chunks to \sfs{}? Look forward to that in 
+Section~\ref{sec:recipes}.
+
+\subsection{Chunk Classification}
+
+In the previous sections, we used the idea of ``chunks'' of knowledge as our
+building blocks. They range in complexity from simple single terms, to complex 
+relationships between expressions and overarching conceptual frameworks. Each 
+chunk is defined by a collection of structural properties, or fields, such as a 
+unique identifier, name, symbol, unit, or space\footnote{Here, a space refers 
+to the kind of values a quantity may inhabit, such as the real numbers, 
+integers, booleans, or vectors, and it constrains the operations and 
+representations that make sense for that quantity.}.
+This ``atomic'' information is generally encoded in simpler, more fundamental 
+chunks. Complex chunks are 
+constructed by combining these simpler chunks into more elaborate structures, 
+which we can think of in terms of ``molecules'' compared to the ``atoms'' of
+basic chunks. With the increasing complexity and variety of chunk types, it 
+becomes important to classify chunks based on their specific contents and the 
+kinds of knowledge they encode and can project. This classification system not 
+only helps avoid repetition and ensures each chunk is uniquely suited to its 
+purpose, but also clarifies which chunks are best suited to capture particular 
+types of domain knowledge.
+
+We have developed a classification system for chunks grouping them based on 
+the properties we can project. For example, all chunks encoding things that are 
+measured with units would be instances of the \codeH{Unitary} type\footnote{
+  These classifications are based on the ability 
+  to project specific information. We often use lenses to access 
+  or manipulate these fields, as they may be projected from component chunks
+  embedded within the referenced chunk or stored on it directly.
+}. Chunks that capture quantities, whether Unitary or not, would be instances 
+of the \codeH{Quantity} type. As we simplify, we end up determining what 
+qualifies something as a chunk in the first place. That is, what is the root 
+property that \emph{all} chunks must have to be considered a chunk? That is the 
+\codeH{HasUID} classification, which essentially states that a given chunk of 
+knowledge can be referred to by some unique identifier. For a more intuitive 
+example, the \codeH{NamedIdea} classification is used for chunks that encode 
+knowledge represented by given terms such as ``force'', ``computer'',
+``priority'', and so on.
+
+Figure~\ref{fig:chunkClasses} and Figure~\ref{fig:chunksClassified} show a 
+representative subset of the different ways we classify chunks and some example chunk types 
+and how they would be classified, respectively. Note there is a one to many 
+relationship between a given chunk and its classifications. As you can see, the 
+\codeH{UnitalChunk} and \codeH{DefinedQuantityDict} are very closely related in 
+that they both project their own \codeH{NamedIdea}, related \codeH{Space}, 
+\codeH{Symbol}, and \mbox{\codeH{Quantity},} however, the \codeH{UnitalChunk} 
+is also classified as \codeH{Unitary} as it \emph{must} have a unit associated 
+with it.
+
+\fig{\begin{center}
+\includegraphics[width=\linewidth]{figures/ChunkClasses.png}
+\end{center}}{A representative subset of Drasil's chunk classification system
+showing some of the encoded property relationships}{fig:chunkClasses}
+
+\fig{\begin{center}
+\includegraphics[width=0.75\linewidth]{figures/ChunkClassified.png}
+\end{center}}{A representative subset of Drasil's chunks showing how chunks may 
+belong to multiple classifications based on the underlying knowledge they 
+project}{fig:chunksClassified}
+
+We now have a compact, well-typed vocabulary for representing domain knowledge: 
+chunks and classifications give us named concepts, quantities, units, and 
+relationships that are easy to reason about. The next step is to operationalize
+that vocabulary as artifacts people consume.
+
+\section{Recipes: Codifying Structure}
+\label{sec:recipes}
+
+Given our chunk classes and a compositional Expr/Sentence model in place, we 
+have a knowledge core that can be selectively projected for any audience. The 
+next step is thus operational: we must describe how those chunks are composed 
+into artifact-specific recipes and how the recipes are rendered into concrete 
+\sfs{} (documents, code, and supporting files).
+
+Our knowledge base is essentially just a collection of chunks, which are 
+themselves a collection of definitions, encoded in our Expr and Sentence DSLs. 
+To generate \sfs{} we need a means to define the overall structure of the \sf{} 
+as well as the knowledge projections we require to expose the appropriate 
+knowledge from our chunks in a meaningful way for the target audience of that 
+particular \sf{}. This is where our \emph{Recipe} DSL comes into play.
+
+A recipe is, in its simplest form, a specification for one or more \sfs{}.
+It is an intermediate representation of a given \sf{} and can be thought of as 
+a ``little program''. With it, we select which knowledge is relevant and how it
+should be organized before passing the recipe to the generator/rendering engine 
+to be consumed and produce the final \sf{}. A recipe not only allows us to 
+structure where knowledge should be presented, but also gives us tools for 
+automatically generating non-trivial sections of our \sfs{}. For example, a 
+traceability matrix can be automatically generated by traversing the tree of 
+relationships between chunks within a recipe. 
+
+As we saw in Section~\ref{sec:patterns}, there are patterns of repetition for 
+the way knowledge is projected and organized within and between our \sfs{}. The 
+recipe DSL has been designed to take advantage of our knowledge capture 
+mechanisms to reduce unnecessary repetition and duplication. We consider the 
+\sfs{} as different views of the same knowledge, and project only that which is 
+relevant to the audience of the specific \sf{} our recipe applies to. For 
+example, a human readable document may use symbolic mathematics notation for 
+representing formulae whereas the source code would represent the same formulae 
+using syntax specific to the programming language in use (or, taking an extreme 
+example the knowledge could be represented on punched cards). Regardless, we 
+would define the underlying knowledge once in our chunks, and use the recipe 
+DSL to select the representation.
+
+As our case studies are following templates for our \sfs{}, they give us a 
+solid foundation with which to write our recipes. We already know how the 
+knowledge should be organized, greatly simplifying how we can begin structuring 
+our recipe DSL. The most straightforward, practical approach would be to start 
+by defining a recipe for a given \sf{} type (SRS, MG, Code, etc.). Then flesh 
+that out section by section, following the template as an organizational guide, 
+using the patterns we discovered earlier (Section~\ref{sec:patterns}) as a 
+means of avoiding unnecessary duplication. This is the approach we have chosen 
+to follow, and it has led to some interesting results.
+
+\fig{
+\codeBlock{DocDecl}{25}{42}
+}{Recipe language for an SRS}{fig:recipeSRS}
+
+As an example, let us take a look at the recipe language we have defined for an 
+SRS using the \smithea{}\ template. Looking at the \codeH{DocSection} 
+definition from Figure~\ref{fig:recipeSRS}, we can see a striking resemblance 
+to (a subset of) the template's Table of Contents (Figure~\ref{fig:SRSToC}). 
+Each section is defined by a datatype, which is, through a similar mechanism, 
+decomposed into multiple subsections (for example, 
+Figure~\ref{fig:recipeReqSec} shows the decomposition of the requirements 
+section) which then defines the types of organizational structures we use for 
+specifying the contents of a given subsection. When populated, the recipe 
+specifies both the structure of our expected \sf{} and the knowledge (chunks) 
+contained therein. While it may seem like it, this does not collapse knowledge 
+capture and presentation into a single concern: the knowledge remains encoded 
+independently in reusable chunks, while the recipe specifies how that knowledge 
+should be selected and organized for a particular \sf{}. For an SRS in 
+particular, this is a natural fit, since the template is itself a systematic 
+way of presenting scientific knowledge to stakeholders.
+
+\fig{
+\codeBlock{DocDecl}{88}{98}
+}{\codeH{ReqrmntSec} decomposition and definitions}{fig:recipeReqSec}
+
+As the given recipe so far has provided nothing but structure, you may be 
+wondering how we populate it with the appropriate knowledge chunks to produce a 
+\sf{}? For that, we should look at a specific example from our \gb{} case study.
+
+\subsection{Example: SRS Recipe for \gb{}}
+\label{sec:glassBRSRSRecipe}
+
+\fig{
+\codeBlock{Body}{54}{55}
+\vdots{}
+\codeBlock{Body}{85}{126}
+}{SRS recipe for \gb{}}{fig:glassBRSRSRecipe}
+
+The recipe for the \gb{} SRS can be seen in Figure~\ref{fig:glassBRSRSRecipe}.
+This should look familiar, as it follows a similar structure to the \smithea{}
+template table of contents (Figure~\ref{fig:SRSToC}). We use a number of helper 
+functions and data types to condense and collect the chunks we require and 
+avoid writing any generic boilerplate text. The structure of the document can 
+be rearranged to an extent, in that we can add, remove, or reorder sections at 
+will by simply moving them around within the \codeH{SRSDecl}. We can also make 
+choices regarding the display of certain types of information in the final, 
+generated \sf{}. For example, we alluded to vector representations earlier 
+(Section~\ref{sec:chunky}) which we currently can display using either bold 
+typeface or italics. This choice must be made using the \codeH{TypogConvention} 
+datatype which lists the choices made 
+(e.g., \codeH{TypogConvention[Vector Bold]}) and is used by a relevant portion of
+the SRS recipe if vectors are included in the \sf{}. Our \gb{} example does not 
+make use of this convention; however, the \gp{} case study does.
+
+As for the chunks necessary for generating the \sf{}, each section includes 
+references to them through supplied lists in something we call the 
+\code{C}{System Information} %System is a Haskell kw
+object (Figure~\ref{fig:systemInformation}).
+
+\fig{
+\codeBlock{Body}{63}{81}
+}{System information for \gb{}}{fig:systemInformation}
+
+The system information object uses helper functions to keep track of the lists 
+of chunks necessary for filling in the sections of our SRS. 
+Each piece of the object consists of one or more chunks to be 
+used in filling in the relevant sections. A quick description of each property 
+can be found in Table~\ref{tab:siBreakdown}, but it should be noted that some 
+of the defined properties are only there for convenience (and/or remain only 
+until the next refinement pass) as they are derived from other chunks with the 
+use of helper functions and could be inferred.
+
+\begin{table}[]
+\caption{System information object breakdown: every property is represented by
+chunks encoding the given information}
+\label{tab:siBreakdown}
+\begin{tabular}{| P{.2\linewidth} | p{.73\linewidth}|}
+\hline
+ \textbf{Property} & \textbf{Chunk(s) Referenced}
+\\ \hline
+	\_sys & System name (e.g., ``\gb{}'').
+\\ \hline
+	\_kind & \SF{} type we are defining (e.g., SRS).
+\\ \hline
+	\_authors & List of authors of the \sf{}.
+\\ \hline
+	\_purpose & Purpose of the \sf{}.
+\\ \hline
+	\_quants & List of required quantities.
+\\ \hline
+	\_concepts & List of required concepts not otherwise encoded.
+\\ \hline
+	\_instModels & List of required instance models.
+\\ \hline
+	\_datadefs & List of required data definitions.
+\\ \hline
+	\_configFiles & List of required configuration files.
+\\ \hline
+	\_inputs & List of required inputs to the system.
+\\ \hline
+	\_outputs & List of required outputs from the system.
+\\ \hline
+	\_constraints & List of constraints for the system (physical and software 
+	specific).
+\\ \hline
+	\_constants & List of required constants. 
+\\ \hline
+	\_sysinfodb & Database of all required chunks.
+\\ \hline
+	\_usedinfodb & Database of all used acronyms and symbols.
+\\ \hline
+	refdb & Database of all relevant external references/citations.
+\\ \hline
+\end{tabular}
+\end{table}
+ 
+As should be obvious, the system information object is referencing other chunks 
+which have been defined elsewhere. Most definitions can be found in the 
+knowledge base, with system-specific aggregations (i.e.\ lists of chunks) being
+defined within the scope of the specific example project. For example, 
+\codeH{iMods} referenced as the \codeH{_instModels} property is defined 
+as shown in Figure~\ref{fig:iMods}, alongside the two system-specific instance 
+models listed within it. The two specific instance models can be seen to be 
+derived from other existing chunks, through the use of a series of helper 
+functions, thus ensuring their traceability to the knowledge base.
+
+\fig{
+\codeBlock{IMods}{18}{19}
+\vdots{}
+\codeBlock{IMods}{28}{33}
+\vdots{}
+\codeBlock{IMods}{41}{46}
+}{The \codeH{iMods} definition}{fig:iMods}
+
+Given that the system information object refers to all of the requisite chunks 
+for the knowledge contained in our \sfs{} and the SRS recipe defines how that 
+knowledge should be structured and organized within the \sf{}, it follows that 
+those are all we should need to generate our SRS. As an aside, the complete 
+recipe for the SRS specification of \gb{}\footnote{Not including chunks 
+referenced from within our knowledge bases and core Drasil infrastructure,
+as they can be shared, reused, and are not necessarily specific to only this 
+system.} including the system information object is contained in a single file
+in fewer than 370 lines of code.\footnote{Including many comments, whitespace,
+and import statements.} Teasing our results: the generated SRS is a 44-page
+Portable Document Format (PDF) file (with the generated \LaTeX{} source being
+1,742 lines\footnote{At time of writing.}). This is partially due to our
+ability to strip away all of the common boilerplate text that we need not worry
+about right now, as that will be a problem for the generator
+(Section~\ref{sec:gen}).
+As it stands we have created the recipe language to represent what we truly 
+want out of a recipe: a simplified, unnecessary-duplication-avoiding, fully 
+traceable representation of our target \sf{}.
+
+With the combination of system information and the SRS recipe we can move
+on to creating our generator for the finished SRS document. As the other \sf{} 
+recipes were developed in tandem with the SRS, they follow a similar structure 
+and in the interest of brevity we will skip the breakdown of each recipe. It is 
+left to the reader to investigate them by diving into our examples via the 
+\href{https://github.com/JacquesCarette/Drasil}{Drasil GitHub repository}.
+However, there is one \sf{} that is significantly
+different, and
+as such, we will go into more depth in discussing in the following section: the 
+executable code recipe. Said recipe allows us to not only specify knowledge and 
+the way we wish it structured, but also implementation choices that we would 
+like to make in the final generated source code.
+
+\subsection{Example: Executable Code Recipe for \gb{}}
+\label{sec:gbCodeRecipe}
+
+As discussed in the previous section, the executable code recipe is 
+fundamentally different from the documentation-heavy SRS recipe. While the SRS 
+recipe focuses on organizing and projecting knowledge for human consumption, 
+the executable code recipe must specify the structure and content required for 
+generating working source code. This includes not only the relevant knowledge 
+chunks, but also the implementation choices (modules, functions, and other 
+details) necessary for code generation. 
+
+The executable-code recipe for GlassBR somewhat mirrors the document recipe in 
+structure but emphasizes implementation choices: module layout, data 
+representation, target languages, optional features, and constraint-\linebreak{}handling
+strategies. Practically, we supply the modules and computational relationships 
+(the mathematical execution order), target languages (e.g., Python, C++, Java),
+modularity (single file or separated modules), data bundling (structs/classes), 
+and logging/documentation options. 
+
+The recipe for \gb{}'s executable code constructed using the 
+\codeH{CodeSpec} DSL, is shown in Figure~\ref{fig:gbCodeRecipe}. 
+Here, the \codeH{codeSpec} function takes three arguments:
+\begin{itemize}
+\item \codeH{fullSI}: the system information object, which aggregates all the 
+knowledge chunks relevant to \gb{} (as described in the SRS example).
+\item \codeH{choices}: a record specifying code generation options, such as 
+target languages, architecture, data handling, and auxiliary files. The example 
+\codeH{choices} definition for \gb{} can be seen in 
+Figure~\ref{fig:gbCodeRecipe} and the object itself will be explained in more 
+detail later in this section.
+\item \codeH{allMods}: a list of modules to be generated, each defined in terms 
+of the knowledge chunks and functions they encapsulate.
+\end{itemize}
+
+\fig{
+Body.hs
+\codeBlock{Body}{57}{58}
+Choices.hs
+\codeBlock{Choices}{13}{27}}{Recipe for \gb{}'s executable
+code}{fig:gbCodeRecipe}
+
+\fig{
+\codeBlock{CodeSpec}{41}{72}
+}{Recipe language for executable code (\codeH{CodeSpec})}{fig:codeSpec}
+
+The \codeH{CodeSpec} DSL itself is defined in Figure~\ref{fig:codeSpec}, and 
+a subsection of its key fields are summarized in 
+Table~\ref{tab:codeSpecBreakdown}. As mentioned above, we use a helper function 
+\codeH{codeSpec} to extract the appropriate fields from the system information, 
+choices, and module list retaining full traceability and avoiding unnecessary 
+manual duplication.
+
+\begin{table}[]
+\caption{CodeSpec object breakdown}
+\label{tab:codeSpecBreakdown}
+\begin{tabular} {| P{.2\linewidth} | p{.73\linewidth}|}
+\hline
+\textbf{Property} & \textbf{Chunk(s) Referenced} 
+\\ \hline 
+	pName & Program name 
+\\ \hline 
+	authors & List of authors 
+\\ \hline 
+	inputs & All input variables 
+%\\ \hline 
+%	extInputs & External input variables to be supplied by a file
+%\\ \hline 
+%	derivedInputs & Derived inputs calculated from external inputs in a single 
+%	step
+\\\hline 
+	outputs & All output variables 
+\\\hline 
+	configFiles & Required configuration files 
+\\\hline 
+	execOrder & Mathematical definitions ordered such that they form a path 
+	from inputs to outputs 
+\\\hline 
+	cMap & Constraints on variables 
+\\\hline 
+	constants & Constants used in the program 
+%\\ \hline 
+%	constMap & Map of the above constants used in the program for efficient 
+%	lookups
+\\ \hline 
+	mods & List of additional code modules to generate
+\\ \hline 
+	sysinfodb & Database of all knowledge chunks for the given problem
+\\ \hline
+\end{tabular}
+\end{table}
+
+As with the SRS recipe, the code recipe references knowledge chunks defined 
+elsewhere. For example, the list of input variables is defined in 
+\codeH{Unitals.hs} just as they were for the SRS. Similarly, the modules to be 
+generated are defined in the \codeH{ModuleDefs.hs} file and make reference to 
+other chunks (both system specific and generic) from our knowledge base. Looking
+into the modules, we can see that the \codeH{readTableMod} module, for example,
+is defined as shown in Figure~\ref{fig:readTableMod}. This module provides a
+function for reading ASTM International glass data from a file, encapsulating
+both the knowledge of the data format and the implementation logic required for
+code
+generation.
+
+\fig{\codeBlock{ModuleDefs}{30}{39}}
+{The \codeH{readTableMod} module definition}{fig:readTableMod}
+
+While the encapsulation of knowledge in chunks is interesting, we have seen it 
+before in the SRS recipe example. What is novel to the code recipe is the 
+\codeH{Choices} object. As mentioned above, it contains the outcome of very 
+important implementation-level choices that must be made to generate the 
+executable code. The definition for the \codeH{Choices} object can be seen in 
+Figure~\ref{fig:choicesDefn} and a breakdown of each property can be found in 
+Table~\ref{tab:choicesBreakdown}.
+
+\fig{\codeBlock{ChoicesDefn}{26}{42}}{The \codeH{Choices} object 
+definition}{fig:choicesDefn}
+
+\begin{table}[]
+\caption{Choices object breakdown}
+\label{tab:choicesBreakdown}
+\begin{tabular} {| P{.2\linewidth} | p{.73\linewidth}|}
+\hline
+\textbf{Property} & \textbf{} 
+\\ \hline 
+	lang & List of target languages
+\\ \hline 
+	architecture & Architecture of the generated code. Includes modularity 
+	(whether to split into modules or generate a single flat file) and 
+	implementation type (library to be consumed or standalone program)
+\\ \hline 
+	dataInfo & Data structure and representation choices. (e.g., bundle inputs
+	together into a class/struct, define constants inline, use the languages 
+	constant mechanism, etc.)
+\\\hline 
+	maps & Mapping of Drasil concepts and mathematical spaces to code concepts 
+	and types in the target language(s) (e.g., one could map the concept of $\pi$
+	with the language's built-in $\pi$ and the $\mathbb{R}$ space to 
+	single/double precision floating point numbers)
+\\\hline 
+	optFeats & Choices for optional features including documentation (comments 
+	and verbosity), logging, and auxiliary files.
+\\\hline 
+	srsConstraints & Constraint violation behaviour. Can be used to specify 
+	whether to throw a warning or exception for physical/software constraints 
+	independently.
+\\\hline 
+	extLibs & List of external libraries to use (e.g., for solving specific
+	classes of mathematics problems). These libraries are external to Drasil 
+	and give the option for users to link to optimized, well-established 
+	libraries rather than reimplementing them from scratch in Drasil.
+\\\hline 
+\end{tabular}
+\end{table}
+
+With our understanding of the \codeH{Choices} object, we can now look back at 
+the \gb{} example (Figure~\ref{fig:gbCodeRecipe}) and understand what 
+specific implementation choices have been made. First off, the \codeH{lang} 
+property has been set so the generated code will be output in five different 
+programming languages: Python, C++, C\#, Java, and Swift. This is a good 
+demonstration of Drasil's ability to target multiple platforms from a 
+single knowledge base. The \codeH{architecture} is configured as modular, with 
+input-related functions separated into their own modules
+(\codeH{Modular Separated}), and the implementation type is set to
+\codeH{Program}, meaning the generated code will be a complete, runnable 
+application rather than just a library. 
+
+For data representation, the \codeH{dataInfo} field specifies that inputs 
+should be bundled together (for example, as a class or struct), constants 
+should be defined inline within the code, and the language's constant mechanism 
+should be used where possible. The \codeH{optFeats} field enables comprehensive 
+documentation by including function, class, and module-level comments, but sets 
+the documentation verbosity to quiet and hides date fields in the generated 
+comments. Logging is also enabled for both variable assignments and function 
+calls, with all logs directed to a file named \codeH{log.txt}. Additionally, 
+the auxiliary files generated include a sample input file (pointing to a real 
+data file) and a \codeH{README}, supporting both usability and reproducibility. 
+
+Finally, the \codeH{srsConstraints} field is set so that any violation of 
+software or physical constraints will result in an exception, ensuring that 
+errors are caught and handled strictly during execution. This configuration 
+ensures that the generated \gb{} code is well-documented, maintainable, and 
+ready for use in a variety of environments.
+
+By structuring the executable code recipe in this way, Drasil ensures that all 
+generated code is fully traceable to the underlying knowledge base and any 
+external libraries. Any change in the knowledge chunks or their relationships 
+is automatically reflected in the generated code, as in the documentation, 
+after re-running the generation process. This approach minimizes duplication, 
+maximizes consistency, and enables reliable code generation for scientific 
+computing applications.
+
+\section{Cooking It All Up: Generation and Rendering}
+\label{sec:gen}
+
+The previous sections have detailed how Drasil captures domain knowledge as 
+chunks, organizes it via a robust hierarchy, and structures it into recipes 
+that specify the desired artifacts. In this section, we focus on the final 
+stages of the generation pipeline: \emph{rendering} and \emph{assembly}. These 
+stages are responsible for transforming the intermediate representations 
+(recipes and their referenced chunks) into tangible, concrete, consumable 
+\sfs{}, such as documents and executable code.
+
+\subsection{Rendering: 
+Abstract Structure to Concrete Formats}
+
+At its core, Drasil treats recipes as ``little programs''. Rendering in Drasil
+refers to the process by which these abstract, language-agnostic structures 
+defined in recipes are transformed into specific output formats suitable for 
+end-users and stakeholders. This stage bridges the gap between the high-level, 
+reusable knowledge representations and the diverse forms required for practical
+use (e.g., \LaTeX{}, Hypertext Markup Language (HTML), PDF, or source code in
+various programming languages). Drasil achieves this through a set of dedicated
+\emph{printers}
+and, for code, through the use of the Generic Object-Oriented Language 
+(GOOL)~\citep{Costabile2012, Carette2020GOOL}. Each printer is designed to
+interpret the structured data produced by the recipe and knowledge projection 
+stages and emit output in the desired format, handling both content and 
+layout\footnote{To some respect, depending on the desired output format. For 
+instance, \LaTeX{} handles the majority of the finished \sf{}'s layout where 
+Drasil generates the content}.
+
+\subsubsection{Document Rendering: Printers and Output Engines}
+For documentation artifacts (such as SRS or Module Guide), Drasil provides 
+specialized printers for each supported format:
+\begin{itemize}
+    \item \codeH{genTeX} in \codeH{Language.Drasil.TeX.Print} --- renders the 
+    document as \LaTeX{} source, suitable for PDF generation.
+    \item \codeH{genHTML} in \codeH{Language.Drasil.HTML.Print} --- produces 
+    HTML for web-based consumption.
+    \item \codeH{genJSON} in \codeH{Language.Drasil.JSON.Print} --- outputs a
+    machine-\linebreak{}readable JavaScript Object Notation (JSON) representation,
+    supporting further processing or integration.
+\end{itemize}
+
+Each printer traverses the recipe structure, visiting each section and 
+subsection, and calls formatting routines appropriate to the target format.
+For example, a Data Definition chunk will be rendered as a LaTeX table row, an 
+HTML table entry, or a JSON object, depending on the printer invoked.
+\subsubsection{Example: SRS to \LaTeX{}}
+As a concrete illustration, consider the printing of the \gb{} SRS to 
+\LaTeX{}. The process begins with the invocation of the \codeH{genTeX} 
+function, which recursively walks the document tree produced by the recipe, 
+emitting \LaTeX{} code for sections, equations, and tables. 
+Figure~\ref{fig:genTeX} shows the entry point to this process.
+
+\fig{\codeBlock{TeXPrint}{41}{44}}{\codeH{genTeX} function for \LaTeX{}
+rendering}{fig:genTeX}
+
+\subsubsection{Code Rendering: GOOL and Target Language Emission}
+For executable code artifacts, Drasil uses GOOL~\citep{Costabile2012,
+Carette2020GOOL, maclachlan2020} as an intermediate layer. GOOL provides a 
+collection of type-safe combinators and abstractions for representing object-oriented and 
+procedural constructs in a language-agnostic manner. The code recipe (e.g., a
+\codeH{CodeSpec}) is first translated into a GOOL abstract syntax tree (AST), 
+which is then emitted as source code in one or more target languages. The 
+design and implementation of GOOL itself are treated in the cited works; for 
+our purposes, the important point is that it provides an intermediate 
+representation between the recipe and the emitted code.
+
+In brief, code emission follows three stages. First, the code recipe and its
+referenced chunks are traversed to construct a GOOL AST representing classes,
+functions, variables, and control flow. Next, the GOOL backend is invoked for
+each specified target language, translating the AST into concrete source code
+(e.g., Python, C++, Java, or C\#). Finally, dedicated routines generate
+auxiliary files such as a README, Doxygen configuration, and sample input
+files.
+
+\subsubsection{Example: Emitting \gb{} Code in Python}
+For \gb{}, suppose the code recipe specifies Python as a target. The 
+generation process calls \codeH{generateCode} in 
+\codeH{Language.Drasil.Code.Imperative.Generator}, which constructs the GOOL 
+AST and then emits Python code by invoking the Python backend. The resulting 
+code includes all functions, data structures, and comments specified in the 
+recipe and choices object, as well as any automatically generated traceability 
+links (e.g., comments referencing requirements or data definitions).
+Figure~\ref{fig:generateCode} shows the relevant code path.
+
+\fig{\codeBlock{ImperativeGenerator}{98}{113}}{\codeH{generateCode} and
+\codeH{genPackage} for code rendering}{fig:generateCode}
+
+\subsection{Assembly: Producing the Final \SF{} Set}
+Once rendering is complete, the generated document or code sections must be 
+assembled into coherent artifacts ready for distribution and use. Assembly 
+includes writing the primary artifacts to disk (e.g., \texttt{.tex},
+\texttt{.html}, \texttt{.py}, and \texttt{.cpp} files), generating auxiliary
+files (e.g., Makefiles, Cascading Style Sheets (CSS), README files, and example
+input files), linking cross-references, and ensuring the integrity of tables,
+figures, and code modules. The remainder of this section illustrates these 
+steps in practice.
+
+\subsubsection{Example: SRS Assembly}
+
+After rendering the \gb{} SRS to \LaTeX{} via the \codeH{genTeX} function seen 
+in Figure~\ref{fig:genTeX}, the~\codeH{prntDoc'}~function, 
+Figure~\ref{fig:prntDocPrime}, writes the source file, while \codeH{prntMake}, 
+Figure~\ref{fig:prntMake}, generates a Makefile for automated PDF compilation. 
+The resulting directory contains a fully cross-referenced, typeset-ready SRS 
+and all supporting files.
+
+\fig{\codeBlock{Generate}{56}{60}}{\codeH{prntDoc'} function for document 
+output}{fig:prntDocPrime}
+
+\fig{\codeBlock{Generate}{68}{73}}{\codeH{prntMake} function for document 
+output}{fig:prntMake}
+
+\subsubsection{Example: Code Assembly}
+
+Once the code has been rendered through the GOOL pipeline into target-language 
+text, the next stage is to assemble the resulting files into a coherent project 
+structure. In this case, \codeH{createCodeFiles} 
+(Figure~\ref{fig:createCodeFiles}) is called to write each generated source 
+file and all auxiliary documentation to disk using consistent directory and 
+naming conventions. For multi-language builds, this process is repeated for 
+each target language, ensuring consistency across all output.
+
+In essence, this stage performs for code what the SRS assembly stage does for 
+documentation: it gathers the individually generated fragments and organizes 
+them into a complete, ready-to-use product. The result comprises all files 
+necessary for the generated system source code, build instructions, and 
+supporting assets. They are generated and ready for compilation or integration 
+into a development environment. Because these outputs are directly derived from 
+the same knowledge base that informed the SRS, Drasil ensures that the 
+implementation remains consistent with the documentation.
+
+\fig{\codeBlock{CodeGeneration}{28}{38}}{\codeH{createCodeFiles} for code
+output}{fig:createCodeFiles}
+
+\subsection{A \gb{} Example: From Chunk Definition to Final SRS Rendering}
+
+To illustrate the rendering and assembly process, we follow a single chunk 
+through each step of generation in the \gb{} SRS. Earlier, we 
+described how the SRS recipe for \gb{} is constructed by specifying the 
+document structure and referencing the necessary knowledge chunks through the 
+system information object (see Section~\ref{sec:glassBRSRSRecipe}). Now we 
+observe the journey of the dimensionless load chunk ($\hat{q}$), from 
+its definition in the knowledge base to its appearance as typeset-ready \LaTeX{}
+formatted text in the generated SRS. The following subsection then traces the 
+same chunk into the generated source code to show how the same captured 
+knowledge supports both renderings.
+
+\subsubsection{Step 1: Knowledge Capture}
+
+The definition of $\hat{q}$ is captured in the Drasil knowledge base as a 
+chunk (Figure~\ref{fig:qhatChunkDef}). This chunk contains all necessary 
+information: a unique identifier, symbol, natural language description, units, 
+and the defining mathematical expression.
+
+\fig{
+\codeBlock{DataDefs}{130}{142}}{Definition of $\hat{q}$ as a chunk in the 
+\gb{} knowledge base}{fig:qhatChunkDef}
+
+\subsubsection{Step 2: Recipe Specification}
+
+In this step, the previously defined $\hat{q}$ chunk is referenced and included 
+in the system information and recipe for the \gb{} SRS. Here, $\hat{q}$ is 
+added to the list of Data Definitions (can be seen as \codeH{GB.dataDefs} 
+in Figure~\ref{fig:systemInformation}), which will later be used to populate 
+the relevant sections (Table of Symbols, Data Definitions, Traceability Matrix, 
+etc.) of the document. This step is about specifying what 
+knowledge is relevant and where it should appear, not about how it is rendered.
+
+\subsubsection{Step 3: Generation and Rendering}
+When the generator is invoked to produce the SRS (e.g., as a \LaTeX{}
+document), it traverses the recipe and projects each chunk according to the
+section. For the Data Definitions section, it projects the full definition of
+$\hat{q}$, including its symbol, description, units, and defining equation;
+for the Table of Symbols, it projects only the symbol, a brief description,
+and the units. The rendering engine then formats those projections for the
+target output, as illustrated by the generated \LaTeX{} in
+Figure~\ref{fig:rawDD}.
+
+\fig{\TeXBlock{GlassBR_SRS}{750}{799}}{Raw generated \LaTeX{} for the $\hat{q}$
+data definition}{fig:rawDD}
+
+\subsubsection{Step 4: Assembly and Output}
+
+Finally, the rendered sections are assembled into the complete SRS artifact. 
+Cross-references are automatically generated, so that, for example, references 
+to $\hat{q}$ in Instance Models or Requirements link back to its definition in 
+the Data Definitions and/or Table of Symbols. Auxiliary materials, such as the 
+Table of Units and Table of Abbreviations, if required, are generated by 
+traversing the relevant lists in the system information object, ensuring 
+consistency and completeness. The completed document is output as a 
+\texttt{.tex} file with $\hat{q}$ fully integrated and accessible 
+alongside all other relevant auxiliary files (e.g., a \texttt{.bib} file for
+citations). A makefile is also generated to 
+enable the user to easily create a human-readable PDF file from the \LaTeX{} 
+source and auxiliary files.
+
+\subsection{Multiple Renderings from a Single Source: From Chunk to Code}
+
+As a continuation of the previous section's example, we now follow the
+dimensionless load $\hat{q}$ from its knowledge base definition through to its 
+realization in the generated source code. This example concretely demonstrates 
+how Drasil's single-source-of-truth approach ensures that mathematical concepts
+are faithfully and consistently reflected in both documentation and code 
+artifacts.
+
+\subsubsection{Referencing $\hat{q}$ in the Code Recipe}
+
+Recall that $\hat{q}$ was previously defined as a chunk containing its symbol, 
+natural language description, units, and mathematical formula (see 
+Figure~\ref{fig:qhatChunkDef}). In the process of generating executable code, 
+this chunk is referenced in the system information object (\codeH{fullSI}) and 
+included in the \codeH{CodeSpec} recipe for 
+\gb{} (Figure~\ref{fig:gbCodeRecipe}). The recipe dictates which variables and
+formulae are required in the target program, and provides implementation-level 
+choices such as type mapping and function structure.
+
+
+\subsubsection{Rendering via GOOL}
+
+During code generation, Drasil translates the recipe and referenced chunks into
+a GOOL intermediate representation. The $\hat{q}$ chunk, for example, is mapped
+to a function definition within the GOOL abstract syntax tree (AST), preserving
+its formula and metadata. This intermediate form enables
+Drasil to emit code in multiple target languages without duplicating logic. As 
+GOOL is not the subject of this thesis, we will elide the GOOL-specific details 
+and continue down the code generation pipeline.
+
+\subsubsection{Generated Source Code}
+
+In the final step, the GOOL backend emits concrete code for $\hat{q}$ in each 
+selected language. For example, in Python, $\hat{q}$ appears as a function 
+computing its value from its dependencies (Figure~\ref{fig:qhatPython}) just as
+we've seen before in Figure~\ref{fig:gbrsrccalc}. The generated code maintains 
+traceability through naming conventions and comments drawn from the original 
+chunk. The final Python output can be seen in Figure~\ref{fig:qhatPython}.
+
+\fig{\pyBlock{GenCalculations}{34}{40}}{$\hat{q}$ as defined in generated
+Python code}{fig:qhatPython}
+
+\takeaway{Drasil separates knowledge capture from artifact production. Recipes
+select and organize the relevant chunks, rendering translates their projections
+into target-specific representations, and assembly combines those
+representations with cross-references and supporting files. Each artifact can
+present knowledge differently for its purpose while remaining traceably
+connected to the same source, allowing changes to propagate without maintaining
+separate copies of that knowledge.}
+
+\section{Seasoning to Taste: Iteration and Refinement}
+\label{sec:iterefine}
+
+With the understanding of Drasil's structure and implementation, we can now 
+discuss continuous improvement. The development of Drasil did not follow 
+anything even remotely close to the waterfall model of software development. If 
+anything its development began with a simple set of ideas that created a basis 
+for refinement. That is to say: it \emph{barely} worked.
+
+We approached the development knowing the scope was far too large to plan out 
+all the details ahead of time (in any reasonable time-frame), and made 
+conscious choices on compromises we were willing to accept to get a minimum 
+viable framework and continuously improve upon it, similar to agile software 
+development practices~\citep{Segal2005, CarverEtAl2007, AckroydEtAl2008, 
+EasterbrookAndJohns2009}. As such, and as we have alluded to throughout this and
+the previous chapter, we took a very practical approach to development by 
+starting with a known-good state (our case studies), generalizing as much as 
+possible (as seen in Chapter~\ref{c:process}) to distill what we needed to 
+understand to generate software, and updating the framework as our assumptions 
+were challenged or found wanting. Finding holes is a lot easier when you 
+constantly step in them.
+
+Many of our updates involved modifying implementation details (such as Chunk 
+types, combinators, and adding entirely new concepts) when we started looking 
+at the various case study domains and determining how we'd distill and capture 
+the knowledge necessary to reproduce those case studies.
+
+Throughout this process of iterative refinement, we inevitably found a number 
+of places to improve upon the existing case studies and applied those changes 
+to our known-good state. We found errors and undocumented assumptions in the 
+case studies that caused us to rework and improve them for the future. 
+Crucially, moving the case studies into Drasil made those mistakes trivial to 
+locate and correct. A representative example is the SSP symbol inconsistency 
+(Issue \href{https://github.com/JacquesCarette/Drasil/issues/348}{\#348}%
+\footnote{\url{https://github.com/JacquesCarette/Drasil/issues/348}} on the
+GitHub issue tracker). The original SSP SRS used the pair $S_i$ and $P_i$ in 
+one place and later replaced $P_i$ with $\tau_i$. This blurred the distinction 
+between shear force and shear stress, since $\tau_i$ should denote shear stress
+rather than resistive shear force. $\tau_i$ was also omitted from the Table of 
+Symbols. To reiterate, that inconsistency existed in the original case study 
+and was not a generator bug but an error in the source document we had accepted 
+as our starting point. Once the SSP material was encoded as chunks in Drasil 
+the fix was minimal: ensure we had encoded the correct definitions of $S_i$, 
+$P_i$, and $\tau_i$ and used them in the appropriate equations. Then the 
+correction automatically propagated to all generated artifacts (Table of 
+Symbols, cross-references, and any code that referenced the symbol).
+
+We also noticed a unit mismatch during the investigation of that issue, which 
+sparked some confusion until we determined there was an unspecified assumption 
+of 1~m depth ``into the page'' for one of the equations. That assumption was
+later captured and encoded into the specific knowledge for that family of 
+software systems as well. Overall the effort to fix both of these related 
+issues was essentially a focused edit to a minuscule subset of the captured 
+knowledge, not a widespread rewrite.
+
+This pattern repeats across many issues: we would find a mismatch between a
+case study and our Drasil output, or some as-yet unencoded knowledge (e.g.,
+implicit assumptions) that made the generated artifacts inconsistent or 
+unclear, update the chunk(s) that encoded the offending knowledge, and 
+regenerate. That workflow was the dominant mode of refinement of the original
+case studies and their Drasil implementations. It kept fixes small, localized, 
+and low cost while producing broad, immediate benefits in every artifact that 
+depended on the corrected knowledge.
+
+As Drasil encodes both semantics (definitions, units, relations) and 
+presentation choices (how a chunk is projected), correcting semantics upstream 
+was also used to eliminate downstream inconsistencies with, often, minimal 
+engineering effort. One example of this is changing our Chunk hierarchy to 
+include derived-unit chunks. After we determined the need for \codeH{Unital} 
+chunks which tied units to captured knowledge, it was obvious that the units 
+themselves would need to be able to represent their relationships, particularly 
+for those derived from standard SI units (e.g., $m/s^2$). This involved the
+addition of new combinators for creating \codeH{UnitDefn} chunks (examples of 
+some of these combinators have already been shown in Figure~\ref{fig:accelU}).
+
+\takeaway{We learned how to improve Drasil by trying to reproduce existing case
+studies, encoding what we needed as chunks, and then correcting or extending
+the chunks when mismatches were discovered. Fixes were either small edits to
+the knowledge base (cheap to apply and automatically, consistently propagated
+to all generated outputs) or an extension of the way we chose to capture
+knowledge (new chunk types or combinators to encode previously un-encodable
+knowledge or relationships between chunks).}
+
+\section{Summary}
+\label{sec:drasil_summary}
+
+In this chapter we have described the architecture and implementation choices 
+that make Drasil practical: a knowledge-centric pipeline built from reusable, 
+typed ``chunks'', lightweight DSLs for expressions and natural language 
+fragments, and a recipe language that codifies how knowledge is projected into 
+concrete artifacts. The design is intentionally pragmatic: we capture what is 
+needed to reproduce real case studies, provide well-typed building blocks for 
+assembling that knowledge, and offer generators (printers and the GOOL back 
+end) that render the same source into multiple, consistent outputs. The result 
+is a single source of truth that spans documentation and executable code.
+
+By separating the concerns of knowledge capture, structuring, rendering, and 
+assembly, Drasil ensures that \sfs{} remain maintainable, consistent, 
+traceable, and free of unnecessary manual duplication from their high-level 
+specification down to their concrete instances. All of which increases 
+confidence in the resulting software systems.
+
+The chunk hierarchy and its classification system give us the levers we need to 
+balance expressivity and reuse. Simple chunks (NamedChunk, ConceptChunk) let us 
+represent terminology and definitions; richer chunks (UnitalChunk, UnitDefn, 
+DataDefn, InstanceModel) let us attach units, symbols, and executable 
+expressions; and the Expr/Sentence DSLs give us 
+language-agnostic ways to 
+express mathematics and narrative. Recipes then select and arrange those chunks 
+for particular stakeholders so that the same underlying knowledge can be 
+rendered as an SRS, a module guide, or multi-language source code with full 
+traceability between pieces.
+
+The iterative approach to Drasil's development ensured modularized components 
+that improve extensibility and maintainability of the system as a whole, as 
+well as continuous refinement and expansion of the system's capabilities. A key 
+practical lesson is that encoding case studies into Drasil exposes errors 
+and implicit assumptions in the original artifacts but makes them trivial to 
+fix. Fixes are usually local edits to the knowledge base and those edits 
+automatically propagate through all generated artifacts. This demonstrates the 
+principal payoff of the single-source, chunk-based approach: small, cheap 
+changes at the source yield broad, consistent improvements everywhere.
+
+Drasil is not a universal solution\textemdash{}it is a tool targeted at domains
+where the
+models are well understood, long-lived, and shared across multiple 
+stakeholders. Within that scope, Drasil shifts effort from repetitive editing 
+of many artifacts to careful modeling of domain knowledge. The framework we 
+have presented allows that modeling to pay dividends immediately (consistent 
+documents and code) and continuously (streamlined evolution through iteration 
+and refinement).

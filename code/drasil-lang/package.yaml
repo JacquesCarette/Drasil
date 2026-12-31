@@ -1,14 +1,16 @@
-name:        drasil-lang
-version:     0.1.60.0
-author:      "Dan Szymczak, Steven Palmer, Jacques Carette, Spencer Smith"
-maintainer:  "Jacques Carette"
-synopsis:	   A framework for code and document generation for scientific software - Language SubPackage
-github:      JacquesCarette/Drasil
-homepage:    https://jacquescarette.github.io/Drasil/
-description: Please see the README on GitHub at <https://github.com/JacquesCarette/Drasil#readme>
+spec-version: 0.36.0
+name:         drasil-lang
+version:      0.1.60.0
+author:       "Dan Szymczak, Steven Palmer, Jacques Carette, Spencer Smith"
+maintainer:   "Jacques Carette"
+synopsis:     A framework for code and document generation for scientific software - Language SubPackage
+github:       JacquesCarette/Drasil
+homepage:     https://jacquescarette.github.io/Drasil/
+description:  Please see the README on GitHub at <https://github.com/JacquesCarette/Drasil#readme>
 
-language: Haskell2010
+language: GHC2024
 default-extensions:
+- OverloadedStrings
 - StrictData
 - StandaloneDeriving
 - DerivingVia
@@ -18,37 +20,32 @@ extra-source-files: []
 
 dependencies:
 - base >= 4.7 && < 5
-- aeson
 - lens
 - split
-- text
 - Decimal
 - unicode-names >= 3.2.0.0
 - drasil-database
+- drasil-document-layout
+- drasil-natural-language
 - drasil-utils
 - containers
 
 ghc-options:
 - -Wall
 - -Wredundant-constraints
+- -Wmissing-export-lists
+- -Wunused-packages
 
 library:
   source-dirs: lib
   exposed-modules:
-  - Drasil.Code.Classes
-  - Drasil.Code.CodeExpr
-  - Drasil.Code.CodeExpr.Development
-  - Drasil.Code.CodeVar
   - Language.Drasil
   - Language.Drasil.Chunk.Concept.NamedCombinators
   - Language.Drasil.Development
-  - Language.Drasil.Display
+  - Language.Drasil.Document
   - Language.Drasil.Expr.Development
   - Language.Drasil.Literal.Development
   - Language.Drasil.ModelExpr.Development
-  - Language.Drasil.NaturalLanguage.English.NounPhrase.Combinators
+  - Language.Drasil.Printers
   - Language.Drasil.Sentence.Combinators
   - Language.Drasil.ShortHands
-  when:
-  - condition: false
-    other-modules: Paths_drasil_lang

@@ -1,31 +1,35 @@
 module Drasil.SWHSNoPCM.Body (si, mkSRS, noPCMODEInfo) where
 
-import Language.Drasil hiding (section)
+import Control.Lens ((^.))
+import qualified Data.List.NonEmpty as NE
+
+import Language.Drasil
+import Language.Drasil.Document
+import Drasil.Database (ChunkDB)
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Development as D
 import qualified Language.Drasil.Sentence.Combinators as S
-import Drasil.System (SystemKind(Specification), mkSystem)
+import Drasil.System (projTitleS, projAbrvS)
 
-import Drasil.SRSDocument
-import qualified Drasil.DocLang.SRS as SRS (inModel)
+import Drasil.SRS
 import Drasil.Generator (withCommonKnowledge)
 import Data.Drasil.People (thulasi)
 
 import Data.Drasil.Concepts.Documentation as Doc (material_)
-import Data.Drasil.Concepts.Math (mathcon', ode)
+import Data.Drasil.Concepts.Math (ode)
 import Data.Drasil.Concepts.PhysicalProperties (materialProprty, physicalcon)
-import qualified Data.Drasil.Concepts.Physics as CP (physicCon', energy, mechEnergy, pressure)
-import Data.Drasil.Concepts.Software (softwarecon)
+import Data.Drasil.Concepts.Physics (mechEnergy)
+import Data.Drasil.Concepts.Software (softwarecon, program)
 import Data.Drasil.Concepts.Theory (inModel)
-import Data.Drasil.Concepts.Thermodynamics (heatCapSpec, htFlux, phaseChange,
-  temp, thermalAnalysis, thermalConduction, thermocon, boilPt, latentHeat, meltPt)
+import qualified Data.Drasil.Concepts.Thermodynamics as CT (phaseChange,
+  thermalAnalysis, thermalConduction, thermocon)
 
-import qualified Data.Drasil.Quantities.Thermodynamics as QT (temp,
-  heatCapSpec, htFlux, sensHeat)
+import Data.Drasil.Quantities.Thermodynamics (temp,
+  heatCapSpec, htFlux, sensHeat, meltPt, boilPt, latentHeat)
 import Data.Drasil.Quantities.Math (gradient, pi_, piConst, surface,
   uNormalVect, surArea, area)
 import Data.Drasil.Quantities.PhysicalProperties (vol, mass, density)
-import Data.Drasil.Quantities.Physics (time, energy)
+import Data.Drasil.Quantities.Physics (time, energy, force, pressure)
 
 import Theory.Drasil (TheoryModel)
 
@@ -33,15 +37,15 @@ import Theory.Drasil (TheoryModel)
 -- of the SWHS libraries.  If the source for something cannot be found in
 -- NoPCM, check SWHS.
 import Drasil.SWHS.Body (charsOfReader, dataContMid, motivation,
-  introStart, externalLinkRef, physSyst1, physSyst2, sysCntxtDesc,
+  introStart, physSyst1, physSyst2, sysCntxtDesc,
   systContRespBullets, sysCntxtRespIntro, userChars)
 import Drasil.SWHS.Changes (likeChgTCVOD, likeChgTCVOL, likeChgTLH)
-import Drasil.SWHS.Concepts (acronyms, coil, sWHT, tank, transient, water, con, phsChgMtrl)
+import Drasil.SWHS.Concepts (coil, sWHT, tank, transient, water, con, phsChgMtrl)
 import Drasil.SWHS.Requirements (nfRequirements)
 import Drasil.SWHS.TMods (PhaseChange(Liquid), consThermE, nwtnCooling, sensHtETemplate)
 import Drasil.SWHS.Unitals (deltaT, htFluxC, htFluxIn,
   htFluxOut, htCapL, htTransCoeff, inSA, outSA, tankVol, tau, tauW,
-  tempEnv, tempW, thFluxVect, volHtGen, watE,
+  tempEnv, tempW, tempWCon, thFluxVect, volHtGen, watECon,
   wMass, wVol, absTol, relTol)
 import Drasil.SWHS.References (uriReferences)
 
@@ -53,26 +57,28 @@ import Drasil.SWHSNoPCM.GenDefs (genDefs)
 import Drasil.SWHSNoPCM.Goals (goals)
 import Drasil.SWHSNoPCM.IMods (eBalanceOnWtr, instModIntro)
 import Drasil.SWHSNoPCM.LabelledContent (labelledContent, figTank, sysCntxtFig)
-import Drasil.SWHSNoPCM.MetaConcepts (progName)
+import Drasil.SWHSNoPCM.MetaConcepts (projName)
 import qualified Drasil.SWHSNoPCM.IMods as NoPCM (iMods)
 import Drasil.SWHSNoPCM.ODEs
 import Drasil.SWHSNoPCM.Requirements (funcReqs, funcReqsTables)
-import Drasil.SWHSNoPCM.References (citations)
-import Drasil.SWHSNoPCM.Unitals (inputs, constrained, specParamValList, outputs)
+import Drasil.SWHSNoPCM.References (citations, swhsNoPCMOriginal)
+import Drasil.SWHSNoPCM.Unitals (inputs, inQuantities, constrained, specParamValList, outputs)
+import Drasil.SWHS.MetaConcepts (swhs)
 
 -- This contains the list of symbols used throughout the document
 symbols :: [DefinedQuantityDict]
-symbols = dqdWr watE : map dqdWr concepts ++ map dqdWr constrained ++
-  [gradient, pi_, uNormalVect, dqdWr surface] ++ map dqdWr symbolConcepts ++
-  map dqdWr specParamValList ++ map dqdWr [absTol, relTol] ++ map dqdWr outputs
+symbols = concepts <> inQuantities <>
+  [gradient, pi_, uNormalVect, surface] <> symbolConcepts <>
+  fmap (^. defLhs) specParamValList <> [absTol, relTol] <> NE.toList outputs
 
-concepts :: [UnitalChunk]
-concepts = map ucw [tau, inSA, outSA, htCapL, htFluxIn, htFluxOut, volHtGen,
-  htTransCoeff, tankVol, deltaT, tempEnv, thFluxVect, htFluxC, wMass, wVol, tauW]
+concepts :: [DefinedQuantityDict]
+concepts = [tau, inSA, outSA, htCapL, htFluxIn, htFluxOut, volHtGen,
+  htTransCoeff, tankVol, deltaT, tempEnv, thFluxVect, htFluxC, wMass, wVol, tauW,
+  surArea, area]
 
-symbolConcepts :: [UnitalChunk]
-symbolConcepts = map ucw [density, mass, time, vol,
-  QT.temp, QT.heatCapSpec, QT.htFlux, QT.sensHeat]
+symbolConcepts :: [DefinedQuantityDict]
+symbolConcepts = [density, mass, time, vol, energy,
+  temp, heatCapSpec, htFlux, sensHeat, meltPt, boilPt, latentHeat, pressure, force]
 
 -------------------
 --INPUT INFORMATION
@@ -86,33 +92,33 @@ mkSRS :: SRSDecl
 mkSRS = [TableOfContents,
   RefSec $ RefProg intro
   [TUnits,
-  tsymb [TSPurpose, SymbConvention [Lit $ nw htTrans, Doc' $ nw progName], SymbOrder, VectorUnits],
-  TAandA abbreviationsList],
+   tsymb [TSPurpose, SymbConvention [Lit htTrans, Doc' swhs], SymbOrder, VectorUnits],
+   TAandA],
   IntroSec $
-    IntroProg (introStart +:+ introStartNoPCM) (introEnd (plural progName) progName)
-    [ IPurpose $ purpDoc progName Verbose
+    IntroProg (introStart +:+ introStartNoPCM) [extraInfoSent]
+    [ IPurpose (StdPurp Verbose)
     , IScope scope
     , IChar [] charsOfReader []
-    , IOrgSec inModel (SRS.inModel [] []) orgDocEnd
+    , IOrgSec (Just orgDocEnd)
     ],
   GSDSec $
     GSDProg
-      [ SysCntxt [sysCntxtDesc progName, LlC sysCntxtFig, sysCntxtRespIntro progName, systContRespBullets progName]
-      , UsrChars [userChars progName]
+      [ SysCntxt [sysCntxtDesc projName, LlC sysCntxtFig, sysCntxtRespIntro projName, systContRespBullets projName]
+      , UsrChars [userChars projName]
       , SystCons [] []
       ],
   SSDSec $
     SSDProg
     [ SSDProblem $ PDProg purp []
       [ TermsAndDefs Nothing terms
-      , PhySysDesc progName physSystParts figTank []
+      , PhySysDesc physSystParts figTank []
       , Goals goalInputs]
     , SSDSolChSpec $ SCSProg
       [ Assumptions
       , TMs [] (Label : stdFields)
-      , GDs [] ([Label, Units] ++ stdFields) ShowDerivation
-      , DDs [] ([Label, Symbol, Units] ++ stdFields) ShowDerivation
-      , IMs [instModIntro] ([Label, Input, Output, InConstraints, OutConstraints] ++ stdFields) ShowDerivation
+      , GDs [] ([Label, Units] <> stdFields) ShowDerivation
+      , DDs [] ([Label, Symbol, Units] <> stdFields) ShowDerivation
+      , IMs [instModIntro] ([Label, Input, Output, InConstraints, OutConstraints] <> stdFields) ShowDerivation
       , Constraints dataContMid constrained
       , CorrSolnPpties dataConstListOut []
       ]
@@ -123,77 +129,58 @@ mkSRS = [TableOfContents,
   ],
   LCsSec,
   UCsSec,
-  TraceabilitySec $ TraceabilityProg $ traceMatStandard si,
-  AuxConstntSec $ AuxConsProg progName specParamValList,
+  TraceabilitySec,
+  AuxConstntSec $ AuxConsProg specParamValList,
   Bibliography]
 
 concIns :: [ConceptInstance]
-concIns = goals ++ funcReqs ++ nfRequirements ++ assumptions ++
- [likeChgTCVOD, likeChgTCVOL] ++ likelyChgs ++ [likeChgTLH] ++ unlikelyChgs
+concIns = goals <> funcReqs <> nfRequirements <> assumptions <>
+ [likeChgTCVOD, likeChgTCVOL] <> likelyChgs <> [likeChgTLH] <> unlikelyChgs
 
 stdFields :: Fields
 stdFields = [DefiningEquation, Description Verbose IncludeUnits, Notes, Source, RefBy]
 
-si :: System
-si = mkSystem
-  progName Specification [thulasi]
+si :: SmithEtAlSRS
+si = mkSmithEtAlICO
+  projName [thulasi]
   [purp] [introStartNoPCM] [scope] [motivation]
   tMods genDefs NoPCM.dataDefs NoPCM.iMods
   inputs outputs
-  (map cnstrw' constrained ++ map cnstrw' [tempW, watE]) (piConst : specParamValList)
-  symbMap allRefs
+  (fmap cnstrw' constrained <> [tempWCon, watECon]) (piConst : specParamValList) symbols
+  symbMap
 
 purp :: Sentence
 purp = foldlSent_ [S "investigate the heating" `S.of_` D.toSent (phraseNP (water `inA` sWHT))]
 
 ideaDicts :: [IdeaDict]
-ideaDicts =
-  -- Actual IdeaDicts
-  [htTrans, materialProprty] ++
-  -- CIs
-  map nw [progName, phsChgMtrl] ++
-  map nw CP.physicCon' ++ map nw mathcon'
+ideaDicts = [htTrans, materialProprty, swhs]
+
+cis :: [CI]
+cis = [phsChgMtrl]
 
 conceptChunks :: [ConceptChunk]
 conceptChunks =
-  -- ConceptChunks
-  softwarecon ++ thermocon ++ con ++ physicalcon ++ [boilPt, latentHeat,
-  meltPt] ++ [CP.energy, CP.mechEnergy, CP.pressure] ++
-  -- DefinedQuantityDicts
-  map cw [surArea, area]
+  softwarecon <> CT.thermocon <> con <> physicalcon
+  <> [mechEnergy]
 
 symbMap :: ChunkDB
-symbMap = withCommonKnowledge [] symbols ideaDicts conceptChunks [] NoPCM.dataDefs
-  NoPCM.iMods genDefs tMods concIns citations (labelledContent ++ funcReqsTables)
+symbMap = withCommonKnowledge projName uriReferences symbols ideaDicts cis conceptChunks [] NoPCM.dataDefs
+  NoPCM.iMods genDefs tMods concIns citations labelledContent'
 
-abbreviationsList :: [IdeaDict]
-abbreviationsList =
-  -- CIs
-  nw progName : map nw acronyms ++
-  -- DefinedQuantityDicts
-  map nw symbols
-
--- | Holds all references and links used in the document.
-allRefs :: [Reference]
-allRefs = [externalLinkRef, externalLinkRef'] ++ uriReferences
+labelledContent' :: [LabelledContent]
+labelledContent' = labelledContent <> funcReqsTables
 
 --------------------------
 --Section 2 : INTRODUCTION
 --------------------------
 
 -- To get this generating properly we need to add a constructor for custom plural and capital case, see #3535
-introStartNoPCM :: Sentence
-introStartNoPCM = atStart' progName +:+ S "provide a novel way of storing" +:+. phrase energy
+introStartNoPCM, extraInfoSent :: Sentence
+introStartNoPCM = projTitleS projName +:+ S "provide a novel way of storing" +:+. phrase energy
 
-introEnd :: Sentence -> CI -> Sentence
-introEnd progSent pro = foldlSent_ [progSent +:+ S "The developed program",
-  S "will be referred to as", titleize pro, sParen (short pro),
-  S "based on the original" `sC` S "manually created version" `S.of_` namedRef externalLinkRef' (S "SWHSNoPCM")]
-
-externalLinkRef' :: Reference
-externalLinkRef' = makeURI "SWHSNoPCM_SRSLink"
-  "https://github.com/smiths/caseStudies/blob/master/CaseStudies/noPCM"
-  (shortname' $ S "SWHSNoPCM_SRSLink")
+extraInfoSent = foldlSent [S "The", phrase program,
+  S "is based on the original, manually created version of",
+  S "SWHSNoPCM", refS swhsNoPCMOriginal]
 
 -----------------------------------
 --Section 2.1 : PURPOSE OF DOCUMENT
@@ -205,7 +192,7 @@ externalLinkRef' = makeURI "SWHSNoPCM_SRSLink"
 -------------------------------------
 
 scope :: Sentence
-scope = phrase thermalAnalysis `S.of_` S "a single" +:+ phrase sWHT
+scope = phrase CT.thermalAnalysis `S.of_` S "a single" +:+ phrase sWHT
 
 --------------------------------------------------
 --Section 2.3 : CHARACTERISTICS Of INTENDED READER
@@ -216,11 +203,11 @@ scope = phrase thermalAnalysis `S.of_` S "a single" +:+ phrase sWHT
 ---------------------------------------
 
 orgDocEnd :: Sentence
-orgDocEnd = foldlSent_ [D.toSent (atStartNP (the inModel)),
+orgDocEnd = foldlSent [D.toSent (atStartNP (the inModel)),
   S "to be solved" `S.is` S "referred to as" +:+. refS eBalanceOnWtr,
   D.toSent (atStartNP (the inModel)), S "provides the", titleize ode,
-  sParen (short ode), S "that models the" +:+. phrase progName,
-  short progName, S "solves this", short ode]
+  sParen (short ode), S "that models the" +:+. projTitleS projName,
+  projAbrvS projName, S "solves this", short ode]
 
 ----------------------------------------
 --Section 3 : GENERAL SYSTEM DESCRIPTION
@@ -242,7 +229,7 @@ orgDocEnd = foldlSent_ [D.toSent (atStartNP (the inModel)),
 --Section 3.3 : SYSTEM CONSTRAINTS
 ----------------------------------
 
---s3_3_intro = Paragraph $ EmptyS
+--s3_3_intro = Para $ EmptyS
 
 --TODO: Placeholder value until content can be added
 
@@ -259,10 +246,10 @@ orgDocEnd = foldlSent_ [D.toSent (atStartNP (the inModel)),
 --Introduction of Problem Description section derived from purp
 
 terms :: [ConceptChunk]
-terms = [htFlux, heatCapSpec, thermalConduction, transient]
+terms = [cw htFlux, cw heatCapSpec, CT.thermalConduction, transient]
 
 physSystParts :: [Sentence]
-physSystParts = map foldlSent_ [physSyst1 tank water, physSyst2 coil tank htFluxC]
+physSystParts = foldlSent_ <$> [physSyst1 tank water, physSyst2 coil tank htFluxC]
 
 goalInputs :: [Sentence]
 goalInputs = [D.toSent (phraseNP (temp `the_ofThe` coil)),
@@ -279,13 +266,13 @@ sensHtE :: TheoryModel
 sensHtE = sensHtETemplate Liquid sensHtEdesc
 
 sensHtEdesc :: Sentence
-sensHtEdesc = foldlSent [ch QT.sensHeat, S "occurs as long as the", phrase material_, S "does not reach a",
-  phrase temp, S "where a", phrase phaseChange, S "occurs" `sC` S "as assumed in", refS assumpWAL]
+sensHtEdesc = foldlSent [ch sensHeat, S "occurs as long as the", phrase material_, S "does not reach a",
+  phrase temp, S "where a", phrase CT.phaseChange, S "occurs" `sC` S "as assumed in", refS assumpWAL]
 
 --TODO: Implement physical properties of a substance
 
 dataConstListOut :: [ConstrConcept]
-dataConstListOut = [tempW, watE]
+dataConstListOut = [tempWCon, watECon]
 
 --------------------------
 --Section 5 : REQUIREMENTS

@@ -106,7 +106,7 @@ headingTests = testGroup "Headings"
     testCase "accept block HTML" $
       acceptHTML (HTML.Div [] [HTML.RawText "x"]),
     testCase "accept an HTML break element" $
-      acceptHTML (HTML.Custom (HTML.CT "br") [] []),
+      acceptHTML (HTML.Custom (HTML.customTag "br") [] []),
     testCase "accept HTML text with a line feed" $
       acceptHTML (HTML.RawText "a\nb")
   ]

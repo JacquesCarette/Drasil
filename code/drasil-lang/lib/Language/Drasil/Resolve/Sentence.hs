@@ -42,7 +42,7 @@ data RSentence where
 
 resolve :: ChunkDB -> S.Sentence -> RSentence
 resolve cdb (a S.:+: b)   = resolve cdb a :+: resolve cdb b
-resolve cdb (S.SyCh s)    = SyCh $ \ stg -> lookupC cdb stg $ raw s
+resolve cdb (S.SyCh s)    = SyCh $ \ stg -> lookupC cdb stg $ raw $ S.fromSyRef s
 resolve _  (S.S s)        = S s
 resolve _  (S.Sy s)       = Sy s
 resolve _  (S.NP s)       = NP s

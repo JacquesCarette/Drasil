@@ -14,7 +14,7 @@ import Drasil.Database (UID, HasUID(..), IsChunk, hide, HasChunkRefs(..))
 
 import Language.Drasil.Document.Labels (LblType, HasRefAddress(..))
 import Language.Drasil.Document.ShortName (HasShortName(..), ShortName)
-import Language.Drasil.Sentence (Sentence(Ref, EmptyS), RefInfo(..))
+import Language.Drasil.Sentence (Sentence(Ref, EmptyS), RefInfo(..), RefCh(..))
 
 -- | A Reference contains the identifier ('UID'), a reference address ('LblType'),
 -- a human-readable shortname ('ShortName'), and any extra information about the reference ('RefInfo').
@@ -57,9 +57,9 @@ namedRef r s = namedComplexRef r s None
 
 -- | Takes a 'Reference' with additional display info. Uses the internal shortname for its display name.
 complexRef :: (IsChunk r, HasRefAddress r, HasShortName r) => r -> RefInfo -> Sentence
-complexRef r = Ref (hide r) EmptyS
+complexRef r ri = Ref $ RC (hide r) EmptyS ri
 
 -- | Takes a 'Reference' with a name to be displayed and any additional information and wraps it into a 'Sentence'.
 -- Does not overwrite the shortname contained in the reference, but will only display as the given 'Sentence' along with the given 'RefInfo'.
 namedComplexRef :: (IsChunk r, HasRefAddress r, HasShortName r) => r -> Sentence -> RefInfo -> Sentence
-namedComplexRef r = Ref (hide r)
+namedComplexRef r ri = Ref . RC (hide r) ri

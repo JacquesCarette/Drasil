@@ -53,7 +53,7 @@ resolve cdb (S.Ch (S.TermRef ShortStyle caps s))  =
   in TT caps tooltip shortSent
 resolve cdb (S.Ch (S.TermRef TermStyle caps s)) = TrmS caps (unhideOrErr s cdb ^. term)
 resolve cdb (S.Ch (S.TermRef PluralTerm caps s)) = TrmP caps (unhideOrErr s cdb ^. term)
-resolve cdb (S.Ref u dName notes)     = specRef cdb u dName notes
+resolve cdb (S.Ref (S.RC u dName notes)) = specRef cdb u dName notes
 resolve cdb (S.Quote s)     = Quote $ resolve cdb s
 resolve _    S.EmptyS       = EmptyS
 resolve cdb (S.E e)         = E $ \ stg -> toSymbol cdb stg e

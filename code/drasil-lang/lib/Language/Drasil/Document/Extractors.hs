@@ -18,7 +18,7 @@ import Language.Drasil.Document.Core (RawContent(..), ListTuple, ItemType(..),
   ListType(..), HasContents(..))
 import Language.Drasil.Document.Sections (Section(Section))
 import Language.Drasil.ModelExpr.Lang (ModelExpr)
-import Language.Drasil.Sentence (lnames, Sentence(..), eS, eS')
+import Language.Drasil.Sentence (lnames, Sentence(..), eS, eS', RefCh(RC))
 
 -- | Extracts all referenced 'UID's from things that have 'RawContent's.
 extractChRefs :: HasContents a => [a] -> S.Set UID
@@ -34,7 +34,7 @@ sentToExp Sy{} = []
 sentToExp NP{} = []
 sentToExp S{} = []
 sentToExp P{} = []
-sentToExp (Ref _ s _) = sentToExp s
+sentToExp (Ref (RC _ s _)) = sentToExp s
 sentToExp (Quote s) = sentToExp s
 sentToExp Percent = []
 sentToExp EmptyS = []

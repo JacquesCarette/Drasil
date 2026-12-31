@@ -14,7 +14,7 @@ import Control.Lens (Lens')
 
 import Drasil.Database (UIDRef, HasChunkRefs(..), IsChunk, hide, raw)
 
-import Language.Drasil.Sentence (Sentence(Ref, EmptyS), RefInfo(..))
+import Language.Drasil.Sentence (Sentence(Ref, EmptyS), RefInfo(..), RefCh(RC))
 import Language.Drasil.Document.Labels (HasRefAddress)
 import Language.Drasil.Document.ShortName (HasShortName)
 
@@ -48,4 +48,4 @@ dRef r = dRefInfo r None
 
 -- | Translate a 'DecRef' into a human-readable 'Sentence'.
 decRefS :: DecRef -> Sentence
-decRefS (DR r i) = Ref r EmptyS i
+decRefS (DR r i) = Ref $ RC r EmptyS i

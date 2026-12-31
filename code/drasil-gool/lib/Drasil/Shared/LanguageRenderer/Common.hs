@@ -13,9 +13,8 @@ import Drasil.Shared.CodeType (CodeType(..))
 import Drasil.Shared.InterfaceCommon (MixedCall, ValueSym, TypeSym(int),
   VariableElim(variableName), Label, Library, funcApp, getCodeType,
   EmptyStatement, AssignStatement, ValueExpression)
-import Drasil.Shared.RendererClassesCommon (scopeData, call,
-  RenderFunction(funcFromData), RenderType(..), RenderVariable, RenderValue,
-  ValueElim, ScopeElim)
+import Drasil.Shared.RendererClassesCommon (call, RenderFunction(funcFromData),
+  RenderType(..), RenderVariable, RenderValue, ValueElim)
 import Drasil.Shared.LanguageRenderer (access, intValue)
 import qualified Drasil.Shared.LanguageRenderer as R (extVar, listAccessFunc)
 import Drasil.Shared.LanguageRenderer.Constructors(mkStateVar)
@@ -28,21 +27,21 @@ import Drasil.Shared.AST (ScopeData, FuncData)
 boolRender :: String
 boolRender = "Bool"
 
-bool :: (RenderType r typ) => VS (r typ)
+bool :: (RenderType typ) => VS typ
 bool = typeFromData Boolean boolRender (text boolRender)
 
 -- Python, Java, C#, and Julia --
 
 extVar
-  :: (RenderVariable r var typ)
-  => Label -> Label -> VS (r typ) -> VS (r var)
+  :: (RenderVariable var typ)
+  => Label -> Label -> VS typ -> VS var
 extVar l n t = mkStateVar (l `access` n) t (R.extVar l n)
 
 -- Python, Java, and Julia --
 
 funcType
-  :: (IC.TypeElim r typ, RenderType r typ)
-  => [VS (r typ)] -> VS (r typ) -> VS (r typ)
+  :: (IC.TypeElim typ, RenderType typ)
+  => [VS typ] -> VS typ -> VS typ
 funcType ps' r' =  do
   ps <- sequence ps'
   r <- r'
@@ -50,45 +49,46 @@ funcType ps' r' =  do
 
 -- Python, Java, C#, Swift, and Julia --
 extFuncAppMixedArgs
-  :: (RenderValue r var val typ)
-  => Library -> MixedCall r var val typ
+  :: (RenderValue var val typ)
+  => Library -> MixedCall var val typ
 extFuncAppMixedArgs l = call (Just l) Nothing
 
 -- Python, C#, Swift, and Julia --
 
 listAccessFunc
   ::
-    ( RenderFunction r typ
-    , IC.TypeElim r typ
-    , ValueElim r val
-    , ValueSym r val typ
+    ( RenderFunction typ
+    , IC.TypeElim typ
+    , ValueElim val
+    , ValueSym val typ
     )
-  => VS (r typ) -> VS (r val) -> VS (r FuncData)
+  => VS typ -> VS val -> VS FuncData
 listAccessFunc t v = intValue v >>= ((`funcFromData` t) . R.listAccessFunc)
 
--- Python and Julia --
+-- Python, Julia, and MATLAB --
 
 varDecDef
   ::
-    ( EmptyStatement r stmt
-    , AssignStatement r stmt var val
-    , ScopeElim r ScopeData
-    , VariableElim r var typ
+    ( EmptyStatement stmt
+    , AssignStatement stmt var val
+    , VariableElim var typ
     )
-  => VS (r var) -> r ScopeData -> Maybe (VS (r val)) -> MS (r stmt)
-varDecDef v scp e = do
+  => (scp -> ScopeData)
+  -> VS var
+  -> scp
+  -> Maybe (VS val)
+  -> MS stmt
+varDecDef unwrap v scp e = do
   v' <- zoom lensMStoVS v
   modify $ useVarName (variableName v')
-  modify $ setVarScope (variableName v') (scopeData scp)
+  modify $ setVarScope (variableName v') (unwrap scp)
   def e
   where
     def Nothing = IC.emptyStmt
     def (Just d) = IC.assign v d
 
--- Python, Julia, and MATLAB --
-
 -- | Call to get the size of a list as a function call
 listSize
-  :: (TypeSym r typ, ValueExpression r var val binder typ)
-  => String -> VS (r val) -> VS (r val)
+  :: (TypeSym typ, ValueExpression var val binder typ)
+  => String -> VS val -> VS val
 listSize fnName list = funcApp fnName int [list]

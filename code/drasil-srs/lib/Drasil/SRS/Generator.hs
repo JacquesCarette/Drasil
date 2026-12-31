@@ -10,8 +10,9 @@ import Control.Lens ((^.))
 import Drasil.FileHandling (FileLayout, directory, file, ps)
 import Language.Drasil (Stage(Equational))
 import Language.Drasil.Document (Document(..), checkToC)
-import Language.Drasil.Printers (Notation(Engineering), piSys,
-  PrintingInformation, makeDocument, makeProject)
+import Language.Drasil.Printers (Notation(Engineering), makeDocument,
+  makeProject, BibURLStyle(..))
+import qualified Language.Drasil.Layout.Hacky as Hack
 import Drasil.Document.Printers (genericCSS, genHTML, genTeX, genMDBook,
   genJupyter, CellLayout(SingleCell), defaultHTMLGO)
 import Drasil.Makefile ((+:+), makeS, mkCheckedCommand, mkCommand,
@@ -32,22 +33,22 @@ import Drasil.SRS.SmithEtAlSRS (SmithEtAlSRS)
 import Drasil.SRS.TypeCheck (typeCheckSI)
 
 -- | Generate Drasil's SRS (in HTML, TeX, Jupyter, and MDBook formats).
-genSmithEtAlSrs :: SmithEtAlSRS -> SRSDecl -> String -> [FileLayout]
-genSmithEtAlSrs syst srsDecl srsFileName =
+genSmithEtAlSrs :: BibURLStyle -> SmithEtAlSRS -> SRSDecl -> String -> [FileLayout]
+genSmithEtAlSrs bus syst srsDecl srsFileName =
   [ srsLayout,
     outputDot traceyLayout
   ]
   where
     (srsDoc, syst') = mkDoc syst srsDecl S.forT'
 
-    pinfo = piSys (syst' ^. systemdb) Equational Engineering
+    opts = Hack.piSys (syst' ^. systemdb) Equational Engineering bus
     srsLayout =
       directory [ps|SRS|] $
         fmap
           ( \x ->
               let x' = show x
               in directory [ps|{x'}|] $
-                    prntDoc srsDoc pinfo srsFileName x
+                    prntDoc srsDoc opts srsFileName x
           )
           [HTML, TeX, Jupyter, MDBook]
     -- Documents without a traceability section get empty traceability graphs.
@@ -59,24 +60,24 @@ genSmithEtAlSrs syst srsDecl srsFileName =
 
 -- | Internal: Render an SRS in a specified 'Format' and lay out artifacts into
 -- a `[FileLayout]`.
-prntDoc :: Document -> PrintingInformation -> String -> Format -> [FileLayout]
-prntDoc d pinfo _ MDBook =
-  mdBookMakefile : genMDBook (makeProject pinfo d)
-prntDoc d pinfo fn Jupyter =
+prntDoc :: Document -> Hack.LayoutOptions -> String -> Format -> [FileLayout]
+prntDoc d opts _ MDBook =
+  mdBookMakefile : genMDBook (makeProject opts d)
+prntDoc d opts fn Jupyter =
   [ file [ps|{fn}.ipynb|]
       $ renderJupyter' defaultNotebookRenderOptions pretty
       $ genJupyter SingleCell
-      $ makeDocument pinfo d
+      $ makeDocument opts d
   ]
-prntDoc d pinfo fn HTML =
+prntDoc d opts fn HTML =
   [ file [ps|{fn}.html|]
       $ renderHTML defaultHTMLRO
       $ genHTML defaultHTMLGO fn
-      $ makeDocument pinfo d,
+      $ makeDocument opts d,
     file [ps|{fn}.css|] genericCSS
   ]
-prntDoc d@(Document _ _ st _) pinfo fn TeX =
-  [ file [ps|{fn}.tex|] $ genTeX (makeDocument pinfo $ checkToC d) st,
+prntDoc d@(Document _ _ st _) opts fn TeX =
+  [ file [ps|{fn}.tex|] $ genTeX (makeDocument opts $ checkToC d) st,
     teXMakefile fn
   ]
 prntDoc Notebook {} _ _ TeX = error "cannot render notebooks into LaTeX"

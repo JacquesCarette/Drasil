@@ -7,11 +7,6 @@
 #ifndef OutputFormat_h
 #define OutputFormat_h
 
-#include <string>
-
-using std::ofstream;
-using std::string;
-
 /** \brief Writes the output values to output.txt
     \param isSafePb probability of glass breakage safety requirement
     \param isSafeLR 3 second load equivalent resistance safety requirement

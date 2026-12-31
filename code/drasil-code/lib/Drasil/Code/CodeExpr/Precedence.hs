@@ -1,6 +1,6 @@
 module Drasil.Code.CodeExpr.Precedence (precA, precB, eprec) where
 
-import Drasil.Code.CodeExpr.Lang (CodeExpr(..))
+import Drasil.Code.CodeExpr.Lang (CodeExprF(..))
 import Language.Drasil.Expr.Development (prec2Arith, prec2Eq,
   prec2LA, prec2Ord, prec2VVV, prec2VVN, prec2NVV, prec2ESS, prec2ESB,
   precA, precB, precC, prec1, prec1B, prec1VV, prec1VN)
@@ -10,7 +10,7 @@ import Language.Drasil.Expr.Development (prec2Arith, prec2Eq,
 -- They are all multiplied by 10, to leave room to weave things in between
 
 -- | eprec - "Expression" precedence.
-eprec :: CodeExpr -> Int
+eprec :: CodeExprF a -> Int
 eprec Lit{}                  = 500
 eprec (AssocA op _)          = precA op
 eprec (AssocB op _)          = precB op

@@ -10,8 +10,9 @@ module Theory.Drasil.GenDefn (
 ) where
 
 import Control.Lens ((^.), view, makeLenses)
+import qualified Data.Set as Set
 
-import Drasil.Database (HasUID(..), showUID, declareHasChunkRefs, Generically(..))
+import Drasil.Database (HasUID(..), showUID, HasChunkRefs(..))
 import Language.Drasil
 import Language.Drasil.Document
 import Drasil.Metadata.TheoryConcepts (genDefn)
@@ -29,7 +30,19 @@ data GenDefn = GD { _mk    :: ModelKind ModelExpr
                   , _notes :: [Sentence]
                   }
 makeLenses ''GenDefn
-declareHasChunkRefs ''GenDefn
+
+instance HasChunkRefs GenDefn where
+  chunkRefs (GD mkd mu md drs s _ ns) = mconcat
+    [ chunkRefs mkd -- FIXME: This is strictly incorrect, but what we need
+                    -- right now or else Drasil will fail. It relies on things
+                    -- that are not placed in the ChunkDB, e.g., QDefinitions.
+    , mu'
+    , chunkRefs md
+    , chunkRefs drs
+    , chunkRefs s
+    , chunkRefs ns
+    ]
+    where mu' = foldMap (Set.singleton . (^. uid)) mu
 
 -- | Finds the 'UID' of a 'GenDefn'.
 instance HasUID             GenDefn where uid         = mk . uid

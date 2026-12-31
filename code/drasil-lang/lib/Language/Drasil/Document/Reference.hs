@@ -10,8 +10,7 @@ module Language.Drasil.Document.Reference (
 
 import Control.Lens ((^.), makeLenses)
 
-import Drasil.Database (UID, HasUID(..), IsChunk, hide,
-  declareHasChunkRefs, Generically(..))
+import Drasil.Database (UID, HasUID(..), IsChunk, hide, HasChunkRefs(..))
 
 import Language.Drasil.Document.Labels (LblType, HasRefAddress(..))
 import Language.Drasil.Document.ShortName (HasShortName(..), ShortName)
@@ -24,7 +23,9 @@ data Reference = Reference
   ,  ra :: LblType
   ,  sn :: ShortName}
 makeLenses ''Reference
-declareHasChunkRefs ''Reference
+
+instance HasChunkRefs Reference where
+  chunkRefs (Reference _ _ s) = chunkRefs s
 
 -- | Equal if 'UID's are equal.
 instance Eq            Reference where a == b = (a ^. uid) == (b ^. uid)

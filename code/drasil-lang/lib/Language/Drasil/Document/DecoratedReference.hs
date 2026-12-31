@@ -31,7 +31,7 @@ class HasDecRef c where
 -- | The referenced chunk, along with the chunk references of the extra
 -- information.
 instance HasChunkRefs DecRef where
-  chunkRefs (DR r i) = chunkRefs r <> chunkRefs i
+  chunkRefs (DR r _) = chunkRefs r
 
 -- FIXME: This should also consider the types of the referenced chunks, not
 -- only their 'UID's.

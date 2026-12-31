@@ -22,14 +22,14 @@ import Drasil.Database (UID)
 
 -- some classes are so 'core' that they are defined elsewhere
 -- also helps with cycles...
-import Language.Drasil.Symbol (HasSymbol)
 import Language.Drasil.Chunk.NamedIdea (Idea, NamedIdea)
 import Language.Drasil.Constraint (ConstraintE)
-import Language.Drasil.UnitLang (UDefn, USymb)
+import Language.Drasil.Nugget.Space (HasSpace)
+import Language.Drasil.Nugget.Stages (Stage)
+import Language.Drasil.Nugget.Symbol (HasSymbol)
 import Language.Drasil.ReasonableValue (ReasonableValue)
 import Language.Drasil.Sentence (Sentence)
-import Language.Drasil.Space (HasSpace)
-import Language.Drasil.Stages (Stage)
+import Language.Drasil.UnitLang (UDefn, USymb)
 
 -- | Defines a chunk.
 class Definition c where
@@ -83,9 +83,9 @@ class HasUnitSymbol u where
   -- | Provides the ability to hold a unit symbol ('USymb').
   usymb :: u -> USymb
 
--- | Units are 'Idea's with a 'Definition' which store a unit symbol.
+-- | Units are 'NamedIdea's with a 'Definition' which store a unit symbol.
 -- They must also be explicitly declared to be instances of IsUnit.
-class (Idea u, Definition u, HasUnitSymbol u) => IsUnit u where
+class (NamedIdea u, Definition u, HasUnitSymbol u) => IsUnit u where
   -- | May have a unit definition.
   udefn :: u -> Maybe UDefn
   -- | Holds units as a list of 'UID'.

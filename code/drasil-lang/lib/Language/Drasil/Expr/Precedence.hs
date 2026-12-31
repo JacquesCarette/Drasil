@@ -5,7 +5,7 @@ module Language.Drasil.Expr.Precedence (
   eprec
 ) where
 
-import Language.Drasil.Expr.Lang (Expr, ExprF(..),
+import Language.Drasil.Expr.Lang (ExprF(..),
   ArithBinOp(..), EqBinOp(..), LABinOp, OrdBinOp, VVNBinOp,
   UFunc(..), UFuncB(..), UFuncVV(..), UFuncVN(..),
   AssocBoolOper(..), AssocArithOper(..), VVVBinOp, NVVBinOp, ESSBinOp, ESBBinOp, AssocConcatOper(..))
@@ -84,7 +84,7 @@ prec1VN :: UFuncVN -> Int
 prec1VN _ = 230
 
 -- | eprec - "Expression" precedence.
-eprec :: Expr -> Int
+eprec :: ExprF a -> Int
 eprec Lit{}                  = 500
 eprec (AssocA op _)          = precA op
 eprec (AssocB op _)          = precB op

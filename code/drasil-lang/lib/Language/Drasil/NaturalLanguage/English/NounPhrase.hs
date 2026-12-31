@@ -22,7 +22,7 @@ module Language.Drasil.NaturalLanguage.English.NounPhrase (
   ) where
 
 import Drasil.NaturalLanguage.English.NounPhrase -- uses whole module
-import Language.Drasil.Symbol (Symbol)
+import Language.Drasil.Nugget.Symbol (Symbol)
 
 -- | Synonym for 'NPStructG' filled with a 'Symbol' the version
 -- used outside this file.

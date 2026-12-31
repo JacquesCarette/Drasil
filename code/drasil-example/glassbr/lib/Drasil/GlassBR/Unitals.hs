@@ -301,7 +301,7 @@ sdy         = quant (mkUid "sdy") (compoundPhrase (standOffDist ^. term) (parens
   (S "the y-component of the stand off distance") (subY (eqSymb standOffDist)) Real metre
 
 sdz         = quant (mkUid "sdz") (compoundPhrase (standOffDist ^. term) (parensNP (zComp ^. term)))
-  (S "the x-component of the stand off distance") (subZ (eqSymb standOffDist)) Real metre
+  (S "the z-component of the stand off distance") (subZ (eqSymb standOffDist)) Real metre
 
 {-Quantities-}
 

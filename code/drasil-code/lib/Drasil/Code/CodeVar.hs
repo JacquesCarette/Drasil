@@ -10,7 +10,7 @@ module Drasil.Code.CodeVar (
 
 import Control.Lens ((^.), view, makeLenses, Lens')
 
-import Drasil.Database (HasUID(uid), UID, (+++), declareHasChunkRefs, Generically(..))
+import Drasil.Database (HasUID(uid), UID, (+++), HasChunkRefs(..))
 import Language.Drasil (DefinedQuantityDict, dqdWr, quantAU, quantNoUnit',
   MayHaveUnit(getUnit), UnitDefn, Quantity, Idea(getA), NamedIdea(..), Concept,
   Definition(defn), NP, HasSpace(..), Space(..), Stage(..), HasSymbol(symbol),
@@ -45,8 +45,9 @@ data CodeChunk = CodeC { _qc  :: DefinedQuantityDict
                        , kind :: VarOrFunc  -- TODO: Jason: Once we have function spaces, I believe we won't need to store this
                        }
 makeLenses ''CodeChunk
-declareHasChunkRefs ''VarOrFunc
-declareHasChunkRefs ''CodeChunk
+
+instance HasChunkRefs CodeChunk where
+  chunkRefs cc = chunkRefs $ cc ^. qc
 
 -- | Finds the 'UID' of the 'DefinedQuantityDict' used to make the 'CodeChunk'.
 instance HasUID        CodeChunk where uid = qc . uid
@@ -75,7 +76,12 @@ instance CodeIdea      CodeChunk where
 data CodeVarChunk = CodeVC {_ccv :: CodeChunk,
                             _obv :: Maybe CodeChunk}
 makeLenses ''CodeVarChunk
-declareHasChunkRefs ''CodeVarChunk
+
+instance HasChunkRefs CodeVarChunk where
+  chunkRefs (CodeVC cc1 mcc2) = mconcat
+    [ chunkRefs cc1
+    , chunkRefs mcc2
+    ]
 
 -- | Finds the 'UID' of the 'CodeChunk' used to make the 'CodeVarChunk'.
 instance HasUID        CodeVarChunk where uid = ccv . uid
@@ -113,7 +119,9 @@ ccObjVar c1 c2 = checkObj (c1 ^. typ)
 -- | Chunk representing a function.
 newtype CodeFuncChunk = CodeFC {_ccf :: CodeChunk}
 makeLenses ''CodeFuncChunk
-declareHasChunkRefs ''CodeFuncChunk
+
+instance HasChunkRefs CodeFuncChunk where
+  chunkRefs (CodeFC ccf1) = chunkRefs ccf1
 
 -- | Finds the 'UID' of the 'CodeChunk' used to make the 'CodeFuncChunk'.
 instance HasUID        CodeFuncChunk where uid = ccf . uid

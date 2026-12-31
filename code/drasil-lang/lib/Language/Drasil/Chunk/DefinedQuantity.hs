@@ -15,16 +15,16 @@ import Control.Lens ((^.), makeLenses, view, Getter)
 import Drasil.Database (HasChunkRefs(..), HasUID(..), UID)
 import qualified Data.Set as Set
 
-import Language.Drasil.Symbol (HasSymbol(symbol), Symbol)
 import Language.Drasil.Chunk.NamedIdea (NamedIdea(term), Idea(getA))
-import Language.Drasil.Classes (Concept, Definition(defn), Quantity)
-import Language.Drasil.ExprClasses (Express(..))
 import Language.Drasil.Chunk.Concept (ConceptChunk, cw, cncpt'', cncpt''')
-import Language.Drasil.Expr.Class (sy)
 import Language.Drasil.Chunk.UnitDefn (UnitDefn, MayHaveUnit(getUnit))
-import Language.Drasil.Space (Space, HasSpace(..))
-import Language.Drasil.Stages (Stage)
+import Language.Drasil.Classes (Concept, Definition(defn), Quantity)
+import Language.Drasil.Expr.Class (sy)
+import Language.Drasil.ExprClasses (Express(..))
 import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
+import Language.Drasil.Nugget.Space (Space, HasSpace(..))
+import Language.Drasil.Nugget.Stages (Stage)
+import Language.Drasil.Nugget.Symbol (HasSymbol(symbol), Symbol)
 import Language.Drasil.Sentence (Sentence(..))
 
 -- | DefinedQuantityDict is a representation of a future value with information about its type ('Space'),
@@ -44,10 +44,8 @@ class DefinesQuantity d where
   defLhs :: Getter d DefinedQuantityDict
 
 instance HasChunkRefs DefinedQuantityDict where
-  chunkRefs d = Set.unions
-    [ chunkRefs (d ^. con)
-    , chunkRefs (d ^. unit')
-    ]
+  chunkRefs (DQD _ c _ _ mu) = mconcat [chunkRefs c, mu']
+    where mu' = foldMap (Set.singleton . (^. uid)) mu
   {-# INLINABLE chunkRefs #-}
 
 -- | Finds the 'UID' of the 'ConceptChunk' used to make the 'DefinedQuantityDict'.

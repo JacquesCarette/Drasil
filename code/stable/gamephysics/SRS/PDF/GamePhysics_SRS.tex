@@ -28,6 +28,10 @@
   \adjustbox{max width=\linewidth}{$#1$}
 }
 \bibliography{bibfile}
+\ExecuteBibliographyOptions{url=false}
+\newbibmacro{linktitle}[1]{\iffieldundef{url}{#1}{\href{\thefield{url}}{#1}}}
+\DeclareFieldFormat{title}{\usebibmacro{linktitle}{\mkbibemph{#1}}}
+\DeclareFieldFormat[article,inbook,incollection,inproceedings,patent,thesis,unpublished]{title}{\usebibmacro{linktitle}{\mkbibquote{#1\isdot}}}
 \title{Software Requirements Specification for GamePhysics}
 \author{Alex Halliwushka, Luthfi Mawarid, and Olu Owojaiye}
 \begin{document}
@@ -1835,7 +1839,7 @@ There are no auxiliary constants.
 @misc{gamePhysicsOriginal,
 author={Halliwushka, Alex and Mawarid, Luthfi and Owojaiye, Olu},
 title={Software Requirements Specification for TamiasMini2D},
-howpublished={\url{https://github.com/smiths/caseStudies/blob/master/CaseStudies/gamephys}}}
+url={https://github.com/smiths/caseStudies/blob/master/CaseStudies/gamephys}}
 @book{hibbeler2004,
 author={Hibbeler, R. C.},
 title={Engineering Mechanics: Dynamics},
@@ -1860,7 +1864,7 @@ address={Washington, USA}}
 @misc{pointSource,
 author={Pierce, Rod},
 title={Point},
-howpublished={\url{https://www.mathsisfun.com/geometry/point.html}},
+url={https://www.mathsisfun.com/geometry/point.html},
 month=may,
 year={2017}}
 @article{smithKoothoor2016,
@@ -1872,7 +1876,7 @@ month=apr,
 volume={48},
 number={2},
 pages={404--418},
-howpublished={\url{http://www.sciencedirect.com/science/article/pii/S1738573315002582}}}
+url={http://www.sciencedirect.com/science/article/pii/S1738573315002582}}
 @inproceedings{smithLai2005,
 author={Smith, W. Spencer and Lai, Lei},
 title={A new requirements template for scientific computing},
@@ -1891,29 +1895,29 @@ month=feb,
 volume={13},
 number={1},
 pages={83--107},
-howpublished={\url{https://doi.org/10.1007/s11155-006-9020-7}}}
+url={https://doi.org/10.1007/s11155-006-9020-7}}
 @misc{lineSource,
 author={The Editors of Encyclopaedia Britannica},
 title={Line},
-howpublished={\url{https://www.britannica.com/science/line-mathematics}},
+url={https://www.britannica.com/science/line-mathematics},
 month=jun,
 year={2019}}
 @misc{chaslesWiki,
 author={Wikipedia Contributors},
 title={Chasles' theorem (kinematics)},
-howpublished={\url{https://en.wikipedia.org/wiki/Chasles'\_theorem\_(kinematics)}},
+url={https://en.wikipedia.org/wiki/Chasles'_theorem_(kinematics)},
 month=nov,
 year={2018}}
 @misc{cartesianWiki,
 author={Wikipedia Contributors},
 title={Cartesian coordinate system},
-howpublished={\url{https://en.wikipedia.org/wiki/Cartesian\_coordinate\_system}},
+url={https://en.wikipedia.org/wiki/Cartesian_coordinate_system},
 month=jun,
 year={2019}}
 @misc{dampingSource,
 author={Wikipedia Contributors},
 title={Damping},
-howpublished={\url{https://en.wikipedia.org/wiki/Damping\_ratio}},
+url={https://en.wikipedia.org/wiki/Damping_ratio},
 month=jul,
 year={2019}}
 \end{filecontents*}

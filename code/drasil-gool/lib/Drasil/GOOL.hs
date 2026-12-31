@@ -1,5 +1,5 @@
 -- | re-export smart constructors for external code writing
-module Drasil.GOOL (Label, GSProgram, Body, CS, FS, MS, VS, Value, CSStateVar,
+module Drasil.GOOL (Label, Body, GS, CS, FS, MS, VS, Value, CSStateVar,
   NamedArgs, Initializers, OOProg, ProgramSym(..), FileSym(..),
   AttachmentSym(..), BodySym(..), bodyStatements, oneLiner, BlockSym(..),
   TypeSym(..), OOTypeSym(..), BinderSym(..), EmptyStatement(..),
@@ -25,9 +25,10 @@ module Drasil.GOOL (Label, GSProgram, Body, CS, FS, MS, VS, Value, CSStateVar,
   StateVarSym(..), privDVar, pubDVar, pubSVar, ClassSym(..), ModuleSym(..),
   convType, convTypeOO, ProgData(..), FileData(..), ModData(..), TypeData(..),
   VisibilityTag(..), ParamData, CodeType(..), GOOLState(..), lensMStoVS, headers,
-  sources, mainMod, initialState, onStateValue, onCodeList, unCI, unPC, unJC,
-  javaProg, unCSC, unCPPC, unSC, pyName, pyVersion, jName, jVersion, csName,
-  csVersion, cppName, cppVersion, swiftName, swiftVersion, LoggingFor(..),
+  sources, mainMod, initialState, onStateValue, onCodeList, gsUnwrap, pyProg,
+  javaProg, csProg, cppSProg, cppHProg, swiftProg, pyName, pyVersion, jName,
+  jVersion, csName, csVersion, cppName, cppVersion, swiftName, swiftVersion,
+  LoggingRepr(..),
   -- TODO [Brandon Bosman, 06/09/2026]: Remove these from external interface
   TypeElim(..), TypeString(..)
   ) where
@@ -48,7 +49,7 @@ import Drasil.Shared.InterfaceCommon (Label, Body, Value, NamedArgs, BodySym(..)
   MethodSym(..), VisibilitySym(..), convType,
   -- TODO [Brandon Bosman, 06/09/2026]: Remove these imports
   TypeElim(..), TypeString(..))
-import Drasil.GOOL.InterfaceGOOL (GSProgram, CSStateVar, Initializers, OOProg,
+import Drasil.GOOL.InterfaceGOOL (CSStateVar, Initializers, OOProg,
   ProgramSym(..), FileSym(..), ModuleSym(..), ClassSym(..), OOMethodSym(..),
   OOTypeSym(..), OOVariableSym(..), SelfSym(..), instanceVarSelf, ($->),
   AttachmentSym(..), privMethod, pubMethod, initializer, nonInitConstructor,
@@ -66,17 +67,18 @@ import Drasil.Shared.AST (FileData(..), ModData(..), ProgData(..), TypeData(..),
 
 import Drasil.Shared.CodeType (CodeType(..))
 
-import Drasil.Shared.State (CS, FS, MS, VS, GOOLState(..), lensMStoVS, headers,
-  sources, mainMod, initialState)
+import Drasil.Shared.State (GS, CS, FS, MS, VS, GOOLState(..), lensMStoVS,
+  headers, sources, mainMod, initialState)
 
 import Drasil.Shared.Helpers (onStateValue, onCodeList)
 
-import Drasil.GOOL.CodeInfoOO (unCI)
+import Drasil.GOOL.CodeInfoOO (gsUnwrap)
 
-import Drasil.GOOL.LanguageRenderer.JavaRenderer (unJC, javaProg, jName,
-  jVersion)
-import Drasil.GOOL.LanguageRenderer.PythonRenderer (unPC, pyName, pyVersion)
-import Drasil.GOOL.LanguageRenderer.CSharpRenderer (unCSC, csName, csVersion)
-import Drasil.GOOL.LanguageRenderer.CppRenderer (unCPPC, cppName, cppVersion)
-import Drasil.GOOL.LanguageRenderer.SwiftRenderer (unSC, swiftName, swiftVersion)
-import Drasil.Shared.LanguageRenderer.LoggingFor (LoggingFor(..))
+import Drasil.GOOL.LanguageRenderer.JavaRenderer (javaProg, jName, jVersion)
+import Drasil.GOOL.LanguageRenderer.PythonRenderer (pyProg, pyName, pyVersion)
+import Drasil.GOOL.LanguageRenderer.CSharpRenderer (csProg, csName, csVersion)
+import Drasil.GOOL.LanguageRenderer.CppRenderer (cppSProg, cppHProg, cppName,
+  cppVersion)
+import Drasil.GOOL.LanguageRenderer.SwiftRenderer ( swiftProg, swiftName,
+  swiftVersion)
+import Drasil.Shared.LanguageRenderer.LoggingFor (LoggingRepr(..))

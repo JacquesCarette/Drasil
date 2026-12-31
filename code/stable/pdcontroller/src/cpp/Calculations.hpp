@@ -9,10 +9,6 @@
 
 #include <vector>
 
-#include "Constants.hpp"
-#include "ODE.hpp"
-#include "Populate.hpp"
-
 using std::vector;
 
 /** \brief Calculates Process Variable

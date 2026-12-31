@@ -8,8 +8,8 @@ module Language.Drasil.ShortHands (
   lUpsilon,cUpsilon,lPhi,vPhi,cPhi,lChi,cChi,lPsi,cPsi,lOmega,cOmega,lNabla,lEll,lPosInf,lNegInf
 ) where
 
-import Language.Drasil.Symbol (Symbol)
-import Language.Drasil.Symbol.Helpers (variable)
+import Language.Drasil.Nugget.Symbol (Symbol)
+import Language.Drasil.Nugget.Symbol.Constructors (variable)
 
 -- | Short forms of various variable names. c means /capital/; l means /lowercase/.
 cA,cB,cC,cD,cE,cF,cG,cH,cI,cJ,cK,cL,cM,cN,cO,cP,cQ,cR,cS,cT,cU,cV,cW,cX,cY,cZ,

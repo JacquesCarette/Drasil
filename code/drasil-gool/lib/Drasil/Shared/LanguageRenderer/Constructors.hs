@@ -24,29 +24,29 @@ import Control.Monad (join)
 -- Values --
 
 -- | Constructs a value in a stateful context
-mkStateVal :: (RenderValue r var val typ) => VS (r typ) -> Doc -> VS (r val)
+mkStateVal :: (RenderValue var val typ) => VS typ -> Doc -> VS val
 mkStateVal = valFromData Nothing Nothing
 
 -- | Constructs a value in a non-stateful context
-mkVal :: (RenderValue r var val typ) => r typ -> Doc -> VS (r val)
+mkVal :: (RenderValue var val typ) => typ -> Doc -> VS val
 mkVal t = valFromData Nothing Nothing (toState t)
 
 -- Variables --
 
 -- | Constructs an instance-level variable in a stateful context
 mkStateVar
-  :: (RenderVariable r var typ)
-  => String -> VS (r typ) -> Doc -> VS (r var)
+  :: (RenderVariable var typ)
+  => String -> VS typ -> Doc -> VS var
 mkStateVar = varFromData InstanceLevel
 
 -- | Constructs an instance-level variable in a non-stateful context
-mkVar :: (RenderVariable r var typ) => String -> r typ -> Doc -> VS (r var)
+mkVar :: (RenderVariable var typ) => String -> typ -> Doc -> VS var
 mkVar n t = varFromData InstanceLevel n (toState t)
 
 -- | Constructs a classLevel variable in a stateful context
 mkClassVar
-  :: (RenderVariable r var typ)
-  => String -> VS (r typ) -> Doc -> VS (r var)
+  :: (RenderVariable var typ)
+  => String -> VS typ -> Doc -> VS var
 mkClassVar = varFromData ClassLevel
 
 -- Operators --
@@ -96,14 +96,14 @@ inPrec = mkOp 2 . text
 
 -- | Constructs a unary expression like ln(v), for some operator ln and value v
 unExpr
-  :: (RenderValue r var val typ, ValueElim r val, ValueSym r val typ)
-  => VSOp -> VS (r val) -> VS (r val)
+  :: (RenderValue var val typ, ValueElim val, ValueSym val typ)
+  => VSOp -> VS val -> VS val
 unExpr = join .: on2StateValues (mkUnExpr unOpDocD)
 
 -- | Constructs a unary expression like -v, for some operator - and value v
 unExpr'
-  :: (RenderValue r var val typ, ValueElim r val, ValueSym r val typ)
-  => VSOp -> VS (r val) -> VS (r val)
+  :: (RenderValue var val typ, ValueElim val, ValueSym val typ)
+  => VSOp -> VS val -> VS val
 unExpr' u' v'= do
   u <- u'
   v <- v'
@@ -113,8 +113,8 @@ unExpr' u' v'= do
         else unOpDocD') u v
 
 mkUnExpr
-  :: (RenderValue r var val typ, ValueElim r val, ValueSym r val typ)
-  => (Doc -> Doc -> Doc) -> OpData -> r val -> VS (r val)
+  :: (RenderValue var val typ, ValueElim val, ValueSym val typ)
+  => (Doc -> Doc -> Doc) -> OpData -> val -> VS val
 mkUnExpr d u v = mkExpr (opPrec u) (valueType v) (d (opDoc u) (RC.value v))
 
 -- | To be used in languages where the unary operator returns a double. If the
@@ -122,13 +122,13 @@ mkUnExpr d u v = mkExpr (opPrec u) (valueType v) (d (opDoc u) (RC.value v))
 -- by casting the result to a float.
 unExprNumDbl
   ::
-    ( RenderValue r var val typ
-    , TypeSym r typ
-    , TypeElim r typ
-    , ValueElim r val
-    , ValueSym r val typ
+    ( RenderValue var val typ
+    , TypeSym typ
+    , TypeElim typ
+    , ValueElim val
+    , ValueSym val typ
     )
-  => VSOp -> VS (r val) -> VS (r val)
+  => VSOp -> VS val -> VS val
 unExprNumDbl u' v' = do
   u <- u'
   v <- v'
@@ -137,8 +137,8 @@ unExprNumDbl u' v' = do
 
 -- Only used by unExprNumDbl
 unExprCastFloat
-  :: (TypeSym r typ, RenderValue r var val typ, TypeElim r typ)
-  => r typ -> r val -> VS (r val)
+  :: (TypeSym typ, RenderValue var val typ, TypeElim typ)
+  => typ -> val -> VS val
 unExprCastFloat t = castType (getCodeType t) . toState
   where castType Float = cast float
         castType _ = id
@@ -146,8 +146,8 @@ unExprCastFloat t = castType (getCodeType t) . toState
 -- | To be used when the type of the value is different from the type of the
 -- resulting expression. The type of the result is passed as a parameter.
 typeUnExpr
-  :: (RenderValue r var val typ, ValueElim r val)
-  => VSOp -> VS (r typ) -> VS (r val) -> VS (r val)
+  :: (RenderValue var val typ, ValueElim val)
+  => VSOp -> VS typ -> VS val -> VS val
 typeUnExpr u' t' s' = do
   u <- u'
   t <- t'
@@ -158,12 +158,12 @@ typeUnExpr u' t' s' = do
 -- and w, parenthesizing v and w if needed.
 binExpr
   ::
-    ( RenderValue r var val typ
-    , TypeElim r typ
-    , ValueElim r val
-    , ValueSym r val typ
+    ( RenderValue var val typ
+    , TypeElim typ
+    , ValueElim val
+    , ValueSym val typ
     )
-  => VSOp -> VS (r val) -> VS (r val) -> VS (r val)
+  => VSOp -> VS val -> VS val -> VS val
 binExpr b' v1' v2'= do
   b <- b'
   exprType <- numType v1' v2'
@@ -174,12 +174,12 @@ binExpr b' v1' v2'= do
 -- values v and w
 binExpr'
   ::
-    ( RenderValue r var val typ
-    , TypeElim r typ
-    , ValueElim r val
-    , ValueSym r val typ
+    ( RenderValue var val typ
+    , TypeElim typ
+    , ValueElim val
+    , ValueSym val typ
     )
-  => VSOp -> VS (r val) -> VS (r val) -> VS (r val)
+  => VSOp -> VS val -> VS val -> VS val
 binExpr' b' v1' v2' = do
   exprType <- numType v1' v2'
   exprRender <- exprRender' binOpDocDRend b' v1' v2'
@@ -190,13 +190,13 @@ binExpr' b' v1' v2' = do
 -- type by casting the result to a float.
 binExprNumDbl'
   ::
-    ( RenderValue r var val typ
-    , TypeSym r typ
-    , TypeElim r typ
-    , ValueElim r val
-    , ValueSym r val typ
+    ( RenderValue var val typ
+    , TypeSym typ
+    , TypeElim typ
+    , ValueElim val
+    , ValueSym val typ
     )
-  => VSOp -> VS (r val) -> VS (r val) -> VS (r val)
+  => VSOp -> VS val -> VS val -> VS val
 binExprNumDbl' b' v1' v2' = do
   v1 <- v1'
   v2 <- v2'
@@ -207,8 +207,8 @@ binExprNumDbl' b' v1' v2' = do
 
 -- Only used by binExprNumDbl'
 binExprCastFloat
-  :: (RenderValue r var val typ, TypeSym r typ, TypeElim r typ)
-  => r typ -> r typ -> r val -> VS (r val)
+  :: (RenderValue var val typ, TypeSym typ, TypeElim typ)
+  => typ -> typ -> val -> VS val
 binExprCastFloat t1 t2 = castType (getCodeType t1) (getCodeType t2) . toState
   where castType Float _ = cast float
         castType _ Float = cast float
@@ -217,8 +217,8 @@ binExprCastFloat t1 t2 = castType (getCodeType t1) (getCodeType t2) . toState
 -- | To be used when the types of the values are different from the type of the
 -- resulting expression. The type of the result is passed as a parameter.
 typeBinExpr
-  :: (RenderValue r var val typ, ValueElim r val)
-  => VSOp -> VS (r typ) -> VS (r val) -> VS (r val) -> VS (r val)
+  :: (RenderValue var val typ, ValueElim val)
+  => VSOp -> VS typ -> VS val -> VS val -> VS val
 typeBinExpr b' t' v1' v2' = do
   b <- b'
   t <- t'
@@ -228,8 +228,8 @@ typeBinExpr b' t' v1' v2' = do
 -- For numeric binary expressions, checks that both types are numeric and
 -- returns result type. Selects the type with lowest precision.
 numType
-  :: (TypeElim r typ, ValueSym r val typ)
-  => VS (r val)-> VS (r val) -> VS (r typ)
+  :: (TypeElim typ, ValueSym val typ)
+  => VS val-> VS val -> VS typ
 numType v1' v2' = do
   v1 <- v1'
   v2 <- v2'
@@ -244,10 +244,10 @@ numType v1' v2' = do
   toState $ numericType (getCodeType t1) (getCodeType t2)
 
 exprRender'
-  :: (OpData -> r val -> r val -> Doc)
+  :: (OpData -> val -> val -> Doc)
   -> VSOp
-  -> VS (r val)
-  -> VS (r val)
+  -> VS val
+  -> VS val
   -> VS Doc
 exprRender' f b' v1' v2' = do
   b <- b'
@@ -255,32 +255,32 @@ exprRender' f b' v1' v2' = do
   v2 <- v2'
   toState $ f b v1 v2
 
-mkExpr :: (RenderValue r var val typ) => Int -> r typ -> Doc -> VS (r val)
+mkExpr :: (RenderValue var val typ) => Int -> typ -> Doc -> VS val
 mkExpr p t = valFromData (Just p) Nothing (toState t)
 
 binOpDocDRend
-  :: (ValueElim r val)
-  => OpData -> r val -> r val -> Doc
+  :: (ValueElim val)
+  => OpData -> val -> val -> Doc
 binOpDocDRend b v1 v2 = binOpDocD' (opDoc b) (RC.value v1) (RC.value v2)
 
 -- Adds parentheses around an expression passed as the left argument to a
 -- left-associative binary operator if the precedence of the expression is less
 -- than the precedence of the operator
-exprParensL :: (ValueElim r val) => OpData -> r val -> Doc
+exprParensL :: (ValueElim val) => OpData -> val -> Doc
 exprParensL o v = (if any (< opPrec o) (valuePrec v) then parens else
   id) $ RC.value v
 
 -- Adds parentheses around an expression passed as the right argument to a
 -- left-associative binary operator if the precedence of the expression is less
 -- than or equal to the precedence of the operator
-exprParensR :: (ValueElim r val) => OpData -> r val -> Doc
+exprParensR :: (ValueElim val) => OpData -> val -> Doc
 exprParensR o v = (if any (<= opPrec o) (valuePrec v) then parens else
   id) $ RC.value v
 
 -- Renders binary expression, adding parentheses if needed
 binExprRender
-  :: (ValueElim r val)
-  =>  OpData -> r val -> r val -> Doc
+  :: (ValueElim val)
+  =>  OpData -> val -> val -> Doc
 binExprRender b v1 v2 =
   let leftExpr = exprParensL b v1
       rightExpr = exprParensR b v2

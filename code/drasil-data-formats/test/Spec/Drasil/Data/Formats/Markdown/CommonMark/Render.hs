@@ -73,7 +73,7 @@ labelled options document =
 -- | Internal: Include the indentation width for vertical HTML.
 describeLayout :: HTML.HTMLLayout -> Text
 describeLayout HTML.InlineLayout = "InlineLayout"
-describeLayout (HTML.VerticalLayout width) =
+describeLayout (HTML.VerticalLayout width _) =
   "VerticalLayout " <> T.pack (show width)
 
 -- | Internal: Fail if a smart constructor rejects a fixture.

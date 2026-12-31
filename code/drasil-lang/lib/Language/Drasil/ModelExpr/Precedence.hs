@@ -24,7 +24,7 @@ prec2Stat :: StatBinOp -> Int
 prec2Stat _ = 130
 
 -- | eprec - `ModelExpr` precedence.
-mePrec :: ModelExpr -> Int
+mePrec :: ModelExprF a -> Int
 mePrec Lit{}                  = 500
 mePrec Spc{}                  = 500
 mePrec (AssocA op _)          = precA op

@@ -17,7 +17,7 @@ import Control.Lens ((^.))
 import Data.List.NonEmpty (NonEmpty(..), fromList)
 
 import Drasil.Code.CodeExpr.Class (field)
-import Drasil.Code.CodeExpr.Lang (CodeExpr(Matrix))
+import Drasil.Code.CodeExpr.Lang (CodeExpr, CodeExprF(Matrix))
 import Drasil.Code.CodeVar (CodeVarChunk, CodeFuncChunk, codeName)
 import Language.Drasil (Space, HasSpace(typ), sy, matrix, ($<))
 import Language.Drasil.Chunk.Parameter (ParameterChunk, pcAuto)

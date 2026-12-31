@@ -1,6 +1,5 @@
 module Drasil.Shared.CodeAnalysis (
-  ExceptionType(..), Exception(loc, exc), printExc, hasLoc, exception, stdExc,
-  HasException(..)
+  ExceptionType(..), Exception(loc, exc), printExc, hasLoc, exception, stdExc
 ) where
 
 -- Eq is needed so that the same exception doesn't get added multiple times
@@ -25,6 +24,3 @@ exception = Exc
 
 stdExc :: String -> Exception
 stdExc = Exc ""
-
-class HasException r where
-  toConcreteExc :: ExceptionType -> r Exception

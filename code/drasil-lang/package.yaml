@@ -10,6 +10,7 @@ description:  Please see the README on GitHub at <https://github.com/JacquesCare
 
 language: GHC2024
 default-extensions:
+- OverloadedStrings
 - StrictData
 - StandaloneDeriving
 - DerivingVia
@@ -41,9 +42,9 @@ library:
   - Language.Drasil
   - Language.Drasil.Chunk.Concept.NamedCombinators
   - Language.Drasil.Development
-  - Language.Drasil.Display
   - Language.Drasil.Document
   - Language.Drasil.Expr.Development
+  - Language.Drasil.Layout.Hacky
   - Language.Drasil.Literal.Development
   - Language.Drasil.ModelExpr.Development
   - Language.Drasil.Printers

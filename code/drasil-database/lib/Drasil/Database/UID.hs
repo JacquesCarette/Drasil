@@ -14,6 +14,7 @@ import Data.Aeson
 import Data.Aeson.Types
 import Data.List (intercalate)
 import Data.Text (pack)
+import Data.String (IsString(..))
 import GHC.Generics
 
 import Control.Lens (Getter, makeLenses, (^.), view, over)
@@ -39,6 +40,9 @@ instance ToJSONKey UID where
 
 instance Show UID where
   show u = intercalate ":" $ u ^. namespace <> [u ^. baseName]
+
+instance IsString UID where
+  fromString = mkUid
 
 -- | Smart constructor for 'UID's from raw 'String's.
 -- The raw string must not contain a colon (':'), as they are reserved

@@ -9,9 +9,6 @@
 
 #include <vector>
 
-#include "ODE.hpp"
-#include "Populate.hpp"
-
 using std::vector;
 
 /** \brief Calculates dependent variables (rad)

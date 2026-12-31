@@ -1,4 +1,3 @@
-{-# Language TemplateHaskell #-}
 -- | For deriving equations in examples.
 module Theory.Drasil.Components.Derivation (
   -- * Types
@@ -12,7 +11,7 @@ module Theory.Drasil.Components.Derivation (
 import Control.Lens (Lens')
 
 import Language.Drasil (Sentence(EmptyS, S), (+:))
-import Drasil.Database (declareHasChunkRefs, Generically(..))
+import Drasil.Database (HasChunkRefs(..))
 
 -- * Type
 
@@ -21,7 +20,8 @@ import Drasil.Database (declareHasChunkRefs, Generically(..))
 -- the derivation.
 data Derivation = Derivation Sentence [Sentence]
 
-declareHasChunkRefs ''Derivation
+instance HasChunkRefs Derivation where
+  chunkRefs (Derivation ttl ders) = mconcat [chunkRefs ttl, chunkRefs ders]
 
 -- * Class
 

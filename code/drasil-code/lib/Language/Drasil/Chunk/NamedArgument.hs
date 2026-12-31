@@ -8,7 +8,7 @@ module Language.Drasil.Chunk.NamedArgument (
 
 import Control.Lens ((^.), makeLenses, view)
 
-import Drasil.Database (HasUID(..), declareHasChunkRefs, Generically(..))
+import Drasil.Database (HasUID(..), HasChunkRefs(..))
 import Language.Drasil (HasSpace(..), HasSymbol(..), Stage,
   Idea(..), MayHaveUnit(..), NamedIdea(..), Quantity,
   DefinedQuantityDict, Concept, dqdWr, Definition (defn))
@@ -19,7 +19,9 @@ import Drasil.Code.Classes (IsArgumentName)
 -- but with more of a focus on generating code arguments.
 newtype NamedArgument = NA {_qtd :: DefinedQuantityDict}
 makeLenses ''NamedArgument
-declareHasChunkRefs ''NamedArgument
+
+instance HasChunkRefs NamedArgument where
+  chunkRefs (NA q) = chunkRefs q
 
 -- | Finds the 'UID' of the 'DefinedQuantityDict' used to make the 'NamedArgument'.
 instance HasUID         NamedArgument where uid = qtd . uid

@@ -49,9 +49,9 @@ htTransCladCoolDD :: DataDefinition
 htTransCladCoolDD = ddENoRefs htTransCladCool Nothing "htTransCladCool"--Label
   []--no additional notes
 
-htTransCladCool = fromEqn "htTransCladCool" (nounPhraseSP
+htTransCladCool = fromEqnSt (mkUid "htTransCladCool") (nounPhraseSP
   "convective heat transfer coefficient between clad and coolant")
-  EmptyS (sub lH lClad) Real heatTransferCoef htTransCladCoolEq
+  EmptyS (const (sub lH lClad)) Real heatTransferCoef htTransCladCoolEq
 
 htTransCladCoolEq =
   exactDbl 2 $* sy cladCond $* sy coolFilmCond $/ (exactDbl 2 $* sy cladCond $+ (sy cladThick
@@ -63,9 +63,9 @@ htTransCladFuelDD :: DataDefinition
 htTransCladFuelDD = ddENoRefs htTransCladFuel Nothing "htTransCladFuel"--Label
   []--no additional notes
 
-htTransCladFuel = fromEqn "htTransCladFuel" (nounPhraseSP
+htTransCladFuel = fromEqnSt (mkUid "htTransCladFuel") (nounPhraseSP
   "effective heat transfer coefficient between clad and fuel surface")
-  EmptyS (sub lH lEffective) Real heatTransferCoef htTransCladFuelEq
+  EmptyS (const (sub lH lEffective)) Real heatTransferCoef htTransCladFuelEq
 
 htTransCladFuelEq = (exactDbl 2 $* sy cladCond $* sy gapFilmCond) $/ (exactDbl 2 $* sy cladCond
   $+ (sy cladThick $* sy gapFilmCond))

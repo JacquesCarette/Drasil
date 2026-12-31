@@ -2,18 +2,29 @@ module Language.Drasil.Printers (
   -- * Document
     makeDocument, makeProject
   -- * Printing Information and Options
-  , PrintingInformation, piSys, notation, Notation(..)
+  , LayoutOptions, piSys, notation, Notation(..), stg, bibURLStyle, BibURLStyle(..)
   -- * Translators
-  , symbol, literal, expr, spec
-  -- * Helpers for Other Translators
-  , parens, lookupC'
+  , symbol, symbol', literal, expr, spec
+  -- * Lower level translators that are generically useful
+  , renderRealInt
 ) where
 
-import Language.Drasil.Printing.Document (makeDocument, makeProject)
-import Language.Drasil.Printing.Expr (expr)
-import Language.Drasil.Printing.ExprCommon (parens, lookupC')
-import Language.Drasil.Printing.Literal (literal)
-import Language.Drasil.Printing.Sentence (spec)
-import Language.Drasil.Printing.Symbol (symbol)
-import Language.Drasil.Printing.PrintingInformation (PrintingInformation,
-  Notation(..), piSys, notation)
+import Control.Lens ((^.))
+
+import Language.Drasil.Nugget.Notation (Notation(..))
+import Language.Drasil.Layout.Document (makeDocument, makeProject)
+import Language.Drasil.Layout.Expr (expr, renderRealInt)
+import Language.Drasil.Layout.Literal (literal)
+import qualified Language.Drasil.Layout.Hacky as Hack
+import qualified Language.Drasil.Layout.Sentence as LS
+import Language.Drasil.Layout.Symbol (symbol, symbol')
+import Language.Drasil.Layout.Options (LayoutOptions, piSys, notation, stg,
+  bibURLStyle, BibURLStyle(..))
+import Language.Drasil.Sentence (Sentence)
+
+import qualified Drasil.Document.Layout.Internal as P
+
+-- Define this 'abbreviation' here for the sake of the external interface
+spec :: Hack.LayoutOptions -> Sentence -> P.Spec
+spec lo = LS.spec (lo ^. Hack.sysdb) (Hack.lo lo)
+

@@ -115,7 +115,10 @@ data ReqsSub where
 
 -- | Creates the document description (translates 'SRSDecl' into a more usable form for generating documents).
 mkDocDesc :: SmithEtAlSRS -> SRSDecl -> DocDesc
-mkDocDesc sys = fmap sec where
+mkDocDesc sys decl = fmap sec decl where
+  isUCsSec UCsSec = True
+  isUCsSec _ = False
+
   sec :: DocSection -> DL.DocSection
   sec TableOfContents = DL.TableOfContents
   sec (RefSec r) = DL.RefSec r
@@ -130,7 +133,7 @@ mkDocDesc sys = fmap sec where
   sec UCsSec = case nonEmpty (fromConcInsDB unlikeChgDom) of
     Nothing -> error "UCsSec was included in the SRS declaration but no unlikely changes were defined"
     Just xs -> DL.UCsSec $ DL.UCsProg xs
-  sec TraceabilitySec = DL.TraceabilitySec $ DL.TraceabilityProg $ traceMatStandard sys
+  sec TraceabilitySec = DL.TraceabilitySec $ DL.TraceabilityProg $ traceMatStandard sys (any isUCsSec decl)
   sec (AuxConstntSec a) = DL.AuxConstntSec a
   sec Bibliography = DL.Bibliography
   sec (AppndxSec a) = DL.AppndxSec a

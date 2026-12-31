@@ -120,7 +120,7 @@ module Language.Drasil (
   -- Language.Drasil.Sentence
   , Sentence(..), SentenceStyle(..), TermCapitalization(..), RefInfo(..), (+:+), (+:+.), (+:), (!.), capSent
   , ch, eS, eS', sC, sDash, sParen
-  , sentenceTermCapW
+  , sentenceTermCapW, sentenceShortCapW
   -- Language.Drasil.Sentence.Generators
   , fterms, getTandS
   -- Language.Drasil.NounPhrase
@@ -225,7 +225,8 @@ import Language.Drasil.Nugget.Space (Space(..),
 import Language.Drasil.Nugget.Intervals (RealInterval(..), Inclusive(..))
 import Language.Drasil.Nugget.Domains (RTopology(..), DomainDesc(..), ContinuousDomainDesc, DiscreteDomainDesc)
 import Language.Drasil.Sentence (Sentence(..), SentenceStyle(..), TermCapitalization(..), RefInfo(..), (+:+),
-  (+:+.), (+:), (!.), capSent, ch, eS, eS', sC, sDash, sParen, sentenceTermCapW)
+  (+:+.), (+:), (!.), capSent, ch, eS, eS', sC, sDash, sParen,
+  sentenceTermCapW, sentenceShortCapW)
 import Language.Drasil.Sentence.Fold
 import Language.Drasil.Sentence.Generators (fterms, getTandS)
 import Language.Drasil.Nugget.Symbol.Constructors (eqSymb, codeSymb, codeOnly, hasStageSymbol,

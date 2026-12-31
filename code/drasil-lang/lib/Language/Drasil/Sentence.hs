@@ -11,7 +11,7 @@ module Language.Drasil.Sentence (
   -- * Functions
   (+:+), (+:+.), (+:), (!.), capSent, ch, eS, eS', sC, sDash, sParen,
   sentencePlural, sentenceShort,
-  sentenceTerm, sentenceTermCapW,
+  sentenceTerm, sentenceTermCapW, sentenceShortCapW,
   sdep, ideaDeps, lnames
 ) where
 
@@ -148,8 +148,9 @@ sentenceTerm     = Ch . TermRef TermStyle NoCap
 sentenceTermCapW = Ch . TermRef TermStyle CapW
 
 -- | Gets short form of 'UIDRef'.
-sentenceShort :: Idea t => UIDRef t -> Sentence
+sentenceShort, sentenceShortCapW :: Idea t => UIDRef t -> Sentence
 sentenceShort  = Ch . TermRef ShortStyle NoCap
+sentenceShortCapW  = Ch . TermRef ShortStyle CapW
 
 -- | Helper for wrapping 'Sentence's in parentheses.
 sParen :: Sentence -> Sentence

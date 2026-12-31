@@ -18,11 +18,12 @@ module Language.Drasil.Chunk.UnitDefn (
 import Control.Lens ((^.), makeLenses, view)
 import Control.Arrow (second)
 import qualified Data.Set as Set
+import Data.String (fromString)
 
 import Drasil.Database (HasChunkRefs(..), UID, HasUID(..), mkUid, nsUid)
 
 import Language.Drasil.Chunk.NamedIdea (NamedIdea(term))
-import Language.Drasil.Sentence (Sentence(..))
+import Language.Drasil.Sentence (Sentence)
 import Language.Drasil.Classes (Definition(defn), HasUnitSymbol(usymb),
   IsUnit(udefn, getUnits))
 import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
@@ -83,14 +84,14 @@ unitSymbol = (^. cas)
 -- from a 'UID' string, term, definition, and its symbol.
 baseUnit :: String -> NP -> String -> Symbol -> UnitDefn
 baseUnit idStr trm dsc sym =
-  UD (unitUid idStr) trm (S dsc) (BaseSI $ US [(sym, 1)]) []
+  UD (unitUid idStr) trm (fromString dsc) (BaseSI $ US [(sym, 1)]) []
 
 -- | Create a derived unit (a combination of other units that has its own
 -- special symbol, e.g. N) from a 'UID' string, term, definition, its symbol,
 -- and the unit equation it is defined by.
 derivedUnit :: String -> NP -> String -> Symbol -> UnitEquation -> UnitDefn
 derivedUnit idStr trm dsc sym ueq =
-  UD (unitUid idStr) trm (S dsc)
+  UD (unitUid idStr) trm (fromString dsc)
      (DerivedSI (US [(sym,1)]) (usymb ueq) (USynonym $ usymb ueq))
      (ueq ^. contributingUnit)
 
@@ -99,7 +100,7 @@ derivedUnit idStr trm dsc sym ueq =
 -- and the unit being scaled.
 derivedUnitScale :: String -> NP -> String -> Symbol -> Double -> UnitDefn -> UnitDefn
 derivedUnitScale idStr trm dsc sym factor base =
-  UD (unitUid idStr) trm (S dsc)
+  UD (unitUid idStr) trm (fromString dsc)
      (DerivedSI (US [(sym, 1)]) (usymb base) (UScale factor (usymb base)))
      [base ^. uid]
 
@@ -108,7 +109,7 @@ derivedUnitScale idStr trm dsc sym factor base =
 -- its symbol, the shift factor, and the unit being shifted.
 derivedUnitShift :: String -> NP -> String -> Symbol -> Double -> UnitDefn -> UnitDefn
 derivedUnitShift idStr trm dsc sym factor base =
-  UD (unitUid idStr) trm (S dsc)
+  UD (unitUid idStr) trm (fromString dsc)
      (DerivedSI (US [(sym, 1)]) (usymb base) (UShift factor (usymb base)))
      [base ^. uid]
 
@@ -117,7 +118,7 @@ derivedUnitShift idStr trm dsc sym factor base =
 -- unit equation it is defined by.
 compoundUnit :: String -> NP -> String -> UnitEquation -> UnitDefn
 compoundUnit idStr trm dsc ueq =
-  UD (unitUid idStr) trm (S dsc)
+  UD (unitUid idStr) trm (fromString dsc)
      (Defined (usymb ueq) (USynonym $ usymb ueq))
      (ueq ^. contributingUnit)
 
@@ -126,7 +127,7 @@ compoundUnit idStr trm dsc ueq =
 -- its symbol, the scaling factor, and the unit being scaled.
 compoundUnitScale :: String -> NP -> String -> Symbol -> Double -> UnitDefn -> UnitDefn
 compoundUnitScale idStr trm dsc sym factor base =
-  UD (unitUid idStr) trm (S dsc)
+  UD (unitUid idStr) trm (fromString dsc)
      (Defined (US [(sym, 1)]) (UScale factor (usymb base)))
      [base ^. uid]
 
@@ -135,7 +136,7 @@ compoundUnitScale idStr trm dsc sym factor base =
 -- and the unit being shifted.
 compoundUnitShift :: String -> NP -> String -> Symbol -> Double -> UnitDefn -> UnitDefn
 compoundUnitShift idStr trm dsc sym factor base =
-  UD (unitUid idStr) trm (S dsc)
+  UD (unitUid idStr) trm (fromString dsc)
      (Defined (US [(sym, 1)]) (UShift factor (usymb base)))
      [base ^. uid]
 

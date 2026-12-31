@@ -18,10 +18,10 @@ import Drasil.SRS.Sections.ReferenceMaterial (emptySectSentPlu)
 
 -- | Default General System Description introduction.
 genSysIntro :: Contents
-genSysIntro = foldlSP [S "This", phrase section_, S "provides general",
-  phrase information, S "about the" +:+. phrase system, S "It identifies the",
-  plural interface, S "between the", phrase system `andIts` phrase environment `sC`
-  S "describes the", plural userCharacteristic `sC` S "and lists the", plural systemConstraint]
+genSysIntro = foldlSP ["This", phrase section_, "provides general",
+  phrase information, "about the" +:+. phrase system, "It identifies the",
+  plural interface, "between the", phrase system `andIts` phrase environment `sC`
+  "describes the", plural userCharacteristic `sC` "and lists the", plural systemConstraint]
 
 -- | User Characeristics section constructor. Does not contain any subsections.
 usrCharsF :: [Contents] -> Section

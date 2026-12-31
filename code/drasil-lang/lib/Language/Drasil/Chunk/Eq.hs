@@ -32,7 +32,7 @@ import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
 import Language.Drasil.Nugget.Space (Space(..), HasSpace(..))
 import Language.Drasil.Nugget.Stages (Stage)
 import Language.Drasil.Nugget.Symbol (HasSymbol(symbol), Symbol)
-import Language.Drasil.Sentence (Sentence(EmptyS))
+import Language.Drasil.Sentence (Sentence)
 import Language.Drasil.WellTyped (RequiresChecking(..))
 
 -- | A 'QDefinition' is a representation of a formula relating a 'DefinedQuantityDict'
@@ -112,7 +112,7 @@ mkQuantDef c = mkQDefSt (c ^. uid) (c ^. term) (c ^. defn) (symbol c) (c ^. typ)
 -- FIXME: See #2788.
 -- | Used to help make 'QDefinition's when 'UID' and 'Symbol' come from the same source, with the term separate.
 mkQuantDef' :: (Quantity c, MayHaveUnit c) => c -> NP -> e -> QDefinition e
-mkQuantDef' c t = mkQDefSt (c ^. uid) t EmptyS (symbol c) (c ^. typ) (getUnit c)
+mkQuantDef' c t = mkQDefSt (c ^. uid) t mempty (symbol c) (c ^. typ) (getUnit c)
 
 -- | Smart constructor for 'QDefinition's whose own 'UID' is derived from the
 -- quantity's: the quantity's 'UID' in the @qd@ namespace. The left-hand side
@@ -153,8 +153,8 @@ mkFuncDefByQ :: (Quantity c, MayHaveUnit c, HasSpace c,
                  Quantity i, HasSpace i) =>
   c -> [i] -> e -> QDefinition e
 mkFuncDefByQ f = case getUnit f of
-  Just u  -> mkFuncDef  f (f ^. term) EmptyS u
-  Nothing -> mkFuncDef' f (f ^. term) EmptyS
+  Just u  -> mkFuncDef  f (f ^. term) mempty u
+  Nothing -> mkFuncDef' f (f ^. term) mempty
 
 -- Useful Synonyms
 -- | Commonly used type for QDefinitions containing Literals.

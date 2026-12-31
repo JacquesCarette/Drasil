@@ -36,10 +36,9 @@ module Drasil.Metadata.Documentation
 import Control.Lens ((^.))
 
 -- General Drasil
-import Drasil.Database (mkUid)
 import Language.Drasil (CI, NP, IdeaDict, cn, cn', cnIES, cnICES, cnUM,
   commonIdea, fterms, compoundPhrase, compoundPhraseP1, titleizeNP',
-  term, ConceptChunk, cncpt, Sentence(EmptyS), idea', cncpt''', Sentence(..), cncpt'')
+  term, ConceptChunk, cncpt, idea', cncpt''', cncpt'')
 import Language.Drasil.Chunk.Concept.NamedCombinators
   (combineNINI, compoundNC, compoundNCPP, of_, of_PS, ofAPS, of_NINP, theGen
   , compoundNCPSPP, and_, and_TGen, and_PP)
@@ -70,106 +69,106 @@ abbAcc, abbreviation, acronym, appendix, caseProb,
   tOfCont, tOfSymb, tOfUnit, traceyGraph, traceyMatrix,
   uncertainty, useCase, user, validation, value, variable, vav, verification :: IdeaDict
 
-abbAcc          = idea' (mkUid "TAbbAcc")        (abbreviation `and_PP` acronym)
-abbreviation    = idea' (mkUid "abbreviation")   (cn'    "abbreviation"       )
-acronym         = idea' (mkUid "acronym")        (cn'    "acronym"            )
-appendix        = idea' (mkUid "appendix")       (cnICES "appendix"           )
-caseProb        = idea' (mkUid "caseProb")       (cn' "case problem")
-characteristic  = idea' (mkUid "characteristic") (cn'    "characteristic"     )
-charOfIR        = idea' (mkUid "charOfIR")       (characteristic `of_PS` intReader)
-client          = idea' (mkUid "client")         (cn'    "client"             )
-code            = idea' (mkUid "code")           (cn     "code"               )
-column          = idea' (mkUid "column")         (cn'    "column"             ) --general enough to be in Documentation?
-component       = idea' (mkUid "component")      (cn'    "component"          )
-constraint      = idea' (mkUid "constraint")     (cn'    "constraint"         )
-consVals        = idea' (mkUid "consVals")       (cn "values of auxiliary constants")
-content         = idea' (mkUid "content")        (cn'    "content"            )
-context         = idea' (mkUid "context")        (cn'    "context"            )
-corSol          = idea' (mkUid "corSol")         (cn' "correct solution")
-customer        = idea' (mkUid "customer")       (cn'    "customer"           )
-datum           = idea' (mkUid "datum")          (cnUM   "datum"              )
-decision        = idea' (mkUid "decision")       (cn'    "decision"           )
-definition      = idea' (mkUid "definition")     (cn'    "definition"         )
-dependency      = idea' (mkUid "dependency")     (cnIES  "dependency"         )
-description     = idea' (mkUid "description")    (cn'    "description"        )
-design          = idea' (mkUid "design")         (cn'    "design"             )
-document        = idea' (mkUid "document")       (cn'    "document"           )
-documentation   = idea' (mkUid "documentation")  (cn'    "documentation"      )
-endUser         = idea' (mkUid "end user")       (cn'    "end user"           )
-element         = idea' (mkUid "element")        (cn'    "element"            )
-environment     = idea' (mkUid "environment")    (cn'    "environment"        ) -- Is this term in the right spot?
-example         = idea' (mkUid "example")        (cn'    "example"            )
-form            = idea' (mkUid "form")           (cn'    "form"               )
-full            = idea' (mkUid "full")           (cn'    "full"               ) --FIXME: Adjective
-functional      = idea' (mkUid "functional")     (cn'    "functional"         ) --FIXME: Adjective
-general         = idea' (mkUid "general")        (cn'    "general"            ) --FIXME: Adjective
-goal            = idea' (mkUid "goal")           (cn'    "goal"               )
-guide           = idea' (mkUid "guide")          (cn'    "guide"              )
-implementation  = idea' (mkUid "implementation") (cn'    "implementation"     )
-inDatumConstraint   = idea' (mkUid "InDataConstraints")  (cn' "input data constraint")
-individual      = idea' (mkUid "individual")     (cn'    "individual"         )
-information     = idea' (mkUid "information")    (cn     "information"        )
-input_          = idea' (mkUid "input")          (cn'    "input"              )
-interest        = idea' (mkUid "interest")       (cn'    "interest"           )
-interface       = idea' (mkUid "interface")      (cn'    "interface"          )
-intReader       = idea' (mkUid "intReader")      (cn'    "intended reader"    )
-introduction    = idea' (mkUid "introduction")   (cn'    "introduction"       )
-item            = idea' (mkUid "item")           (cn'    "item"               )
-limitation      = idea' (mkUid "limitation")     (cn'    "limitation"         )
-model           = idea' (mkUid "model")          (cn'    "model"              )
-module_         = idea' (mkUid "module")         (cn'    "module"             )
-nonfunctional   = idea' (mkUid "non-functional") (cn'    "non-functional"     ) --FIXME: Adjective
-offShelf        = idea' (mkUid "Off-the-Shelf")  (cn'    "Off-the-Shelf"      )
-organization    = idea' (mkUid "organization")   (cn'    "organization"       )
-orgOfDoc        = idea' (mkUid "orgOfDoc")       (organization `of_` document)
-output_         = idea' (mkUid "output")         (cn'    "output"             )
-outDatumConstraint  = idea' (mkUid "OutDataConstraints") (cn' "output data constraint")
-physical        = idea' (mkUid "physical")       (cn'    "physical"           ) --FIXME: Adjective
-plan            = idea' (mkUid "plan")           (cn'    "plan"               )
-product_        = idea' (mkUid "product")        (cn'    "product"            )
-problem         = idea' (mkUid "problem")        (cn'    "problem"            )
-project         = idea' (mkUid "project")        (cn'    "project"            )
-property        = idea' (mkUid "property")       (cnIES  "property"           )
-propOfCorSol    = idea' (mkUid "propOfCorSol")   (property `ofAPS` corSol     )
-prpsOfDoc       = idea' (mkUid "prpsOfDoc")      (purpose `of_` document      )
-purpose         = idea' (mkUid "purpose")        (cn'    "purpose"            )
-quantity        = idea' (mkUid "quantity")       (cnIES  "quantity"           ) --general enough to be in documentaion.hs?
-reference       = idea' (mkUid "reference")      (cn'    "reference"          )
-refMat          = idea' (mkUid "refMat")         (cn' "reference material"    )
-reqInput        = idea' (mkUid "ReqInputs")      (cn' "required input"        )
-review          = idea' (mkUid "review")         (cn'    "review"             )
-scope           = idea' (mkUid "scope")          (cn'    "scope"              )
-scpOfReq        = idea' (mkUid "scpOfReq")       (scope `of_` requirement     )
-section_        = idea' (mkUid "section")        (cn'    "section"            )
-software        = idea' (mkUid "software")       (cn     "software"           )
-solution        = idea' (mkUid "solution")       (cn'    "solution"           )
-specific        = idea' (mkUid "specific")       (cn'    "specific"           ) --FIXME: Adjective
-specification   = idea' (mkUid "specification")  (cn'    "specification"      )
-stakeholder     = idea' (mkUid "stakeholder")    (cn'    "stakeholder"        )
-statement       = idea' (mkUid "statement")      (cn'    "statement"          )
-summary         = idea' (mkUid "summary")        (cnIES  "summary"            )
-symbol_         = idea' (mkUid "symbol")         (cn'    "symbol"             )
-system          = idea' (mkUid "system")         (cn'    "system"             )
-table_          = idea' (mkUid "table")          (cn'    "table"              )
-tAuxConsts      = idea' (mkUid "TAuxConsts")     (cn' "auxiliary constant")
-template        = idea' (mkUid "template")       (cn'    "template"           )
-term_           = idea' (mkUid "term")           (cn'    "term"               )
-terminology     = idea' (mkUid "terminology")    (cnIES  "terminology"        )
-termAndDef      = idea' (mkUid "termAndDef")     (terminology `and_` definition)
-theory          = idea' (mkUid "theory")         (cnIES  "theory"             )
-tOfCont         = idea' (mkUid "tOfCont")        (table_ `of_` content)
-tOfSymb         = idea' (mkUid "tOfSymb")        (table_ `of_` symbol_)
-tOfUnit         = idea' (mkUid "tOfUnit")        (table_ `of_` unit_)
-traceyGraph     = idea' (mkUid "traceyGraph")    (cn'    "traceability graph" )
-traceyMatrix    = idea' (mkUid "traceyMatrix")   (cnICES "traceability matrix")
-uncertainty     = idea' (mkUid "uncertainty")    (cnIES  "uncertainty"        )
-useCase         = idea' (mkUid "useCase")        (cn'    "use case"           )
-user            = idea' (mkUid "user")           (cn'    "user"               )
-validation      = idea' (mkUid "validation")     (cn'    "validation"         )
-value           = idea' (mkUid "value")          (cn'    "value"              )
-variable        = idea' (mkUid "variable")       (cn'    "variable"           )
-vav             = idea' (mkUid "vav")            (verification `and_` validation)
-verification    = idea' (mkUid "verification")   (cn'    "verification"       )
+abbAcc          = idea' "TAbbAcc"        (abbreviation `and_PP` acronym)
+abbreviation    = idea' "abbreviation"   (cn'    "abbreviation"       )
+acronym         = idea' "acronym"        (cn'    "acronym"            )
+appendix        = idea' "appendix"       (cnICES "appendix"           )
+caseProb        = idea' "caseProb"       (cn' "case problem")
+characteristic  = idea' "characteristic" (cn'    "characteristic"     )
+charOfIR        = idea' "charOfIR"       (characteristic `of_PS` intReader)
+client          = idea' "client"         (cn'    "client"             )
+code            = idea' "code"           (cn     "code"               )
+column          = idea' "column"         (cn'    "column"             ) --general enough to be in Documentation?
+component       = idea' "component"      (cn'    "component"          )
+constraint      = idea' "constraint"     (cn'    "constraint"         )
+consVals        = idea' "consVals"       (cn "values of auxiliary constants")
+content         = idea' "content"        (cn'    "content"            )
+context         = idea' "context"        (cn'    "context"            )
+corSol          = idea' "corSol"         (cn' "correct solution")
+customer        = idea' "customer"       (cn'    "customer"           )
+datum           = idea' "datum"          (cnUM   "datum"              )
+decision        = idea' "decision"       (cn'    "decision"           )
+definition      = idea' "definition"     (cn'    "definition"         )
+dependency      = idea' "dependency"     (cnIES  "dependency"         )
+description     = idea' "description"    (cn'    "description"        )
+design          = idea' "design"         (cn'    "design"             )
+document        = idea' "document"       (cn'    "document"           )
+documentation   = idea' "documentation"  (cn'    "documentation"      )
+endUser         = idea' "end user"       (cn'    "end user"           )
+element         = idea' "element"        (cn'    "element"            )
+environment     = idea' "environment"    (cn'    "environment"        ) -- Is this term in the right spot?
+example         = idea' "example"        (cn'    "example"            )
+form            = idea' "form"           (cn'    "form"               )
+full            = idea' "full"           (cn'    "full"               ) --FIXME: Adjective
+functional      = idea' "functional"     (cn'    "functional"         ) --FIXME: Adjective
+general         = idea' "general"        (cn'    "general"            ) --FIXME: Adjective
+goal            = idea' "goal"           (cn'    "goal"               )
+guide           = idea' "guide"          (cn'    "guide"              )
+implementation  = idea' "implementation" (cn'    "implementation"     )
+inDatumConstraint   = idea' "InDataConstraints"  (cn' "input data constraint")
+individual      = idea' "individual"     (cn'    "individual"         )
+information     = idea' "information"    (cn     "information"        )
+input_          = idea' "input"          (cn'    "input"              )
+interest        = idea' "interest"       (cn'    "interest"           )
+interface       = idea' "interface"      (cn'    "interface"          )
+intReader       = idea' "intReader"      (cn'    "intended reader"    )
+introduction    = idea' "introduction"   (cn'    "introduction"       )
+item            = idea' "item"           (cn'    "item"               )
+limitation      = idea' "limitation"     (cn'    "limitation"         )
+model           = idea' "model"          (cn'    "model"              )
+module_         = idea' "module"         (cn'    "module"             )
+nonfunctional   = idea' ( "non-functional") (cn'    "non-functional"     ) --FIXME: Adjective
+offShelf        = idea' ( "Off-the-Shelf")  (cn'    "Off-the-Shelf"      )
+organization    = idea' "organization"   (cn'    "organization"       )
+orgOfDoc        = idea' "orgOfDoc"       (organization `of_` document)
+output_         = idea' "output"         (cn'    "output"             )
+outDatumConstraint  = idea' "OutDataConstraints" (cn' "output data constraint")
+physical        = idea' "physical"       (cn'    "physical"           ) --FIXME: Adjective
+plan            = idea' "plan"           (cn'    "plan"               )
+product_        = idea' "product"        (cn'    "product"            )
+problem         = idea' "problem"        (cn'    "problem"            )
+project         = idea' "project"        (cn'    "project"            )
+property        = idea' "property"       (cnIES  "property"           )
+propOfCorSol    = idea' "propOfCorSol"   (property `ofAPS` corSol     )
+prpsOfDoc       = idea' "prpsOfDoc"      (purpose `of_` document      )
+purpose         = idea' "purpose"        (cn'    "purpose"            )
+quantity        = idea' "quantity"       (cnIES  "quantity"           ) --general enough to be in documentaion.hs?
+reference       = idea' "reference"      (cn'    "reference"          )
+refMat          = idea' "refMat"         (cn' "reference material"    )
+reqInput        = idea' "ReqInputs"      (cn' "required input"        )
+review          = idea' "review"         (cn'    "review"             )
+scope           = idea' "scope"          (cn'    "scope"              )
+scpOfReq        = idea' "scpOfReq"       (scope `of_` requirement     )
+section_        = idea' "section"        (cn'    "section"            )
+software        = idea' "software"       (cn     "software"           )
+solution        = idea' "solution"       (cn'    "solution"           )
+specific        = idea' "specific"       (cn'    "specific"           ) --FIXME: Adjective
+specification   = idea' "specification"  (cn'    "specification"      )
+stakeholder     = idea' "stakeholder"    (cn'    "stakeholder"        )
+statement       = idea' "statement"      (cn'    "statement"          )
+summary         = idea' "summary"        (cnIES  "summary"            )
+symbol_         = idea' "symbol"         (cn'    "symbol"             )
+system          = idea' "system"         (cn'    "system"             )
+table_          = idea' "table"          (cn'    "table"              )
+tAuxConsts      = idea' "TAuxConsts"     (cn' "auxiliary constant")
+template        = idea' "template"       (cn'    "template"           )
+term_           = idea' "term"           (cn'    "term"               )
+terminology     = idea' "terminology"    (cnIES  "terminology"        )
+termAndDef      = idea' "termAndDef"     (terminology `and_` definition)
+theory          = idea' "theory"         (cnIES  "theory"             )
+tOfCont         = idea' "tOfCont"        (table_ `of_` content)
+tOfSymb         = idea' "tOfSymb"        (table_ `of_` symbol_)
+tOfUnit         = idea' "tOfUnit"        (table_ `of_` unit_)
+traceyGraph     = idea' "traceyGraph"    (cn'    "traceability graph" )
+traceyMatrix    = idea' "traceyMatrix"   (cnICES "traceability matrix")
+uncertainty     = idea' "uncertainty"    (cnIES  "uncertainty"        )
+useCase         = idea' "useCase"        (cn'    "use case"           )
+user            = idea' "user"           (cn'    "user"               )
+validation      = idea' "validation"     (cn'    "validation"         )
+value           = idea' "value"          (cn'    "value"              )
+variable        = idea' "variable"       (cn'    "variable"           )
+vav             = idea' "vav"            (verification `and_` validation)
+verification    = idea' "verification"   (cn'    "verification"       )
 
 datumConstraint, designDoc, fullForm, functionalRequirement,
   generalSystemDescription, indPRCase, moduleInterface,
@@ -208,45 +207,45 @@ userCharacteristic           = compoundNC user characteristic
 vavPlan                      = compoundNC vav plan
 
 traceyMandG :: IdeaDict
-traceyMandG         = idea' (mkUid "traceyMandG")        (and_TGen (\t -> titleizeNP' (t ^. term)) (\t -> titleizeNP' (t ^. term)) traceyMatrix graph)
+traceyMandG         = idea' "traceyMandG"        (and_TGen (\t -> titleizeNP' (t ^. term)) (\t -> titleizeNP' (t ^. term)) traceyMatrix graph)
 
 -- * Domains
 
 -- | Root SRS Domain.
 srsDom :: ConceptChunk
-srsDom = cncpt''' (mkUid "srsDom") (srs ^. term) (S "srs")
+srsDom = cncpt''' "srsDom" (srs ^. term) "srs"
 
 assumpDom, chgProbDom, funcReqDom, goalStmtDom, likeChgDom,
   nonFuncReqDom, reqDom, unlikeChgDom :: ConceptChunk
-assumpDom     = cncpt''  (mkUid "assumpDom")     (assumption ^. term)               EmptyS "A"
-chgProbDom    = cncpt''' (mkUid "chgProbDom")    (cn' "change")                     EmptyS
-goalStmtDom   = cncpt''  (mkUid "goalStmtDom")   (goalStmt ^. term)                 EmptyS "GS"
-reqDom        = cncpt''  (mkUid "reqDom")        (requirement ^. term)              EmptyS "R"
-funcReqDom    = cncpt    (mkUid "funcReqDom")    (functionalRequirement ^. term)    EmptyS "FR"  reqDom
-nonFuncReqDom = cncpt    (mkUid "nonFuncReqDom") (nonfunctionalRequirement ^. term) EmptyS "NFR" reqDom
-likeChgDom    = cncpt    (mkUid "likeChgDom")    (likelyChg ^. term)                EmptyS "LC"  chgProbDom
-unlikeChgDom  = cncpt    (mkUid "unlikeChgDom")  (unlikelyChg ^. term)              EmptyS "UC"  chgProbDom
+assumpDom     = cncpt''  "assumpDom"     (assumption ^. term)               mempty "A"
+chgProbDom    = cncpt''' "chgProbDom"    (cn' "change")                     mempty
+goalStmtDom   = cncpt''  "goalStmtDom"   (goalStmt ^. term)                 mempty "GS"
+reqDom        = cncpt''  "reqDom"        (requirement ^. term)              mempty "R"
+funcReqDom    = cncpt    "funcReqDom"    (functionalRequirement ^. term)    mempty "FR"  reqDom
+nonFuncReqDom = cncpt    "nonFuncReqDom" (nonfunctionalRequirement ^. term) mempty "NFR" reqDom
+likeChgDom    = cncpt    "likeChgDom"    (likelyChg ^. term)                mempty "LC"  chgProbDom
+unlikeChgDom  = cncpt    "unlikeChgDom"  (unlikelyChg ^. term)              mempty "UC"  chgProbDom
 
 -- FIXME: Some of the below are duplicated knowledge of the above (above preferred). None should be CIs, too.
 
 assumption, desSpec, goalStmt, learnObj, likelyChg, mg, mis, notebook, physSyst,
   refBy, refName, requirement, sec, srs, typUnc, unlikelyChg :: CI
-assumption  = commonIdea (mkUid "assumption")  (cn' "assumption")                                    "A"       [softEng]
-desSpec     = commonIdea (mkUid "desSpec")     (combineNINI design specification)                    "DS"      [softEng]
-goalStmt    = commonIdea (mkUid "goalStmt")    (combineNINI goal statement)                          "GS"      [softEng]
-learnObj    = commonIdea (mkUid "learnObj")    (cn' "learning objective")                            "LO"      [documentc]
-likelyChg   = commonIdea (mkUid "likelyChg")   (cn' "likely change")                                 "LC"      [softEng]
-physSyst    = commonIdea (mkUid "physSyst")    (combineNINI physicalSystem description)              "PS"      [softEng]
-mg          = commonIdea (mkUid "mg")          (fterms compoundPhrase module_ guide)                 "MG"      [softEng]
-mis         = commonIdea (mkUid "mis")         (fterms compoundPhrase moduleInterface specification) "MIS"     [softEng]
-notebook    = commonIdea (mkUid "notebook")    (cn' "notebook")                                      "NB"      [softEng]
-refBy       = commonIdea (mkUid "refBy")       (cn  "referenced by")                                 "RefBy"   [documentc]
-refName     = commonIdea (mkUid "refName")     (cn' "reference name")                                "Refname" [documentc]
-requirement = commonIdea (mkUid "requirement") (cn' "requirement")                                   "R"       [softEng]
-sec         = commonIdea (mkUid "section")     (cn' "section")                                       "Sec"     [documentc]
-srs         = commonIdea (mkUid "srs")         softReqSpec                                           "SRS"     [softEng]
-typUnc      = commonIdea (mkUid "typUnc")      (cn' "typical uncertainty")                           "Uncert." [softEng]
-unlikelyChg = commonIdea (mkUid "unlikelyChg") (cn' "unlikely change")                               "UC"      [softEng]
+assumption  = commonIdea "assumption"  (cn' "assumption")                                    "A"       [softEng]
+desSpec     = commonIdea "desSpec"     (combineNINI design specification)                    "DS"      [softEng]
+goalStmt    = commonIdea "goalStmt"    (combineNINI goal statement)                          "GS"      [softEng]
+learnObj    = commonIdea "learnObj"    (cn' "learning objective")                            "LO"      [documentc]
+likelyChg   = commonIdea "likelyChg"   (cn' "likely change")                                 "LC"      [softEng]
+physSyst    = commonIdea "physSyst"    (combineNINI physicalSystem description)              "PS"      [softEng]
+mg          = commonIdea "mg"          (fterms compoundPhrase module_ guide)                 "MG"      [softEng]
+mis         = commonIdea "mis"         (fterms compoundPhrase moduleInterface specification) "MIS"     [softEng]
+notebook    = commonIdea "notebook"    (cn' "notebook")                                      "NB"      [softEng]
+refBy       = commonIdea "refBy"       (cn  "referenced by")                                 "RefBy"   [documentc]
+refName     = commonIdea "refName"     (cn' "reference name")                                "Refname" [documentc]
+requirement = commonIdea "requirement" (cn' "requirement")                                   "R"       [softEng]
+sec         = commonIdea "section"     (cn' "section")                                       "Sec"     [documentc]
+srs         = commonIdea "srs"         softReqSpec                                           "SRS"     [softEng]
+typUnc      = commonIdea "typUnc"      (cn' "typical uncertainty")                           "Uncert." [softEng]
+unlikelyChg = commonIdea "unlikelyChg" (cn' "unlikely change")                               "UC"      [softEng]
 
 scpOfTheProj :: (IdeaDict -> NPStruct) -> IdeaDict
-scpOfTheProj oper = idea' (mkUid "scpOfTheProj") (scope `of_NINP` theGen oper project) -- reasonable hack?
+scpOfTheProj oper = idea' "scpOfTheProj" (scope `of_NINP` theGen oper project) -- reasonable hack?

@@ -18,7 +18,7 @@ import Language.Drasil (HasSymbol(symbol), MayHaveUnit(getUnit),
   HasSpace(typ), Space (Actor, Natural, Real, Void, Boolean, String, Array,
   Vect, Reference), compoundPhrase, nounPhrase, nounPhraseSP,
   label, sub, Idea(getA), NamedIdea(term), Stage(..), Definition (defn), (+:+),
-  Sentence (S), DefinedQuantityDict, dqdWr, sy, idx, matrix, ($+), int, str)
+  DefinedQuantityDict, dqdWr, sy, idx, matrix, ($+), int, str)
 import Language.Drasil.Expr.Development (UFunc(MakeRef))
 
 import Drasil.Code.CodeExpr.Class (field)
@@ -700,7 +700,7 @@ solListVar info isRef =
       outerTp = if isRef then Reference . Vect else Vect
   in quantvar $ implVarAU (dv +++ suffix)
     (compoundPhrase (dv ^. term) (nounPhraseSP np))
-    (S desc +:+ (dv ^. defn)) (getA dv)
+    (desc +:+ (dv ^. defn)) (getA dv)
     (outerTp (dv ^. typ)) (symbol dv Implementation) (getUnit dv)
   where dv = depVar info
 
@@ -708,7 +708,7 @@ solListVar info isRef =
 diffCodeChunk :: CodeVarChunk -> CodeVarChunk
 diffCodeChunk c = quantvar $ implVarAU (c +++ "d" )
   (compoundPhrase (nounPhraseSP "change in") (c ^. term))
-  (S "the change in" +:+ (c ^. defn)) (getA c)
+  ("the change in" +:+ (c ^. defn)) (getA c)
   (c ^. typ) (label "d" <> symbol c Implementation) (getUnit c)
 
 -- FIXME: This is surely a hack, but I can't think of a better way right now.

@@ -15,11 +15,13 @@ module Language.Drasil.Sentence.Combinators (
   -- * Other Combinators
   of_, ofA, or_, are, in_, is, defnAs, denotes, versus, wrt) where
 
-import Language.Drasil.Sentence ( Sentence(S), (+:+) )
+import Data.String (fromString)
+
+import Language.Drasil.Sentence ( Sentence, (+:+) )
 
 sentHelper :: String -> Sentence -> Sentence -> Sentence
 -- | Inserts a String between two Sentences
-sentHelper inStr a b = a +:+ S inStr +:+ b
+sentHelper inStr a b = a +:+ fromString inStr +:+ b
 
 andIts, andThe, fromThe, inThe, the_isExpctdToHvC, isThe, onThe, the_ofGiv, the_ofGivC, ofThe, the_ofThe, the_ofTheC, of_, ofA,
   or_, versus, and_, are, in_, is, toThe, for, denotes, wrt, defnAs :: Sentence -> Sentence -> Sentence
@@ -66,15 +68,15 @@ wrt     = sentHelper "with respect to"
 defnAs  = sentHelper "defined as"
 
 forT' :: Sentence -> Sentence -> Sentence
-forT' t1 t2 = t1 +:+ S "for" +:+ t2
+forT' t1 t2 = t1 +:+ "for" +:+ t2
 
 -- | Prepends \"The\" and inserts "is expected to have" between two Sentences.
-the_isExpctdToHvC a b = S "The" +:+ sentHelper "is expected to have" a b
+the_isExpctdToHvC a b = "The" +:+ sentHelper "is expected to have" a b
 -- | Prepends "the" and inserts "of a given" between two Sentences.
-the_ofGiv        a b = S "the" +:+ sentHelper "of a given"          a b
+the_ofGiv        a b = "the" +:+ sentHelper "of a given"          a b
 -- | Same as 'ofGiv', except first "the" is capitalized.
-the_ofGivC       a b = S "The" +:+ sentHelper "of a given"          a b
+the_ofGivC       a b = "The" +:+ sentHelper "of a given"          a b
 -- | Same as 'ofThe', but inserts "the" at the beginning of the Sentence.
-the_ofThe    a b = S "the" +:+ sentHelper "of the"              a b
+the_ofThe    a b = "the" +:+ sentHelper "of the"              a b
 -- | Same as 'the_ofThe', except first "the" is capitalized.
-the_ofTheC   a b = S "The" +:+ sentHelper "of the"              a b
+the_ofTheC   a b = "The" +:+ sentHelper "of the"              a b

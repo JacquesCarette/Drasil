@@ -7,7 +7,7 @@ module Drasil.PDController.Concepts (
 ) where
 
 import Language.Drasil (commonIdea, cn', nounPhraseSP, pn, CI, ConceptChunk,
-  cncpt''', Sentence(..))
+  cncpt''')
 import Drasil.Database (mkUid)
 
 acronyms :: [CI]
@@ -23,72 +23,71 @@ pidC, pidCL, summingPt, powerPlant, secondOrderSystem, processError,
       propControl, derControl, ccFrequencyDomain, ccTimeDomain,
       ccLaplaceTransform, controlVariable, ccTransferFxn, ccDampingCoeff, ccStiffCoeff :: ConceptChunk
 pidCL
-  = cncpt''' (mkUid "pdCtrlLoop") (nounPhraseSP "PD Control Loop") (S ("Closed-Loop control " <>
-        "system with PD Controller, Summing Point and Power Plant"))
+  = cncpt''' (mkUid "pdCtrlLoop") (nounPhraseSP "PD Control Loop")
+    ("Closed-Loop control system with PD Controller, Summing Point and Power Plant")
 
 pidC
   = cncpt''' (mkUid "pdController") (nounPhraseSP "PD Controller")
-        (S "Proportional-Derivative Controller")
+        "Proportional-Derivative Controller"
 
 summingPt
-  = cncpt''' (mkUid "summingPoint") (nounPhraseSP "Summing Point") (S ("Control block where " <>
+  = cncpt''' (mkUid "summingPoint") (nounPhraseSP "Summing Point") ("Control block where " <>
         "the difference between the Set-Point and the Process Variable " <>
-        "is computed"))
+        "is computed")
 
 powerPlant
   = cncpt''' (mkUid "powerPlant") (nounPhraseSP "Power Plant")
-      (S "A second order system to be controlled")
+      "A second order system to be controlled"
 
 secondOrderSystem
   = cncpt''' (mkUid "secondOrderSystem") (nounPhraseSP "Second Order System")
-      (S ("A system whose input-output relationship is denoted by a second-order "
-         <> "differential equation"))
+      ("A system whose input-output relationship is denoted by a second-order "
+         <> "differential equation")
 
 processError
   = cncpt''' (mkUid "processError") (nounPhraseSP "Process Error")
-      (S ("Input to the PID controller. Process Error is the difference between the "
-         <> "Set-Point and the Process Variable"))
+      ("Input to the PID controller. Process Error is the difference between the "
+         <> "Set-Point and the Process Variable")
 
 controlVariable
   = cncpt''' (mkUid "controlVariable") (nounPhraseSP "Control Variable")
-      (S "The Control Variable is the output of the PD controller")
+      "The Control Variable is the output of the PD controller"
 
 propControl
   = cncpt''' (mkUid "propControl") (nounPhraseSP "Proportional control")
-      (S ("A linear feedback control system where correction is applied to the controlled " <>
-      "variable which is proportional to the difference between desired and measured values"))
+      ("A linear feedback control system where correction is applied to the controlled " <>
+      "variable which is proportional to the difference between desired and measured values")
 
 derControl
   = cncpt''' (mkUid "derControl") (nounPhraseSP "Derivative control")
-      (S ("Monitors the rate of change of the error signal and contributes a component " <>
-      "of the output signal (proportional to a derivative of the error signal)"))
+      ("Monitors the rate of change of the error signal and contributes a component " <>
+      "of the output signal (proportional to a derivative of the error signal)")
 
 ccFrequencyDomain
   = cncpt''' (mkUid "frequencyDomain") (nounPhraseSP "frequency domain")
-      (S ("The analysis of mathematical functions in terms of frequency, instead "
-         <> "of time"))
+      "The analysis of mathematical functions in terms of frequency, instead of time"
 
 ccTimeDomain
   = cncpt''' (mkUid "timeDomain") (nounPhraseSP "time domain")
-      (S "The analysis of mathematical functions in terms of time")
+      "The analysis of mathematical functions in terms of time"
 
 ccLaplaceTransform
   = cncpt''' (mkUid "laplaceTransform") (cn' "Laplace transform")
-      (S ("An integral transform that converts a function of a real variable t " <>
-         "(often time) to a function of a complex variable s (complex frequency)"))
+      ("An integral transform that converts a function of a real variable t " <>
+         "(often time) to a function of a complex variable s (complex frequency)")
 
 ccTransferFxn
   = cncpt''' (mkUid "transferFxn") (nounPhraseSP "Transfer Function")
-      (S ("The Transfer Function of a system is the ratio of the output to the input"
-         <> " functions in the frequency domain"))
+      ("The Transfer Function of a system is the ratio of the output to the input"
+         <> " functions in the frequency domain")
 
 ccDampingCoeff
   = cncpt''' (mkUid "dampingCoeff") (nounPhraseSP "Damping Coefficient")
-      (S "Quantity that characterizes a second order system's oscillatory response")
+      "Quantity that characterizes a second order system's oscillatory response"
 
 ccStiffCoeff
   = cncpt''' (mkUid "ccStiffnessCoeff") (nounPhraseSP "Stiffness coefficient")
-      (S "Quantity that characterizes a spring's stiffness")
+      "Quantity that characterizes a spring's stiffness"
 
 termDefs :: [ConceptChunk]
 termDefs

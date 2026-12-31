@@ -17,6 +17,7 @@ module Language.Drasil.Citation.Core (
 ) where
 
 import Control.Lens (makeLenses, Lens', (^.))
+import Data.String (fromString)
 
 import Drasil.Database (HasUID(..), UID, showUID, mkUid, HasChunkRefs(..))
 
@@ -26,7 +27,7 @@ import Language.Drasil.Citation.Components (CitationKind(..),
   CiteField(Author, Year, Title),
   author, chapter, pages, editor, bookTitle, title,
   year, school, journal, institution, note, publisher)
-import Language.Drasil.Sentence (Sentence(S))
+import Language.Drasil.Sentence () -- for the instances
 import Language.Drasil.Document.Labels (LblType(Citation), Referable(..), HasRefAddress(..))
 
 -- | A list of 'Citation's.
@@ -71,7 +72,7 @@ instance HasRefAddress Citation where getRefAdd = Citation . showUID
 cite :: CitationKind -> [CiteField] -> String -> Citation
 cite ck cfs n
   | ' ' `elem` n = error "Citation names may not contain spaces." -- TODO: Why not?
-  | otherwise    = Cite ck cfs (mkUid n) (shortname' (S n))
+  | otherwise    = Cite ck cfs (mkUid n) (shortname' (fromString n))
 
 -- | Article citation requires author(s), title, journal, year.
 -- Optional fields can be: volume, number, pages, month, and note.

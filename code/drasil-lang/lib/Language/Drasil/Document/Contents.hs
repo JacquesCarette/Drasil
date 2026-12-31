@@ -23,7 +23,7 @@ import Language.Drasil.Document.SentenceCombinators (bulletFlat, mkEnumAbbrevLis
 import Language.Drasil.Expr.Lang (Expr)
 import Language.Drasil.Document.Labels (Referable(refAdd))
 import Language.Drasil.ModelExpr.Lang (ModelExpr)
-import Language.Drasil.Sentence (Sentence(..))
+import Language.Drasil.Sentence (Sentence)
 import Language.Drasil.Sentence.Fold (foldlSent_, foldlSent, foldlSentCol)
 import Language.Drasil.Document.ShortName (HasShortName(..), getSentSN)
 

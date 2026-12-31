@@ -8,6 +8,7 @@ module Language.Drasil.Document.ConceptInstance (
 import Control.Lens (makeLenses, (^.), view)
 import Data.Maybe (fromJust) -- normally an anti-pattern, but we want the error here
 import qualified Data.Set as Set
+import Data.String (fromString)
 
 import Drasil.Database (UID, HasUID(..), HasChunkRefs(..), hide, nsUid, mkUid)
 
@@ -17,7 +18,7 @@ import Language.Drasil.Chunk.NamedIdea (NamedIdea(term), Idea(getA))
 import Language.Drasil.Classes (Definition(defn))
 import Language.Drasil.Document.Labels ((+::+), name, raw,
   LblType(..), Referable(..), HasRefAddress(..))
-import Language.Drasil.Sentence (Sentence (S))
+import Language.Drasil.Sentence (Sentence)
 import Language.Drasil.NaturalLanguage.English.NounPhrase (NP, pn)
 
 -- | Contains a term, a definition, a reference address, a 'ShortName', and the
@@ -65,4 +66,4 @@ instance Referable     ConceptInstance where
 -- ('String'), a definition ('Sentence'), a short name ('String'), and a domain
 -- (for explicit tagging).
 cic :: String -> Sentence -> String -> ConceptChunk -> ConceptInstance
-cic u d sn = ConInst (nsUid "instance" $ mkUid u) (pn sn) d u (shortname' (S sn))
+cic u d sn = ConInst (nsUid "instance" $ mkUid u) (pn sn) d u (shortname' (fromString sn))

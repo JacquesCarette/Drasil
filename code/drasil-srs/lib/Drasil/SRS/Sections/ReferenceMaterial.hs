@@ -11,13 +11,13 @@ import Language.Drasil.Sentence.Combinators (are, is)
 
 -- | Default Reference Material section introduction.
 intro :: Contents
-intro = mkParagraph $ S "This section records information for easy reference."
+intro = mkParagraph "This section records information for easy reference."
 
 data Plurality = Sing | Plu
 
 -- | Helper to create default `Sentence`s for empty sections using `NamedIdea`s
 emptySectSent :: NamedIdea n => Plurality -> [n] -> Sentence
-emptySectSent p n = foldlSent [verb p (S "There") (S "no"), foldlList Comma Options (f p <$> n)]
+emptySectSent p n = foldlSent [verb p "There" "no", foldlList Comma Options (f p <$> n)]
     where
         verb Sing = is
         verb Plu  = are
@@ -33,4 +33,4 @@ refSecContents :: NamedIdea n => [n] -> (a -> Sentence) -> [a] -> LabelledConten
 refSecContents ns f xs tbl = [foldIntro ns ((+:+) . f) xs, LlC tbl]
   where
     foldIntro ns' _  []  = mkParagraph $ emptySectSentPlu ns'
-    foldIntro _   f' xs' = mkParagraph $ foldr f' EmptyS xs'
+    foldIntro _   f' xs' = mkParagraph $ foldr f' mempty xs'

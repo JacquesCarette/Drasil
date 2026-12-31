@@ -1,7 +1,6 @@
 module Language.Drasil.Document.Extractors (
-  sentToExp, extractMExprs,
-  extractSents, extractSents',
-  extractChRefs,
+  extractMExprs, extractSents, extractSents', extractChRefs,
+  modelExprs, -- re-export
   getSec,
   extractSectionsBib,
   resolveBibliography
@@ -18,30 +17,15 @@ import Language.Drasil.Document.Core (RawContent(..), ListTuple, ItemType(..),
   ListType(..), HasContents(..))
 import Language.Drasil.Document.Sections (Section(Section))
 import Language.Drasil.ModelExpr.Lang (ModelExpr)
-import Language.Drasil.Sentence (lnames, Sentence(..), eS, eS', RefCh(RC))
+import Language.Drasil.Sentence (lnames, Sentence, modelExprs, eS, eS')
 
 -- | Extracts all referenced 'UID's from things that have 'RawContent's.
 extractChRefs :: HasContents a => [a] -> S.Set UID
 extractChRefs = S.unions . fmap lnames . extractSents'
 
--- | Extracts all 'ModelExpr's mentioned in a 'Sentence'.
-sentToExp :: Sentence -> [ModelExpr]
-sentToExp ((:+:) s1 s2) = sentToExp s1 <> sentToExp s2
-sentToExp (E e) = [e]
-sentToExp Ch{} = []
-sentToExp SyCh{} = []
-sentToExp Sy{} = []
-sentToExp NP{} = []
-sentToExp S{} = []
-sentToExp P{} = []
-sentToExp (Ref (RC _ s _)) = sentToExp s
-sentToExp (Quote s) = sentToExp s
-sentToExp Percent = []
-sentToExp EmptyS = []
-
 -- | Extracts 'ModelExpr's from something that 'HasContents'.
 extractMExprs :: HasContents a => a -> [ModelExpr]
-extractMExprs = concatMap sentToExp . extractSents
+extractMExprs = concatMap modelExprs . extractSents
 
 -- | Extracts 'Sentence's from something that 'HasContents'.
 extractSents :: HasContents a => a -> [Sentence]

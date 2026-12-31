@@ -13,14 +13,15 @@ module Language.Drasil.Choices (
 ) where
 
 import Control.Lens ((^.))
+import Data.List.NonEmpty (toList)
 import Data.Map (Map)
 import qualified Data.Map as Map
-import Data.List.NonEmpty (toList)
+import Data.String (fromString)
 
 import Drasil.FileHandling.Legacy (RelativeFile)
 import Drasil.Database (UID, HasUID (..))
 import Drasil.GOOL (CodeType(..))
-import Language.Drasil (SimpleQDef, Sentence(..), Space, DefinedQuantityDict,
+import Language.Drasil (SimpleQDef, Sentence, Space, DefinedQuantityDict,
   foldlSent_, (+:+), (+:+.))
 import qualified Language.Drasil as S (Space(..))
 
@@ -73,7 +74,7 @@ data Choices = Choices {
 class RenderChoices a where
     showChs :: a -> Sentence
     showChsList :: [a] -> Sentence
-    showChsList [] = S "None"
+    showChsList [] = "None"
     showChsList lst = foldlSent_ (showChs <$> lst)
 
 -- | Architecture of a program
@@ -94,8 +95,8 @@ data Modularity = Modular   -- ^ Different modules. For controller,
 
 -- | Renders the modularity of a program.
 instance RenderChoices Modularity where
-  showChs Unmodular = S "Unmodular"
-  showChs Modular = S "Modular"
+  showChs Unmodular = "Unmodular"
+  showChs Modular = "Modular"
 
 -- | Program implementation options.
 data ImplementationType = Library -- ^ Generated code does not include Controller.
@@ -103,8 +104,8 @@ data ImplementationType = Library -- ^ Generated code does not include Controlle
 
 -- | Renders options for program implementation.
 instance RenderChoices ImplementationType where
-  showChs Library = S "Library"
-  showChs Program = S "Program"
+  showChs Library = "Library"
+  showChs Program = "Program"
 
 -- | Data of a program - how information should be encoded.
 data DataInfo = DataInfo {
@@ -125,8 +126,8 @@ data Structure = Unbundled -- ^ Individual variables
 
 -- | Renders the structure of variables in a program.
 instance RenderChoices Structure where
-  showChs Unbundled = S "Unbundled"
-  showChs Bundled = S "Bundled"
+  showChs Unbundled = "Unbundled"
+  showChs Bundled = "Bundled"
 
 -- | Constants options.
 data ConstantStructure = Inline -- ^ Inline values for constants.
@@ -136,10 +137,10 @@ data ConstantStructure = Inline -- ^ Inline values for constants.
 
 -- | Renders the structure of constants in a program.
 instance RenderChoices ConstantStructure where
-  showChs Inline = S "Inline"
-  showChs WithInputs = S "WithInputs"
-  showChs (Store Unbundled) = S "Store Unbundled"
-  showChs (Store Bundled) = S "Store Bundled"
+  showChs Inline = "Inline"
+  showChs WithInputs = "WithInputs"
+  showChs (Store Unbundled) = "Store Unbundled"
+  showChs (Store Bundled) = "Store Bundled"
 
 -- | Options for representing constants in a program.
 data ConstantRepr = Var -- ^ Constants represented as regular variables.
@@ -147,8 +148,8 @@ data ConstantRepr = Var -- ^ Constants represented as regular variables.
 
 -- | Renders the representation of constants in a program.
 instance RenderChoices ConstantRepr where
-  showChs Var = S "Var"
-  showChs Const = S "Const"
+  showChs Var = "Var"
+  showChs Const = "Const"
 
 -- | Maps for Concepts and Space
 data Maps = Maps {
@@ -180,7 +181,7 @@ data CodeConcept = Pi deriving Eq
 
 -- | Renders 'CodeConcept's.
 instance RenderChoices CodeConcept where
-  showChs Pi = S "Pi"
+  showChs Pi = "Pi"
 
 -- | Builds a 'ConceptMatchMap' from an association list of chunks and 'CodeConcepts'.
 matchConcepts :: (HasUID c) => [(c, [CodeConcept])] -> ConceptMatchMap
@@ -234,17 +235,17 @@ data Comments = CommentFunc -- ^ Function/method-level comments.
 
 -- | Renders options for implementation of comments.
 instance RenderChoices Comments where
-  showChs CommentFunc = S "CommentFunc"
-  showChs CommentClass = S "CommentClass"
-  showChs CommentMod = S "CommentMod"
+  showChs CommentFunc = "CommentFunc"
+  showChs CommentClass = "CommentClass"
+  showChs CommentMod = "CommentMod"
 
 -- | Doxygen file verbosity options.
 data Verbosity = Verbose | Quiet
 
 -- | Renders options for doxygen verbosity.
 instance RenderChoices Verbosity where
-  showChs Verbose = S "Verbose"
-  showChs Quiet = S "Quiet"
+  showChs Verbose = "Verbose"
+  showChs Quiet = "Quiet"
 
 -- | Doxygen date-field visibility options.
 data Visibility = Show
@@ -252,8 +253,8 @@ data Visibility = Show
 
 -- | Renders options for doxygen date-field visibility.
 instance RenderChoices Visibility where
-  showChs Show = S "Show"
-  showChs Hide = S "Hide"
+  showChs Show = "Show"
+  showChs Hide = "Hide"
 
 -- | Log Configuration
 data LogConfig = LogConfig {
@@ -275,8 +276,8 @@ data Logging = LogFunc -- ^ Log messages generated for function calls.
 
 -- | Renders options for program logging.
 instance RenderChoices Logging where
-  showChs LogFunc = S "LogFunc"
-  showChs LogVar = S "LogVar"
+  showChs LogFunc = "LogFunc"
+  showChs LogVar = "LogVar"
 
 -- | Currently we only support two kind of auxiliary files: sample input file, readme.
 -- To generate a sample input file compatible with the generated program,
@@ -287,8 +288,8 @@ data SoftwareDossierFile = SampleInput FilePath
 
 -- | Renders options for auxiliary file generation.
 instance RenderChoices SoftwareDossierFile where
-  showChs (SampleInput fp) = S "SampleInput" +:+ S fp
-  showChs ReadME = S "ReadME"
+  showChs (SampleInput fp) = "SampleInput" +:+ fromString fp
+  showChs ReadME = "ReadME"
 
 -- | Gets the file path to a sample input data set from a 'Choices' structure, if
 -- the user chose to generate a sample input file.
@@ -319,8 +320,8 @@ data ConstraintBehaviour = Warning -- ^ Print warning when constraint violated.
 
 -- | Renders options for program implementation.
 instance RenderChoices ConstraintBehaviour where
-  showChs Warning = S "Warning"
-  showChs Exception = S "Exception"
+  showChs Warning = "Warning"
+  showChs Exception = "Exception"
 
 -- | External Library Options
 newtype ExtLib = Math ODE
@@ -392,24 +393,24 @@ spaceToCodeType (S.Function i t) = [Func is ts | is <- ins, ts <- trgs]
 -- | Renders 'Choices' as 'Sentence's.
 choicesSent :: Choices -> [Sentence]
 choicesSent chs = chsFieldSent <$> [
-    (S "Modularity",                    showChs $ modularity $ architecture chs),
-    (S "Input Structure",               showChs $ inputStructure $ dataInfo chs),
-    (S "Constant Structure",            showChs $ constStructure $ dataInfo chs),
-    (S "Constant Representation",       showChs $ constRepr $ dataInfo chs),
-    (S "Implementation Type",           showChs $ impType $ architecture chs),
-    (S "Software Constraint Behaviour", showChs $ onSfwrConstraint $ srsConstraints chs),
-    (S "Physical Constraint Behaviour", showChs $ onPhysConstraint $ srsConstraints chs),
-    (S "Comments",                      showChsList $ comments $ docConfig $ optFeats chs),
-    (S "Dox Verbosity",                 showChs $ doxVerbosity $ docConfig $ optFeats chs),
-    (S "Dates",                         showChs $ dates $ docConfig $ optFeats chs),
-    (S "Log File Name",                 S $ logFile $ logConfig $ optFeats chs),
-    (S "Logging",                       showChsList $ logging $ logConfig $ optFeats chs),
-    (S "Auxiliary Files",               showChsList $ auxFiles $ optFeats chs)
+    ("Modularity",                    showChs $ modularity $ architecture chs),
+    ("Input Structure",               showChs $ inputStructure $ dataInfo chs),
+    ("Constant Structure",            showChs $ constStructure $ dataInfo chs),
+    ("Constant Representation",       showChs $ constRepr $ dataInfo chs),
+    ("Implementation Type",           showChs $ impType $ architecture chs),
+    ("Software Constraint Behaviour", showChs $ onSfwrConstraint $ srsConstraints chs),
+    ("Physical Constraint Behaviour", showChs $ onPhysConstraint $ srsConstraints chs),
+    ("Comments",                      showChsList $ comments $ docConfig $ optFeats chs),
+    ("Dox Verbosity",                 showChs $ doxVerbosity $ docConfig $ optFeats chs),
+    ("Dates",                         showChs $ dates $ docConfig $ optFeats chs),
+    ("Log File Name",                 fromString $ logFile $ logConfig $ optFeats chs),
+    ("Logging",                       showChsList $ logging $ logConfig $ optFeats chs),
+    ("Auxiliary Files",               showChsList $ auxFiles $ optFeats chs)
   ]
 
 -- | Helper to combine pairs of 'Sentence's for rendering 'Choices'.
 chsFieldSent :: (Sentence, Sentence) -> Sentence
-chsFieldSent (rec, chc) = rec +:+ S "selected as" +:+. chc
+chsFieldSent (rec, chc) = rec +:+ "selected as" +:+. chc
 
 -- | Data type of internal concepts
 data InternalConcept =

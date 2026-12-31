@@ -112,15 +112,15 @@ ddUid = nsUid "dataDefn" . (^. uid)
 -- | Smart constructor for data definitions.
 ddE :: SimpleQDef -> [DecRef] -> Maybe Derivation -> String -> [Sentence] -> DataDefinition
 ddE q []   _   _  = error $ "Source field of " <> showUID q <> " is empty"
-ddE q refs der sn = DDE q . DDPkt (ddUid q) refs der (shortname' $ S sn) (prependAbrv dataDefn sn)
+ddE q refs der sn = DDE q . DDPkt (ddUid q) refs der (shortname'' sn) (prependAbrv dataDefn sn)
 
 -- | Smart constructor for data definitions with no references.
 ddENoRefs :: SimpleQDef -> Maybe Derivation -> String -> [Sentence] -> DataDefinition
-ddENoRefs q der sn = DDE q . DDPkt (ddUid q) [] der (shortname' $ S sn) (prependAbrv dataDefn sn)
+ddENoRefs q der sn = DDE q . DDPkt (ddUid q) [] der (shortname'' sn) (prependAbrv dataDefn sn)
 
 -- | Smart constructor for data definitions with no references.
 ddMENoRefs :: ModelQDef -> Maybe Derivation -> String -> [Sentence] -> DataDefinition
-ddMENoRefs q der sn = DDME q . DDPkt (ddUid q) [] der (shortname' $ S sn) (prependAbrv dataDefn sn)
+ddMENoRefs q der sn = DDME q . DDPkt (ddUid q) [] der (shortname'' sn) (prependAbrv dataDefn sn)
 
 -- | Extracts the 'QDefinition e' from a 'DataDefinition'.
 qdFromDD :: DataDefinition -> Either SimpleQDef ModelQDef

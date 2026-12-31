@@ -18,8 +18,8 @@ import qualified Drasil.SRS.Concepts as SRS
 
 -- | General stakeholders introduction.
 stakeholderIntro :: Contents
-stakeholderIntro = foldlSP [S "This", phrase section_,
-            S "describes the" +: plural stakeholder, S "the people who have an",
+stakeholderIntro = foldlSP ["This", phrase section_,
+            "describes the" +: plural stakeholder, "the people who have an",
             phrase interest `S.in_` D.toSent (phraseNP (the product_))]
 
 -- | Constructor for making a client. Takes in the system name and details regarding the client for the specific program.
@@ -29,8 +29,8 @@ tClientF projNm details = SRS.theClient [clientIntro projNm details] []
 -- | General clients introduction. Takes in the system name and details regarding the client for the specific program.
 clientIntro :: ProjectName -> Sentence -> Contents
 clientIntro projNm  details = foldlSP [D.toSent $ atStartNP $ the client,
-  S "for", projAbrvS projNm, S "is" +:+. details,
-  D.toSent $ atStartNP $ the client, S "has the final say on acceptance of the",
+  "for", projAbrvS projNm, "is" +:+. details,
+  D.toSent $ atStartNP $ the client, "has the final say on acceptance of the",
   phrase product_]
 
 -- | Constructor for making a customer. Takes in the system name.
@@ -40,4 +40,4 @@ tCustomerF projNm = SRS.theCustomer [customerIntro projNm] []
 -- | General customer introduction. Takes in the system name.
 customerIntro :: ProjectName -> Contents
 customerIntro projNm = foldlSP [D.toSent $ atStartNP' $ the customer,
-  S "are the", phrase endUser `S.of_` projAbrvS projNm]
+  "are the", phrase endUser `S.of_` projAbrvS projNm]

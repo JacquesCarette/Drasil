@@ -31,7 +31,7 @@ import Language.Drasil.Classes (HasUnitSymbol(..), Quantity, Concept, Definition
 import Language.Drasil.Development.Sentence (short, atStart, titleize, phrase, plural)
 import Language.Drasil.Document.Labels (Referable)
 import Language.Drasil.ModelExpr.Lang (ModelExpr)
-import Language.Drasil.Sentence (Sentence(S, Percent, (:+:), Sy, EmptyS), eS,
+import Language.Drasil.Sentence (Sentence, SentenceF(S, Percent, (:+:), Sy, EmptyS), eS,
   ch, sParen, sDash, (+:+), sC, (+:+.), (!.), (+:), capSent)
 import Language.Drasil.Sentence.Fold (foldlList, SepType(Comma), FoldType(List), foldlSent)
 import Language.Drasil.Document.ShortName (HasShortName(..))
@@ -107,7 +107,7 @@ addPercent num = S (show num) :+: Percent
 -- [[S "Hi", S "Hello"], [S "Hey", S "World"], [S "Hi", S "Hello", S "World"]]
 zipSentList :: [[Sentence]] -> [Sentence] -> [[Sentence]] -> [[Sentence]]
 zipSentList acc _ []           = acc
-zipSentList acc [] r           = acc <> fmap (EmptyS:) r
+zipSentList acc [] r           = acc <> fmap (mempty:) r
 zipSentList acc (x:xs) (y:ys)  = zipSentList (acc <> [x:y]) xs ys
 
 -- | Makes a traceability matrix from a list of row titles, a list of rows
@@ -115,7 +115,7 @@ zipSentList acc (x:xs) (y:ys)  = zipSentList (acc <> [x:y]) xs ys
 makeTMatrix :: Eq a => [Sentence] -> [[a]] -> [a] -> [[Sentence]]
 makeTMatrix rowName rows cols = zipSentList [] rowName [zipFTable' x cols | x <- rows]
   where
-    zipFTable' content = concatMap (\x -> if x `elem` content then [S "X"] else [EmptyS])
+    zipFTable' content = concatMap (\x -> if x `elem` content then [S "X"] else [mempty])
 
 -- | Helper for making a table from a columns.
 mkTableFromColumns :: [(Sentence, [Sentence])] -> ([Sentence], [[Sentence]])
@@ -123,8 +123,8 @@ mkTableFromColumns l =
   let l' = filter (not . all isEmpty . snd) l in
   (fst <$> l', transpose $ fmap replaceEmptyS . snd <$> l')
   where
-    isEmpty       EmptyS = True
-    isEmpty       _      = False
+    isEmpty EmptyS = True
+    isEmpty _      = False
     replaceEmptyS EmptyS = S "--"
     replaceEmptyS s      = s
 
@@ -144,7 +144,7 @@ bulletNested t l = Bullet (zipWith (\h c -> (Nested h c, Nothing)) t l)
 
 -- | Get a unit symbol as a 'Sentence' if one exists.
 unitSym :: MayHaveUnit a => a -> Sentence
-unitSym = maybe EmptyS (Sy . usymb) . getUnit
+unitSym = maybe mempty (Sy . usymb) . getUnit
 
 -- | Outputs "ch x (unit of x)", or just "ch x" if no unit exists.
 -- For introducing a quantity with its symbol and unit.
@@ -195,9 +195,9 @@ likelyFrame a verb x = foldlSent [S "The", a, S "may be", verb, x]
 
 -- | Helper functions for making likely change statements. Uses form @'likelyFrame' parameter1 _ parameter2@.
 maybeWOVerb, maybeChanged, maybeExpanded :: Sentence -> Sentence -> Sentence
-maybeWOVerb a   = likelyFrame a EmptyS
-maybeChanged a  = likelyFrame a (S "changed")
-maybeExpanded a = likelyFrame a (S "expanded")
+maybeWOVerb a   = likelyFrame a mempty
+maybeChanged a  = likelyFrame a "changed"
+maybeExpanded a = likelyFrame a "expanded"
 
 -- | Helpful combinators for making 'Sentence's into Terminologies with Definitions.
 -- Returns of the form: "@term (abbreviation) - termDefinition@".
@@ -212,7 +212,7 @@ tAndDWSym tD sym = Flat $ atStart tD +:+. (sParen (ch sym) `sDash` capSent (tD ^
 -- | Helpful combinators for making 'Sentence's into Terminologies with Definitions.
 -- Returns of the form: "@term - termDefinition@".
 tAndDOnly :: Concept s => s -> ItemType
-tAndDOnly chunk  = Flat $ atStart chunk `sDash` EmptyS +:+. capSent (chunk ^. defn)
+tAndDOnly chunk  = Flat $ atStart chunk `sDash` mempty +:+. capSent (chunk ^. defn)
 
 -- | Appends "following @reference@" to the end of a 'Sentence'.
 follows :: (Referable r, HasShortName r) => Sentence -> r -> Sentence

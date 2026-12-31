@@ -25,7 +25,7 @@ import Language.Drasil.NaturalLanguage.English.NounPhrase (NP)
 import Language.Drasil.Nugget.Space (Space, HasSpace(..))
 import Language.Drasil.Nugget.Stages (Stage)
 import Language.Drasil.Nugget.Symbol (HasSymbol(symbol), Symbol)
-import Language.Drasil.Sentence (Sentence(..))
+import Language.Drasil.Sentence (Sentence)
 
 -- | DefinedQuantityDict is a representation of a future value with information about its type ('Space'),
 -- unit (when applicable, 'UnitDefn'), and symbol (in different 'Stage' contexts, 'Symbol').

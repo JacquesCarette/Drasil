@@ -4,11 +4,12 @@ module Language.Drasil.Code.Imperative.ConceptMatch (
 ) where
 
 import Prelude hiding (pi)
-import qualified Data.Map as Map (mapWithKey)
 import Control.Monad.State (State, modify)
+import qualified Data.Map as Map (mapWithKey)
+import Data.String (fromString)
 
 import Drasil.Database (UID)
-import Language.Drasil (Sentence(S), (+:+), (+:+.))
+import Language.Drasil (Sentence, (+:+), (+:+.))
 import Drasil.GOOL (VS, MathConstant(..))
 
 import Language.Drasil.Choices (Choices(..), CodeConcept(..),
@@ -25,7 +26,7 @@ chooseConcept chs = sequence $ Map.mapWithKey chooseConcept' (conceptMatch $ map
         chooseConcept' _ [] = error $ "Empty list of CodeConcepts in the " <>
           "ConceptMatchMap"
         chooseConcept' uid (c:_) = do
-            modify (++ [S "Code Concept" +:+ S (show uid) +:+ S "selected as" +:+. showChs c])
+            modify (++ ["Code Concept" +:+ fromString (show uid) +:+ "selected as" +:+. showChs c])
             pure c
 
 -- | Translates a 'CodeConcept' into GOOL.

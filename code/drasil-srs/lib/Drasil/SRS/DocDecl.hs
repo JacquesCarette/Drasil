@@ -12,6 +12,7 @@ module Drasil.SRS.DocDecl (
 
 -- Generic Haskell
 import Control.Lens((^.))
+import Data.List.NonEmpty (nonEmpty)
 
 -- Generic Drasil
 import Language.Drasil hiding (sec)
@@ -114,7 +115,10 @@ data ReqsSub where
 
 -- | Creates the document description (translates 'SRSDecl' into a more usable form for generating documents).
 mkDocDesc :: SmithEtAlSRS -> SRSDecl -> DocDesc
-mkDocDesc sys = fmap sec where
+mkDocDesc sys decl = fmap sec decl where
+  isUCsSec UCsSec = True
+  isUCsSec _ = False
+
   sec :: DocSection -> DL.DocSection
   sec TableOfContents = DL.TableOfContents
   sec (RefSec r) = DL.RefSec r
@@ -123,9 +127,13 @@ mkDocDesc sys = fmap sec where
   sec (GSDSec g) = DL.GSDSec g
   sec (SSDSec (SSDProg s)) = DL.SSDSec $ DL.SSDProg $ ssdSec <$> s
   sec (ReqrmntSec (ReqsProg r)) = DL.ReqrmntSec $ DL.ReqsProg $ reqSec <$> r
-  sec LCsSec = DL.LCsSec $ DL.LCsProg $ fromConcInsDB likeChgDom
-  sec UCsSec = DL.UCsSec $ DL.UCsProg $ fromConcInsDB unlikeChgDom
-  sec TraceabilitySec = DL.TraceabilitySec $ DL.TraceabilityProg $ traceMatStandard sys
+  sec LCsSec = case nonEmpty (fromConcInsDB likeChgDom) of
+    Nothing -> error "LCsSec was included in the SRS declaration but no likely changes were defined"
+    Just xs -> DL.LCsSec $ DL.LCsProg xs
+  sec UCsSec = case nonEmpty (fromConcInsDB unlikeChgDom) of
+    Nothing -> error "UCsSec was included in the SRS declaration but no unlikely changes were defined"
+    Just xs -> DL.UCsSec $ DL.UCsProg xs
+  sec TraceabilitySec = DL.TraceabilitySec $ DL.TraceabilityProg $ traceMatStandard sys (any isUCsSec decl)
   sec (AuxConstntSec a) = DL.AuxConstntSec a
   sec Bibliography = DL.Bibliography
   sec (AppndxSec a) = DL.AppndxSec a

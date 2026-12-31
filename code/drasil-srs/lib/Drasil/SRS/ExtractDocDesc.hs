@@ -11,6 +11,7 @@ import Control.Lens ((^.))
 import Data.Functor.Constant (Constant(Constant))
 import Data.Generics.Multiplate (appendPlate, foldFor, purePlate, preorderFold)
 import Data.List (nub, partition)
+import Data.List.NonEmpty (toList)
 import Data.Maybe (maybeToList, mapMaybe)
 import qualified Data.Set as Set
 
@@ -110,8 +111,8 @@ sentencePlate f = appendPlate (secConPlate (f . extractSents') $ f . concatMap g
     reqSub = Constant . f <$> \case
       (FReqsSub c lcs) -> def c <> extractSents' lcs
       (NonFReqsSub c) -> def c,
-    lcsSec = Constant . f <$> \(LCsProg c) -> def c,
-    ucsSec = Constant . f <$> \(UCsProg c) -> def c,
+    lcsSec = Constant . f <$> \(LCsProg c) -> def (toList c),
+    ucsSec = Constant . f <$> \(UCsProg c) -> def (toList c),
     traceSec = Constant . f <$> \(TraceabilityProg progs) ->
       concatMap (\(TraceConfig _ ls s _ _) -> s : ls) progs,
     auxConsSec = Constant . f <$> \(AuxConsProg qdef) -> def qdef

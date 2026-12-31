@@ -10,6 +10,7 @@ module Drasil.SRS.DocumentLanguage.Core (
 ) where
 
 import Data.Generics.Multiplate (Multiplate(multiplate, mkPlate))
+import Data.List.NonEmpty (NonEmpty)
 
 import Drasil.Database (UID, IsChunk)
 import Language.Drasil
@@ -217,12 +218,12 @@ data ReqsSub where
 -- ** Likely Changes Section
 
 -- | Likely Changes section.
-newtype LCsSec = LCsProg [ConceptInstance]
+newtype LCsSec = LCsProg (NonEmpty ConceptInstance)
 
 -- ** Unlikely Changes Section
 
 -- | Unlikely Changes section.
-newtype UCsSec = UCsProg [ConceptInstance]
+newtype UCsSec = UCsProg (NonEmpty ConceptInstance)
 
 -- ** Traceability Section
 

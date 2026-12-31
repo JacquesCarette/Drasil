@@ -66,8 +66,6 @@ mkSRS = [TableOfContents,
        FReqsSub [inputValuesTable]
      , NonFReqsSub
     ],
-  LCsSec,
-  UCsSec,
   TraceabilitySec,
   AuxConstntSec $
      AuxConsProg [],

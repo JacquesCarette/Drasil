@@ -10,6 +10,7 @@ module Drasil.SRS.DocumentLanguage (mkDoc) where
 import Control.Lens ((^.), set)
 import Data.Either (rights)
 import Data.List (nub, sortBy)
+import Data.List.NonEmpty (toList)
 import Data.Maybe (maybeToList, fromMaybe)
 
 -- General Drasil
@@ -64,7 +65,6 @@ import qualified Drasil.SRS.DocumentLanguage.TraceabilityMatrix as TM (
   generateTraceTableView, layoutUIDs)
 import qualified Drasil.SRS.DocumentLanguage.TraceabilityGraph as TG (traceMGF)
 import Drasil.SRS.DocumentLanguage.TraceabilityGraph (traceyGraphGetRefs, genTraceGraphLabCons)
-import Drasil.SRS.Sections.ReferenceMaterial (emptySectSentPlu)
 
 -- * Main Function
 
@@ -314,18 +314,17 @@ mkReqrmntSec (ReqsProg l) = R.reqF $ mkSubs <$> l
 
 -- | Helper for making the Likely Changes section.
 mkLCsSec :: LCsSec -> Section
-mkLCsSec (LCsProg c) = SRS.likeChg (introChgs likelyChg c: mkEnumSimpleD c) []
+mkLCsSec (LCsProg c) = SRS.likeChg (introChgs likelyChg : mkEnumSimpleD (toList c)) []
 
 -- ** Unlikely Changes
 
 -- | Helper for making the Unikely Changes section.
 mkUCsSec :: UCsSec -> Section
-mkUCsSec (UCsProg c) = SRS.unlikeChg (introChgs unlikelyChg  c : mkEnumSimpleD c) []
+mkUCsSec (UCsProg c) = SRS.unlikeChg (introChgs unlikelyChg : mkEnumSimpleD (toList c)) []
 
 -- | Intro paragraph for likely and unlikely changes
-introChgs :: Idea n => n -> [ConceptInstance] -> Contents
-introChgs xs [] = mkParagraph $ emptySectSentPlu [xs]
-introChgs xs _ = foldlSP [S "This", phrase section_, S "lists the",
+introChgs :: Idea n => n -> Contents
+introChgs xs = foldlSP [S "This", phrase section_, S "lists the",
   introduceAbbPlrl xs, S "to be made to the", phrase software]
 
 -- ** Traceability

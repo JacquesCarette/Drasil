@@ -22,7 +22,7 @@ import Language.Drasil.Sentence.Combinators as S
 import Drasil.Metadata.TheoryConcepts (dataDefn, genDefn, inModel, thModel)
 import Drasil.Metadata.Documentation (assumption, assumpDom, chgProbDom,
   goalStmt, goalStmtDom, reqDom, item, section_, requirement, likelyChg,
-  unlikelyChg)
+  unlikelyChg, likeChgDom)
 
 -- Other docLang functions
 import Drasil.SRS.DocumentLanguage.Core (TraceConfig(TraceConfig))
@@ -68,12 +68,19 @@ traceMatAssumpAssump = TraceConfig (mkUid "TraceMatAvsA") [plural assumption
   S "and Other" +:+ titleize' assumption ) [tvAssumps] [tvAssumps]
 
 -- | Other assumptions of the traceability matrix
-traceMatAssumpOther :: TraceConfig
-traceMatAssumpOther = TraceConfig (mkUid "TraceMatAvsAll") [plural dataDefn,
-  plural thModel, plural genDefn, plural inModel, plural requirement,
-  plural likelyChg, D.toSent $ pluralNP (unlikelyChg `NC.onThePP` assumption)]
+traceMatAssumpOther :: SmithEtAlSRS -> Bool -> TraceConfig
+traceMatAssumpOther si hasUnlikely = TraceConfig (mkUid "TraceMatAvsAll")
+  ([plural dataDefn, plural thModel, plural genDefn, plural inModel] <> labels)
   (titleize' assumption +:+ S "and Other" +:+ titleize' item) [tvAssumps]
   [tvDataDefns, tvTheoryModels, tvGenDefns, tvInsModels, tvReqs, tvChanges]
+  where
+    hasLikely = not (null (traceViewCC likeChgDom si))
+    onAssumptions x = D.toSent $ pluralNP (x `NC.onThePP` assumption)
+    labels
+      | hasUnlikely =
+          [plural requirement] <> [plural likelyChg | hasLikely] <> [onAssumptions unlikelyChg]
+      | hasLikely = [plural requirement, onAssumptions likelyChg]
+      | otherwise = [onAssumptions requirement]
 
 -- | Refinement of the traceability matrix.
 traceMatRefinement :: TraceConfig
@@ -108,6 +115,6 @@ traceMatOtherReq si = TraceConfig (mkUid "TraceMatAllvsR") [plural requirement
 -- | Helpers to check if given argument has more than one peice of information
 
 -- | Contains traceability matrix assumptions, other assumptions, refinement, and other requirements.
-traceMatStandard :: SmithEtAlSRS -> [TraceConfig]
+traceMatStandard :: SmithEtAlSRS -> Bool -> [TraceConfig]
 -- FIXME: This is used in an order-specific fashion...
-traceMatStandard s = [traceMatAssumpAssump, traceMatAssumpOther, traceMatRefinement, traceMatOtherReq s]
+traceMatStandard s hasUnlikely = [traceMatAssumpAssump, traceMatAssumpOther s hasUnlikely, traceMatRefinement, traceMatOtherReq s]

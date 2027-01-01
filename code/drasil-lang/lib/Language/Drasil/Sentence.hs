@@ -22,7 +22,6 @@ import Data.Kind (Type)
 import qualified Data.Set as Set
 import Data.String (IsString (..))
 
-
 import Drasil.Database (HasChunkRefs(..), UID, IsChunk, IsChunk, UIDRef,
   hide, raw)
 import Data.Trifunctor (Trifunctor(trimap)) -- from `drasil-utils`

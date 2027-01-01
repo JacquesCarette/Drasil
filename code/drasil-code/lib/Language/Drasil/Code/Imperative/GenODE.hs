@@ -42,8 +42,8 @@ chooseODELib l (Just ode) = chooseODELib' (odeLib ode) (odeLib ode)
 -- | Defines a design log message based on an incompatibility between the given
 -- 'Lang' and chosen 'ODELibPckg'.
 incompatibleLib :: Lang -> ODELibPckg -> Sentence
-incompatibleLib lng lib = "Language " <> (fromString $ show lng) <> " is not " <>
-  "compatible with chosen library " <> (fromString $ libName lib) <> ", trying next choice."
+incompatibleLib lng lib = "Language " <> fromString (show lng) <> " is not " <>
+  "compatible with chosen library " <> fromString (libName lib) <> ", trying next choice."
 
 -- | Defines a design log message if the first choice ODE Library, which is the head of
 -- the preference list that the user selected, is compatible with the given 'Lang'.

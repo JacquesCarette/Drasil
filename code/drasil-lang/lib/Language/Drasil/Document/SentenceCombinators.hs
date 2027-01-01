@@ -144,7 +144,7 @@ bulletNested t l = Bullet (zipWith (\h c -> (Nested h c, Nothing)) t l)
 
 -- | Get a unit symbol as a 'Sentence' if one exists.
 unitSym :: MayHaveUnit a => a -> Sentence
-unitSym = maybe mempty (Sy . usymb) . getUnit
+unitSym = foldMap (Sy . usymb) . getUnit
 
 -- | Outputs "ch x (unit of x)", or just "ch x" if no unit exists.
 -- For introducing a quantity with its symbol and unit.

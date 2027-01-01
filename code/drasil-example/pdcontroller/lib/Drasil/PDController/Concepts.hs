@@ -8,7 +8,6 @@ module Drasil.PDController.Concepts (
 
 import Language.Drasil (commonIdea, cn', nounPhraseSP, pn, CI, ConceptChunk,
   cncpt''')
-import Drasil.Database (mkUid)
 
 acronyms :: [CI]
 acronyms = [pdControllerCI, proportionalCI, piCI, pidCI]

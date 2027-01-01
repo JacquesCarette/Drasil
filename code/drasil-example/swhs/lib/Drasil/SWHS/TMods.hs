@@ -55,11 +55,11 @@ consThermERel = negVec (sy gradient) $. sy thFluxVect $+ sy volHtGen $=
 
 consThermENotes :: [Sentence]
 consThermENotes = foldlSent <$> [
-  [S "The above", phrase equation, S "gives the", phrase lawConsEnergy,
-   S "for", phrase transient, phrase heatTrans, S "in a given material"],
-  [S "For this", phrase equation, S "to apply" `sC` S "other forms" `S.of_`
-   phrase energy `sC` S "such as", phrase mechEnergy `sC` S "are assumed",
-   S "to be negligible" `S.inThe` phrase system, sParen (refS assumpTEO)]]
+  ["The above", phrase equation, "gives the", phrase lawConsEnergy,
+   "for", phrase transient, phrase heatTrans, "in a given material"],
+  ["For this", phrase equation, "to apply" `sC` "other forms" `S.of_`
+   phrase energy `sC` "such as", phrase mechEnergy `sC` "are assumed",
+   "to be negligible" `S.inThe` phrase system, sParen (refS assumpTEO)]]
 
 -------------------------
 -- Theoretical Model 2 --
@@ -99,10 +99,10 @@ sensHtEEqn pChange = case pChange of
 -- were implemented incorrectly.
 sensHtEdesc :: Sentence
 sensHtEdesc = foldlSent [
-  atStart sensHeat :+: S "ing occurs as long as the material does not reach a",
-  phrase temp, S "where a", phrase phaseChange, (S "occurs" !.), D.toSent (atStartNP (a_ phaseChange)),
-  S "occurs if" +:+. (eS (sy temp $= sy boilPt) `S.or_` eS (sy temp $= sy meltPt)),
-  S "If this" `S.is` S "the case" `sC` S "refer to", refS latentHtE]
+  atStart sensHeat <> "ing occurs as long as the material does not reach a",
+  phrase temp, "where a", phrase phaseChange, ("occurs" !.), D.toSent (atStartNP (a_ phaseChange)),
+  "occurs if" +:+. (eS (sy temp $= sy boilPt) `S.or_` eS (sy temp $= sy meltPt)),
+  "If this" `S.is` "the case" `sC` "refer to", refS latentHtE]
 
 --How to have new lines in the description?
 --Can't have relation and eqn chunks together since they are called in a list
@@ -129,15 +129,15 @@ latentHtEExpr = defint (eqSymb tau) (exactDbl 0) (sy time) (deriv (apply1 latent
 
 latentHtENotes :: [Sentence]
 latentHtENotes = foldlSent <$> [
-  [ch latentHeat `S.isThe` S "change" `S.in_` phrase thermalEnergy,
+  [ch latentHeat `S.isThe` "change" `S.in_` phrase thermalEnergy,
    sParen (phrase latentHeat +:+ phrase energy)],
   [eS' latentHtEFD `S.isThe` phrase rOfChng `S.of_` ch latentHeat `S.wrt`
    phrase time, ch tau],
-  [ch time `S.isThe` phrase time, S "elapsed" `sC` S "as long as the",
-   phrase phaseChange `S.is` S "not complete"],
-  [S "status" `S.the_ofTheC` phrase phaseChange, S "depends on the",
-   phrase meltFrac, sParen (S "from" +:+ refS ddMeltFrac)],
-  [atStart latentHeat :+: S "ing stops when all material has changed to the new phase"]]
+  [ch time `S.isThe` phrase time, "elapsed" `sC` "as long as the",
+   phrase phaseChange `S.is` "not complete"],
+  ["status" `S.the_ofTheC` phrase phaseChange, "depends on the",
+   phrase meltFrac, sParen ("from" +:+ refS ddMeltFrac)],
+  [atStart latentHeat <> "ing stops when all material has changed to the new phase"]]
 
 -------------------------
 -- Theoretical Model 4 --
@@ -158,10 +158,10 @@ nwtnCoolingExpr = sy htTransCoeff $* apply1 deltaT time
 
 nwtnCoolingNotes :: [Sentence]
 nwtnCoolingNotes = foldlSent <$> [
-  [atStart lawConvCooling +:+. S "describes convective cooling from a surface" +:
-   (S "The law" `S.is` S "stated as"), S "the", phrase rate `S.of_` S "heat loss from a body" `S.is`
-   S "proportional" `S.toThe` S "difference in", plural temp, S "between the body and its surroundings"],
-  [ch htTransCoeff `S.is` S "assumed to be independent" `S.of_` ch temp,
-   sParen (S "from" +:+ refS assumpHTCC)],
+  [atStart lawConvCooling +:+. "describes convective cooling from a surface" +:
+   ("The law" `S.is` "stated as"), "the", phrase rate `S.of_` "heat loss from a body" `S.is`
+   "proportional" `S.toThe` "difference in", plural temp, "between the body and its surroundings"],
+  [ch htTransCoeff `S.is` "assumed to be independent" `S.of_` ch temp,
+   sParen ("from" +:+ refS assumpHTCC)],
   [E (defines (apply1 deltaT time) (apply1 temp time $- apply1 tempEnv time)) `S.isThe`
-   S "time-dependant thermal gradient between the environment and the object"]]
+   "time-dependant thermal gradient between the environment and the object"]]

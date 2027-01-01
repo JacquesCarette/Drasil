@@ -33,12 +33,12 @@ import Drasil.SRS.GetChunks (findAllConcInstsUnder)
 -- and wraps in 'Contents'. Usually references the four tables generally found in this section (in order of being mentioned).
 traceMIntro :: [LabelledContent] -> [Sentence] -> Contents
 traceMIntro refs trailings = UlC $ ulcc $ Para [foldlSent [phrase purpose
-        `S.the_ofTheC` plural traceyMatrix, S "is to provide easy", plural reference,
-        S "on what has to be additionally modified if a certain",
+        `S.the_ofTheC` plural traceyMatrix, "is to provide easy", plural reference,
+        "on what has to be additionally modified if a certain",
         phrase component, S "is changed. Every time a", phrase component,
-        S "is changed, the", plural item, S "in the column of that",
-        phrase component, S "that are marked with an", Quote (S "X"),
-        S "should be modified as well"], foldlSent_ (zipWith tableShows refs trailings)]
+        "is changed, the", plural item, "in the column of that",
+        phrase component, S "that are marked with an", quote "X",
+        "should be modified as well"], foldlSent_ (zipWith tableShows refs trailings)]
 
 -- | Generates a traceability table. Takes a 'UID' for the table, a description ('Sentence'), columns ('TraceViewCat'), rows ('TraceViewCat'), and 'System'.
 generateTraceTableView :: UID -> Sentence -> [TraceViewCat] -> [TraceViewCat] -> SmithEtAlSRS -> LabelledContent
@@ -64,7 +64,7 @@ traceMColumns cols rows c = (\refs -> filter (`S.member` refs) cols) . rowRefs <
 
 -- | Helper that makes references of the form "@reference@ shows the dependencies of @something@".
 tableShows :: (Referable a, HasShortName a) => a -> Sentence -> Sentence
-tableShows r end = refS r +:+ S "shows the" +:+ plural dependency `S.ofThe` (end !.)
+tableShows r end = refS r +:+ "shows the" +:+ plural dependency `S.ofThe` (end !.)
 
 -- | Helper that finds the layout 'UID's of a traceability matrix.
 layoutUIDs :: [TraceViewCat] -> SmithEtAlSRS -> [UID]

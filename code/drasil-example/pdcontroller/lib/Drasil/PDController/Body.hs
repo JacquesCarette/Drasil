@@ -88,25 +88,25 @@ si = mkSmithEtAlICO
   symbMap
 
 purp :: Sentence
-purp = foldlSent_ [S "provide a model" `S.ofA` phrase pidC,
-         S "that can be used for the tuning" `S.ofThe` S "gain constants before",
-         S "the deployment" `S.ofThe` S "controller"]
+purp = foldlSent_ ["provide a model" `S.ofA` phrase pidC,
+         "that can be used for the tuning" `S.ofThe` "gain constants before",
+         "the deployment" `S.ofThe` "controller"]
 
 motivation :: Sentence
-motivation = foldlSent_ [S "The gains of a controller in an application" +:+
-              S "must be tuned before the controller is ready for production"]
+motivation = foldlSent_ ["The gains of a controller in an application" +:+
+              "must be tuned before the controller is ready for production"]
 
 background :: Sentence
 background = foldlSent_ [
-  S "Automatic process control with a controller (" :+:
-  foldOpts (short <$> [proportionalCI, piCI, pdControllerCI, pidCI]) :+:
-  S ") is used in a variety of applications such as thermostats, automobile",
-  S "cruise-control, etc"]
+  "Automatic process control with a controller (" <>
+  foldOpts (short <$> [proportionalCI, piCI, pdControllerCI, pidCI]) <>
+  ") is used in a variety of applications such as thermostats, automobile",
+  "cruise-control, etc"]
 
 orgSecEnd :: Sentence
 orgSecEnd = foldlSent [
-    S "The instance model referred as", refS imPD, S "provides an",
-    titleize ode, sParen (short ode), S "that models the", phrase pidC
+    "The instance model referred as", refS imPD, "provides an",
+    titleize ode, sParen (short ode), "that models the", phrase pidC
   ]
 
 conceptChunks :: [ConceptChunk]

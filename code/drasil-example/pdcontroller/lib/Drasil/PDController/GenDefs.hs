@@ -48,13 +48,13 @@ gdPowerPlantNote
   = foldlSent
       [D.toSent (atStartNP (ccTransferFxn `the_ofThe` secondOrderSystem)),
          fromSource tmSOSystem,
-         S "is reduced to this equation by substituting the",
-         phrase mass, S "(m) to 1 Kg", fromSource aMass `sC`
-         D.toSent (phraseNP (the ccDampingCoeff)), sParen (P symDampingCoeff),
-         S "to 1", fromSource aDampingCoeff `sC` EmptyS
-         `S.andThe` phrase ccStiffCoeff, sParen (P symStifnessCoeff),
-         S "to 20" +:+. fromSource aStiffnessCoeff,
-       D.toSent (atStartNP (the equation)) `S.is` S "converted" `S.toThe` phrase ccFrequencyDomain,
-         S "by applying the", atStart ccLaplaceTransform +:+. fromSource tmLaplace,
-       S "Additionally, there" `S.are` S "no external disturbances" `S.toThe` S "power plant",
+         "is reduced to this equation by substituting the",
+         phrase mass, "(m) to 1 Kg", fromSource aMass `sC`
+         D.toSent (phraseNP (the ccDampingCoeff)), sParen (symbolS symDampingCoeff),
+         "to 1", fromSource aDampingCoeff `sC` EmptyS
+         `S.andThe` phrase ccStiffCoeff, sParen (symbolS symStifnessCoeff),
+         "to 20" +:+. fromSource aStiffnessCoeff,
+       D.toSent (atStartNP (the equation)) `S.is` "converted" `S.toThe` phrase ccFrequencyDomain,
+         "by applying the", atStart ccLaplaceTransform +:+. fromSource tmLaplace,
+       "Additionally, there" `S.are` "no external disturbances" `S.toThe` "power plant",
          fromSource aExtDisturb]

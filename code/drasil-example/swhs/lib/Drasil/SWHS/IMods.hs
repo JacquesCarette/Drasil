@@ -74,18 +74,18 @@ balWtrExpr = recip_ (sy tauW) $* ((sy tempC $- apply1 tempW time) $+
 
 balWtrDesc :: [Sentence]
 balWtrDesc = foldlSent <$> [
-  [eS' tempPCM `S.is` S "defined by", refS eBalanceOnPCM],
+  [eS' tempPCM `S.is` "defined by", refS eBalanceOnPCM],
   [D.toSent (atStartNP (the input_)), phrase constraint, eS $ sy tempInit $<= sy tempC,
-   S "comes from", refS assumpCTNOD],
-  [ch tauW `S.is` S "calculated from", refS balanceDecayRate],
-  [ch eta  `S.is` S "calculated from", refS balanceDecayTime],
-  [S "The initial", plural condition, S "for the", short ode `S.are`
+   "comes from", refS assumpCTNOD],
+  [ch tauW `S.is` "calculated from", refS balanceDecayRate],
+  [ch eta  `S.is` "calculated from", refS balanceDecayTime],
+  ["The initial", plural condition, "for the", short ode `S.are`
    eS (apply tempW [exactDbl 0] $= apply tempPCM [exactDbl 0] $= sy tempInit) `follows` assumpSITWP],
-  [S "The", short ode, S "applies as long as the", phrase water `S.is` EmptyS `S.in_`
-   phrase liquid, S "form" `sC` exprWUnit (realInterval tempW (Bounded (Exc, exactDbl 0) (Exc, exactDbl 100))) centigrade,
-   S "where", exprWUnit (exactDbl 0) centigrade `S.and_`
+  ["The", short ode, "applies as long as the", phrase water `S.is` EmptyS `S.in_`
+   phrase liquid, "form" `sC` exprWUnit (realInterval tempW (Bounded (Exc, exactDbl 0) (Exc, exactDbl 100))) centigrade,
+   "where", exprWUnit (exactDbl 0) centigrade `S.and_`
    exprWUnit (exactDbl 100) centigrade `S.are` D.toSent (pluralNP (NP.the ((melting `and_`
-   boilPt) `of_PSNPNI` water))) `sC` S "respectively",
+   boilPt) `of_PSNPNI` water))) `sC` "respectively",
    fromSources [assumpWAL, assumpAPT]]]
 
 ----------------------------------------------
@@ -93,7 +93,7 @@ balWtrDesc = foldlSent <$> [
 ----------------------------------------------
 -- type Derivation = [Sentence]
 eBalanceOnWtrDeriv :: Derivation
-eBalanceOnWtrDeriv = mkDerivName (D.toSent (phraseNP (the energy)) +:+ S "balance on water")
+eBalanceOnWtrDeriv = mkDerivName (D.toSent (phraseNP (the energy)) +:+ "balance on water")
   (weave eBalanceOnWtrDerivSentences $ eS <$> eBalanceOnWtrDerivEqnsIM1)
 
 eBalanceOnWtrDerivSentences :: [Sentence]
@@ -103,57 +103,57 @@ eBalanceOnWtrDerivSentences = [eBalanceOnWtrDerivDesc1 htTransEnd overAreas extr
 
 eBalanceOnWtrDerivDesc1 :: Sentence -> Sentence-> Sentence -> ConceptInstance -> Sentence
 eBalanceOnWtrDerivDesc1 htEnd oa ea htA = foldlSentCol [
-  S "To find the", phrase rOfChng `S.of_` eS' tempW `sC`
-  S "we look at the", phrase energy, S "balance on" +:+. phrase water, D.toSent (atStartNP (the vol)),
-  S "being considered" `S.isThe` D.toSent (phraseNP (vol `of_` water)) `S.inThe`
-  phrase tank, eS' wVol `sC` S "which has", phrase mass +:+. (eS' wMass `S.and_`
-  phrase heatCapSpec `sC` eS' htCapW), atStart heatTrans, S "occurs in the",
-  phrase water, S "from the", phrase coil, S "as", eS' htFluxC,
-  sParen (refS htFluxWaterFromCoil) +:+ htEnd `sC` EmptyS +:+. oa, ea, S "No", phrase heatTrans, S "occurs to", S "outside" `S.the_ofThe`
-  phrase tank `sC` S "since it has been assumed to be perfectly insulated" +:+.
-  sParen (refS assumpPIT), S "Since the", phrase assumption `S.is` S "made that no internal heat" `S.is` S "generated" +:+.
+  "To find the", phrase rOfChng `S.of_` eS' tempW `sC`
+  "we look at the", phrase energy, "balance on" +:+. phrase water, D.toSent (atStartNP (the vol)),
+  "being considered" `S.isThe` D.toSent (phraseNP (vol `of_` water)) `S.inThe`
+  phrase tank, eS' wVol `sC` "which has", phrase mass +:+. (eS' wMass `S.and_`
+  phrase heatCapSpec `sC` eS' htCapW), atStart heatTrans, "occurs in the",
+  phrase water, "from the", phrase coil, "as", eS' htFluxC,
+  sParen (refS htFluxWaterFromCoil) +:+ htEnd `sC` EmptyS +:+. oa, ea, "No", phrase heatTrans, "occurs to", "outside" `S.the_ofThe`
+  phrase tank `sC` "since it has been assumed to be perfectly insulated" +:+.
+  sParen (refS assumpPIT), "Since the", phrase assumption `S.is` "made that no internal heat" `S.is` "generated" +:+.
   (sParen (refS htA) `sC` eS (sy volHtGen $= exactDbl 0)),
-  S "Therefore" `sC` D.toSent (phraseNP (the equation)) `S.for`
-  refS rocTempSimp, S "can be written as"]
+  "Therefore" `sC` D.toSent (phraseNP (the equation)) `S.for`
+  refS rocTempSimp, "can be written as"]
 
 htTransEnd :: Sentence
-htTransEnd = foldlSent_ [S "and from the", phrase water, S "into the",
-  short phsChgMtrl, S "as", ch htFluxP, sParen (refS htFluxPCMFromWater)]
+htTransEnd = foldlSent_ ["and from the", phrase water, "into the",
+  short phsChgMtrl, "as", ch htFluxP, sParen (refS htFluxPCMFromWater)]
 
 overAreas :: Sentence
-overAreas = S "over areas" +:+ ch coilSA `S.and_` ch pcmSA `sC` S "respectively"
+overAreas = "over areas" +:+ ch coilSA `S.and_` ch pcmSA `sC` "respectively"
 
 extraAssumps :: Sentence
-extraAssumps = foldlSent [S "The thermal flux" `S.is` S "constant over", ch coilSA `sC`
-  S "since", D.toSent (phraseNP (temp `the_ofThe` coil)) `S.is` S "assumed to not vary along its length",
-  sParen (refS assumpTHCCoL) `sC` EmptyS `S.andThe` S "thermal flux" `S.is` S "constant over",
-  ch pcmSA `sC` S "since", phrase temp `S.the_ofThe` short phsChgMtrl `S.isThe`
-  S "same throughout its", phrase vol, sParen (refS assumpTPCAV) `S.andThe`
-  phrase water `S.is` S "fully mixed", sParen (refS assumpCWTAT)]
+extraAssumps = foldlSent ["The thermal flux" `S.is` "constant over", ch coilSA `sC`
+  "since", D.toSent (phraseNP (temp `the_ofThe` coil)) `S.is` "assumed to not vary along its length",
+  sParen (refS assumpTHCCoL) `sC` EmptyS `S.andThe` "thermal flux" `S.is` "constant over",
+  ch pcmSA `sC` "since", phrase temp `S.the_ofThe` short phsChgMtrl `S.isThe`
+  "same throughout its", phrase vol, sParen (refS assumpTPCAV) `S.andThe`
+  phrase water `S.is` "fully mixed", sParen (refS assumpCWTAT)]
 
 eBalanceOnWtrDerivDesc2 :: Sentence
-eBalanceOnWtrDerivDesc2 = foldlSentCol [S "Using", refS htFluxWaterFromCoil `S.for`
-  ch htFluxC `S.and_` refS htFluxPCMFromWater `S.for` ch htFluxP `sC` S "this can be written as"]
+eBalanceOnWtrDerivDesc2 = foldlSentCol ["Using", refS htFluxWaterFromCoil `S.for`
+  ch htFluxC `S.and_` refS htFluxPCMFromWater `S.for` ch htFluxP `sC` "this can be written as"]
 
 eBalanceOnWtrDerivDesc3 :: Sentence
-eBalanceOnWtrDerivDesc3 = foldlSentCol [S "Dividing", eqN 2, S "by", eS' eq1 `sC` S "we obtain"]
+eBalanceOnWtrDerivDesc3 = foldlSentCol ["Dividing", eqN 2, "by", eS' eq1 `sC` "we obtain"]
 
 eBalanceOnWtrDerivDesc4 :: Sentence
-eBalanceOnWtrDerivDesc4 = foldlSentCol [S "Factoring the negative sign out" `S.of_`
-  (S "second term" `S.the_ofThe` (phrase rightSide +:+ sParen (short rightSide)))
-  `S.of_` eqN 3 `S.and_` S "multiplying it by", ch coilHTC, ch coilSA, S "/", ch coilHTC,
-  ch coilSA, S "yields"]
+eBalanceOnWtrDerivDesc4 = foldlSentCol ["Factoring the negative sign out" `S.of_`
+  ("second term" `S.the_ofThe` (phrase rightSide +:+ sParen (short rightSide)))
+  `S.of_` eqN 3 `S.and_` "multiplying it by", ch coilHTC, ch coilSA, "/", ch coilHTC,
+  ch coilSA, "yields"]
 
 -- TODO: Typo. Not fixing immediately because I want to keep stable diffs empty for this PR.
 eBalanceOnWtrDerivDesc5 :: Sentence
-eBalanceOnWtrDerivDesc5 = S "Rearranging this" +:+ phrase equation +: S "gives us"
+eBalanceOnWtrDerivDesc5 = "Rearranging this" +:+ phrase equation +: "gives us"
 
 eBalanceOnWtrDerivDesc6 :: Sentence
 eBalanceOnWtrDerivDesc6 = substitute [balanceDecayRate, balanceDecayTime]
 
 eBalanceOnWtrDerivDesc7 :: Expr -> Sentence
-eBalanceOnWtrDerivDesc7 eq22 = foldlSentCol [S "Finally, factoring out", eS' eq22 `sC`
-  S "we" `S.are` S "left with the governing", short ode]
+eBalanceOnWtrDerivDesc7 eq22 = foldlSentCol ["Finally, factoring out", eS' eq22 `sC`
+  "we" `S.are` "left with the governing", short ode]
 
 eq1, eq2 :: Expr
 eq1 = sy wMass $* sy htCapW
@@ -187,19 +187,19 @@ balPCMExpr = completeCase [case1, case2, case3]
 
 balPCMNotes :: [Sentence]
 balPCMNotes = foldlSent <$> [
-  [ch tempW `S.is` S "defined by", refS eBalanceOnWtr],
+  [ch tempW `S.is` "defined by", refS eBalanceOnWtr],
   [D.toSent (atStartNP (the input_)), phrase constraint, eS $ sy tempInit $<= sy tempMeltP,
-   S "comes from", refS assumpPIS],
-  [D.toSent (atStartNP (the temp)), S "remains constant at", ch tempMeltP `sC`
-   S "even with the heating", sParen (S "or cooling") `sC` S "until the",
-   phrase phaseChange, S "has occurred for all" `S.of_` S "the material; that" `S.is`
-   S "as long as" +:+. eS (realInterval meltFrac $ Bounded (Exc, exactDbl 0) (Exc, exactDbl 1)), ch meltFrac,
+   "comes from", refS assumpPIS],
+  [D.toSent (atStartNP (the temp)), "remains constant at", ch tempMeltP `sC`
+   "even with the heating", sParen "or cooling" `sC` "until the",
+   phrase phaseChange, "has occurred for all" `S.of_` "the material; that" `S.is`
+   "as long as" +:+. eS (realInterval meltFrac $ Bounded (Exc, exactDbl 0) (Exc, exactDbl 1)), ch meltFrac,
    fromSource ddMeltFrac `S.is`
-   S "determined as part" `S.ofThe` phrase heat, phrase energy `S.inThe`
-   short phsChgMtrl `sC` S "as given" `S.in_` sParen (refS heatEInPCM)],
-  [ch tauSP `S.is` S "calculated" `S.in_` refS balanceSolidPCM],
-  [ch tauLP `S.is` S "calculated" `S.in_` refS balanceLiquidPCM],
-  [S "The initial", plural condition, S "for the", short ode `S.are`
+   "determined as part" `S.ofThe` phrase heat, phrase energy `S.inThe`
+   short phsChgMtrl `sC` "as given" `S.in_` sParen (refS heatEInPCM)],
+  [ch tauSP `S.is` "calculated" `S.in_` refS balanceSolidPCM],
+  [ch tauLP `S.is` "calculated" `S.in_` refS balanceLiquidPCM],
+  ["The initial", plural condition, "for the", short ode `S.are`
    eS (apply tempW [exactDbl 0] $= apply tempPCM [exactDbl 0] $= sy tempInit) `follows` assumpSITWP]] -- TODO: fix typing
 
  ----------------------------------------------
@@ -207,7 +207,7 @@ balPCMNotes = foldlSent <$> [
 ----------------------------------------------
 eBalanceOnPCMDeriv :: Derivation
 eBalanceOnPCMDeriv = mkDerivName (D.toSent (phraseNP (the energy)) +:+
-  S "balance" `S.onThe` S "PCM during sensible heating phase")
+  "balance" `S.onThe` "PCM during sensible heating phase")
   (weave eBalanceOnPCMDerivSentences (eS <$> eBalanceOnPCMDerivEqnsIM2)
   <> [eBalanceOnPCMDerivDesc5, eBalanceOnPCMDerivDesc6, eBalanceOnPCMDerivDesc7])
 
@@ -217,56 +217,56 @@ eBalanceOnPCMDerivSentences = [eBalanceOnPCMDerivDesc1, eBalanceOnPCMDerivDesc2,
 
 eBalanceOnPCMDerivDesc1 :: Sentence
 eBalanceOnPCMDerivDesc1 = foldlSentCol [
-  S "To find the", phrase rOfChng `S.of_` ch tempPCM `sC` S "we look at the",
-  phrase energy, S "balance on the" +:+. short phsChgMtrl, S "The", phrase vol,
-  S "being considered" `S.isThe` phrase pcmVol +:+. sParen (ch pcmVol),
-  S "The derivation that follows" `S.is` S "initially" `S.for` S "the solid" +:+. short phsChgMtrl,
-  S "The" +:+. (phrase pcmMass `S.is` ch pcmMass `S.andThe` phrase htCapSP `S.is` ch htCapSP),
+  "To find the", phrase rOfChng `S.of_` ch tempPCM `sC` "we look at the",
+  phrase energy, "balance on the" +:+. short phsChgMtrl, "The", phrase vol,
+  "being considered" `S.isThe` phrase pcmVol +:+. sParen (ch pcmVol),
+  "The derivation that follows" `S.is` "initially" `S.for` "the solid" +:+. short phsChgMtrl,
+  "The" +:+. (phrase pcmMass `S.is` ch pcmMass `S.andThe` phrase htCapSP `S.is` ch htCapSP),
   D.toSent (atStartNP (the htFluxP)) `S.is` ch htFluxP, sParen (refS htFluxPCMFromWater),
-  S "over", phrase pcmSA +:+. ch pcmSA, S "The thermal flux" `S.is` S "constant over",
-  ch pcmSA `sC` S "since", phrase temp `S.the_ofThe` short phsChgMtrl `S.isThe`
-  S "same throughout its", phrase vol, sParen (refS assumpTPCAV) `S.andThe`
-  phrase water `S.is` S "fully mixed" +:+. sParen (refS assumpCWTAT),
-  S "There is no", phrase htFlux, phrase output_, S "from the" +:+. short phsChgMtrl,
-  S "Assuming no volumetric", phrase heat, S "generation per unit", phrase vol,
+  "over", phrase pcmSA +:+. ch pcmSA, "The thermal flux" `S.is` "constant over",
+  ch pcmSA `sC` "since", phrase temp `S.the_ofThe` short phsChgMtrl `S.isThe`
+  "same throughout its", phrase vol, sParen (refS assumpTPCAV) `S.andThe`
+  phrase water `S.is` "fully mixed" +:+. sParen (refS assumpCWTAT),
+  "There is no", phrase htFlux, phrase output_, "from the" +:+. short phsChgMtrl,
+  "Assuming no volumetric", phrase heat, "generation per unit", phrase vol,
   sParen (refS assumpNIHGBWP) `sC` eS (sy volHtGen $= exactDbl 0) `sC`
-  S "the equation for", refS rocTempSimp, S "can be written as"]
+  "the equation for", refS rocTempSimp, "can be written as"]
 
 eBalanceOnPCMDerivDesc2 :: Sentence
-eBalanceOnPCMDerivDesc2 = foldlSentCol [S "Using", refS htFluxPCMFromWater `S.for`
-  ch htFluxP `sC` S "this", phrase equation, S "can be written as"]
+eBalanceOnPCMDerivDesc2 = foldlSentCol ["Using", refS htFluxPCMFromWater `S.for`
+  ch htFluxP `sC` "this", phrase equation, "can be written as"]
 
 eBalanceOnPCMDerivDesc3 :: Sentence
-eBalanceOnPCMDerivDesc3 = foldlSentCol [S "Dividing by", ch pcmMass, ch htCapSP, S "we obtain"]
+eBalanceOnPCMDerivDesc3 = foldlSentCol ["Dividing by", ch pcmMass, ch htCapSP, "we obtain"]
 
 eBalanceOnPCMDerivDesc4 :: Sentence
 eBalanceOnPCMDerivDesc4 = substitute [balanceSolidPCM]
 
 eBalanceOnPCMDerivDesc5 :: Sentence
 eBalanceOnPCMDerivDesc5 = foldlSent [
-  eqN 4, S "applies for the", phrase solid +:+. short phsChgMtrl, S "In the case where all" `S.ofThe`
-  short phsChgMtrl `S.is` S "melted" `sC` S "the same derivation applies" `sC` S "except that",
-  htCapSP `isReplacedBy` htCapLP `sC` S "and thus" +:+. (tauSP `isReplacedBy` tauLP),
-  S "Although a small change in", phrase surArea, S "would be expected with", phrase melting `sC`
-  S "this is not included" `sC` S "since the", phrase vol, S "change" `S.ofThe` short phsChgMtrl,
-  S "with", phrase melting `S.is` S "assumed to be negligible", sParen (refS assumpVCMPN)]
-  where isReplacedBy a b = ch a `S.is` S "replaced by" +:+ ch b
+  eqN 4, "applies for the", phrase solid +:+. short phsChgMtrl, "In the case where all" `S.ofThe`
+  short phsChgMtrl `S.is` "melted" `sC` "the same derivation applies" `sC` "except that",
+  htCapSP `isReplacedBy` htCapLP `sC` "and thus" +:+. (tauSP `isReplacedBy` tauLP),
+  "Although a small change in", phrase surArea, "would be expected with", phrase melting `sC`
+  "this is not included" `sC` "since the", phrase vol, "change" `S.ofThe` short phsChgMtrl,
+  "with", phrase melting `S.is` "assumed to be negligible", sParen (refS assumpVCMPN)]
+  where isReplacedBy a b = ch a `S.is` "replaced by" +:+ ch b
 
 eBalanceOnPCMDerivDesc6 :: Sentence
 eBalanceOnPCMDerivDesc6 = foldlSent [
-  S "In the case where", eS' eq6_1 `S.and_` S "not all" `S.ofThe` short phsChgMtrl `S.is`
-  S "melted" `sC` S "the", phrase tempPCM +:+. S "does not change", S "Therefore" `sC` eq6_2]
+  "In the case where", eS' eq6_1 `S.and_` "not all" `S.ofThe` short phsChgMtrl `S.is`
+  "melted" `sC` "the", phrase tempPCM +:+. "does not change", "Therefore" `sC` eq6_2]
 
 eBalanceOnPCMDerivDesc7 :: Sentence
 eBalanceOnPCMDerivDesc7 = foldlSent [
-  S "This derivation does not consider", phrase boiling `S.the_ofThe` short phsChgMtrl `sC`
-  S "as the PCM" `S.is` S "assumed to either be in a", phrase solid, S "state or a",
-  phrase liquid, S "state", sParen (refS assumpNGSP)]
+  "This derivation does not consider", phrase boiling `S.the_ofThe` short phsChgMtrl `sC`
+  "as the PCM" `S.is` "assumed to either be in a", phrase solid, "state or a",
+  phrase liquid, "state", sParen (refS assumpNGSP)]
 
 eq6_1 :: Expr
 eq6_1 = sy tempPCM $= sy tempMeltP
 eq6_2 :: Sentence
-eq6_2 = foldlSent_ [S "d", ch tempPCM, S "/ d", ch time, S "= 0"]
+eq6_2 = foldlSent_ ["d", ch tempPCM, "/ d", ch time, "= 0"]
 {-
 eq6_2 :: Expr
 eq6_2 = (deriv (sy tempPCM) time) $= 0
@@ -294,12 +294,12 @@ htWtrExpr = sy htCapW $* sy wMass $*
 
 htWtrNotes :: [Sentence]
 htWtrNotes = foldlSent <$> [
-  [S "The above", phrase equation `S.is` S "derived using", refS sensHtE],
-  [D.toSent (atStartNP (NP.the (change `in_`temp))) `S.isThe` S "difference between the",
-  (introduceVar tempW `sC` (S "at" +:+ phrase time +:+ chWithUnit time))
+  ["The above", phrase equation `S.is` "derived using", refS sensHtE],
+  [D.toSent (atStartNP (NP.the (change `in_`temp))) `S.isThe` "difference between the",
+  (introduceVar tempW `sC` ("at" +:+ phrase time +:+ chWithUnit time))
     `S.andThe` introduceVar tempInit],
-  [S "This", phrase equation, S "applies as long as",
-   eS (realInterval tempW (Bounded (Exc, exactDbl 0) (Exc, exactDbl 100))) :+:
+  ["This", phrase equation, "applies as long as",
+   eS (realInterval tempW (Bounded (Exc, exactDbl 0) (Exc, exactDbl 100))) <>
   unitSym tempW, sParen $ refS assumpWAL `sC` refS assumpAPT]]
 
 ---------
@@ -331,30 +331,30 @@ htPCMRel = sy pcmE $= completeCase [case1, case2, case3]
 
 htPCMNotes :: [Sentence]
 htPCMNotes = foldlSent <$> [
-  [S "The above", phrase equation `S.is` S "derived using",
+  ["The above", phrase equation `S.is` "derived using",
    refS sensHtE `S.and_` refS latentHtE],
-  [ch pcmE, S "for the", phrase solid, short phsChgMtrl `S.is` S "found using",
-   refS sensHtE `S.for` phrase sensHeat :+: S "ing, with",
+  [ch pcmE, "for the", phrase solid, short phsChgMtrl `S.is` "found using",
+   refS sensHtE `S.for` phrase sensHeat <> "ing, with",
    D.toSent (phraseNP (heatCapSpec `the_ofThe` solid)), short phsChgMtrl `sC` chWithUnit htCapSP `S.andThe` phrase change `S.inThe`
-   short phsChgMtrl, phrase temp, S "from the", introduceVar tempInit],
-  [ch pcmE, S "for the melted", short phsChgMtrl, sParen (eS (sy tempPCM $> sy pcmInitMltE)),
-   S "is found using", refS sensHtE `S.for` D.toSent (phraseNP (sensHeat `ofThe` liquid)),
-   short phsChgMtrl, S "plus the", phrase energy, S "when", phrase melting, S "starts" `sC`
-   S "plus", (phrase energy +:+ S "required to melt all") `S.the_ofThe` short phsChgMtrl],
-  [D.toSent (atStartNP (the energy)), S "required to melt all" `S.ofThe` short phsChgMtrl `S.is`
+   short phsChgMtrl, phrase temp, "from the", introduceVar tempInit],
+  [ch pcmE, "for the melted", short phsChgMtrl, sParen (eS (sy tempPCM $> sy pcmInitMltE)),
+   "is found using", refS sensHtE `S.for` D.toSent (phraseNP (sensHeat `ofThe` liquid)),
+   short phsChgMtrl, "plus the", phrase energy, "when", phrase melting, "starts" `sC`
+   "plus", (phrase energy +:+ "required to melt all") `S.the_ofThe` short phsChgMtrl],
+  [D.toSent (atStartNP (the energy)), "required to melt all" `S.ofThe` short phsChgMtrl `S.is`
    exprWUnit (sy htFusion $* sy pcmMass) joule,
    fromSource ddHtFusion],
   [D.toSent (atStartNP (NP.the (change `in_` temp))) `S.is`
    exprWUnit (sy tempPCM $- sy tempMeltP) centigrade],
-  [ch pcmE, S "during", phrase melting `S.ofThe` short phsChgMtrl `S.is` S "found using the",
-   phrase energy, S "required at", S "instant" +:+
-   phrase melting `S.the_ofThe` short phsChgMtrl, S "begins" `sC` ch pcmInitMltE, S "plus the",
-   phrase latentHeat, phrase energy, S "added" `S.toThe` short phsChgMtrl `sC`
-   chWithUnit latentEP, S "since the", phrase time, S "when",
-   phrase melting, S "began", chWithUnit tInitMelt],
+  [ch pcmE, "during", phrase melting `S.ofThe` short phsChgMtrl `S.is` "found using the",
+   phrase energy, "required at", "instant" +:+
+   phrase melting `S.the_ofThe` short phsChgMtrl, "begins" `sC` ch pcmInitMltE, "plus the",
+   phrase latentHeat, phrase energy, "added" `S.toThe` short phsChgMtrl `sC`
+   chWithUnit latentEP, "since the", phrase time, "when",
+   phrase melting, "began", chWithUnit tInitMelt],
   [D.toSent (atStartNP (NP.the (combineNINI heat energy))) `S.for` phrase boiling `S.ofThe` short phsChgMtrl,
-   S "is not detailed" `sC` S "since the", short phsChgMtrl `S.is` S "assumed to either be in a",
-   phrase solid `S.or_` phrase liquid, S "state", sParen (refS assumpNGSP),
+   "is not detailed" `sC` "since the", short phsChgMtrl `S.is` "assumed to either be in a",
+   phrase solid `S.or_` phrase liquid, "state", sParen (refS assumpNGSP),
    sParen (refS assumpPIS)]]
 
 -----------
@@ -364,12 +364,12 @@ htPCMNotes = foldlSent <$> [
 instModIntro :: Sentence
 instModIntro = foldlSent [D.toSent $ atStartNP' (the goal), foldlList Comma List
   (refS <$> [waterTempGS, pcmTempGS, waterEnergyGS, pcmEnergyGS]) `S.are`
-  S "solved by" +:+. foldlList Comma List (refS
+  "solved by" +:+. foldlList Comma List (refS
   <$> [eBalanceOnWtr, eBalanceOnPCM, heatEInWtr, heatEInPCM]), D.toSent (atStartNP' (the solution))
   `S.for` refS eBalanceOnWtr `S.and_`
-  refS eBalanceOnPCM `S.are` S "coupled since the", plural solution
-  `S.for` ch tempW `S.and_` ch tempPCM +:+. S "depend on one another",
-  refS heatEInWtr, S "can be solved once", refS eBalanceOnWtr +:+.
-  S "has been solved", D.toSent (atStartNP' (the solution)) `S.of_` refS eBalanceOnPCM `S.and_`
-  refS heatEInPCM `S.are` S "also coupled" `sC` S "since the",
-  phrase tempPCM `S.andThe` phrase pcmE,S "depend" `S.onThe` phrase phaseChange]
+  refS eBalanceOnPCM `S.are` "coupled since the", plural solution
+  `S.for` ch tempW `S.and_` ch tempPCM +:+. "depend on one another",
+  refS heatEInWtr, "can be solved once", refS eBalanceOnWtr +:+.
+  "has been solved", D.toSent (atStartNP' (the solution)) `S.of_` refS eBalanceOnPCM `S.and_`
+  refS heatEInPCM `S.are` "also coupled" `sC` "since the",
+  phrase tempPCM `S.andThe` phrase pcmE, "depend" `S.onThe` phrase phaseChange]

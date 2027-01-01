@@ -107,69 +107,69 @@ slopeDistUnc, slopeHghtUnc, waterDistUnc, waterHghtUnc, xMaxExtSlipUnc,
 --FIXME: add constraints to coordinate unitals when that is possible (constraints currently in the Notes section of the crtSlpId IM instead)
 
 slopeDist = quant (mkUid "x_slope,i") ((xCoords ^. term) `NP.of_` the slope)
-  (plural xCoord `S.of_` S "points on the soil slope")
+  (plural xCoord `S.of_` "points on the soil slope")
   (sub (vec lX) lSlope) (Vect Real) metre
 
 slopeDistUnc = uq (constrained' slopeDist [] (exactDbl 0)) defaultUncrt
 
 slopeHght = quant (mkUid "y_slope,i") ((yCoords ^. term) `NP.of_` the slope)
-  (plural yCoord `S.of_` S "points on the soil slope")
+  (plural yCoord `S.of_` "points on the soil slope")
   (sub (vec lY) lSlope) (Vect Real) metre
 
 slopeHghtUnc = uq (constrained' slopeHght [] (exactDbl 0)) defaultUncrt
 
 waterDist = quant (mkUid "x_wt,i") ((xCoords ^. term) `NP.of_` the waterTable)
-  (S "x-positions of the water table")
+  "x-positions of the water table"
   (sub (vec lX) lWatTab) (Vect Real) metre
 
 waterDistUnc = uq (constrained' waterDist [] (exactDbl 0)) defaultUncrt
 
 waterHght = quant (mkUid "y_wt,i") ((yCoords ^. term) `NP.of_` the waterTable)
-  (S "heights of the water table")
+  "heights of the water table"
   (sub (vec lY) lWatTab) (Vect Real) metre
 
 waterHghtUnc = uq (constrained' waterHght [] (exactDbl 0)) defaultUncrt
 
 xMaxExtSlip = quant (mkUid "x_slip^maxExt") (compoundPhrase (cn "maximum exit") (xCoord ^. term))
-  (S "the maximum potential" +:+ phrase xCoord `S.for` S "the exit point" `S.ofA` S "slip surface")
+  ("the maximum potential" +:+ phrase xCoord `S.for` "the exit point" `S.ofA` "slip surface")
   (sup (sub lX lSlip) lMaxExt) Real metre
 
 xMaxExtSlipUnc = uq (constrained' xMaxExtSlip [] (exactDbl 100)) defaultUncrt
 
 xMaxEtrSlip = quant (mkUid "x_slip^maxEtr")
   (compoundPhrase (cn "maximum entry") (xCoord ^. term))
-  (S "the maximum potential" +:+ phrase xCoord `S.for` S "the entry point" `S.ofA` S "slip surface")
+  ("the maximum potential" +:+ phrase xCoord `S.for` "the entry point" `S.ofA` "slip surface")
   (sup (sub lX lSlip) lMaxEtr) Real metre
 
 xMaxEtrSlipUnc = uq (constrained' xMaxEtrSlip [] (exactDbl 20)) defaultUncrt
 
 xMinExtSlip = quant (mkUid "x_slip^minExt")
   (compoundPhrase (cn "minimum exit") (xCoord ^. term))
-  (S "the minimum potential" +:+ phrase xCoord `S.for` S "the exit point" `S.ofA` S "slip surface")
+  ("the minimum potential" +:+ phrase xCoord `S.for` "the exit point" `S.ofA` "slip surface")
   (sup (sub lX lSlip) lMinExt) Real metre
 
 xMinExtSlipUnc = uq (constrained' xMinExtSlip [] (exactDbl 50)) defaultUncrt
 
 xMinEtrSlip = quant (mkUid "x_slip^minEtr") (compoundPhrase (cn "minimum entry") (xCoord ^. term))
-  (S "the minimum potential" +:+ phrase xCoord `S.for` S "the entry point" `S.ofA` S "slip surface")
+  ("the minimum potential" +:+ phrase xCoord `S.for` "the entry point" `S.ofA` "slip surface")
   (sup (sub lX lSlip) lMinEtr) Real metre
 
 xMinEtrSlipUnc = uq (constrained' xMinEtrSlip [] (exactDbl 0)) defaultUncrt
 
 yMaxSlip = quant (mkUid "y_slip^max") (compoundNC maxim yCoord ^. term)
-  (S "the maximum potential" +:+ phrase yCoord `S.of_` S "a point on a slip surface")
+  ("the maximum potential" +:+ phrase yCoord `S.of_` "a point on a slip surface")
   (supMax (sub lY lSlip)) Real metre
 
 yMaxSlipUnc = uq (constrained' yMaxSlip [] (exactDbl 30)) defaultUncrt
 
 yMinSlip = quant (mkUid "y_slip^min") (compoundNC minim yCoord ^. term)
-  (S "the minimum potential" +:+ phrase yCoord `S.of_` S "a point on a slip surface")
+  ("the minimum potential" +:+ phrase yCoord `S.of_` "a point on a slip surface")
   (supMin (sub lY lSlip)) Real metre
 
 yMinSlipUnc = uq (constrained' yMinSlip [] (exactDbl 0)) defaultUncrt
 
 effCohesion = quant (mkUid "c'") (cn "effective cohesion")
-  (S "the internal pressure that sticks particles of soil together")
+  "the internal pressure that sticks particles of soil together"
   (prime $ variable "c") Real pascal
 
 effCohesionUnc = uq (constrained' effCohesion [gtZeroConstr] (exactDbl 10000)) defaultUncrt
@@ -184,21 +184,21 @@ fricAngleUnc = uq (constrained' fricAngle
   (exactDbl 25)) defaultUncrt
 
 dryWeight = quant (mkUid "gamma") (cn "soil dry unit weight")
-  (S "the weight of a dry soil/ground layer divided by the volume of the layer")
+  "the weight of a dry soil/ground layer divided by the volume of the layer"
   (sub lGamma lDry) Real specificWeight
 
 dryWeightUnc = uq (constrained' dryWeight [gtZeroConstr]
   (exactDbl 20000)) defaultUncrt
 
 satWeight = quant (mkUid "gamma_sat") (cn "soil saturated unit weight")
-  (S "the weight of saturated soil/ground layer divided by the volume of the layer")
+  "the weight of saturated soil/ground layer divided by the volume of the layer"
   (sub lGamma lSat) Real specificWeight
 
 satWeightUnc = uq (constrained' satWeight [gtZeroConstr]
   (exactDbl 20000)) defaultUncrt
 
 waterWeight = quant (mkUid "gamma_w") (cn "unit weight of water")
-  (S "the weight of one cubic meter of water")
+  "the weight of one cubic meter of water"
   (sub lGamma lW) Real specificWeight
 
 waterWeightUnc = uq (constrained' waterWeight [gtZeroConstr]
@@ -216,14 +216,14 @@ fsCon = constrained' fs [gtZeroConstr] (exactDbl 1)
 
 fsMin :: DefinedQuantityDict -- This is a hack to remove the use of indexing for 'min'.
 fsMin = quantNoUnit (mkUid "fsMin") (cn "minimum factor of safety")
-  (S "the minimum factor of safety associated with the critical slip surface")
+  "the minimum factor of safety associated with the critical slip surface"
   (supMin (eqSymb fs)) Real
 -- Once things are converted to the new style of instance models, this will
 -- be removed/fixed.
 
 coords = quant (mkUid "(x,y)") (cn "cartesian position coordinates")
-  (P lY +:+ S "is considered parallel to the direction of the force of" +:+
-   phrase gravity `S.and_` P lX +:+ S "is considered perpendicular to" +:+ P lY)
+  (symbolS lY +:+ "is considered parallel to the direction of the force of" +:+
+   phrase gravity `S.and_` symbolS lX +:+ "is considered perpendicular to" +:+ symbolS lY)
   lCoords Real metre
 
 coordsCon = constrainedNRV' coords []
@@ -260,16 +260,16 @@ accel, genericMass, genericF, genericA, genericM, genericV, genericW,
          their defns are mixed into the terms.-}
 
 intNormForce = quant (mkUid "G_i") (cn "interslice normal forces")
-  (S "the forces per meter" `S.inThe` phrase zDir +:+
-   S "exerted between each pair" `S.of_` S "adjacent slices")
+  ("the forces per meter" `S.inThe` phrase zDir +:+
+   "exerted between each pair" `S.of_` "adjacent slices")
   (vec cG) (Vect Real) forcePerMeterU
 
 slipHght = quant (mkUid "y_slip,i") (yCoords `ofThe` slpSrf)
-  (S "heights of the slip surface")
+  "heights of the slip surface"
   (sub (vec lY) lSlip) (Vect Real) metre
 
 slipDist = quant (mkUid "x_slip,i") (xCoords `ofThe` slpSrf)
-  (plural xCoord `S.of_` S "points on the slip surface")
+  (plural xCoord `S.of_` "points on the slip surface")
   (sub (vec lX) lSlip) (Vect Real) metre
 
 xi = quant (mkUid "x_i") (xCoord ^. term)
@@ -284,125 +284,125 @@ zcoord = quant (mkUid "z") (zCoord ^. term)
 -- FIXME: the 'symbol' for this should not have { and } embedded in it.
 -- They have been removed now, but we need a reasonable notation.
 critCoords = quant (mkUid "(xcs,ycs)") (cn "critical slip surface coordinates")
-  (S "the set" `S.of_` D.toSent (pluralNP (xCoord `and_PP` yCoord)) +:+
-   S "that describe the vertices" `S.ofThe` S "critical slip surface")
+  ("the set" `S.of_` D.toSent (pluralNP (xCoord `and_PP` yCoord)) +:+
+   "that describe the vertices" `S.ofThe` "critical slip surface")
   (smash [sub (vec lX) lCSlip, label ",", sub (vec lY) lCSlip]) Real metre
 
 mobilizedShear = quant (mkUid "mobilizedShear") (cn' "mobilized shear force")
-  (S "the shear force" `S.inThe` S "direction" `S.of_` S "potential motion") cS Real newton
+  ("the shear force" `S.inThe` "direction" `S.of_` "potential motion") cS Real newton
 
 resistiveShear = quant (mkUid "resistiveShear") (cn' "resistive shear force")
-  (S "the Mohr Coulomb frictional force that describes the limit" `S.of_`
-    phrase mobilizedShear +:+ S "that can be withstood before failure")
+  ("the Mohr Coulomb frictional force that describes the limit" `S.of_`
+    phrase mobilizedShear +:+ "that can be withstood before failure")
   cP Real newton
 
 mobShrI = quant (mkUid "mobShrFs") (cn' "mobilized shear force")
-  (D.toSent (phraseNP (the mobilizedShear)) +:+ S "per meter" `S.inThe` phrase zDir +:+
-   S "for each slice")
+  (D.toSent (phraseNP (the mobilizedShear)) +:+ "per meter" `S.inThe` phrase zDir +:+
+   "for each slice")
   (vec cS) Real forcePerMeterU --FIXME: DUE TO ID THIS WILL SHARE THE SAME SYMBOL AS CSM.mobShear
               -- This is fine for now, as they are the same concept, but when this
               -- symbol is used, it is usually indexed at i. That is handled in
               -- Expr.
 
 shrResI = quant (mkUid "shrRes") (cn "resistive shear forces")
-  (S "the Mohr Coulomb frictional forces per meter" `S.inThe` phrase zDir +:+
-   S "for each slice that describe the limit" `S.of_` phrase mobilizedShear +:+
-   S "the slice can withstand before failure")
+  ("the Mohr Coulomb frictional forces per meter" `S.inThe` phrase zDir +:+
+   "for each slice that describe the limit" `S.of_` phrase mobilizedShear +:+
+   "the slice can withstand before failure")
   (vec cP) Real forcePerMeterU --FIXME: DUE TO ID THIS WILL SHARE THE SAME SYMBOL AS CSM.shearRes
               -- This is fine for now, as they are the same concept, but when this
               -- symbol is used, it is usually indexed at i. That is handled in
               -- Expr.
 
 shearFNoIntsl = quant (mkUid "T_i") (cn ("mobilized shear forces " <> wiif))
-  (D.toSent (pluralNP (the mobilizedShear)) +:+ S "per meter" +:+ S wiif `S.inThe`
-   phrase zDir `S.for` S "each slice")
+  (D.toSent (pluralNP (the mobilizedShear)) +:+ "per meter" +:+ S wiif `S.inThe`
+   phrase zDir `S.for` "each slice")
   (vec cT) (Vect Real) forcePerMeterU
 
 shearRNoIntsl = quant (mkUid "R_i") (cn ("resistive shear forces " <> wiif))
-  (D.toSent (pluralNP (the resistiveShear)) +:+ S "per meter" +:+ S wiif `S.inThe`
-   phrase zDir `S.for` S "each slice")
+  (D.toSent (pluralNP (the resistiveShear)) +:+ "per meter" +:+ S wiif `S.inThe`
+   phrase zDir `S.for` "each slice")
   (vec cR) (Vect Real) forcePerMeterU
 
 slcWght = quant (mkUid "W_i") (cn "weights")
-  (S "the downward force per meter" `S.inThe` phrase zDir +:+
-   S "on each slice caused by" +:+ phrase gravity)
+  ("the downward force per meter" `S.inThe` phrase zDir +:+
+   "on each slice caused by" +:+ phrase gravity)
   (vec cW) (Vect Real) forcePerMeterU
 
 watrForce = quant (mkUid "H_i") (cn "interslice normal water forces")
-  (S "the normal water forces per meter" `S.inThe` phrase zDir +:+
-   S "exerted" `S.inThe` phrase xDir +:+ S "between each pair" `S.of_` S "adjacent slices")
+  ("the normal water forces per meter" `S.inThe` phrase zDir +:+
+   "exerted" `S.inThe` phrase xDir +:+ "between each pair" `S.of_` "adjacent slices")
   (vec cH) (Vect Real) forcePerMeterU
 
 intShrForce = quant (mkUid "X_i") (cn "interslice shear forces")
-  (S "the shear forces per meter" `S.inThe` phrase zDir +:+ S "exerted between adjacent slices")
+  ("the shear forces per meter" `S.inThe` phrase zDir +:+ "exerted between adjacent slices")
   (vec cX) (Vect Real)forcePerMeterU
 
 baseHydroForce = quant (mkUid "U_b,i") (cn "base hydrostatic forces")
-  (S "the forces per meter" `S.inThe` phrase zDir +:+ S "from water pressure within each slice")
+  ("the forces per meter" `S.inThe` phrase zDir +:+ "from water pressure within each slice")
   (sub (vec cU) lBase) (Vect Real) forcePerMeterU
 
 surfHydroForce = quant (mkUid "U_t,i") (cn "surface hydrostatic forces")
-  (S "the forces per meter" `S.inThe` phrase zDir +:+ S "from water pressure acting" +:+
-   S "into each slice from standing water" `S.onThe` S "slope surface")
+  ("the forces per meter" `S.inThe` phrase zDir +:+ "from water pressure acting" +:+
+   "into each slice from standing water" `S.onThe` "slope surface")
   (sub (vec cU) lSurface) (Vect Real) forcePerMeterU
 
 totNrmForce = quant (mkUid "N_i") (cn "normal forces")
-  (S "the total reactive forces per meter" `S.inThe` phrase zDir +:+
-   S "for each slice" `S.ofA` S "soil surface subject to a body resting on it")
+  ("the total reactive forces per meter" `S.inThe` phrase zDir +:+
+   "for each slice" `S.ofA` "soil surface subject to a body resting on it")
   (vec cN) (Vect Real) forcePerMeterU
 
 nrmFSubWat = quant (mkUid "N'_i") (cn "effective normal forces")
-  (S "the forces per meter" `S.inThe` phrase zDir `S.for` S "each slice" `S.ofA` S "soil surface" `sC`
-   S "subtracting pore water reactive force from total reactive force")
+  ("the forces per meter" `S.inThe` phrase zDir `S.for` "each slice" `S.ofA` "soil surface" `sC`
+   "subtracting pore water reactive force from total reactive force")
   (vec (prime $ variable "N")) (Vect Real) forcePerMeterU
 
 surfLoad = quant (mkUid "Q_i") (cn "external forces")
-  (S "the forces per meter" `S.inThe` phrase zDir +:+
-   S "acting into the surface from the midpoint" `S.of_` S "each slice")
+  ("the forces per meter" `S.inThe` phrase zDir +:+
+   "acting into the surface from the midpoint" `S.of_` "each slice")
   (vec cQ) (Vect Real) forcePerMeterU
 
 baseAngle = quant (mkUid "alpha_i") (cn "base angles")
-  (S "the angles between the base" `S.of_` S "each slice and the horizontal")
+  ("the angles between the base" `S.of_` "each slice and the horizontal")
   (vec lAlpha) (Vect Real) degree
 
 surfAngle = quant (mkUid "beta_i") (cn "surface angles")
-  (S "the angles between the surface" `S.of_` S "each slice and the horizontal")
+  ("the angles between the surface" `S.of_` "each slice and the horizontal")
   (vec lBeta) (Vect Real) degree
 
 impLoadAngle = quant (mkUid "omega_i") (cn "imposed load angles")
-  (S "the angles between the external force acting into the surface" `S.of_` S "each slice and the vertical")
+  ("the angles between the external force acting into the surface" `S.of_` "each slice and the vertical")
   (vec lOmega) (Vect Real) degree
 
 baseWthX = quant (mkUid "b_i") (cn "base width of slices")
-  (S "the width" `S.of_` S "each slice" `S.inThe` phrase xDir)
+  ("the width" `S.of_` "each slice" `S.inThe` phrase xDir)
   (vec lB) (Vect Real) metre
 
 baseLngth = quant (mkUid "l_b,i") (cn "total base lengths of slices")
-  (S "the lengths of each slice in the direction parallel to the slope of the base")
+  "the lengths of each slice in the direction parallel to the slope of the base"
   (sub (vec cL) lB) (Vect Real) metre
 
 surfLngth = quant (mkUid "l_s,i") (cn "surface lengths of slices")
-  (S "the lengths" `S.of_` S "each slice" `S.inThe` S "direction parallel" `S.toThe` S "slope" `S.ofThe` S "surface")
+  ("the lengths" `S.of_` "each slice" `S.inThe` "direction parallel" `S.toThe` "slope" `S.ofThe` "surface")
   (sub (vec cL) lS) (Vect Real) metre
 
 midpntHght = quant (mkUid "h_i")
   (compoundPhrase (yDir ^. term) (cn "heights of slices"))
-  (S "the heights" `S.inThe` phrase yDir +:+ S "from the base" `S.of_` S "each slice" `S.toThe`
-   S "slope surface" `sC` S "at the" +:+ phrase xDir +:+ S "midpoint" `S.ofThe` S "slice")
+  ("the heights" `S.inThe` phrase yDir +:+ "from the base" `S.of_` "each slice" `S.toThe`
+   "slope surface" `sC` "at the" +:+ phrase xDir +:+ "midpoint" `S.ofThe` "slice")
   (vec lH) (Vect Real) metre
 
 porePressure = quant (mkUid "u") (cn "pore pressure")
-  (S "the pressure that comes from water within the soil") lU Real pascal
+  "the pressure that comes from water within the soil" lU Real pascal
 
 shrStress = quant (mkUid "tau_i") (cn "shear strength")
-  (S "the strength" `S.ofA` S "material against shear failure") (sup lTau (label "f")) Real pascal
+  ("the strength" `S.ofA` "material against shear failure") (sup lTau (label "f")) Real pascal
 
 sliceHght = quant (mkUid "h_z,i") (cn "heights of interslice normal forces")
-  (D.toSent (pluralNP (height `inThePS` yDir)) `S.the_ofThe` S "interslice normal forces on each slice")
+  (D.toSent (pluralNP (height `inThePS` yDir)) `S.the_ofThe` "interslice normal forces on each slice")
   (subZ (vec lH)) Real metre
 
 sliceHghtW = quant (mkUid "h_z,w,i") (cn "heights of the water table")
-  (S "the heights" `S.inThe` phrase yDir +:+ S "from the base" `S.of_` S "each slice" `S.toThe` S "water table")
+  ("the heights" `S.inThe` phrase yDir +:+ "from the base" `S.of_` "each slice" `S.toThe` "water table")
   (sub (vec lH) lHeights) Real metre
 
 nrmShearNum = quant (mkUid "C_num,i") (cn "proportionality constant numerator")
@@ -416,63 +416,63 @@ nrmShearDen = quant (mkUid "C_den,i") (cn "proportionality constant denominator"
   (sub (vec cC) lDen) (Vect Real) newton
 
 fx = quant (mkUid "fx") (xCoord `ofThe` force)
-  (S "the force acting" `S.inThe` phrase xDir) (subX cF) Real newton
+  ("the force acting" `S.inThe` phrase xDir) (subX cF) Real newton
 
 fy = quant (mkUid "fy") (yCoord `ofThe` force)
-  (S "the force acting" `S.inThe` phrase yDir) (subY cF) Real newton
+  ("the force acting" `S.inThe` phrase yDir) (subY cF) Real newton
 
-fn = quant (mkUid "F_n") (cn "total normal force") (S "component" `S.ofA` S "force" `S.inThe` S "normal direction")
+fn = quant (mkUid "F_n") (cn "total normal force") ("component" `S.ofA` "force" `S.inThe` "normal direction")
   (sub cF (label "n")) Real newton
 
-ft = quant (mkUid "F_t") (cn "tangential force") (S "component" `S.ofA` S "force" `S.inThe` S "tangential direction")
+ft = quant (mkUid "F_t") (cn "tangential force") ("component" `S.ofA` "force" `S.inThe` "tangential direction")
   (sub cF (label "t")) Real newton
 
 nrmForceSum = quant (mkUid "F_x^G") (cn "sums of the interslice normal forces")
-  (S "the sums" `S.ofThe` S "normal forces acting on each pair" `S.of_` S "adjacent interslice boundaries")
+  ("the sums" `S.ofThe` "normal forces acting on each pair" `S.of_` "adjacent interslice boundaries")
   (sup (subX (vec cF)) lNorm) Real newton
 
 watForceSum = quant (mkUid "F_x^H") (cn "sums of the interslice normal water forces")
-  (S "the sums" `S.ofThe` S "normal water forces acting on each pair" `S.of_` S "adjacent interslice boundaries")
+  ("the sums" `S.ofThe` "normal water forces acting on each pair" `S.of_` "adjacent interslice boundaries")
   (sup (subX (vec cF)) lNormWat) Real newton
 
 sliceHghtRight = quant (mkUid "h^R") (cn "heights of the right side of slices")
-  (S "the heights" `S.ofThe` S "right side" `S.of_` S "each slice" `sC` S "assuming slice surfaces have negative slope")
+  ("the heights" `S.ofThe` "right side" `S.of_` "each slice" `sC` "assuming slice surfaces have negative slope")
   (sup (vec lH) lRight) (Vect Real) metre
 
 sliceHghtLeft = quant (mkUid "h^L") (cn "heights of the left side of slices")
-  (S "the heights" `S.ofThe` S "left side" `S.of_` S "each slice" `sC` S "assuming slice surfaces have negative slope")
+  ("the heights" `S.ofThe` "left side" `S.of_` "each slice" `sC` "assuming slice surfaces have negative slope")
   (sup (vec lH) lLeft) (Vect Real) metre
 
 totNormStress = quant (mkUid "sigma") (cn' "total normal stress")
-  (S "the total force per area acting" `S.onThe` S "soil mass") lSigma Real pascal
+  ("the total force per area acting" `S.onThe` "soil mass") lSigma Real pascal
 
 tangStress = quant (mkUid "tau") (cn' "tangential stress")
-  (S "the shear force per unit area") lTau Real pascal
+  "the shear force per unit area" lTau Real pascal
 
 effectiveStress = quant (mkUid "sigma'") (cn' "effective stress")
-  (S $ "the stress in a soil mass that is effective in causing volume changes " <>
+  ("the stress in a soil mass that is effective in causing volume changes " <>
    "and mobilizes the shear strength arising from friction; represents the " <>
    "average stress carried by the soil skeleton")
   (prime lSigma) Real pascal
 
 effNormStress = quant (mkUid "sigmaN'") (nounPhraseSP "effective normal stress")
-  (S $ "the normal stress in a soil mass that is effective in causing volume " <>
+  ("the normal stress in a soil mass that is effective in causing volume " <>
    "changes; represents the average normal stress carried by the soil skeleton")
   (prime $ sub lSigma cN) Real pascal
 
 dryVol = quant (mkUid "V_dry") (cn "volumes of dry soil")
-  (S "the amount" `S.of_` S "space occupied by dry soil" `S.for` S "each slice")
+  ("the amount" `S.of_` "space occupied by dry soil" `S.for` "each slice")
   (sub (vec cV) lDry) Real m_3
 
 satVol = quant (mkUid "V_sat") (cn "volumes of saturated soil")
-  (S "the amount" `S.of_` S "space occupied by saturated soil" `S.for` S "each slice")
+  ("the amount" `S.of_` "space occupied by saturated soil" `S.for` "each slice")
   (sub (vec cV) lSat) Real m_3
 
 rotForce = quant (mkUid "F_rot") (cn "force causing rotation")
-  (S "a force" `S.inThe` S "direction" `S.of_` S "rotation") (sub cF lRot) Real newton
+  ("a force" `S.inThe` "direction" `S.of_` "rotation") (sub cF lRot) Real newton
 
 momntArm = quant (mkUid "r") (cn' "length of the moment arm")
-  (S "the distance between a force causing rotation and the axis of rotation")
+  "the distance between a force causing rotation and the axis of rotation"
   lR Real metre
 
 ----------------------
@@ -487,28 +487,28 @@ earthqkLoadFctr, normToShear, scalFunc, numbSlices,
   minFunction, mobShrC, shrResC, index, varblV :: DefinedQuantityDict
 
 earthqkLoadFctr = quantNoUnit (mkUid "K_c") (nounPhraseSP "seismic coefficient")
-  (S ("the proportionality factor of force that weight pushes outwards; " <>
-   "caused by seismic earth movements"))
+  ("the proportionality factor of force that weight pushes outwards; " <>
+   "caused by seismic earth movements")
   (sub cK lCoeff) Real
 
 normToShear = quantNoUnit (mkUid "lambda") (nounPhraseSP "proportionality constant")
-  (S "the ratio of the interslice normal to the interslice shear force")
+  "the ratio of the interslice normal to the interslice shear force"
   lLambda Real
 
 scalFunc = quantNoUnit (mkUid "f_i")
   (nounPhraseSP "interslice normal to shear force ratio variation function")
-  (S "a function" `S.of_` D.toSent (phraseNP (distance `inThe` xDir)) +:+
-   S "that describes the variation" `S.ofThe` S "interslice normal to shear ratio")
+  ("a function" `S.of_` D.toSent (phraseNP (distance `inThe` xDir)) +:+
+   "that describes the variation" `S.ofThe` "interslice normal to shear ratio")
   (vec lF) Real
 
 -- As we're going to subtract from this, can't type it 'Natural'.
 numbSlices = quantNoUnit (mkUid "n") (nounPhraseSP "number of slices")
-  (S "the number of slices into which the slip surface is divided")
+  "the number of slices into which the slip surface is divided"
   lN Integer
 
 -- horrible hack, but it's only used once, so...
 minFunction = quantNoUnit (mkUid "Upsilon") (nounPhraseSP "minimization function")
-  (S "generic minimization function or algorithm")
+  "generic minimization function or algorithm"
   cUpsilon (mkFunction (replicate 10 Real) Real)
 
 mobShrC = quantNoUnit (mkUid "Psi")
@@ -528,12 +528,12 @@ shrResC = quantNoUnit (mkUid "Phi")
 --------------------
 
 varblV = quantNoUnit (mkUid "varblV") (nounPhraseSP "local index")
-  (S "used as a bound variable index in calculations")
+  "used as a bound variable index in calculations"
   lV Natural
 
 -- As we do arithmetic on index, must type it 'Integer' right now
 index = quantNoUnit (mkUid "index") (nounPhraseSP "index")
-  (S "a number representing a single slice")
+  "a number representing a single slice"
   lI Integer
 
 -- FIXME: move to drasil-lang

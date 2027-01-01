@@ -65,12 +65,12 @@ si = mkSmithEtAlICO
   symbMap
 
 purp :: Sentence
-purp = foldlSent_ [S "investigate the effect" `S.of_` S "employing",
-  short phsChgMtrl, S "within a", phrase sWHT]
+purp = foldlSent_ ["investigate the effect" `S.of_` "employing",
+  short phsChgMtrl, "within a", phrase sWHT]
 
 motivation :: Sentence
-motivation = foldlSent_ [S "the demand" `S.is` S "high for renewable",
-  D.toSent (pluralNP (enerSrc `and_PS` energy)), S "storage technology"]
+motivation = foldlSent_ ["the demand" `S.is` "high for renewable",
+  D.toSent (pluralNP (enerSrc `and_PS` energy)), "storage technology"]
 
 ideaDicts :: [IdeaDict]
 ideaDicts = [materialProprty, swhs]
@@ -156,26 +156,26 @@ stdFields = [DefiningEquation, Description Verbose IncludeUnits, Notes, Source, 
 ------------------------------
 
 introStart :: Sentence
-introStart = foldlSent [S "Due to", foldlList Comma List (S
+introStart = foldlSent ["Due to", foldlList Comma List (S
   <$> ["increasing costs", "diminishing availability", "negative environmental impact"]) `S.of_`
-  S "fossil fuels" `sC` S "the demand" `S.is` S "high for renewable",
-  D.toSent (pluralNP (enerSrc `and_PS` energy)), S "storage technology"]
+  "fossil fuels" `sC` "the demand" `S.is` "high for renewable",
+  D.toSent (pluralNP (enerSrc `and_PS` energy)), "storage technology"]
 
 introStartSWHS, extraInfoSent :: Sentence
 introStartSWHS = foldlSent [atStart' swhs, sParen (short swhs),
-  S "incorporating", phrase phsChgMtrl, sParen (short phsChgMtrl),
-  S "use a renewable", phrase enerSrc `S.and_`
-  S "provide a novel way of storing" +:+. phrase energy, atStart' swhs,
-  S "incorporating", short phsChgMtrl, S "improve over the traditional",
-  plural swhs, S "because of their smaller size. The smaller size" `S.is`
-  S "possible because" `S.ofThe` S "ability" `S.of_` short phsChgMtrl,
-  S "to store", phrase thermalEnergy, S "as", phrase latentHeat `sC`
-  S "which allows higher", phrase thermalEnergy, S "storage capacity per",
-  phrase unit_, S "weight"]
+  "incorporating", phrase phsChgMtrl, sParen (short phsChgMtrl),
+  "use a renewable", phrase enerSrc `S.and_`
+  "provide a novel way of storing" +:+. phrase energy, atStart' swhs,
+  "incorporating", short phsChgMtrl, "improve over the traditional",
+  plural swhs, "because of their smaller size. The smaller size" `S.is`
+  "possible because" `S.ofThe` "ability" `S.of_` short phsChgMtrl,
+  "to store", phrase thermalEnergy, "as", phrase latentHeat `sC`
+  "which allows higher", phrase thermalEnergy, "storage capacity per",
+  phrase unit_, "weight"]
 
-extraInfoSent = foldlSent [S "The", phrase program,
-  S "is based on the original, manually created version of",
-  S "SWHS", refS swhsOriginal]
+extraInfoSent = foldlSent ["The", phrase program,
+  "is based on the original, manually created version of",
+  "SWHS", refS swhsOriginal]
 
 -------------------------------
 -- 2.1 : Purpose of Document --
@@ -190,8 +190,8 @@ extraInfoSent = foldlSent [S "The", phrase program,
 ---------------------------------
 
 scope :: Sentence
-scope = foldlSent_ [phrase thermalAnalysis `S.of_` S "a single" +:+. phrase tankPCM,
-  S "This entire", phrase document `S.is` S "written assuming that the substances inside the",
+scope = foldlSent_ [phrase thermalAnalysis `S.of_` "a single" +:+. phrase tankPCM,
+  "This entire", phrase document `S.is` "written assuming that the substances inside the",
   phrase sWHT `S.are` (phrase water `S.and_` short phsChgMtrl)]
 
 -- There is a similar paragraph in each example, but there's a lot of specific
@@ -211,22 +211,23 @@ charsOfReader :: [Sentence]
 charsOfReader = [charReaderHTT, charReaderDE]
 
 charReaderHTT :: Sentence
-charReaderHTT = foldlSent_ [phrase htTransTheo, S "from level 3 or 4",
-  S "mechanical", phrase engineering]
+charReaderHTT = foldlSent_ [phrase htTransTheo, "from level 3 or 4",
+  "mechanical", phrase engineering]
 
 charReaderDE :: Sentence
-charReaderDE = plural de +:+ S "from level 1 and 2" +:+ phrase calculus
+charReaderDE = plural de +:+ "from level 1 and 2" +:+ phrase calculus
 
 ------------------------------------
 -- 2.4 : Organization of Document --
 ------------------------------------
 orgDocEnd :: Sentence
 orgDocEnd = foldlSent [D.toSent (atStartNP' (the inModel)),
-  S "to be solved" `S.are` S "referred to as" +:+.
-  foldlList Comma List (refS <$> iMods), S "The", plural inModel,
-  S "provide the", plural ode, sParen (short ode :+: S "s") `S.and_`
-  S "algebraic", plural equation, S "that", phrase model +:+.
-  phrase swhs, projAbrvS projName, S "solves these", short ode :+: S "s"]
+  "to be solved" `S.are` "referred to as" +:+.
+  foldlList Comma List (refS <$> iMods), "The", plural inModel,
+  -- FIXME: short, plural ODE -- how to do that?
+  "provide the", plural ode, sParen (short ode <> "s") `S.and_`
+  "algebraic", plural equation, "that", phrase model +:+.
+  phrase swhs, projAbrvS projName, "solves these", short ode <> "s"]
 
 -- This paragraph is mostly general (besides program name and number of IMs),
 -- but there are some differences between the examples that I'm not sure how to
@@ -253,39 +254,39 @@ orgDocEnd = foldlSent [D.toSent (atStartNP' (the inModel)),
 --------------------------
 
 sysCntxtDesc :: ProjectName -> Contents
-sysCntxtDesc pro = foldlSP [refS sysCntxtFig, S "shows the" +:+.
-  phrase sysCont, S "A circle represents an external entity outside the",
-  phrase software `sC` D.toSent (phraseNP (the user)) +:+. S "in this case",
-  S "A rectangle represents the", phrase softwareSys, S "itself" +:+.
-  sParen (projAbrvS pro), S "Arrows" `S.are` S "used to show the", plural datum,
-  S "flow between the", D.toSent (phraseNP (system `andIts` environment))]
+sysCntxtDesc pro = foldlSP [refS sysCntxtFig, "shows the" +:+.
+  phrase sysCont, "A circle represents an external entity outside the",
+  phrase software `sC` D.toSent (phraseNP (the user)) +:+. "in this case",
+  "A rectangle represents the", phrase softwareSys, "itself" +:+.
+  sParen (projAbrvS pro), "Arrows" `S.are` "used to show the", plural datum,
+  "flow between the", D.toSent (phraseNP (system `andIts` environment))]
 
 sysCntxtRespIntro :: ProjectName -> Contents
-sysCntxtRespIntro pro = foldlSPCol [projAbrvS pro +:+. S "is mostly self-contained",
-  S "The only external interaction" `S.is` S "through the", phrase user +:+.
-  S "interface", S "responsibilities" `S.the_ofTheC` D.toSent (phraseNP (user `andThe`
-  system)) `S.are` S "as follows"]
+sysCntxtRespIntro pro = foldlSPCol [projAbrvS pro +:+. "is mostly self-contained",
+  "The only external interaction" `S.is` "through the", phrase user +:+.
+  "interface", "responsibilities" `S.the_ofTheC` D.toSent (phraseNP (user `andThe`
+  system)) `S.are` "as follows"]
 
 systContRespBullets :: ProjectName -> Contents
 systContRespBullets prog = UlC $ ulcc $ Enumeration $ bulletNested
-  [titleize user +: S "Responsibilities", projAbrvS prog +: S "Responsibilities"]
+  [titleize user +: "Responsibilities", projAbrvS prog +: "Responsibilities"]
   $ bulletFlat <$> [userResp, swhsResp]
 
 userResp :: [Sentence]
 userResp = foldlSent_ <$> [
-  [S "Provide the", phrase input_, plural datum `S.toThe`
-    phrase system `sC` S "ensuring no errors" `S.inThe` plural datum, S "entry"],
-  [S "Take care that consistent", plural unit_ `S.are` S "used for",
+  ["Provide the", phrase input_, plural datum `S.toThe`
+    phrase system `sC` "ensuring no errors" `S.inThe` plural datum, "entry"],
+  ["Take care that consistent", plural unit_ `S.are` "used for",
     phrase input_, plural variable]
   ]
 
 swhsResp :: [Sentence]
 swhsResp = foldlSent_ <$> [
-  [S "Detect", plural datum, S "type mismatch" `sC` S "such as a string" `S.of_`
-    S "characters instead" `S.ofA` S "floating point number"],
-  [S "Determine if the", plural input_, S "satisfy the required",
+  ["Detect", plural datum, "type mismatch" `sC` "such as a string" `S.of_`
+    "characters instead" `S.ofA` "floating point number"],
+  ["Determine if the", plural input_, "satisfy the required",
     D.toSent (phraseNP (physical `and_` software)), plural constraint],
-  [S "Calculate the required", plural output_]
+  ["Calculate the required", plural output_]
   ]
 
 --------------------------------
@@ -293,8 +294,8 @@ swhsResp = foldlSent_ <$> [
 --------------------------------
 
 userChars :: ProjectName -> Contents
-userChars pro = foldlSP [S "The end", phrase user `S.of_` projAbrvS pro,
-  S "should have an understanding" `S.of_` S "undergraduate Level 1 Calculus" `S.and_`
+userChars pro = foldlSP ["The end", phrase user `S.of_` projAbrvS pro,
+  "should have an understanding" `S.of_` "undergraduate Level 1 Calculus" `S.and_`
   titleize Doc.physics]
 
 -- Some of these course names are repeated between examples, could potentially
@@ -330,15 +331,15 @@ terms = [cw htFlux, phaseChangeMaterial, cw heatCapSpec, thermalConduction, tran
 
 physSystParts :: [Sentence]
 physSystParts = foldlSent_ <$> [physSyst1 tank water, physSyst2 coil tank htFluxC,
-  [short phsChgMtrl, S "suspended in" +:+. phrase tank,
-  sParen (ch htFluxP +:+ S "represents the" +:+. phrase htFluxP)]]
+  [short phsChgMtrl, "suspended in" +:+. phrase tank,
+  sParen (ch htFluxP +:+ "represents the" +:+. phrase htFluxP)]]
 
 physSyst1 :: ConceptChunk -> ConceptChunk -> [Sentence]
-physSyst1 ta wa = [atStart ta, S "containing" +:+. phrase wa]
+physSyst1 ta wa = [atStart ta, "containing" +:+. phrase wa]
 
 physSyst2 :: ConceptChunk -> ConceptChunk -> DefinedQuantityDict -> [Sentence]
-physSyst2 co ta hfc = [atStart co, S "at bottom of" +:+. phrase ta,
-  sParen (ch hfc +:+ S "represents the" +:+. phrase hfc)]
+physSyst2 co ta hfc = [atStart co, "at bottom of" +:+. phrase ta,
+  sParen (ch hfc +:+ "represents the" +:+. phrase hfc)]
 
 -- Structure of list would be same between examples but content is completely
 -- different
@@ -349,8 +350,8 @@ physSyst2 co ta hfc = [atStart co, S "at bottom of" +:+. phrase ta,
 
 goalInputs :: [Sentence]
 goalInputs = [D.toSent (phraseNP (the tempC)),
-  S "the initial" +:+ plural condition +:+ S "for the" +:+ D.toSent (phraseNP (tempW `andThe` tempPCM)),
-  S "the material" +:+ plural property]
+  "the initial" +:+ plural condition +:+ "for the" +:+ D.toSent (phraseNP (tempW `andThe` tempPCM)),
+  "the material" +:+ plural property]
 
 -- 2 examples include this paragraph, 2 don't. The "givens" would need to be
 -- abstracted out if this paragraph were to be abstracted out.
@@ -414,27 +415,27 @@ dataConTail = dataContMid +:+ dataContFooter
 
 dataContMid :: Sentence
 dataContMid = foldlSent [D.toSent (atStartNP (the column)) `S.for` D.toSent (pluralNP (combineNINI software
-  constraint)), S "restricts the range" `S.of_` plural input_,
-  S "to reasonable", plural value]
+  constraint)), "restricts the range" `S.of_` plural input_,
+  "to reasonable", plural value]
 
 dataContFooter :: Sentence
 dataContFooter = foldlSent_ $ foldlSent <$> [
 
-  [sParen (S "*"), S "These", plural quantity, S "cannot be equal to zero" `sC`
-  S "or there will be a divide by zero in the", phrase model],
+  [sParen "*", "These", plural quantity, "cannot be equal to zero" `sC`
+  "or there will be a divide by zero in the", phrase model],
 
-  [sParen (S "+"), S "These", plural quantity, S "cannot be zero" `sC`
-  S "or there would be freezing", sParen (refS assumpPIS)],
+  [sParen "+", "These", plural quantity, "cannot be zero" `sC`
+  "or there would be freezing", sParen (refS assumpPIS)],
 
-  [sParen (S "++"), D.toSent (atStartNP' (NP.the (constraint `onThePS` surArea))),
-  S "are calculated by considering the", phrase surArea, S "to", phrase vol +:+.
-  S "ratio", D.toSent (atStartNP (the assumption)) `S.is` S "that the lowest ratio is 1" `S.and_`
-  S "the highest possible" `S.is` eS (exactDbl 2 $/ sy thickness) `sC` S "where", ch thickness,
-  S "is the thickness of a" +:+. (Quote (S "sheet") `S.of_` short phsChgMtrl),
-  S "A thin sheet has the greatest", phrase surArea, S "to", phrase vol, S "ratio"],
+  [sParen "++", D.toSent (atStartNP' (NP.the (constraint `onThePS` surArea))),
+  "are calculated by considering the", phrase surArea, "to", phrase vol +:+.
+  "ratio", D.toSent (atStartNP (the assumption)) `S.is` "that the lowest ratio is 1" `S.and_`
+  "the highest possible" `S.is` eS (exactDbl 2 $/ sy thickness) `sC` "where", ch thickness,
+  "is the thickness of a" +:+. (quote "sheet" `S.of_` short phsChgMtrl),
+   "A thin sheet has the greatest", phrase surArea,  "to", phrase vol,  "ratio"],
 
-  [sParen (S "**"), D.toSent (atStartNP (the constraint)), S "on the maximum", phrase time,
-  S "at the end" `S.ofThe` S "simulation" `S.is` S "the total number of seconds" `S.in_` S "one day"]
+  [sParen "**", D.toSent (atStartNP (the constraint)), "on the maximum", phrase time,
+  "at the end" `S.ofThe` "simulation" `S.is` "the total number of seconds" `S.in_` "one day"]
 
   ]
 ------------------------------
@@ -472,16 +473,16 @@ propsDeriv = [
 propCorSolDeriv1 :: (NamedIdea b, Idea e, NamedIdea h) => ConceptChunk -> b -> DefinedQuantityDict ->
   ConceptChunk -> e -> GenDefn -> GenDefn -> h -> ConceptChunk -> Contents
 propCorSolDeriv1 lce ewat en co pcmat g1hfc g2hfp su ht =
-  foldlSPCol [D.toSent (atStartNP (a_ corSol)), S "must exhibit" +:+.
-  D.toSent (phraseNP (the lce)), S "This means that", D.toSent (phraseNP (the ewat)),
-  S "should equal the difference between the total", phrase en,
-  phrase input_, S "from", D.toSent (phraseNP (the co `NP.andThe`
-  combineNINI en output_)), S "to the" +:+. short pcmat,
-  S "This can be shown as an", phrase equation, S "by taking",
+  foldlSPCol [D.toSent (atStartNP (a_ corSol)), "must exhibit" +:+.
+  D.toSent (phraseNP (the lce)), "This means that", D.toSent (phraseNP (the ewat)),
+  "should equal the difference between the total", phrase en,
+  phrase input_, "from", D.toSent (phraseNP (the co `NP.andThe`
+  combineNINI en output_)), "to the" +:+. short pcmat,
+  "This can be shown as an", phrase equation, "by taking",
   refS g1hfc `S.and_` refS g2hfp `sC`
-  S "multiplying each by their respective", phrase su,
-  S "area of", phrase ht `sC` S "and integrating each",
-  S "over the", phrase simTime `sC` S "as follows"]
+  "multiplying each by their respective", phrase su,
+  "area of", phrase ht `sC` "and integrating each",
+  "over the", phrase simTime `sC` "as follows"]
 
 propCorSolDeriv2 :: Contents
 propCorSolDeriv2 = unlbldExpr
@@ -493,9 +494,9 @@ propCorSolDeriv2 = unlbldExpr
 
 propCorSolDeriv3 :: (NamedIdea a, Idea c) => a -> DefinedQuantityDict -> c -> ConceptChunk -> Contents
 propCorSolDeriv3 epcm en pcmat wa =
-  foldlSP_ [S "In addition, the", phrase epcm, S "should equal the",
+  foldlSP_ ["In addition, the", phrase epcm, "should equal the",
   phrase en, phrase input_ `S.toThe` short pcmat,
-  S "from the" +:+. phrase wa, S "This can be expressed as"]
+  "from the" +:+. phrase wa, "This can be expressed as"]
 
 propCorSolDeriv4 :: Contents
 propCorSolDeriv4 = unlbldExpr
@@ -504,13 +505,13 @@ propCorSolDeriv4 = unlbldExpr
   apply1 tempPCM time)))
 
 propCorSolDeriv5 :: Idea c => ConceptChunk -> ProjectName -> c -> Contents
-propCorSolDeriv5 eq pro rs = foldlSP [titleize' eq, S "(FIXME: Equation 7)"
-  `S.and_` S "(FIXME: Equation 8) can be used as", Quote (S "sanity") +:+
-  S "checks to gain confidence in any", phrase solution,
-  S "computed by" +:+. projAbrvS pro, S "The relative",
-  S "error between the results computed by", projAbrvS pro `S.and_`
-  S "the results calculated from the", short rs, S "of these",
-  plural eq, S "should be less than", ch consTol, refS verifyEnergyOutput]
+propCorSolDeriv5 eq pro rs = foldlSP [titleize' eq, "(FIXME: Equation 7)"
+  `S.and_` "(FIXME: Equation 8) can be used as", quote "sanity" +:+
+  "checks to gain confidence in any", phrase solution,
+  "computed by" +:+. projAbrvS pro, "The relative",
+  "error between the results computed by", projAbrvS pro `S.and_`
+  "the results calculated from the", short rs, "of these",
+  plural eq, "should be less than", ch consTol, refS verifyEnergyOutput]
 
 -- Remember to insert references in above derivation when available
 

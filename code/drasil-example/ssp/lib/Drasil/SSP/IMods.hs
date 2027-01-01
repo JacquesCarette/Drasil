@@ -106,103 +106,102 @@ fctSftyDerivEqns2 = [fctSftyDerivEqn11, fctSftyDerivEqn12, fctSftyDerivEqn13,
 
 fctSftyDerivSentence1 :: [Sentence]
 fctSftyDerivSentence1 = [D.toSent (atStartNP (the mobShrI)), definedIn'' bsShrFEqGD,
-  S "can be substituted into the definition" `S.of_` phrase mobShrI,
-  S "based on the", phrase fs `sC` S "from",
-  refS mobShrGD, S "yielding", eqN 1, S "below"]
+  "can be substituted into the definition" `S.of_` phrase mobShrI,
+  "based on the", phrase fs `sC` "from",
+  refS mobShrGD, "yielding", eqN 1, "below"]
 
 fctSftyDerivSentence2 :: [Sentence]
-fctSftyDerivSentence2 = [S "An expression for the", phrase nrmFSubWat `sC`
-  ch nrmFSubWat `sC` S "can be derived by substituting the",
-  phrase totNrmForce, S "equilibrium from", refS normForcEqGD,
-  S "into the definition" `S.for` phrase nrmFSubWat, S "from" +:+. refS resShearWOGD, S "This results in", eqN 2]
+fctSftyDerivSentence2 = ["An expression for the", phrase nrmFSubWat `sC`
+  ch nrmFSubWat `sC` "can be derived by substituting the",
+  phrase totNrmForce, "equilibrium from", refS normForcEqGD,
+  "into the definition" `S.for` phrase nrmFSubWat, "from" +:+. refS resShearWOGD, "This results in", eqN 2]
 
 fctSftyDerivSentence3 :: [Sentence]
-fctSftyDerivSentence3 = [S "Substituting", eqN 2, S "into", eqN 1, S "gives"]
+fctSftyDerivSentence3 = ["Substituting", eqN 2, "into", eqN 1, "gives"]
 
 fctSftyDerivSentence4 :: [Sentence]
-fctSftyDerivSentence4 = [S "Since the", phrase intShrForce,
+fctSftyDerivSentence4 = ["Since the", phrase intShrForce,
   ch intShrForce `S.and_` phrase intNormForce, ch intNormForce,
-  S "are unknown" `sC` S "they are separated from the other terms as follows"]
+  "are unknown" `sC` "they are separated from the other terms as follows"]
 
 fctSftyDerivSentence5 :: [Sentence]
-fctSftyDerivSentence5 = [S "Applying assumptions", refS assumpSF `S.and_`
-  refS assumpSL `sC` S "which state that the",
+fctSftyDerivSentence5 = ["Applying assumptions", refS assumpSF `S.and_`
+  refS assumpSL `sC` "which state that the",
   D.toSent (phraseNP (earthqkLoadFctr `andThe` surfLoad)) `sC`
-  S "respectively" `sC` S "are zero" `sC` S "allows" `S.for` S "further simplification as shown below"]
+  "respectively" `sC` "are zero" `sC` "allows" `S.for` "further simplification as shown below"]
 
 fctSftyDerivSentence6 :: [Sentence]
-fctSftyDerivSentence6 = [S "The definitions of", refS resShearWOGD
-  `S.and_` refS mobShearWOGD, S "are present in this equation" `sC` S "and",
-  S "thus can be replaced by", eS (inxi shearRNoIntsl) `S.and_`
-  eS (inxi shearFNoIntsl) `sC` S "respectively"]
+fctSftyDerivSentence6 = ["The definitions of", refS resShearWOGD
+  `S.and_` refS mobShearWOGD, "are present in this equation" `sC` "and",
+  "thus can be replaced by", eS (inxi shearRNoIntsl) `S.and_`
+  eS (inxi shearFNoIntsl) `sC` "respectively"]
 
 fctSftyDerivSentence7 :: [Sentence]
 fctSftyDerivSentence7 = [D.toSent (atStartNP (the intShrForce)), ch intShrForce,
-  S "can be expressed in terms" `S.ofThe` phrase intNormForce,
-  ch intNormForce, S "using", refS assumpINSFL `S.and_`
-  refS normShrRGD `sC` S "resulting in"]
+  "can be expressed in terms" `S.ofThe` phrase intNormForce,
+  ch intNormForce, "using", refS assumpINSFL `S.and_`
+  refS normShrRGD `sC` "resulting in"]
 
 fctSftyDerivSentence8 :: [Sentence]
-fctSftyDerivSentence8 = [S "Rearranging yields the following"]
+fctSftyDerivSentence8 = ["Rearranging yields the following"]
 
 fctSftyDerivSentence9 :: [Sentence]
-fctSftyDerivSentence9 = [S "The definitions for" +:+ ch shrResC `S.and_`
-  ch mobShrC +:+ S "from" +:+ refS convertFunc1 `S.and_`
-  refS convertFunc2 +:+ S "simplify the above to", eqN 3]
+fctSftyDerivSentence9 = ["The definitions for" +:+ ch shrResC `S.and_`
+  ch mobShrC +:+ "from" +:+ refS convertFunc1 `S.and_`
+  refS convertFunc2 +:+ "simplify the above to", eqN 3]
 
 fctSftyDerivSentence10 :: [Sentence]
-fctSftyDerivSentence10 = [S "Versions of", eqN 3, S "instantiated for slices",
-  S "1 to", ch numbSlices, S "are shown below"]
+fctSftyDerivSentence10 = ["Versions of", eqN 3, "instantiated for slices",
+  "1 to", ch numbSlices, "are shown below"]
 
 fctSftyDerivEllipsis :: Sentence
-fctSftyDerivEllipsis = S "..."
+fctSftyDerivEllipsis = "..."
 
 fctSftyDerivSentence11 :: [Sentence]
-fctSftyDerivSentence11 = [S "Applying", refS assumpES `sC`
-  S "which says that", eS (idx (sy intNormForce) (int 0)) `S.and_`
-  eS (indxn intNormForce), S "are zero" `sC` S "results in the following special cases:",eqN 8, S "for the first slice"]
+fctSftyDerivSentence11 = ["Applying", refS assumpES `sC`
+  "which says that", eS (idx (sy intNormForce) (int 0)) `S.and_`
+  eS (indxn intNormForce), "are zero" `sC` "results in the following special cases:",eqN 8, "for the first slice"]
 
 fctSftyDerivSentence12 :: [Sentence]
-fctSftyDerivSentence12 = [S "and", eqN 9, S "for the", ch numbSlices :+:
-  S "th slice"]
+fctSftyDerivSentence12 = ["and", eqN 9, "for the", ch numbSlices <> "th slice"]
 
 fctSftyDerivSentence13 :: [Sentence]
-fctSftyDerivSentence13 = [S "Substituting", eqN 8, S "into", eqN 4, S "yields", eqN 10]
+fctSftyDerivSentence13 = ["Substituting", eqN 8, "into", eqN 4, "yields", eqN 10]
 
 fctSftyDerivSentence14 :: [Sentence]
-fctSftyDerivSentence14 = [S "which can be substituted into", eqN 5, S "to get", eqN 11]
+fctSftyDerivSentence14 = ["which can be substituted into", eqN 5, "to get", eqN 11]
 
 fctSftyDerivSentence15 :: [Sentence]
-fctSftyDerivSentence15 = [S "and so on until", eqN 12, S "is obtained from", eqN 7]
+fctSftyDerivSentence15 = ["and so on until", eqN 12, "is obtained from", eqN 7]
 
 fctSftyDerivSentence16 :: [Sentence]
-fctSftyDerivSentence16 = [eqN 9, S "can then be substituted into the",
-  phrase leftSide `S.of_` eqN 12 `sC` S "resulting in"]
+fctSftyDerivSentence16 = [eqN 9, "can then be substituted into the",
+  phrase leftSide `S.of_` eqN 12 `sC` "resulting in"]
 
 fctSftyDerivSentence17 :: [Sentence]
-fctSftyDerivSentence17 = [S "This can be rearranged by multiplying both sides",
-  S "by", eS (idx (sy mobShrC) (sy numbSlices $- int 1)) `S.and_`
-  S "then distributing the multiplication of each", ch mobShrC,
-  S "over addition to obtain"]
+fctSftyDerivSentence17 = ["This can be rearranged by multiplying both sides",
+  "by", eS (idx (sy mobShrC) (sy numbSlices $- int 1)) `S.and_`
+  "then distributing the multiplication of each", ch mobShrC,
+  "over addition to obtain"]
 
 fctSftyDerivSentence18 :: [Sentence]
-fctSftyDerivSentence18 = [S "The multiplication" `S.ofThe` ch mobShrC,
-  S "terms can be further distributed over the subtractions, resulting in the",
-  S "equation having terms that each either contain an", ch shearRNoIntsl,
-  S "or a" +:+. ch shearFNoIntsl, S "The equation can then be rearranged so",
-  S "terms containing an", ch shearRNoIntsl, S "are on one side" `S.ofThe` S "equality" `sC`
-  S "and terms containing a", ch shearFNoIntsl +:+.
-  S "are on the other", S "The multiplication by the", phrase fs,
-  S "is common to all" `S.ofThe` ch shearFNoIntsl, S "terms" `sC` S "and thus can be",
-  S "factored out" `sC` S "resulting in"]
+fctSftyDerivSentence18 = ["The multiplication" `S.ofThe` ch mobShrC,
+  "terms can be further distributed over the subtractions, resulting in the",
+  "equation having terms that each either contain an", ch shearRNoIntsl,
+  "or a" +:+. ch shearFNoIntsl, "The equation can then be rearranged so",
+  "terms containing an", ch shearRNoIntsl, "are on one side" `S.ofThe` "equality" `sC`
+  "and terms containing a", ch shearFNoIntsl +:+.
+  "are on the other", "The multiplication by the", phrase fs,
+  "is common to all" `S.ofThe` ch shearFNoIntsl, "terms" `sC` "and thus can be",
+  "factored out" `sC` "resulting in"]
 
 fctSftyDerivSentence19 :: [Sentence]
-fctSftyDerivSentence19 = [S "Isolating the", phrase fs, S "on the left-hand",
-  S "side and using compact notation" `S.for` S "the products and sums yields",
+fctSftyDerivSentence19 = ["Isolating the", phrase fs, "on the left-hand",
+  "side and using compact notation" `S.for` "the products and sums yields",
   eqN 13]
 
 fctSftyDerivSentence20 :: [Sentence]
-fctSftyDerivSentence20 = [ch fs +:+ S "depends on the unknowns" +:+
+fctSftyDerivSentence20 = [ch fs +:+ "depends on the unknowns" +:+
   ch normToShear +:+ sParen (refS nrmShrFor) `S.and_` ch intNormForce +:+.
   sParen (refS intsliceFs)]
 
@@ -400,35 +399,35 @@ nrmShrDeriv = mkDerivNoHeader (weave nrmShrDerivationSentences (eS <$> nrmShrDer
   nrmShrDerivSentence5)
 
 nrmShrDerivSentence1 :: [Sentence]
-nrmShrDerivSentence1 = [S "From the", phrase momentEqlGD `S.of_`
-  refS momentEqlGD, S "with the primary", phrase assumption `S.for`
-  S "the Morgenstern-Price method" `S.of_` refS assumpINSFL `S.and_`
-  S "associated", phrase definition, refS normShrRGD `sC` eqN 14,
-  S "can be derived"]
+nrmShrDerivSentence1 = ["From the", phrase momentEqlGD `S.of_`
+  refS momentEqlGD, "with the primary", phrase assumption `S.for`
+  "the Morgenstern-Price method" `S.of_` refS assumpINSFL `S.and_`
+  "associated", phrase definition, refS normShrRGD `sC` eqN 14,
+  "can be derived"]
 
 nrmShrDerivSentence2 :: [Sentence]
-nrmShrDerivSentence2 = [S "Rearranging the", phrase equation, S "in terms of",
-  ch normToShear, S "leads to", eqN 15]
+nrmShrDerivSentence2 = ["Rearranging the", phrase equation, "in terms of",
+  ch normToShear, "leads to", eqN 15]
 
 nrmShrDerivSentence3 :: [Sentence]
-nrmShrDerivSentence3 = [S "This", phrase equation, S "can be simplified by",
-  S "applying", plural assumption, refS assumpSF `S.and_`
-  refS assumpSL `sC` S "which state that the seismic" `S.and_`
-  plural surfLoad `sC` S "respectively" `sC` S "are zero"]
+nrmShrDerivSentence3 = ["This", phrase equation, "can be simplified by",
+  "applying", plural assumption, refS assumpSF `S.and_`
+  refS assumpSL `sC` "which state that the seismic" `S.and_`
+  plural surfLoad `sC` "respectively" `sC` "are zero"]
 
 nrmShrDerivSentence4 :: [Sentence]
-nrmShrDerivSentence4 = [S "Taking the summation of all", plural slice `sC`
-  S "and applying", refS assumpES, S "to set",
+nrmShrDerivSentence4 = ["Taking the summation of all", plural slice `sC`
+  "and applying", refS assumpES, "to set",
   eS (idx (sy intNormForce) (int 0)) `sC` eS (indxn intNormForce) `sC`
-  eS (idx (sy watrForce) (int 0)) `sC` S "and", eS (indxn watrForce),
-  S "equal to zero" `sC` S "a general", phrase equation, S "for the",
-  getTandS normToShear, S "is developed in", eqN 16 `sC` S "which combines", refS nrmShrForNum, S "and",
+  eS (idx (sy watrForce) (int 0)) `sC` "and", eS (indxn watrForce),
+  "equal to zero" `sC` "a general", phrase equation, "for the",
+  getTandS normToShear, "is developed in", eqN 16 `sC` "which combines", refS nrmShrForNum, "and",
   refS nrmShrForDen]
 
 nrmShrDerivSentence5 :: [Sentence]
 nrmShrDerivSentence5 = [eqN 16 `S.for` ch normToShear +:+
-  S "is a function of the unknown" +:+ getTandS intNormForce +:+
-  sParen (refS intsliceFs) +:+ S "which itself depends on the unknown" +:+
+  "is a function of the unknown" +:+ getTandS intNormForce +:+
+  sParen (refS intsliceFs) +:+ "which itself depends on the unknown" +:+
   getTandS fs +:+. sParen (refS fctSfty)]
 
 nrmShrDerivationSentences :: [Sentence]
@@ -487,8 +486,8 @@ nrmShrFNumRel = inxi nrmShearNum $= incompleteCase [case1,case2,case3]
           (sy numbSlices $- int 1)), sy index $= sy numbSlices)
 
 nrmShrFNumDeriv :: Derivation
-nrmShrFNumDeriv = mkDerivNoHeader [foldlSent [S "See", refS nrmShrFor,
-  S "for the derivation" `S.of_` ch nrmShearNum]]
+nrmShrFNumDeriv = mkDerivNoHeader [foldlSent ["See", refS nrmShrFor,
+  "for the derivation" `S.of_` ch nrmShearNum]]
 
 nrmShrFNumDesc :: Sentence
 nrmShrFNumDesc = (foldlList Comma List [baseWthX `definedIn'''` lengthB,
@@ -520,8 +519,8 @@ nrmShrFDenRel = inxi nrmShearDen $= incompleteCase [
   ]
 
 nrmShrFDenDeriv :: Derivation
-nrmShrFDenDeriv = mkDerivNoHeader [foldlSent [S "See", refS nrmShrFor,
-  S "for the derivation" `S.of_` ch nrmShearDen]]
+nrmShrFDenDeriv = mkDerivNoHeader [foldlSent ["See", refS nrmShrFor,
+  "for the derivation" `S.of_` ch nrmShearDen]]
 
 nrmShrFDenDesc :: Sentence
 nrmShrFDenDesc = baseWthX `definedIn'''`
@@ -560,21 +559,21 @@ intrSlcDeriv :: Derivation
 intrSlcDeriv = mkDerivNoHeader (weave intrSlcDerivationSentences (eS <$> intrSlcDerivEqns) <> intrSlcDerivSentence3)
 
 intrSlcDerivSentence1 :: [Sentence]
-intrSlcDerivSentence1 = [S "This derivation" `S.is` S "identical to the derivation for",
-  refS fctSfty, S "up until", eqN 3, S "shown again below"]
+intrSlcDerivSentence1 = ["This derivation" `S.is` "identical to the derivation for",
+  refS fctSfty, "up until", eqN 3, "shown again below"]
 
 intrSlcDerivSentence2 :: [Sentence]
-intrSlcDerivSentence2 = [S "A simple rearrangement of", eqN 3, S "leads to",
+intrSlcDerivSentence2 = ["A simple rearrangement of", eqN 3, "leads to",
   eqN 17]
 
 intrSlcDerivSentence3 :: [Sentence]
-intrSlcDerivSentence3 = [S "The cases for when" +:+
-  eS (sy index $= int 0) `sC` eS (sy index $= int 1) `sC` S "or" +:+
-  eS (sy index $= sy numbSlices) +:+ S "are derived by applying" +:+
-  refS assumpES `sC` S "which says that" +:+
+intrSlcDerivSentence3 = ["The cases for when" +:+
+  eS (sy index $= int 0) `sC` eS (sy index $= int 1) `sC` "or" +:+
+  eS (sy index $= sy numbSlices) +:+ "are derived by applying" +:+
+  refS assumpES `sC` "which says that" +:+
   eS (idx (sy intNormForce) (int 0)) `S.and_` eS (indxn intNormForce) +:+
-  S "are zero" `sC` S "to" +:+. eqN 17 +:+ ch intNormForce +:+
-  S "depends on the unknowns" +:+ ch fs +:+ sParen (refS fctSfty) `S.and_`
+  "are zero" `sC` "to" +:+. eqN 17 +:+ ch intNormForce +:+
+  "depends on the unknowns" +:+ ch fs +:+ sParen (refS fctSfty) `S.and_`
   ch normToShear +:+. sParen (refS nrmShrFor)]
 
 intrSlcDerivationSentences :: [Sentence]
@@ -623,31 +622,31 @@ crtSlpIdExpr = apply minFunction [sy slopeDist,
 
 -- FIXME: The constraints described here should be replaced with formal constraints on the input variables once that is possible
 crtSlpIdDesc :: Sentence
-crtSlpIdDesc = foldlSent [D.toSent (atStartNP (the minFunction)), S "must enforce the",
-  D.toSent (pluralNP (constraint `onThePS` crtSlpSrf)), S "expressed in" +:+.
+crtSlpIdDesc = foldlSent [D.toSent (atStartNP (the minFunction)), "must enforce the",
+  D.toSent (pluralNP (constraint `onThePS` crtSlpSrf)), "expressed in" +:+.
   (refS assumpSSC `S.and_` refS (propCorSol [] [])),
-  S "The sizes" `S.of_` ch waterDist `S.and_` ch waterHght +:+.
-  S "must be equal and not 1", S "The", S "sizes of", ch slopeDist `S.and_`
-  ch slopeHght +:+. (S "must be equal" `S.and_` S "at least 2"),
-  D.toSent (atStartNP (the first)) `S.and_` S "last", ch waterDist,
-  plural value, S "must be equal" `S.toThe` phrase first `S.and_` S "last",
+  "The sizes" `S.of_` ch waterDist `S.and_` ch waterHght +:+.
+  "must be equal and not 1", "The", "sizes of", ch slopeDist `S.and_`
+  ch slopeHght +:+. (S "must be equal" `S.and_` "at least 2"),
+  D.toSent (atStartNP (the first)) `S.and_` "last", ch waterDist,
+  plural value, "must be equal" `S.toThe` phrase first `S.and_` "last",
   ch slopeDist +:+. plural value, ch waterDist `S.and_` ch slopeDist,
-  plural value +:+. S "must be monotonically increasing", ch xMaxExtSlip `sC`
-  ch xMaxEtrSlip `sC` ch xMinExtSlip `sC` S "and", ch xMinEtrSlip, S "must be",
-  S "between or equal" `S.toThe` S "minimum and maximum", ch slopeDist +:+.
-  plural value, ch yMaxSlip, S "cannot be below the minimum", ch slopeHght +:+.
-  phrase value, ch yMinSlip, S "cannot be above the maximum", ch slopeHght +:+.
-  phrase value, S "All", ch xi, plural value `S.of_` ch critCoords, S "must be",
-  S "between" +:+. (ch xMinEtrSlip `S.and_` ch xMaxExtSlip), S "All", ch yi,
-  plural value `S.of_` ch critCoords, S "must not be below" +:+. ch yMinSlip,
-  S "For any given vertex in", ch critCoords, S "the", ch yi, phrase value,
-  S "must not exceed the", ch slopeHght, phrase value, S "corresponding to the",
-  S "same", ch xi +:+. phrase value, D.toSent (atStartNP (the first)) `S.and_` S "last",
-  S "vertices in", ch critCoords, S "must each be equal to one" `S.ofThe` S "vertices",
-  S "formed by" +:+. (ch slopeDist `S.and_` ch slopeHght), S "The slope between",
-  S "consecutive vertices must be always increasing as", ch xi +:+.
-  S "increases", S "The internal", phrase angle, S "between consecutive",
-  S "vertices in", ch critCoords +:+ S "must not be below 110 degrees"]
+  plural value +:+. "must be monotonically increasing", ch xMaxExtSlip `sC`
+  ch xMaxEtrSlip `sC` ch xMinExtSlip `sC` "and", ch xMinEtrSlip, "must be",
+  "between or equal" `S.toThe` "minimum and maximum", ch slopeDist +:+.
+  plural value, ch yMaxSlip, "cannot be below the minimum", ch slopeHght +:+.
+  phrase value, ch yMinSlip, "cannot be above the maximum", ch slopeHght +:+.
+  phrase value, "All", ch xi, plural value `S.of_` ch critCoords, "must be",
+  "between" +:+. (ch xMinEtrSlip `S.and_` ch xMaxExtSlip), "All", ch yi,
+  plural value `S.of_` ch critCoords, "must not be below" +:+. ch yMinSlip,
+  "For any given vertex in", ch critCoords, "the", ch yi, phrase value,
+  "must not exceed the", ch slopeHght, phrase value, "corresponding to the",
+  "same", ch xi +:+. phrase value, D.toSent (atStartNP (the first)) `S.and_` "last",
+  "vertices in", ch critCoords, "must each be equal to one" `S.ofThe` "vertices",
+  "formed by" +:+. (ch slopeDist `S.and_` ch slopeHght), "The slope between",
+  "consecutive vertices must be always increasing as", ch xi +:+.
+  "increases", "The internal", phrase angle, "between consecutive",
+  "vertices in", ch critCoords +:+ "must not be below 110 degrees"]
 
 -----------
 -- Intro --
@@ -659,24 +658,24 @@ instModIntro = [instModIntro1, instModIntro2]
 instModIntro1, instModIntro2 :: Sentence
 
 instModIntro1 = foldlSent [D.toSent (atStartNP' (the goal)), foldlList Comma List
-  (refS <$> goals) `S.are` S "met by the simultaneous" +:+. (phrase solution `S.of_`
+  (refS <$> goals) `S.are` "met by the simultaneous" +:+. (phrase solution `S.of_`
   foldlList Comma List (refS <$> [fctSfty, nrmShrFor, intsliceFs])), D.toSent $ atStartNP (the goal),
-  refS identifyCritAndFSGS `S.is` S "also contributed to by",
+  refS identifyCritAndFSGS `S.is` "also contributed to by",
   refS crtSlpId]
 
 instModIntro2 = foldlSent [D.toSent (titleizeNP (the morPrice)),
-  phrase method_, S "is a vertical", phrase slice `sC` S "limit equilibrium",
-  phrase ssa +:+. phrase method_, atStart analysis, S "is performed by",
-  S "breaking the assumed", phrase slpSrf,
-  S "into a series of vertical", plural slice, S "of" +:+. phrase mass,
-  S "Static equilibrium analysis is performed, using two", phrase force,
-  plural equation `S.and_` S "one moment", phrase equation, S "as in" +:+. refS equilibrium,
-  D.toSent (atStartNP (the problem)), S "is statically indeterminate with only these 3",
-  plural equation, S "and one constitutive", phrase equation,
-  sParen $ S "the Mohr Coulomb shear strength of" +:+
-  refS mcShrStrgth, S "so the", phrase assumption,
-  refS normShrRGD `S.and_` S "corresponding equation",
-  refS normShrRGD +:+. S "are used",
-  D.toSent (atStartNP (the force)), S "equilibrium", plural equation, S "can be modified",
-  S "to be expressed only in terms of known", phrase physical, plural value `sC`
-  S "as done in", refS resShearWOGD `S.and_` refS mobShearWOGD]
+  phrase method_, "is a vertical", phrase slice `sC` "limit equilibrium",
+  phrase ssa +:+. phrase method_, atStart analysis, "is performed by",
+  "breaking the assumed", phrase slpSrf,
+  "into a series of vertical", plural slice, "of" +:+. phrase mass,
+  "Static equilibrium analysis is performed, using two", phrase force,
+  plural equation `S.and_` "one moment", phrase equation, "as in" +:+. refS equilibrium,
+  D.toSent (atStartNP (the problem)), "is statically indeterminate with only these 3",
+  plural equation, "and one constitutive", phrase equation,
+  sParen $ "the Mohr Coulomb shear strength of" +:+
+  refS mcShrStrgth, "so the", phrase assumption,
+  refS normShrRGD `S.and_` "corresponding equation",
+  refS normShrRGD +:+. "are used",
+  D.toSent (atStartNP (the force)), "equilibrium", plural equation, "can be modified",
+  "to be expressed only in terms of known", phrase physical, plural value `sC`
+  "as done in", refS resShearWOGD `S.and_` refS mobShearWOGD]

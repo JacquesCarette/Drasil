@@ -2,8 +2,9 @@
 module Drasil.SRS.Sections.TableOfSymbols (table, symbTableRef, tsymb, tsymb', tsymb'', tsContents) where
 
 -- Generic Haskell
-import Data.List (nub, (\\))
 import Control.Lens (view)
+import Data.List (nub, (\\))
+import Data.String (fromString)
 import Text.PrettyPrint.HughesPJ (text, render, vcat, (<+>)) -- FIXME
 
 -- Generic Drasil
@@ -28,7 +29,7 @@ table :: (Quantity s, MayHaveUnit s) => Stage -> [s] -> (s -> Sentence) -> Label
 table _ [] _ = mkRawLC (Para []) symbTableRef
 table st ls f
     |noDuplicate = mkRawLC (Table [atStart symbol_, atStart description, atStart' unit_]
-      (mkTable [P . (`symbol` st), f, toSentence] filteredChunks)
+      (mkTable [symbolS . (`symbol` st), f, toSentence] filteredChunks)
       (titleize' tOfSymb) True) symbTableRef
     | otherwise = error errorMessage
     where
@@ -70,29 +71,30 @@ tsContents x tbl = refSecContents [symbol_] tsI x tbl
   where
     tsI :: TSIntro -> Sentence
     tsI (TypogConvention ts) = typogConvention ts
-    tsI SymbOrder = S "The symbols are listed in alphabetical order."
+    tsI SymbOrder = "The symbols are listed in alphabetical order."
     tsI (SymbConvention ls) = symbConvention ls
-    tsI TSPurpose = S "The symbols used in this document are summarized in the" +:+
-      namedRef tbl (titleize' tOfSymb) +:+. S "along with their units"
-    tsI VectorUnits = S "For vector quantities, the units shown are for each component of the vector."
+    tsI TSPurpose = "The symbols used in this document are summarized in the" +:+
+      namedRef tbl (titleize' tOfSymb) +:+. "along with their units"
+    tsI VectorUnits = "For vector quantities, the units shown are for each component of the vector."
 
 -- | Typographic convention writer. Translates a list of typographic conventions ('TConvention's)
 -- to a 'Sentence'.
 typogConvention :: [TConvention] -> Sentence
 typogConvention [] = error "No arguments given for typographic conventions"
-typogConvention ts = S "Throughout the document," +:+. foldlList Comma List (tcon <$> ts)
-  where tcon (Vector emph) = S ("symbols in " <> show emph <>
-                                " will represent vectors, and scalars otherwise")
+typogConvention ts = "Throughout the document," +:+. foldlList Comma List (tcon <$> ts)
+  where tcon :: TConvention -> Sentence
+        tcon (Vector emph) = "symbols in " <> fromString (show emph) <>
+                             " will represent vectors, and scalars otherwise"
         tcon (Verb s) = s
 
 -- | Symbolic convention writer.
 symbConvention :: [Literature] -> Sentence
 symbConvention [] = error "Attempting to reference no literature for SymbConvention"
-symbConvention scs = S "The choice of symbols was made to be consistent with the" +:+.
+symbConvention scs = "The choice of symbols was made to be consistent with the" +:+.
                       makeSentence (scon <$> scs)
-  where makeSentence [x,y] = x +:+ S "and with" +:+ y
+  where makeSentence [x,y] = x +:+ "and with" +:+ y
         makeSentence xs    = foldlList Comma List xs
-        scon (Lit x)       = phrase x +:+ S "literature"
-        scon (Doc x)       = S "existing documentation for" +:+ phrase x
-        scon (Doc' x)      = S "existing documentation for" +:+ plural x
-        scon (Manual x)    = S "that used in the" +:+ phrase x +:+ S "manual"
+        scon (Lit x)       = phrase x +:+ "literature"
+        scon (Doc x)       = "existing documentation for" +:+ phrase x
+        scon (Doc' x)      = "existing documentation for" +:+ plural x
+        scon (Manual x)    = "that used in the" +:+ phrase x +:+ "manual"

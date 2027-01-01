@@ -48,19 +48,19 @@ transMotQD :: SimpleQDef
 transMotQD = mkQuantDef accj transMotExpr
 
 transMotDesc, transMotOutputs :: Sentence
-transMotDesc = foldlSent [S "The above", phrase equation, S "expresses the total",
-  D.toSent (phraseNP (acceleration `ofThe` rigidBody)), P lJ,
-  S "as the sum" `S.of_` phrase gravitationalAccel, fromSource accelGravityGD `S.and_`
-  phrase acceleration, S "due to applied", phrase force, eS (apply1 forcej time) +:+.
-  fromSource newtonSL, S "The resultant", plural output_ `S.are`
-  S "then obtained from this", phrase equation, S "using",
+transMotDesc = foldlSent ["The above", phrase equation, "expresses the total",
+  D.toSent (phraseNP (acceleration `ofThe` rigidBody)), symbolS lJ,
+  "as the sum" `S.of_` phrase gravitationalAccel, fromSource accelGravityGD `S.and_`
+  phrase acceleration, "due to applied", phrase force, eS (apply1 forcej time) +:+.
+  fromSource newtonSL, "The resultant", plural output_ `S.are`
+  "then obtained from this", phrase equation, "using",
   foldlList Comma List (refS <$> [linDispDD, linVelDD, linAccDD])]
 transMotOutputs = foldlSent [D.toSent (atStartNP (output_ `the_ofThe` inModel)),
- S "will be the functions" `S.of_` D.toSent (phraseNP (position `and_` velocity)),
- S "over time that satisfy the", short ode `S.for` D.toSent (phraseNP (the acceleration)) `sC`
- S "with the given initial", (plural condition `S.for` D.toSent (phraseNP (position `and_`
- velocity)) !.), D.toSent (atStartNP (the motion)), S "is translational" `sC` S "so the",
- D.toSent (phraseNP (position `and_` velocity)), S "functions are for the",
+ "will be the functions" `S.of_` D.toSent (phraseNP (position `and_` velocity)),
+ "over time that satisfy the", short ode `S.for` D.toSent (phraseNP (the acceleration)) `sC`
+ "with the given initial", (plural condition `S.for` D.toSent (phraseNP (position `and_`
+ velocity)) !.), D.toSent (atStartNP (the motion)), "is translational" `sC` "so the",
+ D.toSent (phraseNP (position `and_` velocity)), "functions are for the",
  phrase centreMass, fromSource ctrOfMassDD]
 
 transMotDeriv :: Derivation
@@ -69,9 +69,9 @@ transMotDeriv = mkDerivName (phrase accj)
 
 transMotDerivStmts :: [Sentence]
 transMotDerivStmts = [
-    foldlSent [S "We may calculate the total acceleration" `S.of_` S "rigid body",
-      P lJ, S "by calculating the derivative" `S.of_` S "it's velocity with respect to time", fromSource linAccDD],
-    S "Performing the derivative, we obtain:"
+    foldlSent ["We may calculate the total acceleration" `S.of_` "rigid body",
+      symbolS lJ, "by calculating the derivative" `S.of_` "it's velocity with respect to time", fromSource linAccDD],
+    "Performing the derivative, we obtain:"
   ]
 
 transMotDerivEqns :: [Sentence]
@@ -94,10 +94,10 @@ rotMotQD :: SimpleQDef
 rotMotQD = mkQuantDef angAccj rotMotExpr
 
 rotMotDesc :: Sentence
-rotMotDesc = foldlSent [S "The above", phrase equation, S "for the total",
-  D.toSent (phraseNP (angularAccel `ofThe` rigidBody)), P lJ `S.is`
-  S "derived from", refS newtonSLR `sC` EmptyS `S.andThe` S "resultant",
-  plural output_ `S.are` S "then obtained from this", phrase equation, S "using",
+rotMotDesc = foldlSent ["The above", phrase equation, "for the total",
+  D.toSent (phraseNP (angularAccel `ofThe` rigidBody)), symbolS lJ `S.is`
+  "derived from", refS newtonSLR `sC` EmptyS `S.andThe` "resultant",
+  plural output_ `S.are` "then obtained from this", phrase equation, "using",
   foldlList Comma List (refS <$> [angDispDD, angVelDD, angAccelDD])]
 
 rotMotDeriv :: Derivation
@@ -106,9 +106,9 @@ rotMotDeriv = mkDerivName (phrase angAccj)
 
 rotMotDerivStmts :: [Sentence]
 rotMotDerivStmts = [
-    foldlSent [S "We may calculate the total angular acceleration" `S.of_` S "rigid body",
-      P lJ, S "by calculating the derivative" `S.of_` S "its angular velocity with respect to time", fromSource angAccelDD],
-    S "Performing the derivative, we obtain:"
+    foldlSent ["We may calculate the total angular acceleration" `S.of_` "rigid body",
+      symbolS lJ, "by calculating the derivative" `S.of_` "its angular velocity with respect to time", fromSource angAccelDD],
+    "Performing the derivative, we obtain:"
   ]
 
 rotMotDerivEqns :: [Sentence]
@@ -141,36 +141,25 @@ col2DExpr = apply1 velA time $+
 
 col2DOutputs, impulseNote :: Sentence
 col2DOutputs = foldlSent [D.toSent (atStartNP (output_ `the_ofThe` inModel)),
-  S "will be the functions" `S.of_` vals, S "over time that satisfy the",
-  plural equation, S "for the", D.toSent (phraseNP (velocity `and_` angularAccel)) `sC`
-  S "with the given initial", plural condition, S "for" +:+. vals, D.toSent (atStartNP (the motion)),
-  S "is translational" `sC` S "so the", vals, S "functions are for the",
+  "will be the functions" `S.of_` vals, "over time that satisfy the",
+  plural equation, "for the", D.toSent (phraseNP (velocity `and_` angularAccel)) `sC`
+  "with the given initial", plural condition, "for" +:+. vals, D.toSent (atStartNP (the motion)),
+  "is translational" `sC` "so the", vals, "functions are for the",
   phrase centreMass, fromSource ctrOfMassDD]
     where vals = foldlList Comma List (phrase <$> [position, velocity,
                                                    orientation, angularAccel])
 impulseNote = ch impulseS `S.is` definedIn'' impulseGD
 
-{--S "Ik is the moment of inertia of the k-th rigid body (kg m2)",
-  S "t is a point in time, t0 denotes the initial time" `sC`
-  S "and tc denotes the time at collision (s)",
-  S "P is the point of collision (m)"
---}
-
-{--displaceVectBtw  = cvR (ddcWDS "dispBtwVect" (compoundPhrase'
-  (displacement ^. term) (cn "vector between the centre of mass of the k-th
-  body and point P"))) (sub (displacement ^. symbol) )
---}
-
 {- Intro -}
 
 instModIntro :: Sentence
 instModIntro = foldlSent [D.toSent (atStartNP (the goal)), refS linearGS,
-  S "is met by" +:+. (refS transMot `S.and_` refS col2D),
-  D.toSent (atStartNP (the goal)), refS angularGS, S "is met by",
+  "is met by" +:+. (refS transMot `S.and_` refS col2D),
+  D.toSent (atStartNP (the goal)), refS angularGS, "is met by",
   refS rotMot `S.and_` refS col2D]
 
 {- Notes -}
 noDampConsAssumps :: Sentence
-noDampConsAssumps = foldlSent [S "It is currently assumed that no damping",
-  S "occurs during the simulation", fromSource assumpDI `S.and_` S "that no",
-  S "constraints are involved", fromSource assumpCAJI]
+noDampConsAssumps = foldlSent ["It is currently assumed that no damping",
+  "occurs during the simulation", fromSource assumpDI `S.and_` "that no",
+  "constraints are involved", fromSource assumpCAJI]

@@ -40,55 +40,55 @@ readAndStore, verifyInput, determineCritSlip, verifyOutput, displayInput,
   writeToFile :: ConceptInstance
 
 readAndStore = cic "readAndStore" ( foldlSent [
-  S "Read the", plural input_ `sC` S "shown in the table",
-  namedRef inputDataTable (S "Required Inputs") `sC` S "and store the", plural datum])
+  "Read the", plural input_ `sC` "shown in the table",
+  namedRef inputDataTable "Required Inputs" `sC` "and store the", plural datum])
   "Read-and-Store" funcReqDom
 
 verifyInput = cic "verifyInput" ( foldlSent [
-  S "Verify that the", plural inDatum, S "lie within the",
+  "Verify that the", plural inDatum, "lie within the",
   namedRef (datCon [] []) (plural physicalConstraint)])
   "Verify-Input" funcReqDom
 
 determineCritSlip = cic "determineCritSlip" ( foldlSent [
-  S "Determine the", phrase crtSlpSrf, S "for the", phrase input_,
-  phrase slope `sC` S "corresponding to the minimum", phrase fs `sC`
-  S "by using", usingIMs, S "to calculate the", phrase fs, S "for a",
-  phrase slpSrf `S.and_` S "using", refS crtSlpId, S "to find the",
-  phrase slpSrf, S "that minimizes it"])
+  "Determine the", phrase crtSlpSrf, "for the", phrase input_,
+  phrase slope `sC` "corresponding to the minimum", phrase fs `sC`
+  "by using", usingIMs, "to calculate the", phrase fs, "for a",
+  phrase slpSrf `S.and_` "using", refS crtSlpId, "to find the",
+  phrase slpSrf, "that minimizes it"])
   "Determine-Critical-Slip-Surface" funcReqDom
 
 verifyOutput = cic "verifyOutput" ( foldlSent [
-  S "Verify that the", phrase fsMin `S.and_` phrase crtSlpSrf, S "satisfy the",
-  plural physicalConstraint, S "shown in", namedRef (propCorSol [] []) (titleize' propOfCorSol)])
+  "Verify that the", phrase fsMin `S.and_` phrase crtSlpSrf, "satisfy the",
+  plural physicalConstraint, "shown in", namedRef (propCorSol [] []) (titleize' propOfCorSol)])
   "Verify-Output" funcReqDom
 
 displayInput = cic "displayInput" ( foldlSent [
-  S "Display as", phrase output_, D.toSent (phraseNP (the user)) :+: S "-supplied",
-  plural input_, S "listed in", refS inputsToOutputTable])
+  "Display as", phrase output_, D.toSent (phraseNP (the user)) <> "-supplied",
+  plural input_, "listed in", refS inputsToOutputTable])
   "Display-Input" funcReqDom
 
 displayGraph = cic "displayGraph" ( foldlSent [
-  S "Display", phrase crtSlpSrf `S.the_ofThe` short twoD, phrase slope `sC`
-  S "as determined from", refS crtSlpId `sC` S "graphically"])
+  "Display", phrase crtSlpSrf `S.the_ofThe` short twoD, phrase slope `sC`
+  "as determined from", refS crtSlpId `sC` "graphically"])
   "Display-Graph" funcReqDom
 
 displayFS = cic "displayFS" ( foldlSent [
-  S "Display", phrase value `S.the_ofThe` phrase fs, S "for the",
-  phrase crtSlpSrf `sC` S "as determined from", usingIMs])
+  "Display", phrase value `S.the_ofThe` phrase fs, "for the",
+  phrase crtSlpSrf `sC` "as determined from", usingIMs])
   "Display-Factor-of-Safety" funcReqDom
 
 displayNormal = cic "displayNormal" ( foldlSent [
-  S "Using", usingIMs `sC` S "calculate and graphically display the",
+  "Using", usingIMs `sC` "calculate and graphically display the",
   plural intNormForce]) "Display-Interslice-Normal-Forces" funcReqDom
 
 displayShear = cic "displayShear" ( foldlSent [
-  S "Using", usingIMs `sC` S "calculate and graphically display the",
+  "Using", usingIMs `sC` "calculate and graphically display the",
   plural intShrForce]) "Display-Interslice-Shear-Forces" funcReqDom
 
 writeToFile = cic "writeToFile" ( foldlSent [
-  S "Provide the option of writing the output result data, as given in",
+  "Provide the option of writing the output result data, as given in",
   foldlList Comma List (refS <$> [displayInput, displayGraph, displayFS,
-  displayNormal, displayShear]) `sC` S "to a file"]) "Write-Results-To-File"
+  displayNormal, displayShear]) `sC` "to a file"]) "Write-Results-To-File"
   funcReqDom
 
 usingIMs :: Sentence
@@ -105,7 +105,7 @@ inputsToOutput = [constF, xMaxExtSlip, xMaxEtrSlip, xMinExtSlip,
 inputsToOutputTable :: LabelledContent
 inputsToOutputTable = llccTab "inputsToOutputTable" $
   Table [titleize symbol_, titleize name_] (mkTable [ch, phrase] inputsToOutput)
-  (atStart' input_ +:+ S "to be Returned as" +:+ titleize output_) True
+  (atStart' input_ +:+ "to be Returned as" +:+ titleize output_) True
 
 {-Nonfunctional Requirements-}
 nonFuncReqs :: [ConceptInstance]

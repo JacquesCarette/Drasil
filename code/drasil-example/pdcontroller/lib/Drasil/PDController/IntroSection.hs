@@ -14,43 +14,43 @@ import Drasil.PDController.References (pdControllerOriginal)
 
 introPara, introPurposeOfDoc, introscopeOfReq :: Sentence
 introPara = foldlSent [
-  S "Automatic process control with a controller (" :+:
-  foldOpts (short <$> [proportionalCI, piCI, pdControllerCI, pidCI]) :+:
-  S ") is used in a variety of applications such as thermostats, automobile",
-  S "cruise-control, etc. The gains" `S.ofA` S "controller in an application" +:+.
-  S "must be tuned before the controller is ready for production",
-  S "Therefore, a simulation" `S.ofThe` phrase pidC, S "with a",
+  "Automatic process control with a controller (" <>
+  foldOpts (short <$> [proportionalCI, piCI, pdControllerCI, pidCI]) <>
+  ") is used in a variety of applications such as thermostats, automobile",
+  "cruise-control, etc. The gains" `S.ofA` "controller in an application" +:+.
+  "must be tuned before the controller is ready for production",
+  "Therefore, a simulation" `S.ofThe` phrase pidC, "with a",
   phrase secondOrderSystem,
-  S "is created in this project based" `S.onThe` S "original, manually created version of" +:+
-  S "PD Controller" +:+ refS pdControllerOriginal,
-  S "that can be used to tune the gain constants"]
+  "is created in this project based" `S.onThe` "original, manually created version of" +:+
+  "PD Controller" +:+ refS pdControllerOriginal,
+  "that can be used to tune the gain constants"]
 
 introscopeOfReq
   = foldlSent_
       [D.toSent (phraseNP (a_ pidCL)),
-       S "with three subsystems, namely:" +:+.
+       "with three subsystems, namely:" +:+.
           foldlList Comma List (D.toSent . phraseNP . a_
            <$> [pidC, summingPt, powerPlant]),
-       S "Only the Proportional and Derivative controllers" `S.are` S "used in this software;" +:+.
-       (S "the Integral controller" `S.is` S "beyond the scope of this project"),
-       S "Additionally, this software" `S.is` S "intended to aid with the manual",
-       S "tuning" `S.ofThe` phrase pidC]
+       "Only the Proportional and Derivative controllers" `S.are` "used in this software;" +:+.
+       ("the Integral controller" `S.is` "beyond the scope of this project"),
+       "Additionally, this software" `S.is` "intended to aid with the manual",
+       "tuning" `S.ofThe` phrase pidC]
 
 scope :: Sentence
 scope = foldlSent_ [D.toSent (phraseNP (a_ pidCL)),
-  S "with three subsystems, namely:" +:+
+  "with three subsystems, namely:" +:+
   foldlList Comma List (D.toSent . phraseNP . a_
   <$> [pidC, summingPt, powerPlant])]
 
 introPurposeOfDoc
   = foldlSent
-      [S "The purpose of this document" `S.is` S "to capture all the necessary",
-       S "information including assumptions, data definitions, constraints,",
-       S "models, and requirements to facilitate an unambiguous development"
-       `S.ofThe` phrase pidC, S "software and test procedures"]
+      ["The purpose of this document" `S.is` "to capture all the necessary",
+       "information including assumptions, data definitions, constraints,",
+       "models, and requirements to facilitate an unambiguous development"
+       `S.ofThe` phrase pidC, "software and test procedures"]
 
 introUserChar1, introUserChar2 :: [Sentence]
 introUserChar1
-  = [S "control systems (control theory and controllers) at the fourth-year undergraduate level"]
+  = ["control systems (control theory and controllers) at the fourth-year undergraduate level"]
 introUserChar2
-  = [S "engineering mathematics at a second-year undergraduate level"]
+  = ["engineering mathematics at a second-year undergraduate level"]

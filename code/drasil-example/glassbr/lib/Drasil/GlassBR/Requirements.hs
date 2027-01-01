@@ -55,8 +55,8 @@ inReqDesc = foldlList Comma List [D.toSent $ pluralNP (NP.the (combineNINI glass
   D.toSent $ phraseNP (type_ `of_` glass), phrase pbTolfail,
   D.toSent $ pluralNP (characteristic `the_ofThePS` blast)]
 
-sysSetValsFollowingAssumpsDesc = foldlSent [D.toSent $ atStartNP (the system), S "shall set the known",
-    plural value, S "as described in the table for", namedRef sysSetValsFollowingAssumpsTable (S "Required Assignments")]
+sysSetValsFollowingAssumpsDesc = foldlSent [D.toSent $ atStartNP (the system), "shall set the known",
+    plural value, "as described in the table for", namedRef sysSetValsFollowingAssumpsTable "Required Assignments"]
 
 inputValues :: ConceptInstance
 inputValuesTable :: LabelledContent
@@ -67,7 +67,7 @@ sysSetValsFollowingAssumpsTable =
   mkValsSourceTable
     (mkQRTupleRef r2AQs r2ARs <> mkQRTuple r2DDs)
     "ReqAssignments"
-    (S "Required Assignments")
+    "Required Assignments"
   where
     r2AQs = loadSF : fmap dqdWr (take 4 assumptionConstants)
     r2ARs = assumpGL : replicate 4 assumpSV
@@ -76,27 +76,27 @@ sysSetValsFollowingAssumpsTable =
 --FIXME:should constants, LDF, and LSF have some sort of field that holds
 -- the assumption(s) that're being followed? (Issue #349)
 
-checkInputWithDataConsDesc = foldlSent [D.toSent $ atStartNP (the system), S "shall check the entered",
-  plural inValue, S "to ensure that they do not exceed the" +:+. namedRef (datCon [] []) (plural datumConstraint),
-  S "If any" `S.ofThe` plural inValue, S "are out" `S.of_` S "bounds" `sC`
-  S "an", phrase errMsg, S "is displayed" `S.andThe` plural calculation, S "stop"]
+checkInputWithDataConsDesc = foldlSent [D.toSent $ atStartNP (the system), "shall check the entered",
+  plural inValue, "to ensure that they do not exceed the" +:+. namedRef (datCon [] []) (plural datumConstraint),
+  "If any" `S.ofThe` plural inValue, "are out" `S.of_` "bounds" `sC`
+  "an", phrase errMsg, "is displayed" `S.andThe` plural calculation, "stop"]
 
 outputValsAndKnownValuesDesc = foldlSent [titleize output_, D.toSent $ pluralNP (the inValue),
-  S "from", refS inputValues `S.andThe` S "known", plural value,
-  S "from", refS sysSetValsFollowingAssumps]
+  "from", refS inputValues `S.andThe` "known", plural value,
+  "from", refS sysSetValsFollowingAssumps]
 
-checkGlassSafetyDesc = foldlSent_ [S "If", eS $ sy isSafePb $&& sy isSafeLR,
-  sParen (S "from" +:+ refS pbIsSafe `S.and_` refS lrIsSafe) `sC`
-  phrase output_, D.toSent $ phraseNP (the message), Quote (safeMessage ^. defn),
-  S "If the", phrase condition, S "is false, then", phrase output_,
-  D.toSent $ phraseNP (the message), Quote (notSafe ^. defn)]
+checkGlassSafetyDesc = foldlSent_ ["If", eS $ sy isSafePb $&& sy isSafeLR,
+  sParen ("from" +:+ refS pbIsSafe `S.and_` refS lrIsSafe) `sC`
+  phrase output_, D.toSent $ phraseNP (the message), quote (safeMessage ^. defn),
+  "If the", phrase condition, "is false, then", phrase output_,
+  D.toSent $ phraseNP (the message), quote (notSafe ^. defn)]
 
 outputValuesDesc :: Sentence
-outputValuesDesc = foldlSent [titleize output_, D.toSent $ pluralNP (the value), S "from the table for", namedRef outputValuesTable (S "Required Outputs")]
+outputValuesDesc = foldlSent [titleize output_, D.toSent $ pluralNP (the value), "from the table for", namedRef outputValuesTable "Required Outputs"]
 
 outputValuesTable :: LabelledContent
 outputValuesTable = mkValsSourceTable (mkQRTuple iMods <> mkQRTuple r6DDs) "ReqOutputs"
-                              (S "Required" +:+ titleize' output_)
+                              ("Required" +:+ titleize' output_)
   where
     r6DDs :: [DataDefinition]
     r6DDs = [glaTyFac, hFromt, aspRat]

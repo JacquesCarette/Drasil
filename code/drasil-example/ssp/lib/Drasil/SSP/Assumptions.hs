@@ -60,62 +60,62 @@ monotonicF, slopeS, homogeneousL, isotropicP, linearS, planeS, largeN,
   waterSIntersect, negligibleSlopeEffect, hydrostaticFMidpoint :: Sentence
 
 monotonicF = foldlSent [D.toSent (atStartNP (the slpSrf)),
-  S "is concave" `S.wrt` (D.toSent (phraseNP (the slopeSrf)) !.), S "The",
-  sParen (ch slipDist `sC` ch slipHght), S "coordinates" `S.ofA`
-  phrase slpSrf, S "follow a concave up function"]
+  "is concave" `S.wrt` (D.toSent (phraseNP (the slopeSrf)) !.), "The",
+  sParen (ch slipDist `sC` ch slipHght), "coordinates" `S.ofA`
+  phrase slpSrf, "follow a concave up function"]
 
-slopeS = foldlSent [S "The factor of safety" `S.is` S "assumed to be", phrase constant,
-  S "across the entire", phrase slpSrf]
+slopeS = foldlSent ["The factor of safety" `S.is` "assumed to be", phrase constant,
+  "across the entire", phrase slpSrf]
 
-homogeneousL = foldlSent [D.toSent (atStartNP (the soil)), S "mass is homogeneous" `sC`
-  S "with consistent", plural soilPrpty, S "throughout"]
+homogeneousL = foldlSent [D.toSent (atStartNP (the soil)), "mass is homogeneous" `sC`
+  "with consistent", plural soilPrpty, "throughout"]
 
-propertiesS = foldlSent [D.toSent (atStartNP' (the soilPrpty)), S "are independent" `S.of_` S "dry or saturated",
-  plural condition `sC` S "with the exception" `S.of_` phrase unit_, S "weight"]
+propertiesS = foldlSent [D.toSent (atStartNP' (the soilPrpty)), "are independent" `S.of_` "dry or saturated",
+  plural condition `sC` "with the exception" `S.of_` phrase unit_, "weight"]
 
-isotropicP = foldlSent [D.toSent (atStartNP (the soil)), S "mass is treated as if the",
-  D.toSent (phraseNP (effCohesion `and_` fricAngle)), S "are isotropic properties"]
+isotropicP = foldlSent [D.toSent (atStartNP (the soil)), "mass is treated as if the",
+  D.toSent (phraseNP (effCohesion `and_` fricAngle)), "are isotropic properties"]
 
-linearS = foldlSent [S "Following the", phrase assumption `S.of_` S "Morgenstern",
-  S "and Price", sParen (refS morgenstern1965) `sC`
+linearS = foldlSent ["Following the", phrase assumption `S.of_` "Morgenstern",
+  "and Price", sParen (refS morgenstern1965) `sC`
   D.toSent (phraseNP (intNormForce `and_` intShrForce)),
-  S "have a proportional relationship" `sC` S "depending on a proportionality",
-  phrase constant, sParen (ch normToShear), S "and a function",
-  sParen (ch scalFunc), S "describing variation depending on", ch xi,
+  "have a proportional relationship" `sC` "depending on a proportionality",
+  phrase constant, sParen (ch normToShear), "and a function",
+  sParen (ch scalFunc), "describing variation depending on", ch xi,
   phrase position]
 
 planeS = foldlSent [D.toSent (atStartNP (NP.the (slope `and_` slpSrf))),
-  S "extends far into and out of the geometry" +:+. sParen (ch zcoord +:+
-  S "coordinate"), S "This implies", D.toSent (pluralNP (combineNINI plnStrn condition)) `sC`
-  S "making", short twoD, phrase analysis, S "appropriate"]
+  "extends far into and out of the geometry" +:+. sParen (ch zcoord +:+
+  "coordinate"), "This implies", D.toSent (pluralNP (combineNINI plnStrn condition)) `sC`
+  "making", short twoD, phrase analysis, "appropriate"]
 
-largeN = foldlSent [S "The effective normal", phrase stress,
-  S "is large enough that the", phrase shrStress, S "to effective normal",
-  phrase stress, S "relationship can be approximated as a linear relationship"]
+largeN = foldlSent ["The effective normal", phrase stress,
+  "is large enough that the", phrase shrStress, "to effective normal",
+  phrase stress, "relationship can be approximated as a linear relationship"]
 
-straightS = foldlSent [D.toSent (atStartNP (the surface)), S "and base of a",
-  phrase slice, S "are approximated as straight lines"]
+straightS = foldlSent [D.toSent (atStartNP (the surface)), "and base of a",
+  phrase slice, "are approximated as straight lines"]
 
 edgeS = foldlSent [D.toSent (atStartNP (the intrslce)), plural force,
-  S "at the 0th" `S.and_` ch numbSlices :+: S "th", phrase intrslce,
-  plural interface, S "are zero"]
+  "at the 0th" `S.and_` ch numbSlices <> "th", phrase intrslce,
+  plural interface, "are zero"]
 
-seismicF = foldlSent [S "There is no seismic", phrase force, S "acting on the", phrase slope]
+seismicF = foldlSent ["There is no seismic", phrase force, "acting on the", phrase slope]
 
-surfaceL = foldlSent [S "There is no imposed", phrase surface, S "load" `sC`
-  S "and therefore no", phrase surfLoad `sC` S "acting on the", phrase slope]
+surfaceL = foldlSent ["There is no imposed", phrase surface, "load" `sC`
+  "and therefore no", phrase surfLoad `sC` "acting on the", phrase slope]
 
-waterBIntersect = foldlSent [D.toSent (atStartNP (the waterTable)), S "only intersects",
-  S "the base" `S.ofA` phrase slice, S "at an edge" `S.ofThe` phrase slice]
+waterBIntersect = foldlSent [D.toSent (atStartNP (the waterTable)), "only intersects",
+  "the base" `S.ofA` phrase slice, "at an edge" `S.ofThe` phrase slice]
 
-waterSIntersect = foldlSent [D.toSent (atStartNP (the waterTable)), S "only intersects",
-  D.toSent (phraseNP (the slopeSrf)), S "at the edge" `S.ofA` phrase slice]
+waterSIntersect = foldlSent [D.toSent (atStartNP (the waterTable)), "only intersects",
+  D.toSent (phraseNP (the slopeSrf)), "at the edge" `S.ofA` phrase slice]
 
 negligibleSlopeEffect = foldlSent [D.toSent (atStartNP (the effect))
-  `S.ofThe` S "slope" `S.ofThe` D.toSent (phraseNP (surface `ofThe` soil)) `S.onThe` S "seismic",
-  phrase force `S.is` S "assumed to be negligible"]
+  `S.ofThe` "slope" `S.ofThe` D.toSent (phraseNP (surface `ofThe` soil)) `S.onThe` "seismic",
+  phrase force `S.is` "assumed to be negligible"]
 
-hydrostaticFMidpoint = foldlSent [S "The resultant", phrase surfHydroForce,
-  S "act into the midpoint of each", phrase slice, S "surface" `S.andThe`
-  S "resultant", phrase baseHydroForce, S "act into the midpoint of each",
-  phrase slice, S "base"]
+hydrostaticFMidpoint = foldlSent ["The resultant", phrase surfHydroForce,
+  "act into the midpoint of each", phrase slice, "surface" `S.andThe`
+  "resultant", phrase baseHydroForce, "act into the midpoint of each",
+  phrase slice, "base"]

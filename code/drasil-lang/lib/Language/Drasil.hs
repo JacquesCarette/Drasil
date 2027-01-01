@@ -118,9 +118,10 @@ module Language.Drasil (
   -- We also use 'NounPhrase's to record the proper pluralization and capitalization of terms.
 
   -- Language.Drasil.Sentence
-  , Sentence, SentenceF(Sy, E, S, EmptyS, NP, Quote, (:+:), P, Ref), SentenceStyle, TermCapitalization, RefInfo(..), (+:+), (+:+.), (+:), (!.), capSent
+  , Sentence, SentenceF(Sy, E, S, EmptyS, NP), SentenceStyle, TermCapitalization, RefInfo(..), (+:+), (+:+.), (+:), (!.), capSent
   , ch, eS, eS', sC, sDash, sParen
   , sentenceTermCapW, sentenceShortCapW
+  , quote, symbolS
   -- Language.Drasil.Sentence.Generators
   , fterms, getTandS
   -- Language.Drasil.NounPhrase
@@ -224,10 +225,11 @@ import Language.Drasil.Nugget.Space (Space(..),
   getActorName, getInnerSpace, HasSpace(..), mkFunction, Primitive)
 import Language.Drasil.Nugget.Intervals (RealInterval(..), Inclusive(..))
 import Language.Drasil.Nugget.Domains (RTopology(..), DomainDesc(..), ContinuousDomainDesc, DiscreteDomainDesc)
-import Language.Drasil.Sentence (Sentence, SentenceF(Sy, E, S, EmptyS, NP, Quote, (:+:), P, Ref), SentenceStyle,
+import Language.Drasil.Sentence (Sentence, SentenceF(Sy, E, S, EmptyS, NP), SentenceStyle,
   TermCapitalization, RefInfo(..), (+:+),
   (+:+.), (+:), (!.), capSent, ch, eS, eS', sC, sDash, sParen,
-  sentenceTermCapW, sentenceShortCapW)
+  sentenceTermCapW, sentenceShortCapW,
+  quote, symbolS)
 import Language.Drasil.Sentence.Fold
 import Language.Drasil.Sentence.Generators (fterms, getTandS)
 import Language.Drasil.Nugget.Symbol.Constructors (eqSymb, codeSymb, codeOnly, hasStageSymbol,

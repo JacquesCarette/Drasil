@@ -19,9 +19,13 @@ module Language.Drasil.Sentence (
 
 import Data.Char (toUpper)
 import Data.Kind (Type)
+import qualified Data.Set as Set
+import Data.String (IsString (..))
+
 
 import Drasil.Database (HasChunkRefs(..), UID, IsChunk, IsChunk, UIDRef,
   hide, raw)
+import Data.Trifunctor (Trifunctor(trimap)) -- from `drasil-utils`
 
 import Language.Drasil.Chunk.NamedIdea (NamedIdea, Idea, IdeaUIDRef(..))
 import Language.Drasil.Document.Labels (HasRefAddress)
@@ -33,9 +37,6 @@ import Language.Drasil.Nugget.Space (HasSpace)
 import Language.Drasil.Nugget.Stages (Stage)
 import Language.Drasil.Nugget.Symbol (HasSymbol, Symbol)
 import Language.Drasil.UnitLang (USymb)
-
-import qualified Data.Set as Set
-import Data.String (IsString (..))
 
 -- | Used in 'TermRef' to determine the state of a term
 -- (can record whether something is in plural form, a singular term, or in short form).
@@ -213,18 +214,18 @@ capSent x          = x
 
 -- | Generic traverse of all positions that could lead to /symbolic/ 'UID's from 'Sentence's.
 getUIDs :: SentenceF a SymbolRef c -> [UID]
-getUIDs (Ch _) = []
-getUIDs (SyCh (SyRef a))    = [raw a]
-getUIDs Sy {}               = []
-getUIDs NP {}               = []
-getUIDs S {}                = []
-getUIDs P {}                = []
-getUIDs Ref {}              = []
-getUIDs Percent             = []
-getUIDs ((:+:) a b)         = getUIDs a <> getUIDs b
-getUIDs (Quote a)           = getUIDs a
-getUIDs (E a)               = meDep a
-getUIDs EmptyS              = []
+getUIDs (Ch _)           = []
+getUIDs (SyCh (SyRef a)) = [raw a]
+getUIDs Sy {}            = []
+getUIDs NP {}            = []
+getUIDs S {}             = []
+getUIDs P {}             = []
+getUIDs Ref {}           = []
+getUIDs Percent          = []
+getUIDs ((:+:) a b)      = getUIDs a <> getUIDs b
+getUIDs (Quote a)        = getUIDs a
+getUIDs (E a)            = meDep a
+getUIDs EmptyS           = []
 
 -----------------------------------------------------------------------------
 -- And now implement the exported traversals all in terms of the above
@@ -305,3 +306,19 @@ instance HasChunkRefs (SentenceF TermRef SymbolRef RefCh) where
 instance HasChunkRefs ShortName where
   chunkRefs = chunkRefs . getSentSN
   {-# INLINABLE chunkRefs #-}
+
+-----------------------------------------------------------------------------
+-- * Generic traversing routines
+instance Trifunctor SentenceF where
+  trimap f _ _ (Ch a)           = Ch $ f a
+  trimap _ g _ (SyCh b)         = SyCh $ g b
+  trimap _ _ _ (Sy a)           = Sy a
+  trimap _ _ _ (NP a)           = NP a
+  trimap _ _ _ (S a)            = S a
+  trimap _ _ _ (P a)            = P a
+  trimap _ _ h (Ref c)          = Ref $ h c
+  trimap _ _ _ Percent          = Percent
+  trimap f g h ((:+:) a b)      = trimap f g h a :+: trimap f g h b
+  trimap f g h (Quote a)        = Quote (trimap f g h a)
+  trimap _ _ _ (E a)            = E a
+  trimap _ _ _ EmptyS           = EmptyS

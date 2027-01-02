@@ -6,7 +6,7 @@ module Language.Drasil.Chunk.Parameter (
 import Control.Lens ((^.), makeLenses, view)
 
 import Drasil.Database (HasUID(..), HasChunkRefs(..))
-import Language.Drasil hiding (Ref)
+import Language.Drasil
 
 import Drasil.Code.CodeVar (CodeIdea(..), CodeChunk)
 

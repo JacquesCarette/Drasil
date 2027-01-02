@@ -8,11 +8,12 @@ module Language.Drasil.Sentence (
   TermRef(..), RefCh(..), SymbolRef(..),
   -- ** Short Names
   ShortName, HasShortName(..), shortname', shortname'', getSentSN,
-  -- * Functions
+  -- * Functions and constructors
   (+:+), (+:+.), (+:), (!.), capSent, ch, eS, eS', sC, sDash, sParen,
   sentencePlural, sentenceShort,
   sentenceTerm, sentenceTermCapW, sentenceShortCapW,
   sdep, ideaDeps, lnames,
+  quote, symbolS,
   -- * Extractors
   modelExprs
 ) where
@@ -147,6 +148,14 @@ instance Semigroup (SentenceF a b c) where
 -- | Sentences can be empty or directly concatenated.
 instance Monoid (SentenceF a b c) where
   mempty = EmptyS
+
+-- Various constructors
+
+quote :: SentenceF a b c -> SentenceF a b c
+quote = Quote
+
+symbolS :: Symbol -> SentenceF a b c
+symbolS = P
 
 eS :: ModelExpr -> SentenceF a b c
 eS = E

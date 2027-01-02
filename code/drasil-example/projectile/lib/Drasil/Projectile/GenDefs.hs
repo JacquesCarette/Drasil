@@ -47,8 +47,8 @@ rectVelDeriv = mkDerivName (phrase rectVel)
 rectVelDerivSents :: [Sentence]
 rectVelDerivSents = [rectDeriv velocity acceleration motSent iVel accelerationTM, rearrAndIntSent, performIntSent]
   where
-    motSent = foldlSent [D.toSent (atStartNP (the motion)) `S.in_` refS accelerationTM `S.is` S "now", phrase oneD,
-                         S "with a", phrase QP.constAccel `sC` S "represented by", eS' QP.constAccel]
+    motSent = foldlSent [D.toSent (atStartNP (the motion)) `S.in_` refS accelerationTM `S.is` "now", phrase oneD,
+                         "with a", phrase QP.constAccel `sC` "represented by", eS' QP.constAccel]
 
 rectVelDerivEqns :: [Sentence]
 rectVelDerivEqns = fmap eS D.rectVelDeriv <> [eS' rectVelQD]
@@ -72,7 +72,7 @@ rectPosDerivSents :: [Sentence]
 rectPosDerivSents = [rectDeriv position velocity motSent iPos velocityTM,
   rearrAndIntSent, fromReplace rectVelGD speed, performIntSent]
     where
-      motSent = D.toSent (atStartNP (the motion)) `S.in_` refS velocityTM `S.is` S "now" +:+. phrase oneD
+      motSent = D.toSent (atStartNP (the motion)) `S.in_` refS velocityTM `S.is` "now" +:+. phrase oneD
 
 rectPosDerivEqns :: [Sentence]
 rectPosDerivEqns = fmap eS D.rectPosDeriv <> [eS' rectPosQD]
@@ -116,13 +116,13 @@ posVecDerivSent =
 -- Helper for making rectilinear derivations
 rectDeriv :: DefinedQuantityDict -> DefinedQuantityDict -> Sentence -> DefinedQuantityDict -> TheoryModel -> Sentence
 rectDeriv c1 c2 motSent initc ctm = foldlSent_ [
-  S "Assume we have", D.toSent (phraseNP (combineNINI rectilinear motion)) `S.ofA` S "particle",
-  sParen (S "of negligible size" `S.and_` S "shape" `sC` S "from" +:+ refS pointMass) :+:
-  S ";" +:+. (S "that is" `sC` S "motion" `S.in_` S "a straight line"),
+  "Assume we have", D.toSent (phraseNP (combineNINI rectilinear motion)) `S.ofA` "particle",
+  sParen ("of negligible size" `S.and_` "shape" `sC` "from" +:+ refS pointMass) <>
+  ";" +:+. ("that is" `sC` "motion" `S.in_` "a straight line"),
   (D.toSent (atStartNP (the c1)) `S.is` getScalar c1 `S.andThe` phrase c2 `S.is` getScalar c2 !.), motSent,
-  D.toSent $ atStartNP (the initc), sParen (S "at" +:+ eS (sy time $= exactDbl 0) `sC` S "from" +:+
-  refS timeStartZero) `S.is` S "represented by" +:+. getScalar initc,
-  S "From", refS ctm `S.in_` short oneD `sC` S "and using the above", plural symbol_ +: S "we have"]
+  D.toSent $ atStartNP (the initc), sParen ("at" +:+ eS (sy time $= exactDbl 0) `sC` "from" +:+
+  refS timeStartZero) `S.is` "represented by" +:+. getScalar initc,
+  "From", refS ctm `S.in_` short oneD `sC` "and using the above", plural symbol_ +: "we have"]
   where
     getScalar c
       | c == position     = eS' scalarPos
@@ -133,19 +133,19 @@ rectDeriv c1 c2 motSent initc ctm = foldlSent_ [
       | otherwise         = error "Not implemented in getScalar"
 
 rearrAndIntSent, performIntSent :: Sentence
-rearrAndIntSent = S "Rearranging" `S.and_` S "integrating" `sC` S "we" +: S "have"
-performIntSent  = S "Performing the integration" `sC` S "we have the required" +: phrase equation
+rearrAndIntSent = "Rearranging" `S.and_` "integrating" `sC` "we" +: "have"
+performIntSent  = "Performing the integration" `sC` "we have the required" +: phrase equation
 
 -- Helper for making vector derivations
 vecDeriv :: [(DefinedQuantityDict, ModelExpr)] -> GenDefn -> Sentence
 vecDeriv vecs gdef = foldlSentCol [
-  S "For a", D.toSent $ phraseNP (combineNINI twoD cartesian), sParen (refS twoDMotion `S.and_` refS cartSyst) `sC`
-  S "we can represent" +:+. foldlList Comma List
-  ((\(c, e) -> foldlSent_ [D.toSent $ phraseNP (the c), phrase vector, S "as", eS e]) <$> vecs),
-  D.toSent (atStartNP (the acceleration)) `S.is` S "assumed to be constant", sParen (refS constAccel) `S.andThe`
-  phrase constAccelV `S.is` S "represented as" +:+. eS E.constAccelXY,
-  D.toSent (atStartNP (the iVel)) +:+ sParen (S "at" +:+ eS (sy time $= exactDbl 0) `sC` S "from" +:+ refS timeStartZero) `S.is`
-  S "represented by" +:+. eS (sy iVel $= vec2D (sy ixVel) (sy iyVel)),
-  S "Since we have a",
-  phrase cartesian `sC` refS gdef, S "can be applied to each", D.toSent $ phraseNP (coordinate `ofThe`
-  (fst . head) vecs), phrase vector, S "to yield the required", phrase equation]
+  "For a", D.toSent $ phraseNP (combineNINI twoD cartesian), sParen (refS twoDMotion `S.and_` refS cartSyst) `sC`
+  "we can represent" +:+. foldlList Comma List
+  ((\(c, e) -> foldlSent_ [D.toSent $ phraseNP (the c), phrase vector, "as", eS e]) <$> vecs),
+  D.toSent (atStartNP (the acceleration)) `S.is` "assumed to be constant", sParen (refS constAccel) `S.andThe`
+  phrase constAccelV `S.is` "represented as" +:+. eS E.constAccelXY,
+  D.toSent (atStartNP (the iVel)) +:+ sParen ("at" +:+ eS (sy time $= exactDbl 0) `sC` "from" +:+ refS timeStartZero) `S.is`
+  "represented by" +:+. eS (sy iVel $= vec2D (sy ixVel) (sy iyVel)),
+  "Since we have a",
+  phrase cartesian `sC` refS gdef, "can be applied to each", D.toSent $ phraseNP (coordinate `ofThe`
+  (fst . head) vecs), phrase vector, "to yield the required", phrase equation]

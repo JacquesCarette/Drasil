@@ -63,25 +63,25 @@ specSysDescr = SRS.specSysDes [intro_]
 -- Generates an introduction based on the system.
 -- Creates a general introduction for the Specific System Description section.
 intro_ :: Contents
-intro_ = mkParagraph $ foldlSent [S "This", phrase section_, S "first presents the",
-  phrase problemDescription `sC` S "which gives a high-level view of the",
-  phrase problem, S "to be solved. This is followed by the", plural solutionCharacteristic,
-  phrase specification `sC`  S "which presents the",
-  foldlList Comma List [plural assumption, plural theory, plural definition], S "that are used"]
+intro_ = mkParagraph $ foldlSent ["This", phrase section_, "first presents the",
+  phrase problemDescription `sC` "which gives a high-level view of the",
+  phrase problem, "to be solved. This is followed by the", plural solutionCharacteristic,
+  phrase specification `sC`  "which presents the",
+  foldlList Comma List [plural assumption, plural theory, plural definition], "that are used"]
 
 -- | Describes a problem the system is needed to accomplish.
 probDescF :: Sentence -> [Section] -> Section
-probDescF EmptyS = SRS.probDesc [mkParagraph $ foldlSent [S "There is no", phrase problemDescription]]
-probDescF prob   = SRS.probDesc [mkParagraph $ foldlSent [D.toSent (atStartNP (a_ system)) `S.is` S "needed to", prob]]
+probDescF EmptyS = SRS.probDesc [mkParagraph $ foldlSent ["There is no", phrase problemDescription]]
+probDescF prob   = SRS.probDesc [mkParagraph $ foldlSent [D.toSent (atStartNP (a_ system)) `S.is` "needed to", prob]]
 
 -- | Creates the Terms and Definitions section. Can take a ('Just' 'Sentence') if needed or 'Nothing' if not. Also takes 'Concept's that contain the definitions.
 termDefnF :: Concept c => Maybe Sentence -> [c] -> Section
 termDefnF _   []  = SRS.termAndDefn [introNoTermDefn] []
 termDefnF end lst = SRS.termAndDefn [intro, enumBulletU $ termDef <$> lst] []
   where intro = foldlSP_ [
-                  S "This subsection provides a list of terms that are used in the subsequent",
-                  plural section_ `S.and_` S "their meaning, with the", phrase purpose `S.of_`
-                  S "reducing ambiguity and making it easier to correctly understand the" +:+.
+                  "This subsection provides a list of terms that are used in the subsequent",
+                  plural section_ `S.and_` "their meaning, with the", phrase purpose `S.of_`
+                  "reducing ambiguity and making it easier to correctly understand the" +:+.
                   plural requirement, fromMaybe EmptyS end]
         termDef x = atStart x +: EmptyS +:+. capSent (x ^. defn)
 
@@ -89,11 +89,11 @@ termDefnF end lst = SRS.termAndDefn [intro, enumBulletU $ termDef <$> lst] []
 termDefnF' :: Maybe Sentence -> [Contents] -> Section
 termDefnF' _   []            = SRS.termAndDefn [introNoTermDefn] []
 termDefnF' end otherContents = SRS.termAndDefn (intro : otherContents) []
-      where intro = foldlSP [S "This subsection provides a list of terms",
-                    S "that are used in the subsequent", plural section_,
-                    S "and their meaning, with the", phrase purpose,
-                    S "of reducing ambiguity and making it easier to correctly",
-                    S "understand the", plural requirement :+: maybe EmptyS (S "." +:+) end]
+      where intro = foldlSP ["This subsection provides a list of terms",
+                    "that are used in the subsequent", plural section_,
+                    "and their meaning, with the", phrase purpose,
+                    "of reducing ambiguity and making it easier to correctly",
+                    "understand the", plural requirement <> foldMap ("." +:+) end]
 
 -- Intro for no terminology or definitions.
 introNoTermDefn :: Contents
@@ -104,7 +104,7 @@ physSystDesc :: ProjectName -> [Sentence] -> LabelledContent -> [Contents] -> Se
 physSystDesc _        []    _  _     = SRS.physSyst [mkParagraph $ emptySectSentPlu [physSyst]] []
 physSystDesc progName parts fg other = SRS.physSyst (intro : bullets : LlC fg : other) []
   where intro = mkParagraph $ foldlSentCol [D.toSent (atStartNP (the physicalSystem)) `S.of_` projAbrvS progName `sC`
-                S "as shown in", refS fg `sC` S "includes the following", plural element]
+                "as shown in", refS fg `sC` "includes the following", plural element]
         bullets = enumSimpleU 1 (short physSyst) parts
 
 -- | General constructor for the Goal Statement section. Takes the given inputs ('Sentence's) and the descriptions ('Contents').
@@ -112,20 +112,20 @@ goalStmtF :: [Sentence] -> [Contents] -> Int -> Section
 goalStmtF _           []            _   = SRS.goalStmt [mkParagraph $ emptySectSentPlu [goalStmt]] []
 goalStmtF []          _             _   = SRS.goalStmt [mkParagraph $ emptySectSentPlu [goalStmt]] []
 goalStmtF givenInputs otherContents amt = SRS.goalStmt (intro:otherContents) []
-  where intro = mkParagraph $ S "Given" +:+ foldlList Comma List
+  where intro = mkParagraph $ "Given" +:+ foldlList Comma List
                 givenInputs `sC` if amt == 1
-                                   then D.toSent (phraseNP (the goalStmt)) +: S "is"
-                                   else D.toSent (pluralNP (the goalStmt)) +: S "are"
+                                   then D.toSent (phraseNP (the goalStmt)) +: "is"
+                                   else D.toSent (pluralNP (the goalStmt)) +: "are"
 
 -- | General introduction for the Solution Characteristics Specification section. Takes the program name and a section of instance models.
 solutionCharSpecIntro :: ProjectName -> Section -> Contents
 solutionCharSpecIntro progName instModelSection = foldlSP [D.toSent $ atStartNP' (the inModel),
-  S "that govern", projAbrvS progName, S "are presented in the" +:+.
+  "that govern", projAbrvS progName, "are presented in the" +:+.
   namedRef instModelSection (titleize inModel +:+ titleize sec),
-  D.toSent $ atStartNP (the information), S "to understand",
-  S "meaning" `S.the_ofThe` plural inModel,
-  S "and their derivation is also presented, so that the", plural inModel,
-  S "can be verified"]
+  D.toSent $ atStartNP (the information), "to understand",
+  "meaning" `S.the_ofThe` plural inModel,
+  "and their derivation is also presented, so that the", plural inModel,
+  "can be verified"]
 
 -- Wrappers for assumpIntro. Use assumpF' if genDefs is not needed
 -- | Creates an Assumptions section by prepending a general introduction to other related 'Contents'.
@@ -135,11 +135,11 @@ assumpF otherContents = SRS.assumpt (assumpIntro otherContents : otherContents) 
 assumpIntro :: [a] -> Contents
 assumpIntro [] = mkParagraph $ emptySectSentPlu [assumption]
 assumpIntro _  = mkParagraph $ foldlSent
-                  [S "This", phrase section_, S "simplifies the original", phrase problem,
-                  S "and helps in developing the", plural thModel, S "by filling in the",
-                  S "missing", phrase information, S "for the" +:+. phrase physicalSystem,
-                  D.toSent $ atStartNP' (the assumption), S "refine the", phrase scope,
-                  S "by providing more detail"]
+                  ["This", phrase section_, "simplifies the original", phrase problem,
+                  "and helps in developing the", plural thModel, "by filling in the",
+                  "missing", phrase information, "for the" +:+. phrase physicalSystem,
+                  D.toSent $ atStartNP' (the assumption), "refine the", phrase scope,
+                  "by providing more detail"]
 
 -- | Wrapper for 'thModelIntro'. Takes the program name and other 'Contents'.
 thModF :: ProjectName -> [Contents] -> Section
@@ -149,8 +149,8 @@ thModF progName otherContents = SRS.thModel (thModIntro progName :
 
 -- | Creates a eneralized Theoretical Model introduction given the program name.
 thModIntro :: ProjectName -> Contents
-thModIntro progName = foldlSP [S "This", phrase section_, S "focuses on the",
-  phrase general, plural equation `S.and_` S "laws that", projAbrvS progName, S "is based on"]
+thModIntro progName = foldlSP ["This", phrase section_, "focuses on the",
+  phrase general, plural equation `S.and_` "laws that", projAbrvS progName, "is based on"]
 
 thModIntroNoContent :: Contents
 thModIntroNoContent = mkParagraph $ emptySectSentPlu [thModel]
@@ -163,9 +163,9 @@ genDefnF otherContents = SRS.genDefn (generalDefinitionIntro otherContents : oth
 -- | Creates the introduction used in 'genDefnF'. If the given list is empty, the returned 'Sentence' is "There are no general definitions."
 generalDefinitionIntro :: [t] -> Contents
 generalDefinitionIntro [] = mkParagraph $ emptySectSentPlu [genDefn]
-generalDefinitionIntro _  = foldlSP [S "This", phrase section_,
-  S "collects the laws and", plural equation,
-  S "that will be used to build the", plural inModel]
+generalDefinitionIntro _  = foldlSP ["This", phrase section_,
+  "collects the laws and", plural equation,
+  "that will be used to build the", plural inModel]
 
 -- | Similar to 'genDefnF', but for Data Definitions. It also uses 'EmptyS' if the ending 'Sentence' is not needed rather than an empty list.
 dataDefnF :: Sentence -> [Contents] -> Section
@@ -175,9 +175,9 @@ dataDefnF endingSent otherContents = SRS.dataDefn (dataDefinitionIntro
 
 -- | Creates a general Data Definition introduction. Appends the given 'Sentence' to the end.
 dataDefinitionIntro :: Sentence -> Contents
-dataDefinitionIntro closingSent = mkParagraph (foldlSent [S "This", phrase section_,
-    S "collects and defines all the", plural datum,
-    S "needed to build the", plural inModel] +:+ closingSent)
+dataDefinitionIntro closingSent = mkParagraph (foldlSent ["This", phrase section_,
+    "collects and defines all the", plural datum,
+    "needed to build the", plural inModel] +:+ closingSent)
 
 dataDefnIntroNoContent :: Contents
 dataDefnIntroNoContent = mkParagraph $ emptySectSentPlu [dataDefn]
@@ -195,11 +195,11 @@ inModelF probDes datDef theMod genDef otherContents = SRS.inModel (inModelIntro
 
 -- | Creates a general Instance Model introduction. Requires four references to function. Nothing can be input into the last reference if only three tables are present.
 inModelIntro :: Section -> Section -> Section -> Section -> Contents
-inModelIntro r1 r2 r3 r4 = foldlSP [S "This", phrase section_,
-  S "transforms the", phrase problem, S "defined in the", namedRef r1 $ phrase problemDescription,
-  S "into one which is expressed in mathematical terms. It uses concrete",
-  plural symbol_, S "defined in the", namedRef r2 $ plural dataDefn, S "to replace the abstract",
-  D.toSent $ pluralNP $ symbol_ `inThePP` model, S "identified in", namedRef r3 (plural thModel) `S.and_`
+inModelIntro r1 r2 r3 r4 = foldlSP ["This", phrase section_,
+  "transforms the", phrase problem, "defined in the", namedRef r1 $ phrase problemDescription,
+  "into one which is expressed in mathematical terms. It uses concrete",
+  plural symbol_, "defined in the", namedRef r2 $ plural dataDefn, "to replace the abstract",
+  D.toSent $ pluralNP $ symbol_ `inThePP` model, "identified in", namedRef r3 (plural thModel) `S.and_`
   namedRef r4 (plural genDefn)]
 
 -- | Constructor for Data Constraints section. Takes a trailing 'Sentence' (use 'EmptyS' if none) and data constraints.
@@ -216,38 +216,38 @@ dataConstraintParagraph trailingSent = foldlSP_ [inputTableSent, physConsSent,
 
 -- | General 'Sentence' that describes the data constraints on the input variables.
 inputTableSent :: Sentence
-inputTableSent = foldlSent [S "The", namedRef (inDataConstTbl ([] :: [UncertQ])) $ titleize' inDatumConstraint +:+ titleize table_, S "shows the",
+inputTableSent = foldlSent ["The", namedRef (inDataConstTbl ([] :: [UncertQ])) $ titleize' inDatumConstraint +:+ titleize table_, "shows the",
   D.toSent $ pluralNP (datumConstraint `onThePS` input_), plural variable]
 
 -- | General 'Sentence' that describes the physical constraints/limitations on the variables.
 physConsSent :: Sentence
 physConsSent = foldlSent [D.toSent (atStartNP $ NP.the $ column `for` physical),
-  plural constraint, S "gives the",  phrase physical, plural limitation,
-  S "on the range" `S.of_` plural value, S "that can be taken by the", phrase variable]
+  plural constraint, "gives the",  phrase physical, plural limitation,
+  "on the range" `S.of_` plural value, "that can be taken by the", phrase variable]
 
 -- | General 'Sentence' that describes the uncertainty on the input variables.
 uncertSent :: Sentence
 uncertSent = foldlSent [D.toSent $ atStartNP (the uncertainty), phrase column,
-  S "provides an estimate of the confidence with which the", phrase physical,
-  plural quantity +:+. S "can be measured", S "This", phrase information,
-  S "would be part of the", phrase input_, S "if one were performing an",
-  phrase uncertainty, S "quantification exercise"]
+  "provides an estimate of the confidence with which the", phrase physical,
+  plural quantity +:+. "can be measured", "This", phrase information,
+  "would be part of the", phrase input_, "if one were performing an",
+  phrase uncertainty, "quantification exercise"]
 
 -- | General 'Sentence' that describes some conservative constraints on the model.
 conservConsSent :: Sentence
-conservConsSent = foldlSent [D.toSent (atStartNP' (the constraint)) `S.are` S "conservative" +:+
-  S "to give", phrase user `S.the_ofThe` phrase model,
-  S "the flexibility to experiment with unusual situations"]
+conservConsSent = foldlSent [D.toSent (atStartNP' (the constraint)) `S.are` "conservative" +:+
+  "to give", phrase user `S.the_ofThe` phrase model,
+  "the flexibility to experiment with unusual situations"]
 
 -- | General 'Sentence' that describes the reasonable values.
 reasValSent :: Sentence
-reasValSent = foldlSent [D.toSent (atStartNP (the column)) `S.of_` S "reasonable",
-  plural value `S.is` S "intended to provide examples of values that are physically admissible"]
+reasValSent = foldlSent [D.toSent (atStartNP (the column)) `S.of_` "reasonable",
+  plural value `S.is` "intended to provide examples of values that are physically admissible"]
 
 -- | General 'Sentence' that describes some auxiliary specifications of the system.
 auxSpecSent :: Sentence
-auxSpecSent = foldlSent [S "The", namedRef (SRS.valsOfAuxCons [] []) $ S "auxiliary constants", S "give",
-  plural value `S.the_ofThe` phrase specification, plural parameter, S "used in the",
+auxSpecSent = foldlSent ["The", namedRef (SRS.valsOfAuxCons [] []) "auxiliary constants",
+  "give", plural value `S.the_ofThe` phrase specification, plural parameter, "used in the",
   namedRef (inDataConstTbl ([] :: [UncertQ])) $ titleize' inDatumConstraint +:+ titleize table_]
   -- FIXME: inDataConstTbl is abused to get a table reference label.
 
@@ -265,18 +265,18 @@ inDataConstTbl qlst = mkDataConstraintTable (baseCols <> rationaleCols <> uncert
   where
     sorted = sortBySymbol qlst
     getRVal c = fromMaybe (error $ "getRVal found no Expr for " <> showUID c) (c ^. reasVal)
-    baseCols = [(S "Var", ch <$> sorted),
+    baseCols = [("Var", ch <$> sorted),
                 (titleize' physicalConstraint, fmtPhys <$> sorted),
                 (titleize' softwareConstraint, fmtSfwr <$> sorted),
-                (S "Reasonable Value", (\q -> fmtU (eS $ express $ getRVal q ^. reasV) q) <$> sorted)]
+                ("Reasonable Value", (\q -> fmtU (eS $ express $ getRVal q ^. reasV) q) <$> sorted)]
     uncertCols = [(short typUnc, (\q -> typUncr (uncVal q, uncPrec q)) <$> sorted)]
     hasAnyRationale = any (\q -> isJust (q ^. reasVal)) sorted
-    rationaleCols = [(S "Rationale", (\q -> fromMaybe EmptyS (q ^. reasVal . _Just . rationale)) <$> sorted) |
+    rationaleCols = [("Rationale", (\q -> fromMaybe EmptyS (q ^. reasVal . _Just . rationale)) <$> sorted) |
       hasAnyRationale]
 
 -- | Creates the output Data Constraints Table.
 outDataConstTbl :: (Quantity c, Constrained c) => [c] -> LabelledContent
-outDataConstTbl qlst = mkDataConstraintTable [(S "Var", ch <$> qlst),
+outDataConstTbl qlst = mkDataConstraintTable [("Var", ch <$> qlst),
             (titleize' physicalConstraint, fmtPhys <$> qlst),
             (titleize' softwareConstraint, fmtSfwr <$> qlst)] (outDatumConstraint ^. uid) $
             titleize' outDatumConstraint
@@ -322,7 +322,7 @@ propsIntro = foldlSP_ [outputTableSent, physConsSent]
 
 -- | Outputs a data constraint table as a 'Sentence'.
 outputTableSent :: Sentence
-outputTableSent = foldlSent [S "The", namedRef (outDataConstTbl ([] :: [UncertQ])) $ titleize' outDatumConstraint +:+ titleize table_, S "shows the",
+outputTableSent = foldlSent ["The", namedRef (outDataConstTbl ([] :: [UncertQ])) $ titleize' outDatumConstraint +:+ titleize table_, "shows the",
   D.toSent $ pluralNP (datumConstraint `onThePS` output_), plural variable]
 
 -- | Helper for making a 'ConceptInstance' with a reference to the system information.
@@ -330,8 +330,8 @@ outputTableSent = foldlSent [S "The", namedRef (outDataConstTbl ([] :: [UncertQ]
 helperCI :: ConceptInstance -> SmithEtAlSRS -> ConceptInstance
 helperCI a c = over defn (\x -> foldlSent_ [x, refby $ traceRefs a c]) a
   where
-    refby EmptyS = EmptyS
-    refby sent   = sParen $ short refBy :+: S ":" +:+. sent
+    refby EmptyS = mempty
+    refby sent   = sParen $ short refBy <> ":" +:+. sent
 
 -- | Section stubs for implicit referencing of different models and definitions.
 tmStub, ddStub, gdStub, imStub, pdStub :: Section

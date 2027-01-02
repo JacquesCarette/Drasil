@@ -56,7 +56,7 @@ funcReqsTables = [inputValuesTable]
 
 inReqDesc :: Sentence
 inReqDesc = foldlList Comma List [D.toSent (pluralNP (NP.the (combineNINI tank parameter))),
-  plural materialProprty, S "initial" +:+ plural condition]
+  plural materialProprty, "initial" +:+ plural condition]
 
 inputValues :: ConceptInstance
 inputValuesTable :: LabelledContent
@@ -74,13 +74,13 @@ findMass = findMassConstruct inputValues (plural mass) iMods
 findMassConstruct :: (Referable r, HasShortName r, Referable s, HasShortName s,
   Referable t, HasShortName t) => r -> Sentence -> [s] -> [t] -> ConceptInstance
 findMassConstruct fr m ims ddefs = cic "findMass" (foldlSent [
-  S "Use the", plural input_ `S.in_` refS fr, S "to find the",
-  m, S "needed for", foldlList Comma List (refS <$> ims) `sC`
-  S "using", foldlList Comma List (refS <$> ddefs)])
+  "Use the", plural input_ `S.in_` refS fr, "to find the",
+  m, "needed for", foldlList Comma List (refS <$> ims) `sC`
+  "using", foldlList Comma List (refS <$> ddefs)])
   "Find-Mass" funcReqDom
 --
 checkWithPhysConsts = cic "checkWithPhysConsts" (foldlSent [
-  S "Verify that", D.toSent (pluralNP (the input_)), S "satisfy the required",
+  "Verify that", D.toSent (pluralNP (the input_)), "satisfy the required",
   namedRef (datCon [] []) (plural physicalConstraint)])
   "Check-Input-with-Physical_Constraints" funcReqDom
 --
@@ -89,7 +89,7 @@ outputInputDerivVals = oIDQConstruct oIDQVals
 oIDQConstruct :: [Sentence] -> ConceptInstance
 oIDQConstruct x = cic "outputInputDerivVals" (foldlSentCol [
   titleize output_, D.toSent (pluralNP (the inValue)) `S.and_`
-  S "derived", plural value `S.inThe` S "following list"] +:+.
+  "derived", plural value `S.inThe` "following list"] +:+.
   foldlList Comma List x) "Output-Input-Derived-Values" funcReqDom
 
 oIDQVals :: [Sentence]
@@ -103,26 +103,26 @@ oIDQVals = foldlSent_ <$> [
   ]
 
 --
-calcValues l = cic "calcValues" (S "Calculate the following" +: plural value +:+.
+calcValues l = cic "calcValues" ("Calculate the following" +: plural value +:+.
   outputList l) "Calculate-Values" funcReqDom
 --
 verifyEnergyOutput = cic "verifyEnergyOutput" (foldlSent [
-  S "Verify that the", phrase energy, plural output_,
-  sParen (ch watE :+: sParen (ch time) `S.and_` ch pcmE :+:
-  sParen (ch time)), S "follow the", phrase CT.lawConsEnergy `sC`
-  S "as outlined in", namedRef (propCorSol [] []) (titleize' propOfCorSol) `sC`
-  S "with relative error no greater than", ch consTol])
+  "Verify that the", phrase energy, plural output_,
+  sParen (ch watE <> sParen (ch time) `S.and_` ch pcmE <>
+  sParen (ch time)), "follow the", phrase CT.lawConsEnergy `sC`
+  "as outlined in", namedRef (propCorSol [] []) (titleize' propOfCorSol) `sC`
+  "with relative error no greater than", ch consTol])
   "Verify-Energy-Output-Follow-Conservation-of-Energy" funcReqDom
 --
 calcPCMMeltBegin = cic "calcPCMMeltBegin" (foldlSent [
-  S "Calculate and", phrase output_, D.toSent (phraseNP (the time)),
-  S "at which the", short phsChgMtrl, S "begins to melt",
+  "Calculate and", phrase output_, D.toSent (phraseNP (the time)),
+  "at which the", short phsChgMtrl, "begins to melt",
   ch tInitMelt, fromSource eBalanceOnPCM])
   "Calculate-PCM-Melt-Begin-Time" funcReqDom
 --
 calcPCMMeltEnd = cic "calcPCMMeltEnd" (foldlSent [
-  S "Calculate and", phrase output_, D.toSent (phraseNP (the time)),
-  S "at which the", short phsChgMtrl, S "stops", phrase CT.melting,
+  "Calculate and", phrase output_, D.toSent (phraseNP (the time)),
+  "at which the", short phsChgMtrl, "stops", phrase CT.melting,
   ch tFinalMelt, fromSource eBalanceOnPCM])
   "Calculate-PCM-Melt-End-Time" funcReqDom
 --
@@ -131,7 +131,7 @@ outputValues l = cic "outputValues" (titleize output_ +:+. outputList l)
 
 outputList :: [InstanceModel] -> Sentence
 outputList l = foldlList Comma List $
-  (\x -> ch (x ^. output) :+: sParen (ch time) +:+ fromSource x) <$> l
+  (\x -> ch (x ^. output) <> sParen (ch time) +:+ fromSource x) <$> l
 
 swhsOutputs :: [InstanceModel]
 swhsOutputs = [eBalanceOnWtr, eBalanceOnPCM, heatEInWtr, heatEInPCM]

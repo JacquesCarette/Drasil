@@ -39,23 +39,23 @@ import Drasil.SRS.SmithEtAlSRS (SmithEtAlSRS)
 
 -- | 'Sentence' that explains the development process of a program.
 developmentProcessParagraph :: Sentence
-developmentProcessParagraph = foldlSent [S "This", phrase document,
-  S "will be used as a starting point for subsequent development",
-  S "phases, including writing the", D.toSent (phraseNP (desSpec `andThe` softwareVAV)) +:+.
-  S "plan", D.toSent $ atStartNP (the designDoc), S "will show how the",
-  plural requirement, S "are to be realized, including", plural decision,
-  S "on the numerical", plural algorithm, S "and programming" +:+.
-  phrase environment, S "The", phrase vavPlan,
-  S "will show the steps that will be used to increase confidence in the",
-  (D.toSent (phraseNP (softwareDoc `andThe` implementation)) !.), S "Although",
-  S "the", short srs, S "fits in a series of", plural document,
-  S "that follow the so-called waterfall", phrase model `sC`
-  S "the actual development process is not constrained",
-  S "in any way. Even when the waterfall model is not followed, as",
-  S "Parnas and Clements point out", refS parnasClements1986 `sC`
-  S "the most logical way to present the", phrase documentation,
-  S "is still to", Quote (S "fake"), S "a rational", phrase design,
-  S "process"]
+developmentProcessParagraph = foldlSent ["This", phrase document,
+  "will be used as a starting point for subsequent development",
+  "phases, including writing the", D.toSent (phraseNP (desSpec `andThe` softwareVAV)) +:+.
+  "plan", D.toSent $ atStartNP (the designDoc), "will show how the",
+  plural requirement, "are to be realized, including", plural decision,
+  "on the numerical", plural algorithm, "and programming" +:+.
+  phrase environment, "The", phrase vavPlan,
+  "will show the steps that will be used to increase confidence in the",
+  (D.toSent (phraseNP (softwareDoc `andThe` implementation)) !.), "Although",
+  "the", short srs, "fits in a series of", plural document,
+  "that follow the so-called waterfall", phrase model `sC`
+  "the actual development process is not constrained",
+  "in any way. Even when the waterfall model is not followed, as",
+  "Parnas and Clements point out", refS parnasClements1986 `sC`
+  "the most logical way to present the", phrase documentation,
+  "is still to", quote "fake", "a rational", phrase design,
+  "process"]
 
 -- | 'Sentence' containing the subsections of the Introduction. Takes a list of
 -- IntroSub and generates a sentence listing only the subsections that exist.
@@ -63,8 +63,8 @@ introductionSubsections :: [IntroSub] -> Sentence
 introductionSubsections subs =
   let subDescriptions = concatMap introSubToSentence subs
   in case subDescriptions of
-    [] -> EmptyS
-    _  -> S "," :+: S " " :+: foldlList Comma List subDescriptions
+    [] -> mempty
+    _  -> ", " <> foldlList Comma List subDescriptions
 
 -- | Convert an IntroSub to its description sentence for the roadmap.
 introSubToSentence :: IntroSub -> [Sentence]
@@ -100,24 +100,24 @@ overviewParagraph si extraInfo introSubs =
       -- Build the sentence ending based on whether there are subsections
       endingSentence = case subsectionsSentence of
         EmptyS -> phrase document  -- No subsections, end with just "document"
-        _      -> phrase document :+: subsectionsSentence  -- Has subsections, add them
-  in foldlSP ([S "The following", phrase section_,
-    S "provides an overview of the", introduceAbb srs, S "for" +:+. projAbrvS (si ^. projName)]
+        _      -> phrase document <> subsectionsSentence  -- Has subsections, add them
+  in foldlSP ([ "The following", phrase section_,
+     "provides an overview of the", introduceAbb srs,  "for" +:+. projAbrvS (si ^. projName)]
     <> extraInfo <>
-    [S "This", phrase section_, S "explains the", phrase purpose, S "of this", endingSentence])
+    ["This", phrase section_, "explains the", phrase purpose, "of this", endingSentence])
 
 -- | Constructor for Purpose of Document section that each example controls.
 purpDocPara1 :: ProjectName -> Sentence
-purpDocPara1 proName = foldlSent [S "The primary purpose of this", phrase document, S "is to",
-  S "record the", plural requirement, S "of" +:+. projAb,
+purpDocPara1 proName = foldlSent ["The primary purpose of this", phrase document, "is to",
+  "record the", plural requirement, "of" +:+. projAb,
   atStart' goal `sC` plural assumption `sC` plural thModel `sC`
-  plural definition `sC` S "and other", phrase model, S "derivation",
-  phrase information, S "are specified" `sC` S "allowing the reader to fully",
-  S "understand" `S.and_` S "verify the", phrase purpose `S.and_` S "scientific",
-  S "basis of" +:+. projAb, S "With the exception of",
-  namedRef (SRS.sysCon [] []) (plural systemConstraint) `sC` S "this",
-  short srs, S "will remain abstract, describing what", phrase problem,
-  S "is being solved, but not how to solve it"]
+  plural definition `sC` "and other", phrase model, "derivation",
+  phrase information, "are specified" `sC` "allowing the reader to fully",
+  "understand" `S.and_` "verify the", phrase purpose `S.and_` "scientific",
+  "basis of" +:+. projAb, "With the exception of",
+  namedRef (SRS.sysCon [] []) (plural systemConstraint) `sC` "this",
+  short srs, "will remain abstract, describing what", phrase problem,
+  "is being solved, but not how to solve it"]
   where
     projAb = projAbrvS proName
 
@@ -136,7 +136,7 @@ purposeOfDoc _   (CustomPurp ss) = SRS.prpsOfDoc (UlC . ulcc . Para <$> ss) []
 scopeOfRequirements :: Sentence -> Section
 scopeOfRequirements EmptyS = SRS.scpOfReq [mkParagraph $ emptySectSentPlu [requirement]] []
 scopeOfRequirements req = SRS.scpOfReq [foldlSP
-  [phrase scope `S.the_ofTheC` plural requirement, S "includes", req]] []
+  [phrase scope `S.the_ofTheC` plural requirement, "includes", req]] []
 
 -- | Constructor for characteristics of the intended reader subsection. Takes
 -- the program name ('ProjectName'), assumed knowledge ('Sentence's),
@@ -157,18 +157,18 @@ charIntRdrF progName assumed topic asset r =
 intReaderIntro :: ProjectName -> [Sentence] -> [Sentence] -> [Sentence] ->
   Section -> [Contents]
 intReaderIntro _ [] [] [] _ =
-  [foldlSP [S "Reviewers of this", phrase documentation,
-  S "do not need any prerequisite knowledge"]]
+  [foldlSP ["Reviewers of this", phrase documentation,
+  "do not need any prerequisite knowledge"]]
 intReaderIntro progName assumed topic asset sectionRef =
-  [foldlSP [S "Reviewers of this", phrase documentation,
-  S "should have an understanding of" +:+.
+  [foldlSP ["Reviewers of this", phrase documentation,
+  "should have an understanding of" +:+.
   foldlList Comma List (assumed <> topic), assetSent,
-  D.toSent (atStartNP' (the user)) `S.of_` projAbrvS progName, S "can have a lower level" `S.of_`
-  S "expertise, as explained" `S.in_` refS sectionRef]]
+  D.toSent (atStartNP' (the user)) `S.of_` projAbrvS progName, "can have a lower level" `S.of_`
+  "expertise, as explained" `S.in_` refS sectionRef]]
   where
     assetSent = case asset of
       [] -> EmptyS
-      _  -> S "It would be an asset to understand" +:+. foldlList Comma List asset
+      _  -> "It would be an asset to understand" +:+. foldlList Comma List asset
 
 -- | Constructor for the Organization of the Document section. Parameters should
 -- be an introduction ('Sentence'), a resource for a bottom up approach
@@ -184,13 +184,13 @@ orgSec b s t = SRS.orgOfDoc (orgIntro b s t) []
 orgIntro :: NamedIdea c => c -> Section -> Maybe Sentence -> [Contents]
 orgIntro bottom bottomSec trailingSentence =
   [ foldlSP [
-      orgOfDocIntro, S "The presentation follows the standard pattern of presenting" +:+.
+      orgOfDocIntro, "The presentation follows the standard pattern of presenting" +:+.
       -- FIXME: This should be referencing specific sections, if they even
       -- exist.
       foldlList Comma List (fmap plural [goal, theory, definition] <> [plural assumption]),
-      S "For readers that would like a more bottom up approach" `sC`
-      S "they can start reading the", namedRef bottomSec (plural bottom)`S.and_`
-      S "trace back to find any additional information they require"
+      "For readers that would like a more bottom up approach" `sC`
+      "they can start reading the", namedRef bottomSec (plural bottom)`S.and_`
+      "trace back to find any additional information they require"
     ]
   , foldlSP_ (introS : maybeToList trailingSentence)
   ]
@@ -202,7 +202,7 @@ orgIntro bottom bottomSec trailingSentence =
 
 orgOfDocIntro :: Sentence
 orgOfDocIntro = foldlSent
-  [D.toSent $ atStartNP (the organization), S "of this", phrase document,
-  S "follows the", phrase template, S "for an", short srs, S "for",
-  phrase sciCompS, S "proposed by", foldlList Comma List $
+  [D.toSent $ atStartNP (the organization), "of this", phrase document,
+  "follows the", phrase template, "for an", short srs, "for",
+  phrase sciCompS, "proposed by", foldlList Comma List $
     refS <$> [koothoor2013, smithLai2005, smithEtAl2007 , smithKoothoor2016]]

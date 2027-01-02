@@ -22,19 +22,19 @@ likelyChangesStmt1, likelyChangesStmt2, likelyChangesStmt3,
   likelyChangesStmt4 :: Sentence
 
 --these statements look like they could be parametrized
-likelyChangesStmt1 = (S "internal" +:+ short CM.ode :+:
-  S "-solving" +:+ phrase algorithm +:+ S "used by the" +:+
-  phrase library) `maybeChanged` S "in the future"
+likelyChangesStmt1 = ("internal" +:+ short CM.ode <>
+  "-solving" +:+ phrase algorithm +:+ "used by the" +:+
+  phrase library) `maybeChanged` "in the future"
 
 likelyChangesStmt2 = chgsStart assumpCT $ phrase library `maybeExpanded`
-  (S "to deal with edge-to-edge and vertex-to-vertex" +:+
+  ("to deal with edge-to-edge and vertex-to-vertex" +:+
   plural CP.collision)
 
 likelyChangesStmt3 = chgsStart assumpDI $ phrase library `maybeExpanded` (
-  S "to include motion with" +:+ phrase CP.damping)
+  "to include motion with" +:+ phrase CP.damping)
 
 likelyChangesStmt4 = chgsStart assumpCAJI $ phrase library `maybeExpanded` (
-  S "to include" +:+ plural CP.joint `S.and_` plural CM.constraint)
+  "to include" +:+ plural CP.joint `S.and_` plural CM.constraint)
 
 lcVODES, lcEC, lcID, lcIJC :: ConceptInstance
 
@@ -52,10 +52,10 @@ likelyChgs = [lcVODES, lcEC, lcID, lcIJC]
 
 unlikelyChangesStmt1, unlikelyChangesStmt2, unlikelyChangesStmt3, unlikelyChangesStmt4 :: Sentence
 
-unlikelyChangesStmt1 = (S "The goal of the system" `S.is` S "to simulate the interactions of rigid bodies" !.)
-unlikelyChangesStmt2 = (S "There will always be a source of input data external to the software" !.)
-unlikelyChangesStmt3 = (S "A Cartesian Coordinate system is used" !.)
-unlikelyChangesStmt4 = (S "All objects" `S.are` S "rigid bodies" !.)
+unlikelyChangesStmt1 = ("The goal of the system" `S.is` "to simulate the interactions of rigid bodies" !.)
+unlikelyChangesStmt2 = ("There will always be a source of input data external to the software" !.)
+unlikelyChangesStmt3 = ("A Cartesian Coordinate system is used" !.)
+unlikelyChangesStmt4 = ("All objects" `S.are` "rigid bodies" !.)
 
 ucSRB, ucEI, ucCCS, ucORB :: ConceptInstance
 

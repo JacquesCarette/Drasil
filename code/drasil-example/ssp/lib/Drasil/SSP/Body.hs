@@ -75,8 +75,8 @@ mkSRS = [TableOfContents,
     [ IPurpose (StdPurp Verbose)
     , IScope scope
     , IChar []
-        [phrase undergraduate +:+ S "level 4" +:+ phrase Doc.physics,
-        phrase undergraduate +:+ S "level 2 or higher" +:+ phrase solidMechanics]
+        [phrase undergraduate +:+ "level 4" +:+ phrase Doc.physics,
+        phrase undergraduate +:+ "level 2 or higher" +:+ phrase solidMechanics]
         [phrase soilMechanics]
     , IOrgSec (Just orgSecEnd)
     ],
@@ -112,10 +112,10 @@ mkSRS = [TableOfContents,
   Bibliography]
 
 purp :: Sentence
-purp = foldlSent_ [S "evaluate the", phrase fs `S.ofA` phrasePoss slope,
-  phrase slpSrf `S.and_` S "identify", D.toSent (phraseNP (crtSlpSrf `the_ofThe` slope)) `sC`
-  S "as well as the", phrase intrslce, D.toSent (phraseNP (normForce `and_` shearForce)),
-  S "along the", phrase crtSlpSrf]
+purp = foldlSent_ ["evaluate the", phrase fs `S.ofA` phrasePoss slope,
+  phrase slpSrf `S.and_` "identify", D.toSent (phraseNP (crtSlpSrf `the_ofThe` slope)) `sC`
+  "as well as the", phrase intrslce, D.toSent (phraseNP (normForce `and_` shearForce)),
+  "along the", phrase crtSlpSrf]
 
 concIns :: [ConceptInstance]
 concIns = goals <> assumptions <> funcReqs <> nonFuncReqs <> likelyChgs <> unlikelyChgs
@@ -153,33 +153,33 @@ allRefs = [weightSrc, hsPressureSrc]
 --automatically generated in mkSRS using the intro below
 tableOfSymbIntro :: [TSIntro]
 tableOfSymbIntro = [TSPurpose, TypogConvention [Verb $ foldlSent_
-  [S "a subscript", ch index, S "indicates that the", phrase value,
-  S "will be taken at" `sC` S "and analyzed at, a", phrase slice `S.or_` phrase slice,
-  S "interface composing the total slip", phrase mass]], VectorUnits]
+  ["a subscript", ch index, "indicates that the", phrase value,
+  "will be taken at" `sC` "and analyzed at, a", phrase slice `S.or_` phrase slice,
+  "interface composing the total slip", phrase mass]], VectorUnits]
 
 -- SECTION 1.3 --
 --automatically generated in mkSRS
 
 -- SECTION 2 --
 startIntro, extraInfoSent :: Sentence
-startIntro = foldlSent [D.toSent (atStartNP (a_ slope)), S "of geological",
-  phrase mass `sC` S "composed of", phrase soil, S "and rock and sometimes",
-  S "water" `sC` S "is subject" `S.toThe` S "influence" `S.of_` (D.toSent (phraseNP (gravity `onThe` mass)) !.),
-  S "This can cause instability" `S.inThe` S "form" `S.of_` phrase soil +:+.
-  S "or rock movement", D.toSent (atStartNP' (NP.the (effect `of_PS` soil))),
-  S "or rock movement can range from inconvenient to",
-  S "seriously hazardous" `sC` S "resulting in significant life and economic" +:+.
-  plural loss, atStart slope, S "stability is of", phrase interest,
-  S "both when analysing natural", plural slope `sC`
-  S "and when designing an excavated" +:+. phrase slope, atStart ssa `S.isThe`
-  S "assessment" `S.ofThe` S "safety" `S.ofA` phrase slope `sC`
-  S "identifying the", phrase surface,
-  S "most likely to experience", phrase slip `S.and_`
-  S "an index" `S.of_` S "its relative stability known as the" +:+ phrase fs]
+startIntro = foldlSent [D.toSent (atStartNP (a_ slope)), "of geological",
+  phrase mass `sC` "composed of", phrase soil, "and rock and sometimes",
+  "water" `sC` "is subject" `S.toThe` "influence" `S.of_` (D.toSent (phraseNP (gravity `onThe` mass)) !.),
+  "This can cause instability" `S.inThe` "form" `S.of_` phrase soil +:+.
+  "or rock movement", D.toSent (atStartNP' (NP.the (effect `of_PS` soil))),
+  "or rock movement can range from inconvenient to",
+  "seriously hazardous" `sC` "resulting in significant life and economic" +:+.
+  plural loss, atStart slope, "stability is of", phrase interest,
+  "both when analysing natural", plural slope `sC`
+  "and when designing an excavated" +:+. phrase slope, atStart ssa `S.isThe`
+  "assessment" `S.ofThe` "safety" `S.ofA` phrase slope `sC`
+  "identifying the", phrase surface,
+  "most likely to experience", phrase slip `S.and_`
+  "an index" `S.of_` "its relative stability known as the" +:+ phrase fs]
 
-extraInfoSent = foldlSent [S "The", phrase program,
-  S "is based on the original, manually created version of",
-  S "SSP", refS sspOriginal]
+extraInfoSent = foldlSent ["The", phrase program,
+  "is based on the original, manually created version of",
+  "SSP", refS sspOriginal]
 
 -- SECTION 2.1 --
 -- Purpose of Document automatically generated in IPurpose
@@ -188,13 +188,13 @@ extraInfoSent = foldlSent [S "The", phrase program,
 -- Scope of Requirements automatically generated in IScope
 scope :: Sentence
 scope = foldlSent_ [D.toSent (phraseNP (stabAnalysis `ofA` twoD)), sParen (short twoD),
-  D.toSent (phraseNP (combineNINI soil mass)) `sC` S "composed of a single homogeneous", phrase layer,
-  S "with" +:+. D.toSent (pluralNP (combineNINI constant mtrlPrpty)),
+  D.toSent (phraseNP (combineNINI soil mass)) `sC` "composed of a single homogeneous", phrase layer,
+  "with" +:+. D.toSent (pluralNP (combineNINI constant mtrlPrpty)),
   D.toSent (atStartNP (NP.the (combineNINI soil mass)))
-  `S.is` S "assumed to extend infinitely in the third" +:+.
-  phrase dimension, D.toSent (atStartNP (the analysis)), S "will be at an instant" `S.in_`
-  phrase time :+: S ";", plural factor, S "that may change the", plural soilPrpty,
-  S "over", phrase time, S "will not be considered"]
+  `S.is` "assumed to extend infinitely in the third" +:+.
+  phrase dimension, D.toSent (atStartNP (the analysis)), "will be at an instant" `S.in_`
+  phrase time <> ";", plural factor, "that may change the", plural soilPrpty,
+  "over", phrase time, "will not be considered"]
 
 -- SECTION 2.3 --
 -- Characteristics of the Intended Reader generated in IChar
@@ -202,52 +202,52 @@ scope = foldlSent_ [D.toSent (phraseNP (stabAnalysis `ofA` twoD)), sParen (short
 -- SECTION 2.4 --
 -- Organization automatically generated in IOrgSec
 orgSecEnd :: Sentence
-orgSecEnd = foldlSent [D.toSent (atStartNP' (the inModel)), S "provide the set of",
-  S "algebraic", plural equation, S "that must be solved"]
+orgSecEnd = foldlSent [D.toSent (atStartNP' (the inModel)), "provide the set of",
+  "algebraic", plural equation, "that must be solved"]
 
 -- SECTION 3 --
 -- SECTION 3.1 --
 -- System Context automatically generated
 sysCtxIntro :: Contents
 sysCtxIntro = foldlSP
-  [refS sysCtxFig1 +:+ S "shows the" +:+. phrase sysCont,
-   S "A circle represents an external entity outside the" +:+. phrase software, S "A rectangle represents the",
-   phrase softwareSys, S "itself" +:+. sParen (projAbrvS projName),
-   S "Arrows are used to show the data flow between the" +:+ D.toSent (phraseNP (system `andIts` environment))]
+  [refS sysCtxFig1 +:+ "shows the" +:+. phrase sysCont,
+   "A circle represents an external entity outside the" +:+. phrase software, "A rectangle represents the",
+   phrase softwareSys, "itself" +:+. sParen (projAbrvS projName),
+   "Arrows are used to show the data flow between the" +:+ D.toSent (phraseNP (system `andIts` environment))]
 
 sysCtxFig1 :: LabelledContent
 sysCtxFig1 = llccFig "sysCtxDiag" $ fig (titleize sysCont) (resourcePath <> "SystemContextFigure.png")
 
 sysCtxDesc :: Contents
 sysCtxDesc = foldlSPCol
-  [S "The responsibilities" `S.ofThe` D.toSent (phraseNP (user `andThe` system)),
-   S "are as follows"]
+  ["The responsibilities" `S.ofThe` D.toSent (phraseNP (user `andThe` system)),
+   "are as follows"]
 
 sysCtxUsrResp :: [Sentence]
-sysCtxUsrResp = [S "Provide" +:+ D.toSent (phraseNP (the input_)) +:+ S "data related to" +:+
-  D.toSent (phraseNP (the soilLyr)) :+: S "(s) and water table (if applicable)" `sC`
-  S "ensuring conformation to" +:+ phrase input_ +:+ S "data format" +:+
-  S "required by" +:+ projAbrvS projName,
-  S "Ensure that consistent units are used for" +:+ D.toSent (pluralNP (combineNINI input_ variable)),
-  S "Ensure required" +:+ namedRef (SRS.assumpt [] []) (D.toSent $ pluralNP (combineNINI software assumption))
-  +:+ S "are" +:+ S "appropriate for the" +:+ phrase problem +:+ S "to which the" +:+
-  phrase user +:+ S "is applying the" +:+ phrase software]
+sysCtxUsrResp = ["Provide" +:+ D.toSent (phraseNP (the input_)) +:+ "data related to" +:+
+  D.toSent (phraseNP (the soilLyr)) <> "(s) and water table (if applicable)" `sC`
+  "ensuring conformation to" +:+ phrase input_ +:+ "data format" +:+
+  "required by" +:+ projAbrvS projName,
+  "Ensure that consistent units are used for" +:+ D.toSent (pluralNP (combineNINI input_ variable)),
+  "Ensure required" +:+ namedRef (SRS.assumpt [] []) (D.toSent $ pluralNP (combineNINI software assumption))
+  +:+ "are" +:+ "appropriate for the" +:+ phrase problem +:+ "to which the" +:+
+  phrase user +:+ "is applying the" +:+ phrase software]
 
 sysCtxSysResp :: [Sentence]
-sysCtxSysResp = [S "Detect data" +:+ phrase type_ +:+ S "mismatch, such as" +:+
-  S "a string of characters" +:+ phrase input_ +:+ S "instead of a floating" +:+
-  S "point" +:+ phrase number,
-  S "Verify that the" +:+ plural input_ +:+ S "satisfy the required" +:+
-  phrase physical `S.and_` S "other" +:+ namedRef (SRS.datCon [] []) (plural datumConstraint),
-  S "Identify the" +:+ phrase crtSlpSrf +:+ S "within the possible" +:+
-  phrase input_ +:+ S "range",
-  S "Find the" +:+ phrase fs +:+ S "for the" +:+ phrase slope,
-  S "Find the" +:+ phrase intrslce +:+ D.toSent (phraseNP (normForce `and_` shearForce)) +:+
-  S "along the" +:+ phrase crtSlpSrf]
+sysCtxSysResp = ["Detect data" +:+ phrase type_ +:+ "mismatch, such as" +:+
+  "a string of characters" +:+ phrase input_ +:+ "instead of a floating" +:+
+  "point" +:+ phrase number,
+  "Verify that the" +:+ plural input_ +:+ "satisfy the required" +:+
+  phrase physical `S.and_` "other" +:+ namedRef (SRS.datCon [] []) (plural datumConstraint),
+  "Identify the" +:+ phrase crtSlpSrf +:+ "within the possible" +:+
+  phrase input_ +:+ "range",
+  "Find the" +:+ phrase fs +:+ "for the" +:+ phrase slope,
+  "Find the" +:+ phrase intrslce +:+ D.toSent (phraseNP (normForce `and_` shearForce)) +:+
+  "along the" +:+ phrase crtSlpSrf]
 
 sysCtxResp :: [Sentence]
-sysCtxResp = [titleize user +:+ S "Responsibilities",
-  projAbrvS projName +:+ S "Responsibilities"]
+sysCtxResp = [titleize user +:+ "Responsibilities",
+  projAbrvS projName +:+ "Responsibilities"]
 
 sysCtxList :: Contents
 sysCtxList = UlC $ ulcc $ Enumeration $ bulletNested sysCtxResp $
@@ -258,24 +258,24 @@ sysCtxList = UlC $ ulcc $ Enumeration $ bulletNested sysCtxResp $
 -- userContraints intro below
 
 userCharIntro :: Contents
-userCharIntro = userChar projName [S "Calculus", titleize Doc.physics]
+userCharIntro = userChar projName ["Calculus", titleize Doc.physics]
   [phrase soil, plural mtrlPrpty] [phrase effCohesion, phrase fricAngle,
-  S "unit weight"]
+  "unit weight"]
 
 userChar :: ProjectName -> [Sentence] -> [Sentence] -> [Sentence] -> Contents
 userChar pname understandings familiarities specifics = foldlSP [
   D.toSent (atStartNP (the endUser)) `S.of_` projAbrvS pname,
-  S "should have an understanding" `S.of_` S "undergraduate Level 1",
+  "should have an understanding" `S.of_` "undergraduate Level 1",
   foldlList Comma List understandings `sC`
-  S "and be familiar with", foldlList Comma List familiarities `sC`
-  S "specifically", foldlList Comma List specifics]
+  "and be familiar with", foldlList Comma List familiarities `sC`
+  "specifically", foldlList Comma List specifics]
 
 -- SECTION 3.2 --
 sysConstraints :: Contents
 sysConstraints = foldlSP [D.toSent (atStartNP (NP.the (combineNINI morPrice method_))),
-  refS morgenstern1965 `sC` S "which involves dividing the", phrase slope,
-  S "into vertical", plural slice `sC` S "will be used to derive the",
-  plural equation, S "for analysing the", phrase slope]
+  refS morgenstern1965 `sC` "which involves dividing the", phrase slope,
+  "into vertical", plural slice `sC` "will be used to derive the",
+  plural equation, "for analysing the", phrase slope]
 
 -- SECTION 4 --
 
@@ -300,13 +300,13 @@ terms = [cw fs, slpSrf, crtSlpSrf, waterTable, stress, strain, normForce,
 -- SECTION 4.1.2 --
 physSystParts :: [Sentence]
 physSystParts = foldlSent <$> [
-  [D.toSent (atStartNP (a_ slope)), S "comprised of one", phrase soilLyr],
-  [D.toSent (atStartNP (a_ waterTable)) `sC` S "which may or may not exist"]]
+  [D.toSent (atStartNP (a_ slope)), "comprised of one", phrase soilLyr],
+  [D.toSent (atStartNP (a_ waterTable)) `sC` "which may or may not exist"]]
 
 figPhysSyst :: LabelledContent
 figPhysSyst = llccFig "PhysicalSystem" $
-  fig (foldlSent_ [S "An example", D.toSent (phraseNP (slope `for` analysis)),
-  S "by", projAbrvS projName `sC` S "where the dashed line represents the",
+  fig (foldlSent_ ["An example", D.toSent (phraseNP (slope `for` analysis)),
+  "by", projAbrvS projName `sC` "where the dashed line represents the",
   phrase waterTable]) (resourcePath <> "PhysSyst.png")
 
 physSystContents :: [Contents]
@@ -314,34 +314,34 @@ physSystContents = [physSysConv, LlC figIndexConv, physSysFbd, LlC figForceActin
 
 physSysConv :: Contents
 physSysConv = foldlSP [atStart morPrice, phrase analysis, refS morgenstern1965
-  `S.ofThe` phrase slope, S "involves representing the", phrase slope,
-  S "as a series of vertical" +:+. plural slice, S "As shown in",
-  refS figIndexConv `sC` D.toSent (phraseNP (the index)), ch index, S "is used to denote a",
-  phrase value `S.for` S "a single", phrase slice `sC` S "and an", phrase intrslce,
-  phrase value, S "at a given", phrase index, ch index, S "refers to the",
-  phrase value, S "between", phrase slice, ch index `S.and_` S "adjacent", phrase slice,
+  `S.ofThe` phrase slope, "involves representing the", phrase slope,
+  "as a series of vertical" +:+. plural slice, "As shown in",
+  refS figIndexConv `sC` D.toSent (phraseNP (the index)), ch index, "is used to denote a",
+  phrase value `S.for` "a single", phrase slice `sC` "and an", phrase intrslce,
+  phrase value, "at a given", phrase index, ch index, "refers to the",
+  phrase value, "between", phrase slice, ch index `S.and_` "adjacent", phrase slice,
   eS $ sy index $+ int 1]
 
 figIndexConv :: LabelledContent
 figIndexConv = llccFig "IndexConvention" $
-  fig (foldlSent_ [S "Index convention for", D.toSent (phraseNP (slice `and_`
+  fig (foldlSent_ ["Index convention for", D.toSent (phraseNP (slice `and_`
   intrslce)), plural value]) (resourcePath <> "IndexConvention.png")
 
 physSysFbd :: Contents
-physSysFbd = foldlSP [D.toSent (atStartNP' (NP.a_ (fbd `ofThe` force))), S "acting on a",
-  phrase slice `S.is` S "displayed in" +:+. refS figForceActing, S "The specific",
-  D.toSent (pluralNP (force `and_PP` symbol_)), S "will be discussed in detail in",
+physSysFbd = foldlSP [D.toSent (atStartNP' (NP.a_ (fbd `ofThe` force))), "acting on a",
+  phrase slice `S.is` "displayed in" +:+. refS figForceActing, "The specific",
+  D.toSent (pluralNP (force `and_PP` symbol_)), "will be discussed in detail in",
   refS (SRS.genDefn [] []) `S.and_` refS (SRS.dataDefn [] [])]
 
 figForceActing :: LabelledContent
 figForceActing = llccFig "ForceDiagram" $
-  fig (D.toSent (atStartNP' (fbd `of_` force)) +:+ S "acting on a" +:+
+  fig (D.toSent (atStartNP' (fbd `of_` force)) +:+ "acting on a" +:+
   phrase slice) (resourcePath <> "ForceDiagram.png")
 
 -- SECTION 4.1.3 --
 goalsInputs :: [Sentence]
 goalsInputs = [D.toSent (phraseNP (the shape `NP.ofThe` combineNINI soil mass)),
-  S "location" `S.the_ofThe` phrase waterTable, D.toSent (pluralNP (mtrlPrpty `the_ofThePS` soil))]
+  "location" `S.the_ofThe` phrase waterTable, D.toSent (pluralNP (mtrlPrpty `the_ofThePS` soil))]
 
 -- SECTION 4.2 --
 
@@ -369,16 +369,16 @@ goalsInputs = [D.toSent (phraseNP (the shape `NP.ofThe` combineNINI soil mass)),
 {-input data-}
 noTypicalVal, vertConvention :: Sentence
 noTypicalVal   = short notApp
-vertConvention = S "Consecutive vertexes have increasing x" +:+.
-  plural value +:+ S "The start and end vertices of all layers" +:+
-  S "go to the same x" +:+. plural value --Monotonicly increasing?
+vertConvention = "Consecutive vertexes have increasing x" +:+.
+  plural value +:+ "The start and end vertices of all layers" +:+
+  "go to the same x" +:+. plural value --Monotonicly increasing?
 
 verticesConst :: Sentence -> [Sentence]
 verticesConst vertexType = [vertVar vertexType, vertConvention,
   noTypicalVal, noTypicalVal, noTypicalVal]
 
 waterVert, slipVert, slopeVert :: [Sentence]
-waterVert = verticesConst $ S "water" +:+ phrase table_
+waterVert = verticesConst $ "water" +:+ phrase table_
 slipVert  = verticesConst $ phrase slip
 slopeVert = verticesConst $ phrase slope
 -}

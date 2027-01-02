@@ -79,9 +79,9 @@ htFluxPCMFromWaterExpr :: ModelExpr
 htFluxPCMFromWaterExpr = sy pcmHTC $* (apply1 tempW time $- apply1 tempPCM time)
 
 newtonLawNote :: Quantity q => q -> ConceptInstance -> ConceptChunk -> Sentence
-newtonLawNote u a c = foldlSent [ch u `S.is` S "found by assuming that",
-  phrase lawConvCooling, S "applies" +:+. sParen (refS a), S "This law",
-  sParen (S "defined" `S.in_` refS nwtnCooling) `S.is` S "used on",
+newtonLawNote u a c = foldlSent [ch u `S.is` "found by assuming that",
+  phrase lawConvCooling, "applies" +:+. sParen (refS a), "This law",
+  sParen ("defined" `S.in_` refS nwtnCooling) `S.is` "used on",
   D.toSent (phraseNP (surface `the_ofThe` c))]
 
 ------------------------------------
@@ -89,7 +89,7 @@ newtonLawNote u a c = foldlSent [ch u `S.is` S "found by assuming that",
 ------------------------------------
 
 rocTempSimpDeriv :: Sentence -> [ConceptInstance] -> Derivation
-rocTempSimpDeriv s a = mkDerivName (S "simplified" +:+ D.toSent (phraseNP (rOfChng `of_` temp)))
+rocTempSimpDeriv s a = mkDerivName ("simplified" +:+ D.toSent (phraseNP (rOfChng `of_` temp)))
   (weave (rocTempSimpDerivSent s a) $ eS <$> rocTempSimpDerivEqns)
 
 rocTempSimpDerivSent :: Sentence -> [ConceptInstance] -> [Sentence]
@@ -97,37 +97,37 @@ rocTempSimpDerivSent s a = foldlSentCol <$> [rocTempDerivInteg, rocTempDerivGaus
   rocTempDerivArbVol, rocTempDerivConsFlx s a, rocTempDerivDens]
 
 rocTempDerivInteg :: [Sentence]
-rocTempDerivInteg = [S "Integrating", refS consThermE, S "over a",
-  phrase vol, sParen (ch vol) `sC` S "we have"]
+rocTempDerivInteg = ["Integrating", refS consThermE, "over a",
+  phrase vol, sParen (ch vol) `sC` "we have"]
 
 rocTempDerivGauss :: [Sentence]
-rocTempDerivGauss = [S "Applying", titleize gaussDiv `S.toThe` S "first term over",
-  (phrase surface +:+ ch surface `S.the_ofThe` phrase vol) `sC` S "with",
-  ch thFluxVect, S "as the", phrase thFluxVect, S "for the",
-  phrase surface `S.and_` ch uNormalVect, S "as a", phrase unit_,
-  S "outward", phrase uNormalVect, S "for a", phrase surface]
+rocTempDerivGauss = ["Applying", titleize gaussDiv `S.toThe` "first term over",
+  (phrase surface +:+ ch surface `S.the_ofThe` phrase vol) `sC` "with",
+  ch thFluxVect, "as the", phrase thFluxVect, "for the",
+  phrase surface `S.and_` ch uNormalVect, "as a", phrase unit_,
+  "outward", phrase uNormalVect, "for a", phrase surface]
 
 rocTempDerivArbVol :: [Sentence]
-rocTempDerivArbVol = [S "We consider an arbitrary" +:+. phrase vol,
-  D.toSent (atStartNP (the volHtGen)) `S.is` S "assumed constant. Then", eqN 1, S "can be written as"]
+rocTempDerivArbVol = ["We consider an arbitrary" +:+. phrase vol,
+  D.toSent (atStartNP (the volHtGen)) `S.is` "assumed constant. Then", eqN 1, "can be written as"]
 
 rocTempDerivConsFlx :: Sentence -> [ConceptInstance] -> [Sentence]
-rocTempDerivConsFlx s assumps = [S "Where",
+rocTempDerivConsFlx s assumps = ["Where",
   foldlList Comma List (ch <$> [htFluxIn, htFluxOut, inSA, outSA]),
-  S "are defined in the" +:+. S "description row above", s, S "Assuming",
+  "are defined in the" +:+. "description row above", s, "Assuming",
   foldlList Comma List (ch <$> [density, QT.heatCapSpec, QT.temp]),
-  S "are constant over the", phrase vol `sC` S "which is true in our case by",
-  foldlList Comma List (refS <$> assumps) `sC` S "we have"]
+  "are constant over the", phrase vol `sC` "which is true in our case by",
+  foldlList Comma List (refS <$> assumps) `sC` "we have"]
 
 rocTempDerivConsFlxSWHS :: Sentence
-rocTempDerivConsFlxSWHS = foldlSent [S "The integral over the", phrase surface,
-  S "could be simplified because the thermal flux" `S.is` S "assumed constant over",
-  ch inSA `S.and_` ch outSA `S.and_` eS (exactDbl 0), S "on all other" +:+. plural surface,
-  S "Outward flux" `S.is` S "considered positive"]
+rocTempDerivConsFlxSWHS = foldlSent ["The integral over the", phrase surface,
+  "could be simplified because the thermal flux" `S.is` "assumed constant over",
+  ch inSA `S.and_` ch outSA `S.and_` eS (exactDbl 0), "on all other" +:+. plural surface,
+  "Outward flux" `S.is` "considered positive"]
 
 rocTempDerivDens :: [Sentence]
-rocTempDerivDens = [S "Using the fact that", ch density :+: S "=" :+: ch mass :+:
-  S "/" :+: ch vol `sC` eqN 2, S "can be written as"]
+rocTempDerivDens = ["Using the fact that", ch density <> "=" <> ch mass <>
+  "/" <> ch vol `sC` eqN 2, "can be written as"]
 
 -- TODO: Move the below expressions to a new Expressions.hs file.
 

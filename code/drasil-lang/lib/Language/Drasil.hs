@@ -187,20 +187,7 @@ module Language.Drasil (
 
 import Prelude hiding (log, sin, cos, tan, sqrt, id, return, print, break, exp, product)
 
-import Language.Drasil.WellTyped (RequiresChecking(..), Typed(..), TypingContext,
-  TypeError, inferFromContext, temporaryIndent)
 
-import Language.Drasil.Expr.Class (ExprC(..),
-  frac, recip_, square, half, oneHalf, oneThird, apply1, apply2,
-  m2x2, vec2D, dgnl2x2, rowVec, columnVec, mkSet, PExpr)
-import Language.Drasil.Expr.Extract (matrixRows)
-import Language.Drasil.Expr.Lang (Expr, Completeness, Relation)
-import Language.Drasil.ExprClasses (Express(..))
-import Language.Drasil.Expr.Literal.Class (LiteralC(..))
-import Language.Drasil.Expr.Literal (Literal)
-import Language.Drasil.ModelExpr.Class (ModelExprC(..))
-import Language.Drasil.ModelExpr.Lang (ModelExpr, ModelExprF(Spc), DerivType)
-import Language.Drasil.Nugget.Symbol (HasSymbol(symbol), Symbol)
 import Language.Drasil.Classes (Definition(defn), Concept, HasUnitSymbol(usymb),
   IsUnit(getUnits), CommonIdea(abrv), HasAdditionalNotes(getNotes), Constrained(constraints),
   HasReasVal(reasVal), DefiningExpr(defnExpr), Quantity)
@@ -217,6 +204,19 @@ import Language.Drasil.Chunk.Eq (QDefinition, fromEqnSt,
   mkFuncDefByQ, ConstQDef, SimpleQDef, ModelQDef)
 import Language.Drasil.Chunk.NamedIdea
 import Language.Drasil.Chunk.UncertainQuantity
+import Language.Drasil.Expr.Class (ExprC(..),
+  frac, recip_, square, half, oneHalf, oneThird, apply1, apply2,
+  m2x2, vec2D, dgnl2x2, rowVec, columnVec, mkSet, PExpr)
+import Language.Drasil.Expr.Extract (matrixRows)
+import Language.Drasil.Expr.Lang (Expr, Completeness, Relation)
+import Language.Drasil.ExprClasses (Express(..))
+import Language.Drasil.Expr.Literal.Class (LiteralC(..))
+import Language.Drasil.Expr.Literal (Literal)
+import Language.Drasil.ModelExpr.Class (ModelExprC(..))
+import Language.Drasil.ModelExpr.Lang (ModelExpr, ModelExprF(Spc), DerivType)
+import Language.Drasil.Nugget.Symbol (HasSymbol(symbol), Symbol)
+import Language.Drasil.Nugget.Uncertainty (Uncertainty, uncty, HasUncertainty(..),
+  defaultUncrt, uncVal, uncPrec, exact)
 import Language.Drasil.NaturalLanguage.English.NounPhrase
 import Language.Drasil.ReasonableValue (ReasonableValue, rationale, reasV, reasonableValue)
 import Language.Drasil.Resolve (toSymbol, dqdsFromME, dqdsFromSent, resolveAllVars, findAllConcInstsUnder)
@@ -238,8 +238,8 @@ import Language.Drasil.Nugget.People (People, Person, person, HasName(..),
   rendPersLFM', rendPersLFM'', comparePeople)
 
 import Language.Drasil.UnitLang (USymb(US), UnitSymbol(..))
-import Language.Drasil.Nugget.Uncertainty (Uncertainty, uncty, HasUncertainty(..),
-  defaultUncrt, uncVal, uncPrec, exact)
+import Language.Drasil.WellTyped (RequiresChecking(..), Typed(..), TypingContext,
+  TypeError, inferFromContext, temporaryIndent)
 
 import Language.Drasil.Development.Sentence -- are these really development?
 import Language.Drasil.Chunk.UnitDefn (UnitDefn(..)

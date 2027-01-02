@@ -21,6 +21,7 @@ import qualified Data.List.NonEmpty as NE
 import Drasil.Database (HasUID(..))
 import Language.Drasil
 import Language.Drasil.Document
+import Language.Drasil.Printers (unitLayoutDash)
 import Language.Drasil.Chunk.Concept.NamedCombinators
 import qualified Language.Drasil.Sentence.Combinators as S
 import qualified Language.Drasil.Development as D
@@ -37,7 +38,6 @@ import Drasil.Metadata.Concepts.Math (unit_)
 -- Other docLang
 import Drasil.SRS.Sections.ReferenceMaterial(emptySectSentPlu)
 import qualified Drasil.SRS.Concepts as SRS
-import Drasil.SRS.DocumentLanguage.Units (toSentence)
 
 -- | Wrapper for 'reqIntro'.
 reqF :: [Section] -> Section
@@ -141,7 +141,7 @@ mkSecurityNFR refAddress lbl = cic refAddress (foldlSent [
 mkInputPropsTable :: (Quantity i, MayHaveUnit i) =>
                           NE.NonEmpty i -> LabelledContent
 mkInputPropsTable reqInputs = mkRawLC (Table [atStart symbol_, atStart description, atStart' unit_]
-  (mkTable [ch, atStart, toSentence] $ sortBySymbol (NE.toList reqInputs))
+  (mkTable [ch, atStart, unitLayoutDash] $ sortBySymbol (NE.toList reqInputs))
   (titleize' reqInput) True) reqInputsRef
 
 -- | Reference for the Required Inputs table.
@@ -153,7 +153,7 @@ mkValsSourceTable :: (Quantity i, MayHaveUnit i) =>
                           [(i, Sentence)] -> String -> Sentence -> LabelledContent
 mkValsSourceTable vals labl cap = llccTab labl $
   Table [atStart symbol_, atStart description, S "Source", atStart' unit_]
-  (mkTable [ch . fst, atStart . fst, snd, toSentence . fst] $ sortBySymbolTuple vals) cap True
+  (mkTable [ch . fst, atStart . fst, snd, unitLayoutDash . fst] $ sortBySymbolTuple vals) cap True
 
 mkQRTuple :: (HasOutput i, HasShortName i, Referable i) => [i] -> [(DefinedQuantityDict, Sentence)]
 mkQRTuple = fmap (\c -> (c ^. output, refS c))

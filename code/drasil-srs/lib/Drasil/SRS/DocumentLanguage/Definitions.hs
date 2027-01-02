@@ -20,12 +20,10 @@ import Drasil.System (systemdb)
 import Drasil.SRS.SmithEtAlSRS (SmithEtAlSRS)
 import Language.Drasil
 import Language.Drasil.Document
+import Language.Drasil.Printers (unitLayout)
 import Theory.Drasil (DataDefinition, GenDefn, InstanceModel,
   TheoryModel, HasInputs(inputs), HasOutput(output, out_constraints), qdFromDD,
   Derivation(Derivation), MayHaveDerivation(derivations))
-
--- local
-import Drasil.SRS.DocumentLanguage.Units (toSentenceUnitless)
 
 -- | Synonym for a list of 'Field's.
 type Fields = [Field]
@@ -142,7 +140,7 @@ helperSources rs  = [mkParagraph $ foldlList Comma List $ decRefS <$> rs]
 mkDDField :: DataDefinition -> SmithEtAlSRS -> Field -> ModRow -> ModRow
 mkDDField d _ l@Label fs = (show l, [mkParagraph $ atStart d]) : fs
 mkDDField d _ l@Symbol fs = (show l, [mkParagraph . eS' $ d ^. defLhs]) : fs
-mkDDField d _ l@Units fs = (show l, [mkParagraph $ toSentenceUnitless $ d ^. defLhs]) : fs
+mkDDField d _ l@Units fs = (show l, [mkParagraph $ unitLayout $ d ^. defLhs]) : fs
 mkDDField d _ l@DefiningEquation fs = (show l, toList $ unlbldExpr <$> mexpress d) : fs
 mkDDField d m l@(Description v u) fs = (show l, buildDDescription' v u d m) : fs
 mkDDField t m l@RefBy fs = (show l, [mkParagraph $ traceRefs t m]) : fs --FIXME: fill this in
@@ -215,14 +213,14 @@ firstPair' :: InclUnits -> DataDefinition -> ListTuple
 firstPair' IgnoreUnits d  = (eS' $ d ^. defLhs, Flat $ phrase d, Nothing)
 firstPair' IncludeUnits d =
   ( eS' $ d ^. defLhs,
-    Flat $ phrase (d ^. defLhs) +:+ sParen (toSentenceUnitless $ d ^. defLhs),
+    Flat $ phrase (d ^. defLhs) +:+ sParen (unitLayout $ d ^. defLhs),
     Nothing )
 
 -- | Creates the descriptions for each symbol in the relation/equation.
 descPairs :: (Quantity q, MayHaveUnit q, Express q) => InclUnits -> [q] -> [ListTuple]
 descPairs IgnoreUnits = fmap (\x -> (eS' x, Flat $ phrase x, Nothing))
 descPairs IncludeUnits =
-  fmap (\x -> (eS' x, Flat $ phrase x +:+ sParen (toSentenceUnitless x), Nothing))
+  fmap (\x -> (eS' x, Flat $ phrase x +:+ sParen (unitLayout x), Nothing))
   -- FIXME: Need a Units map for looking up units from variables
 
 -- | Defines 'Field's as 'String's.

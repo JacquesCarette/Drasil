@@ -9,6 +9,7 @@ import Text.PrettyPrint.HughesPJ (text, render, vcat, (<+>)) -- FIXME
 -- Generic Drasil
 import Language.Drasil
 import Language.Drasil.Document hiding (Manual, Verb) -- Both name conflicts.
+import Language.Drasil.Printers (unitLayoutDash)
 import Drasil.Database (HasUID(..))
 import Data.List.Extras (mkTable)
 
@@ -17,7 +18,6 @@ import Drasil.Metadata.Documentation (symbol_, description, tOfSymb)
 import Drasil.Metadata.Concepts.Math (unit_)
 
 -- other docLang
-import Drasil.SRS.DocumentLanguage.Units (toSentence) -- suspicious
 import Drasil.SRS.DocumentLanguage.Core (Literature(..), TConvention(..), TSIntro(..), LFunc(..), RefTab(..))
 import Drasil.SRS.Sections.ReferenceMaterial (refSecContents)
 
@@ -28,7 +28,7 @@ table :: (Quantity s, MayHaveUnit s) => Stage -> [s] -> (s -> Sentence) -> Label
 table _ [] _ = mkRawLC (Para []) symbTableRef
 table st ls f
     |noDuplicate = mkRawLC (Table [atStart symbol_, atStart description, atStart' unit_]
-      (mkTable [P . (`symbol` st), f, toSentence] filteredChunks)
+      (mkTable [P . (`symbol` st), f, unitLayoutDash] filteredChunks)
       (titleize' tOfSymb) True) symbTableRef
     | otherwise = error errorMessage
     where

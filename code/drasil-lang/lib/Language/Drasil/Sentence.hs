@@ -5,7 +5,7 @@ module Language.Drasil.Sentence (
   Sentence(..),
   -- ** Context Types
   SentenceStyle(..), RefInfo(..), TermCapitalization(..),
-  TermRef(..),
+  TermRef(..), RefCh(..),
   -- ** Short Names
   ShortName, HasShortName(..), shortname', getSentSN,
   -- * Functions
@@ -81,6 +81,12 @@ data SymbolRef t where
 fromSyRef :: SymbolRef t -> UIDRef t
 fromSyRef (SyRef a) = a
 
+-- | A referable chunk (RefCh), has a display name
+-- ('Sentence'), and additional reference display information
+-- ('RefInfo').
+data RefCh t where
+  RC :: (IsChunk t, HasRefAddress t, HasShortName t) =>
+    UIDRef t -> Sentence -> RefInfo -> RefCh t
 -- | For writing 'Sentence's via combining smaller elements.
 -- 'Sentence's are made up of some known vocabulary of things:
 --
@@ -108,7 +114,7 @@ data Sentence where
   -- | Takes a typed reference to a referable chunk, a display name
   -- ('Sentence'), and any additional reference display information
   -- ('RefInfo'). Resolves the reference later (similar to 'SyCh').
-  Ref   :: (IsChunk t, HasRefAddress t, HasShortName t) => UIDRef t -> Sentence -> RefInfo -> Sentence
+  Ref   :: RefCh t -> Sentence
   -- | Adds quotation marks around a Sentence.
   Quote :: Sentence -> Sentence
   -- | Used for a % symbol.
@@ -253,7 +259,7 @@ lnames NP {}       = Set.empty
 lnames S {}        = Set.empty
 lnames Percent     = Set.empty
 lnames P {}        = Set.empty
-lnames (Ref a _ _) = Set.singleton (raw a)
+lnames (Ref (RC a _ _)) = Set.singleton (raw a)
 lnames ((:+:) a b) = lnames a `Set.union` lnames b
 lnames Quote {}    = Set.empty
 lnames E {}        = Set.empty
@@ -268,7 +274,7 @@ instance HasChunkRefs Sentence where
   chunkRefs S {}         = mempty
   chunkRefs (P _)        = mempty
   chunkRefs (E e)        = chunkRefs e
-  chunkRefs (Ref u dn _) = Set.insert (raw u) (chunkRefs dn)
+  chunkRefs (Ref (RC u dn _)) = Set.insert (raw u) (chunkRefs dn)
   chunkRefs (Quote s)    = chunkRefs s
   chunkRefs Percent      = mempty
   chunkRefs (a :+: b)    = chunkRefs a `Set.union` chunkRefs b

@@ -31,7 +31,7 @@ genHTML rOpts fn (AST.Document t a c) = HTML heads bodies
       [ stylesheet (T.pack fn),
         Title (printSpec t),
         Meta [attr "charset" "utf-8"],
-        inlineScript mathJaxScript,
+        either error id (inlineScript mathJaxScript),
         externalScript
           (mathJaxSrc rOpts)
           [ id_ "MathJax-script",
@@ -46,11 +46,11 @@ genHTML rOpts fn (AST.Document t a c) = HTML heads bodies
 
 -- | Internal: Creates the title block for the HTML document.
 articleTitle :: [HTMLBody] -> HTMLBody
-articleTitle t = Div [class_ ["title"]] [Heading H1 [] t]
+articleTitle t = Div [class_ ["title"]] [h1 [] t]
 
 -- | Internal: Creates the author block for the HTML document.
 author :: [HTMLBody] -> HTMLBody
-author a = Div [class_ ["author"]] [Heading H2 [] a]
+author a = Div [class_ ["author"]] [h2 [] a]
 
 -- | Internal: Transforms layout objects ('LayoutObj's) into HTML.
 loToHTML :: HTMLGenOptions -> AST.LayoutObj -> [HTMLBody]

@@ -170,7 +170,7 @@ module Language.Drasil (
 
   -- * Resolving UIDs
   -- Language.Drasil.Resolve
-  , toSymbol
+  , toSymbol, dqdsFromME, dqdsFromSent, resolveAllVars, findAllConcInstsUnder
 
   -- * Type Synonyms
   , ConstQDef, SimpleQDef, ModelQDef
@@ -219,7 +219,7 @@ import Language.Drasil.Chunk.NamedIdea
 import Language.Drasil.Chunk.UncertainQuantity
 import Language.Drasil.NaturalLanguage.English.NounPhrase
 import Language.Drasil.ReasonableValue (ReasonableValue, rationale, reasV, reasonableValue)
-import Language.Drasil.Resolve (toSymbol)
+import Language.Drasil.Resolve (toSymbol, dqdsFromME, dqdsFromSent, resolveAllVars, findAllConcInstsUnder)
 import Language.Drasil.Nugget.Space (Space(..),
   getActorName, getInnerSpace, HasSpace(..), mkFunction, Primitive)
 import Language.Drasil.Nugget.Intervals (RealInterval(..), Inclusive(..))

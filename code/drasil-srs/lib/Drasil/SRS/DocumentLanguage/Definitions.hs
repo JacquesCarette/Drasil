@@ -25,7 +25,6 @@ import Theory.Drasil (DataDefinition, GenDefn, InstanceModel,
   Derivation(Derivation), MayHaveDerivation(derivations))
 
 -- local
-import Drasil.SRS.GetChunks (vars)
 import Drasil.SRS.DocumentLanguage.Units (toSentenceUnitless)
 
 -- | Synonym for a list of 'Field's.
@@ -158,7 +157,7 @@ buildDescription :: Verbosity -> InclUnits -> ModelExpr -> SmithEtAlSRS -> [Cont
   [Contents]
 buildDescription Succinct _ _ _ _ = []
 buildDescription Verbose u e m cs = (UlC . ulcc .
-  Enumeration . Definitions . descPairs u $ vars e $ m ^. systemdb) : cs
+  Enumeration . Definitions . descPairs u $ dqdsFromME (m ^. systemdb) e) : cs
 
 -- | Similar to 'buildDescription' except it takes a 'DataDefinition' that is
 -- included as the 'firstPair'' in ['Contents'] (independent of verbosity). The
@@ -168,7 +167,7 @@ buildDDescription' :: Verbosity -> InclUnits -> DataDefinition -> SmithEtAlSRS -
   [Contents]
 buildDDescription' Succinct u d _ = [UlC . ulcc . Enumeration $ Definitions [firstPair' u d]]
 buildDDescription' Verbose  u d m = [UlC . ulcc . Enumeration $ Definitions $
-  firstPair' u d : descPairs u (flip vars (m ^. systemdb) $
+  firstPair' u d : descPairs u (dqdsFromME (m ^. systemdb) $
   either (express . (^. defnExpr)) (^. defnExpr) (qdFromDD d))]
 
 -- | Create the fields for a general definition from a 'GenDefn' chunk.

@@ -37,7 +37,6 @@ import Drasil.SRS.DocumentLanguage.Definitions (ddefn, derivation, instanceModel
   gdefn, tmodel)
 import Drasil.SRS.ExtractDocDesc (getDocDesc, egetDocDesc, extractUnits,
   collectDocumentAbbreviations)
-import Drasil.SRS.GetChunks (resolveAllVars)
 import Drasil.SRS.SmithEtAlSRS (SmithEtAlSRS)
 
 import Drasil.SRS.Sections.TableOfAbbAndAcronyms (tableAbbAccGen)
@@ -189,10 +188,10 @@ mkRefSec si dd (RefProg c l) renderedSecs = SRS.refMat [c] (mkSubRef <$> l)
     mkSubRef (TSymb con) = SRS.tOfSymb (tsContents con tbl) []
       where tbl = table Equational (sortBySymbol
               $ filter (`hasStageSymbol` Equational)
-              (nub $ resolveAllVars (getDocDesc dd) (egetDocDesc dd) db))
+              (nub $ resolveAllVars db (getDocDesc dd) (egetDocDesc dd)))
               atStart
     mkSubRef (TSymb' f con) =
-      mkTSymb (resolveAllVars (getDocDesc dd) (egetDocDesc dd) db) f con
+      mkTSymb (resolveAllVars db (getDocDesc dd) (egetDocDesc dd)) f con
 
     mkSubRef TAandA =
       SRS.tOfAbbAcc

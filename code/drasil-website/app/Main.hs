@@ -6,7 +6,6 @@ import Data.Maybe (fromMaybe)
 import Data.String (fromString)
 import System.Environment (getEnv, lookupEnv)
 
-import Language.Drasil () -- for the instances
 import Drasil.Generator (concretizeAndWrite, drasilMakefileReqOpts)
 import Language.Drasil.Document (Document(Document), ShowTableOfContents(NoToC), namedRef)
 import Drasil.Website.Core (defaultDrasilWebsiteGenOpts)

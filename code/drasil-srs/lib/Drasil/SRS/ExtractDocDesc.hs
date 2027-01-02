@@ -21,7 +21,7 @@ import Drasil.Metadata.TheoryConcepts (dataDefn, genDefn, inModel, thModel)
 import Drasil.Database (ChunkDB, HasUID(..), findOrErr)
 import Language.Drasil
 import Language.Drasil.Document (HasContents, Section(Section),
-  sentToExp, extractSents, extractSents', extractMExprs, getSec)
+  modelExprs, extractSents, extractSents', extractMExprs, getSec)
 import Language.Drasil.Development (ideaDeps)
 import Theory.Drasil (Derivation(..), MayHaveDerivation(..))
 
@@ -59,7 +59,7 @@ secConPlate mCon mSec = preorderFold $ purePlate {
 
 -- | Creates a section plate for expressions.
 exprPlate :: DLPlate (Constant [ModelExpr])
-exprPlate = sentencePlate (concatMap sentToExp) `appendPlate` secConPlate (concatMap extractMExprs)
+exprPlate = sentencePlate (concatMap modelExprs) `appendPlate` secConPlate (concatMap extractMExprs)
   (concatMap egetSec) `appendPlate` (preorderFold $ purePlate {
   scsSub = Constant <$> \case
     (TMs _ _ t)   -> go t

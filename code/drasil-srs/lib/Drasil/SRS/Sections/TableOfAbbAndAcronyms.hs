@@ -5,6 +5,7 @@ module Drasil.SRS.Sections.TableOfAbbAndAcronyms
 -- Generic Haskell
 import Control.Lens ((^.))
 import Data.List (sortOn)
+import Data.String (fromString)
 
 -- Generic Drasil
 import Language.Drasil
@@ -27,7 +28,7 @@ tableAbbAccGen [] = mkRawLC (Para [emptySectSentPlu [abbAcc]]) tableAbbAccRef
 tableAbbAccGen ls = let rows = sortOn fst ls in
   mkRawLC (Table
   (titleize <$> [abbreviation, fullForm]) (mkTable
-    [S . fst,
+    [fromString . fst,
      toSent . titleizeNP . snd]
   rows)
   (titleize' abbAcc) True) tableAbbAccRef

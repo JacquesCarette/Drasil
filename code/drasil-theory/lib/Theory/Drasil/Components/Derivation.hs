@@ -10,7 +10,7 @@ module Theory.Drasil.Components.Derivation (
 
 import Control.Lens (Lens')
 
-import Language.Drasil (Sentence(EmptyS, S), (+:))
+import Language.Drasil (Sentence, (+:))
 import Drasil.Database (HasChunkRefs(..))
 
 -- * Type
@@ -38,8 +38,8 @@ mkDeriv = Derivation
 
 -- | Similar to 'mkDeriv', but prepends "Detailed derivation of" to the header.
 mkDerivName :: Sentence -> [Sentence] -> Derivation
-mkDerivName s = Derivation (S "Detailed derivation of" +: s)
+mkDerivName s = Derivation ("Detailed derivation of" +: s)
 
 -- | Similar to 'mkDeriv', but without a header 'Sentence'.
 mkDerivNoHeader :: [Sentence] -> Derivation
-mkDerivNoHeader = Derivation EmptyS
+mkDerivNoHeader = Derivation mempty

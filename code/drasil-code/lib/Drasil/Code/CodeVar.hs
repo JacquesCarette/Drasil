@@ -9,12 +9,13 @@ module Drasil.Code.CodeVar (
 ) where
 
 import Control.Lens ((^.), view, makeLenses, Lens')
+import Data.String (IsString (..))
 
 import Drasil.Database (HasUID(uid), UID, (+++), HasChunkRefs(..))
 import Language.Drasil (DefinedQuantityDict, dqdWr, quantAU, quantNoUnit',
   MayHaveUnit(getUnit), UnitDefn, Quantity, Idea(getA), NamedIdea(..), Concept,
   Definition(defn), NP, HasSpace(..), Space(..), Stage(..), HasSymbol(symbol),
-  Sentence(S), codeOnly, Symbol)
+  Sentence, codeOnly, Symbol)
 
 import Drasil.Code.Classes (Callable)
 import Drasil.Code.CodeExpr.Lang (CodeExpr)
@@ -163,7 +164,7 @@ listToArray c = newSpc (c ^. typ)
 
 -- | Makes a variable that is implementation-only.
 implVar :: UID -> NP -> String -> Space -> Symbol -> DefinedQuantityDict
-implVar i ter desc sp sym = quantNoUnit' i ter (S desc) (codeOnly sym) sp
+implVar i ter desc sp sym = quantNoUnit' i ter (fromString desc) (codeOnly sym) sp
 
 -- | Similar to 'implVar', but takes in a 'Sentence' for the description rather than a 'String'.
 implVar' :: UID -> NP -> Sentence -> Space -> Symbol -> DefinedQuantityDict

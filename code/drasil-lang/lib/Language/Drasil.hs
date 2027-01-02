@@ -118,7 +118,7 @@ module Language.Drasil (
   -- We also use 'NounPhrase's to record the proper pluralization and capitalization of terms.
 
   -- Language.Drasil.Sentence
-  , Sentence(..), SentenceStyle(..), TermCapitalization(..), RefInfo(..), (+:+), (+:+.), (+:), (!.), capSent
+  , Sentence, SentenceF(Sy, E, S, EmptyS, NP, Quote, (:+:), P, Ref), SentenceStyle, TermCapitalization, RefInfo(..), (+:+), (+:+.), (+:), (!.), capSent
   , ch, eS, eS', sC, sDash, sParen
   , sentenceTermCapW, sentenceShortCapW
   -- Language.Drasil.Sentence.Generators
@@ -224,7 +224,8 @@ import Language.Drasil.Nugget.Space (Space(..),
   getActorName, getInnerSpace, HasSpace(..), mkFunction, Primitive)
 import Language.Drasil.Nugget.Intervals (RealInterval(..), Inclusive(..))
 import Language.Drasil.Nugget.Domains (RTopology(..), DomainDesc(..), ContinuousDomainDesc, DiscreteDomainDesc)
-import Language.Drasil.Sentence (Sentence(..), SentenceStyle(..), TermCapitalization(..), RefInfo(..), (+:+),
+import Language.Drasil.Sentence (Sentence, SentenceF(Sy, E, S, EmptyS, NP, Quote, (:+:), P, Ref), SentenceStyle,
+  TermCapitalization, RefInfo(..), (+:+),
   (+:+.), (+:), (!.), capSent, ch, eS, eS', sC, sDash, sParen,
   sentenceTermCapW, sentenceShortCapW)
 import Language.Drasil.Sentence.Fold

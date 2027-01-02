@@ -6,6 +6,7 @@ module Drasil.LessonPlan.JupyterGenerator (
 ) where
 
 import Control.Lens ((^.))
+import Data.String (fromString)
 
 import Drasil.Data.Formats.JSON (pretty)
 import Drasil.Data.Formats.Jupyter (defaultNotebookRenderOptions, renderJupyter')
@@ -48,7 +49,7 @@ instance ToFiles LessonPlan JupyterGenOptions where
 
       -- 1. Transform `LessonPlan` into SDL (Semantic Document language).
       nm = titleize notebook `titleComb` projTitleS (plan ^. projName)
-      as = foldlList Comma List $ S . fullName <$> plan ^. authors
+      as = foldlList Comma List $ fromString . fullName <$> plan ^. authors
       -- FIXME: These sections should be inserted into the ChunkDB but doing so
       -- (currently) creates a "duplicate chunk insertion" error /because/ the
       -- lesson plan is often initialized with `withCommonKnowledge` (from

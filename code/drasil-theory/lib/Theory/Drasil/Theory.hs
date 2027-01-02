@@ -74,8 +74,8 @@ instance Referable TheoryModel where
 -- | Constructor for theory models. Must have a source. Uses the shortname of the reference address.
 tm :: ModelKind ModelExpr -> [DecRef] -> String -> [Sentence] -> TheoryModel
 tm mkind [] _   = error $ "Source field of " <> showUID mkind <> " is empty"
-tm mkind r  lbe = TM mkind r lbe (shortname' $ S lbe)
+tm mkind r  lbe = TM mkind r lbe (shortname'' lbe)
 
 -- | Constructor for theory models. Uses the shortname of the reference address.
 tmNoRefs :: ModelKind ModelExpr -> String -> [Sentence] -> TheoryModel
-tmNoRefs mkind lbe = TM mkind [] lbe (shortname' $ S lbe)
+tmNoRefs mkind lbe = TM mkind [] lbe (shortname'' lbe)

@@ -55,8 +55,8 @@ inReqWTab :: (Quantity q, MayHaveUnit q) => Maybe Sentence -> NE.NonEmpty q -> (
 inReqWTab mdesc qs = (ci, tbl)
   where
     tbl = mkInputPropsTable qs
-    desc = foldlSent $ [atStart input_,  S "the", plural value, S "from"]
-      <> maybe [refS tbl] (\d -> [refS tbl `sC` S "which define", d]) mdesc
+    desc = foldlSent $ [atStart input_,  "the", plural value, "from"]
+      <> maybe [refS tbl] (\d -> [refS tbl `sC` "which define", d]) mdesc
     ci = cic "inputValues" desc "Input-Values" funcReqDom
 
 -- | Adds a generalized introduction for a Non-Fucntional Requirements section. Takes in the contents of that section.
@@ -69,21 +69,21 @@ nfReqF nfrs = SRS.nonfuncReq (nfReqIntro nfrs : nfrs) []
 
 -- | General 'Sentence' for use in the Requirements section introduction.
 reqIntroStart :: Sentence
-reqIntroStart = foldlSent_ [S "This", phrase section_, S "provides"]
+reqIntroStart = foldlSent_ ["This", phrase section_, "provides"]
 
 -- | General 'Sentence' for use in the Functional Requirements subsection introduction.
 frReqIntroBody :: Sentence
 frReqIntroBody = foldlSent_ [D.toSent (pluralNP (the functionalRequirement)) `sC`
-  S "the tasks and behaviours that the", phrase software, S "is expected to complete"]
+  "the tasks and behaviours that the", phrase software, "is expected to complete"]
 
 -- | General 'Sentence' for use in the Non-Functional Requirements subsection introduction.
 nfrReqIntroBody :: Sentence
 nfrReqIntroBody = foldlSent_ [D.toSent (pluralNP (the nonfunctionalRequirement)) `sC`
-  S "the qualities that the", phrase software, S "is expected to exhibit"]
+  "the qualities that the", phrase software, "is expected to exhibit"]
 
 -- | Generalized Requirements section introduction.
 reqIntro :: Contents
-reqIntro = mkParagraph $ reqIntroStart +:+. (frReqIntroBody `sC` EmptyS `S.and_` nfrReqIntroBody)
+reqIntro = mkParagraph $ reqIntroStart +:+. (frReqIntroBody `sC` mempty `S.and_` nfrReqIntroBody)
 
 -- | Generalized Functional Requirements subsection introduction.
 fReqIntro :: [Contents] -> Contents
@@ -100,41 +100,41 @@ nfReqIntro _  = mkParagraph $ reqIntroStart +:+. nfrReqIntroBody
 -- and a label ('String').
 mkMaintainableNFR :: String -> Integer -> String -> ConceptInstance
 mkMaintainableNFR refAddress percent lbl = cic refAddress (foldlSent [
-  S "If a", phrase likelyChg, S "is made" `S.toThe`
-  S "finished software, it will take at most", addPercent percent `S.ofThe`
-  S "original development time,",
-  S "assuming the same development resources are available"
+  "If a", phrase likelyChg, "is made" `S.toThe`
+  "finished software, it will take at most", addPercent percent `S.ofThe`
+  "original development time,",
+  "assuming the same development resources are available"
   ]) lbl nonFuncReqDom
 
 -- | Common Non-Functional Requirement for Correctness.
 mkCorrectNFR :: String -> String -> ConceptInstance
 mkCorrectNFR refAddress lbl = cic refAddress (foldlSent [
-  D.toSent $ atStartNP' (output_ `the_ofThePS` code), S "have the",
+  D.toSent $ atStartNP' (output_ `the_ofThePS` code), "have the",
   namedRef (SRS.propCorSol [] []) (plural propOfCorSol)
   ]) lbl nonFuncReqDom
 
 -- | Common Non-Functional Requirement for Verifiability.
 mkVerifiableNFR :: String -> String -> ConceptInstance
 mkVerifiableNFR refAddress lbl = cic refAddress (foldlSent [
-  D.toSent $ atStartNP (the code), S "is tested with complete",
+  D.toSent $ atStartNP (the code), "is tested with complete",
   phrase vavPlan]) lbl nonFuncReqDom
 
 -- | Common Non-Functional Requirement for Understandability.
 mkUnderstandableNFR :: String -> String -> ConceptInstance
 mkUnderstandableNFR refAddress lbl = cic refAddress (foldlSent [
-  D.toSent $ atStartNP (the code), S "is modularized with complete",
+  D.toSent $ atStartNP (the code), "is modularized with complete",
   phrase mg `S.and_` phrase mis]) lbl nonFuncReqDom
 
 -- | Common Non-Functional Requirement for Reusability.
 mkReusableNFR :: String -> String -> ConceptInstance
 mkReusableNFR refAddress lbl = cic refAddress (foldlSent [
-  D.toSent $ atStartNP (the code), S "is modularized"]) lbl nonFuncReqDom
+  D.toSent $ atStartNP (the code), "is modularized"]) lbl nonFuncReqDom
 
 -- | Common Non-Functional Requirement for Security.
 mkSecurityNFR :: String -> String -> ConceptInstance
 mkSecurityNFR refAddress lbl = cic refAddress (foldlSent [
-  S "The code shall be immune to common security problems such as memory",
-  S "leaks, divide by zero errors, and the square root of negative numbers"
+  "The code shall be immune to common security problems such as memory",
+  "leaks, divide by zero errors, and the square root of negative numbers"
   ]) lbl nonFuncReqDom
 
 -- | Creates an Input Data Table for use in the Functional Requirments section. Takes a list of wrapped variables and something that is 'Referable'.
@@ -152,7 +152,7 @@ reqInputsRef = makeTabRef' (reqInput ^. uid)
 mkValsSourceTable :: (Quantity i, MayHaveUnit i) =>
                           [(i, Sentence)] -> String -> Sentence -> LabelledContent
 mkValsSourceTable vals labl cap = llccTab labl $
-  Table [atStart symbol_, atStart description, S "Source", atStart' unit_]
+  Table [atStart symbol_, atStart description, "Source", atStart' unit_]
   (mkTable [ch . fst, atStart . fst, snd, toSentence . fst] $ sortBySymbolTuple vals) cap True
 
 mkQRTuple :: (HasOutput i, HasShortName i, Referable i) => [i] -> [(DefinedQuantityDict, Sentence)]

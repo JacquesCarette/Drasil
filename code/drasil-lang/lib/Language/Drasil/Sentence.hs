@@ -2,22 +2,23 @@
 module Language.Drasil.Sentence (
   -- * Types
   -- ** Sentence
-  Sentence(..),
+  Sentence, SentenceF(..),
   -- ** Context Types
   SentenceStyle(..), RefInfo(..), TermCapitalization(..),
-  TermRef(..), RefCh(..),
+  TermRef(..), RefCh(..), SymbolRef(..),
   -- ** Short Names
-  ShortName, HasShortName(..), shortname', getSentSN,
+  ShortName, HasShortName(..), shortname', shortname'', getSentSN,
   -- * Functions
   (+:+), (+:+.), (+:), (!.), capSent, ch, eS, eS', sC, sDash, sParen,
   sentencePlural, sentenceShort,
   sentenceTerm, sentenceTermCapW, sentenceShortCapW,
   sdep, ideaDeps, lnames,
-  -- * Accessors
-  fromSyRef
+  -- * Extractors
+  modelExprs
 ) where
 
 import Data.Char (toUpper)
+import Data.Kind (Type)
 
 import Drasil.Database (HasChunkRefs(..), UID, IsChunk, IsChunk, UIDRef,
   hide, raw)
@@ -67,26 +68,21 @@ class HasShortName  s where
 
 -- | A 'TermRef' is a Term Reference (via a UID) as well as information on how to
 -- display it.
-data TermRef t = TermRef
-  { sentStyle :: SentenceStyle t
-  , termCap   :: TermCapitalization
-  , uidref    :: UIDRef t
-  }
+data TermRef where
+  TermRef :: SentenceStyle t -> TermCapitalization -> UIDRef t -> TermRef
 
 -- | A 'SymbolRef' is a reference (to a chunk), given by reference, which is
 -- always used for its underlying Symbol.
-data SymbolRef t where
-  SyRef :: (Idea t, HasSpace t, HasSymbol t Stage) => UIDRef t -> SymbolRef t
-
-fromSyRef :: SymbolRef t -> UIDRef t
-fromSyRef (SyRef a) = a
+data SymbolRef where
+  SyRef :: (Idea t, HasSpace t, HasSymbol t Stage) => UIDRef t -> SymbolRef
 
 -- | A referable chunk (RefCh), has a display name
 -- ('Sentence'), and additional reference display information
 -- ('RefInfo').
-data RefCh t where
+data RefCh where
   RC :: (IsChunk t, HasRefAddress t, HasShortName t) =>
-    UIDRef t -> Sentence -> RefInfo -> RefCh t
+    UIDRef t -> Sentence -> RefInfo -> RefCh
+
 -- | For writing 'Sentence's via combining smaller elements.
 -- 'Sentence's are made up of some known vocabulary of things:
 --
@@ -96,33 +92,35 @@ data RefCh t where
 --     * accented letters
 --     * references to specific layout objects
 infixr 5 :+:
-data Sentence where
+data SentenceF (a :: Type) (b :: Type) (c :: Type) :: Type where
   -- | Ch holds a term reference that needs to be looked up
-  Ch    :: TermRef t -> Sentence
+  Ch    :: a -> SentenceF a b c
   -- | Like a term reference, but only ever used for the underlying Symbol
-  SyCh  :: SymbolRef t -> Sentence
+  SyCh  :: b -> SentenceF a b c
   -- | Converts a unit symbol into a usable Sentence form.
-  Sy    :: USymb -> Sentence
+  Sy    :: USymb -> SentenceF a b c
   -- | Directly embeds a 'NP'
-  NP    :: NP -> Sentence
+  NP    :: NP -> SentenceF a b c
   -- | Constructor for 'String's, used often for descriptions in Chunks.
-  S     :: String -> Sentence
+  S     :: String -> SentenceF a b c
   -- | Converts the graphical representation of a symbol into a usable Sentence form.
-  P     :: Symbol -> Sentence       -- should not be used in examples?
+  P     :: Symbol -> SentenceF a b c       -- should not be used in examples?
   -- | Lifts a model expression drectly into a Sentence.
-  E     :: ModelExpr -> Sentence
+  E     :: ModelExpr -> SentenceF a b c
   -- | Takes a typed reference to a referable chunk, a display name
   -- ('Sentence'), and any additional reference display information
   -- ('RefInfo'). Resolves the reference later (similar to 'SyCh').
-  Ref   :: RefCh t -> Sentence
+  Ref   :: c -> SentenceF a b c
   -- | Adds quotation marks around a Sentence.
-  Quote :: Sentence -> Sentence
+  Quote :: SentenceF a b c -> SentenceF a b c
   -- | Used for a % symbol.
-  Percent :: Sentence
+  Percent :: SentenceF a b c
   -- | Direct concatenation of two Sentences (no implicit spaces!).
-  (:+:) :: Sentence -> Sentence -> Sentence
+  (:+:) :: SentenceF a b c -> SentenceF a b c -> SentenceF a b c
   -- | Empty Sentence.
-  EmptyS :: Sentence
+  EmptyS :: SentenceF a b c
+
+type Sentence = SentenceF TermRef SymbolRef RefCh
 
 instance IsString Sentence where
   fromString [] = EmptyS
@@ -136,28 +134,32 @@ getSentSN (ShortNm s) = s
 shortname' :: Sentence -> ShortName
 shortname' = ShortNm
 
+-- | Allow people to make a 'ShortName' from a 'String' directly
+shortname'' :: String -> ShortName
+shortname'' = ShortNm . S
+
 -- | Sentences can be concatenated.
-instance Semigroup Sentence where
+instance Semigroup (SentenceF a b c) where
   l <> EmptyS = l
   EmptyS <> r = r
   l <> r = l :+: r
 
 -- | Sentences can be empty or directly concatenated.
-instance Monoid Sentence where
+instance Monoid (SentenceF a b c) where
   mempty = EmptyS
 
-eS :: ModelExpr -> Sentence
+eS :: ModelExpr -> SentenceF a b c
 eS = E
 
-eS' :: Express t => t -> Sentence
+eS' :: Express t => t -> SentenceF a b c
 eS' = E . express
 
 -- | Gets a symbol and places it in a 'Sentence'.
-ch :: (Idea t, HasSpace t, HasSymbol t Stage) => t -> Sentence
+ch :: (Idea t, HasSpace t, HasSymbol t Stage) => t -> SentenceF a SymbolRef c
 ch s = SyCh $ SyRef $ hide s
 
 -- | Smart constructors for turning a 'UIDRef' into a 'Sentence'.
-sentencePlural, sentenceTerm, sentenceTermCapW :: NamedIdea t => UIDRef t -> Sentence
+sentencePlural, sentenceTerm, sentenceTermCapW :: NamedIdea t => UIDRef t -> SentenceF TermRef b c
 -- | Gets plural term of 'UIDRef'.
 sentencePlural   = Ch . TermRef PluralTerm NoCap
 -- | Gets singular form of 'UIDRef'.
@@ -165,42 +167,42 @@ sentenceTerm     = Ch . TermRef TermStyle NoCap
 sentenceTermCapW = Ch . TermRef TermStyle CapW
 
 -- | Gets short form of 'UIDRef'.
-sentenceShort, sentenceShortCapW :: Idea t => UIDRef t -> Sentence
+sentenceShort, sentenceShortCapW :: Idea t => UIDRef t -> SentenceF TermRef b c
 sentenceShort  = Ch . TermRef ShortStyle NoCap
 sentenceShortCapW  = Ch . TermRef ShortStyle CapW
 
 -- | Helper for wrapping 'Sentence's in parentheses.
-sParen :: Sentence -> Sentence
+sParen :: SentenceF a b c -> SentenceF a b c
 sParen x = S "(" :+: x :+: S ")"
 
 -- | Helper for concatenating two 'Sentence's with a space-surrounded dash between them.
-sDash :: Sentence -> Sentence -> Sentence
+sDash :: SentenceF a b c -> SentenceF a b c -> SentenceF a b c
 sDash a b = a +:+ S "-" +:+ b
 
 -- | Helper for concatenating two 'Sentence's with a space between them.
-(+:+) :: Sentence -> Sentence -> Sentence
+(+:+) :: SentenceF a b c -> SentenceF a b c -> SentenceF a b c
 EmptyS +:+ b = b
 a +:+ EmptyS = a
 a +:+ b = a :+: S " " :+: b
 
 -- | Helper for concatenating two 'Sentence's with a comma and space between them.
-sC :: Sentence -> Sentence -> Sentence
+sC :: SentenceF a b c -> SentenceF a b c -> SentenceF a b c
 a `sC` b = a :+: S "," +:+ b
 
 -- | Helper which concatenates two 'Sentence's using '+:+' and appends a period.
-(+:+.) :: Sentence -> Sentence -> Sentence
+(+:+.) :: SentenceF a b c -> SentenceF a b c -> SentenceF a b c
 a +:+. b = a +:+ b :+: S "."
 
 -- | Helper which appends a period to the end of a 'Sentence' (used often as a post-fix operator).
-(!.) :: Sentence -> Sentence
+(!.) :: SentenceF a b c -> SentenceF a b c
 (!.) a = a :+: S "."
 
 -- | Helper which concatenates two sentences using '+:+' and appends a colon.
-(+:) :: Sentence -> Sentence -> Sentence
+(+:) :: SentenceF a b c -> SentenceF a b c -> SentenceF a b c
 a +: b = a +:+ b :+: S ":"
 
 -- | Capitalizes a Sentence.
-capSent :: Sentence -> Sentence
+capSent :: SentenceF a b c -> SentenceF a b c
 capSent (S (s:ss)) = S (toUpper s : ss)
 --capSent (phrase x) = atStart x
 --capSent (plural x) = atStart' x
@@ -210,7 +212,7 @@ capSent x          = x
 -- | Helpers for extracting references -----------------------------------------
 
 -- | Generic traverse of all positions that could lead to /symbolic/ 'UID's from 'Sentence's.
-getUIDs :: Sentence -> [UID]
+getUIDs :: SentenceF a SymbolRef c -> [UID]
 getUIDs (Ch _) = []
 getUIDs (SyCh (SyRef a))    = [raw a]
 getUIDs Sy {}               = []
@@ -227,13 +229,13 @@ getUIDs EmptyS              = []
 -----------------------------------------------------------------------------
 -- And now implement the exported traversals all in terms of the above
 -- | This is to collect /symbolic/ 'UID's that are printed out as a 'Symbol'.
-sdep :: Sentence -> Set.Set UID
+sdep :: SentenceF a SymbolRef c -> Set.Set UID
 sdep = Set.fromList . getUIDs
 {-# INLINE sdep #-}
 
 -- | Generic traverse of all positions that could lead to /abbreviated/
 -- 'IdeaUIDRef's from 'Sentence's, without descending into expressions.
-ideaDeps :: Sentence -> Set.Set IdeaUIDRef
+ideaDeps :: SentenceF TermRef b c -> Set.Set IdeaUIDRef
 ideaDeps (Quote a)           = ideaDeps a
 ideaDeps ((:+:) a b)         = ideaDeps a `Set.union` ideaDeps b
 ideaDeps (Ch (TermRef ShortStyle _ a)) = Set.singleton (IdeaUIDRef a)
@@ -251,7 +253,7 @@ ideaDeps EmptyS              = mempty
 {-# INLINE ideaDeps #-}
 
 -- | Generic traverse of all positions that could lead to /reference/ 'UID's from 'Sentence's.
-lnames :: Sentence -> Set.Set UID
+lnames :: SentenceF a b RefCh -> Set.Set UID
 lnames Ch {}       = Set.empty
 lnames SyCh {}     = Set.empty
 lnames Sy {}       = Set.empty
@@ -266,9 +268,28 @@ lnames E {}        = Set.empty
 lnames EmptyS      = Set.empty
 {-# INLINE lnames #-}
 
-instance HasChunkRefs Sentence where
-  chunkRefs (Ch tr)      = Set.singleton (raw $ uidref tr)
-  chunkRefs (SyCh u)     = Set.singleton (raw $ fromSyRef u)
+-----------------------------------------------------------------------------
+-- * More extractors
+
+-- | Extracts all 'ModelExpr's mentioned in a 'Sentence'.
+-- TODO: move to Language.Drasil.Sentence
+modelExprs :: Sentence -> [ModelExpr]
+modelExprs ((:+:) s1 s2) = modelExprs s1 <> modelExprs s2
+modelExprs (E e) = [e]
+modelExprs Ch{} = []
+modelExprs SyCh{} = []
+modelExprs Sy{} = []
+modelExprs NP{} = []
+modelExprs S{} = []
+modelExprs P{} = []
+modelExprs (Ref (RC _ s _)) = modelExprs s
+modelExprs (Quote s) = modelExprs s
+modelExprs Percent = []
+modelExprs EmptyS = []
+
+instance HasChunkRefs (SentenceF TermRef SymbolRef RefCh) where
+  chunkRefs (Ch (TermRef _ _ u)) = Set.singleton (raw u)
+  chunkRefs (SyCh (SyRef u))     = Set.singleton (raw u)
   chunkRefs (Sy _)       = mempty
   chunkRefs NP {}        = mempty
   chunkRefs S {}         = mempty

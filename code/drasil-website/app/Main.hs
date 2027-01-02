@@ -3,10 +3,10 @@
 module Main (main) where
 
 import Data.Maybe (fromMaybe)
+import Data.String (fromString)
 import System.Environment (getEnv, lookupEnv)
 
 import Drasil.Generator (concretizeAndWrite, drasilMakefileReqOpts)
-import Language.Drasil (Sentence(S))
 import Language.Drasil.Document (Document(Document), ShowTableOfContents(NoToC), namedRef)
 import Drasil.Website.Core (defaultDrasilWebsiteGenOpts)
 
@@ -61,8 +61,8 @@ main = do
           }
 
       --  FIXME: Author is hack for now to show up in proper spot.
-      author = namedRef gitHubRef (S "Link to GitHub Repository")
-      websiteDoc = Document (S websiteTitle) author NoToC $ sections allFolders
+      author = namedRef gitHubRef "Link to GitHub Repository"
+      websiteDoc = Document (fromString websiteTitle) author NoToC $ sections allFolders
       syst = webSys websiteDoc allFolders
 
   concretizeAndWrite syst defaultDrasilWebsiteGenOpts drasilMakefileReqOpts

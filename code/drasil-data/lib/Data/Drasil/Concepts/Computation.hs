@@ -4,8 +4,7 @@ module Data.Drasil.Concepts.Computation
   , module Drasil.Metadata.Concepts.Computation
   ) where
 
-import Drasil.Database (mkUid)
-import Language.Drasil (cn', commonIdea, Sentence(..),
+import Language.Drasil (cn', commonIdea,
   ConceptChunk, CI, IdeaDict, idea', cncpt''')
 import Language.Drasil.Chunk.Concept.NamedCombinators
 
@@ -16,10 +15,10 @@ import Drasil.Metadata.Concepts.Computation (algorithm, defaultOSs)
 import Drasil.Metadata.Domains (compScience)
 
 absTolerance, relTolerance:: ConceptChunk
-absTolerance = cncpt''' (mkUid "absTolerance") (cn' "Absolute tolerance")
-  (S "a fixed number that is used to make direct comparisons")
-relTolerance = cncpt''' (mkUid "relTolerance") (cn' "Relative tolerance")
-  (S " maximum amount of error that the user is willing to allow in the solution")
+absTolerance = cncpt''' "absTolerance" (cn' "Absolute tolerance")
+  "a fixed number that is used to make direct comparisons"
+relTolerance = cncpt''' "relTolerance" (cn' "Relative tolerance")
+  " maximum amount of error that the user is willing to allow in the solution"
 
 -- | Collects all computing-related named chunks (not concept-level yet).
 compcon :: [IdeaDict]
@@ -30,12 +29,12 @@ compcon = [application, computer, structure, dataStruct, dataType,
 application, computer, structure :: IdeaDict
 os :: CI
 ------------------------------------------------------------------------------------
---  NC      |     |      id       |       term             |  abbreviation | domain
+--  NC      |     |      id       |       term               |  abbreviation | domain
 -------------------------------------------------------------------------------------s
-application = idea' (mkUid "application")      (cn' "application")
-computer    = idea' (mkUid "computer")         (cn' "computer")
-structure   = idea' (mkUid "structure")        (cn' "structure")
-os          = commonIdea (mkUid "os") (cn' "operating system")    "OS"   [compScience]
+application = idea' "application"    (cn' "application")
+computer    = idea' "computer"       (cn' "computer")
+structure   = idea' "structure"      (cn' "structure")
+os          = commonIdea "os"        (cn' "operating system")    "OS"   [compScience]
 
 dataStruct, dataType, inDatum, outDatum, inParam, inVar, inValue, inQty,
   computerLiteracy, computerApp :: IdeaDict

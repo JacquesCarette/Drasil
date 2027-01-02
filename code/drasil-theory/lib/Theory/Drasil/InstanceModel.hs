@@ -103,26 +103,26 @@ im :: ModelKind Expr -> Inputs -> Output ->
   OutputConstraints -> [DecRef] -> Maybe Derivation -> String -> [Sentence] -> InstanceModel
 im mkind _  _ _  [] _  _  = error $ "Source field of " <> showUID mkind <> " is empty"
 im mkind i o oc r der sn =
-  IM mkind i (o, oc) r der (shortname' $ S sn) (prependAbrv inModel sn)
+  IM mkind i (o, oc) r der (shortname'' sn) (prependAbrv inModel sn)
 
 -- | Smart constructor for instance models with a custom term, and no derivation.
 imNoDeriv :: ModelKind Expr -> Inputs -> Output ->
   OutputConstraints -> [DecRef] -> String -> [Sentence] -> InstanceModel
 imNoDeriv mkind _ _ _  [] _  = error $ "Source field of " <> showUID mkind <> " is empty"
 imNoDeriv mkind i o oc r  sn =
-  IM mkind i (o, oc) r Nothing (shortname' $ S sn) (prependAbrv inModel sn)
+  IM mkind i (o, oc) r Nothing (shortname'' sn) (prependAbrv inModel sn)
 
 -- | Smart constructor for instance models with a custom term, and no references.
 imNoRefs :: ModelKind Expr -> Inputs -> Output ->
   OutputConstraints -> Maybe Derivation -> String -> [Sentence] -> InstanceModel
 imNoRefs mkind i o oc der sn =
-  IM mkind i (o, oc) [] der (shortname' $ S sn) (prependAbrv inModel sn)
+  IM mkind i (o, oc) [] der (shortname'' sn) (prependAbrv inModel sn)
 
 -- | Smart constructor for instance models with a custom term, and no derivations or references.
 imNoDerivNoRefs :: ModelKind Expr -> Inputs -> Output ->
   OutputConstraints -> String -> [Sentence] -> InstanceModel
 imNoDerivNoRefs mkind i o oc sn =
-  IM mkind i (o, oc) [] Nothing (shortname' $ S sn) (prependAbrv inModel sn)
+  IM mkind i (o, oc) [] Nothing (shortname'' sn) (prependAbrv inModel sn)
 
 -- | For building a quantity with no constraint.
 qwUC :: (Quantity q, MayHaveUnit q, Concept q) => q -> Input

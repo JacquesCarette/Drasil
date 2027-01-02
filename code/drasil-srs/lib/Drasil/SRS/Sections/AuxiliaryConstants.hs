@@ -33,7 +33,7 @@ contentGenerator a b  = [intro a, LlC $ tableOfConstants b]
 --FIXME: general introduction?
 -- | Helper that creates a general introduction using an 'Idea'.
 intro :: ProjectName -> Contents
-intro kWord = foldlSP [S "This section contains the standard values that are used for calculations in" +:+ projAbrvS kWord]
+intro kWord = foldlSP ["This section contains the standard values that are used for calculations in" +:+ projAbrvS kWord]
 
 -- | Helper that gets a table of constants from a 'QDefinition'.
 tableOfConstants :: [ConstQDef] -> LabelledContent

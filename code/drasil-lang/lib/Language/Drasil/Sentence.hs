@@ -12,7 +12,9 @@ module Language.Drasil.Sentence (
   (+:+), (+:+.), (+:), (!.), capSent, ch, eS, eS', sC, sDash, sParen,
   sentencePlural, sentenceShort,
   sentenceTerm, sentenceTermCapW, sentenceShortCapW,
-  sdep, ideaDeps, lnames
+  sdep, ideaDeps, lnames,
+  -- * Accessors
+  fromSyRef
 ) where
 
 import Data.Char (toUpper)
@@ -34,7 +36,7 @@ import Language.Drasil.UnitLang (USymb)
 import qualified Data.Set as Set
 import Data.String (IsString (..))
 
--- | Used in 'Ch' constructor to determine the state of a term
+-- | Used in 'TermRef' to determine the state of a term
 -- (can record whether something is in plural form, a singular term, or in short form).
 data SentenceStyle t where
   PluralTerm :: NamedIdea t => SentenceStyle t
@@ -63,11 +65,21 @@ newtype ShortName = ShortNm Sentence
 class HasShortName  s where
   shortname :: s -> ShortName
 
+-- | A 'TermRef' is a Term Reference (via a UID) as well as information on how to
+-- display it.
 data TermRef t = TermRef
   { sentStyle :: SentenceStyle t
   , termCap   :: TermCapitalization
   , uidref    :: UIDRef t
   }
+
+-- | A 'SymbolRef' is a reference (to a chunk), given by reference, which is
+-- always used for its underlying Symbol.
+data SymbolRef t where
+  SyRef :: (Idea t, HasSpace t, HasSymbol t Stage) => UIDRef t -> SymbolRef t
+
+fromSyRef :: SymbolRef t -> UIDRef t
+fromSyRef (SyRef a) = a
 
 -- | For writing 'Sentence's via combining smaller elements.
 -- 'Sentence's are made up of some known vocabulary of things:
@@ -79,11 +91,10 @@ data TermRef t = TermRef
 --     * references to specific layout objects
 infixr 5 :+:
 data Sentence where
-  -- | Ch looks up the term for a given 'UIDRef' and displays the term with a given 'SentenceStyle' and 'CapitalizationRule'.
-  -- This allows Sentences to hold plural forms of 'NamedIdea's.
+  -- | Ch holds a term reference that needs to be looked up
   Ch    :: TermRef t -> Sentence
-  -- | A branch of Ch dedicated to SymbolStyle only.
-  SyCh  :: (Idea t, HasSpace t, HasSymbol t Stage) => UIDRef t -> Sentence
+  -- | Like a term reference, but only ever used for the underlying Symbol
+  SyCh  :: SymbolRef t -> Sentence
   -- | Converts a unit symbol into a usable Sentence form.
   Sy    :: USymb -> Sentence
   -- | Directly embeds a 'NP'
@@ -92,7 +103,7 @@ data Sentence where
   S     :: String -> Sentence
   -- | Converts the graphical representation of a symbol into a usable Sentence form.
   P     :: Symbol -> Sentence       -- should not be used in examples?
-  -- | Lifts an expression into a Sentence.
+  -- | Lifts a model expression drectly into a Sentence.
   E     :: ModelExpr -> Sentence
   -- | Takes a typed reference to a referable chunk, a display name
   -- ('Sentence'), and any additional reference display information
@@ -137,7 +148,7 @@ eS' = E . express
 
 -- | Gets a symbol and places it in a 'Sentence'.
 ch :: (Idea t, HasSpace t, HasSymbol t Stage) => t -> Sentence
-ch s = SyCh $ hide s
+ch s = SyCh $ SyRef $ hide s
 
 -- | Smart constructors for turning a 'UIDRef' into a 'Sentence'.
 sentencePlural, sentenceTerm, sentenceTermCapW :: NamedIdea t => UIDRef t -> Sentence
@@ -195,7 +206,7 @@ capSent x          = x
 -- | Generic traverse of all positions that could lead to /symbolic/ 'UID's from 'Sentence's.
 getUIDs :: Sentence -> [UID]
 getUIDs (Ch _) = []
-getUIDs (SyCh a)            = [raw a]
+getUIDs (SyCh (SyRef a))    = [raw a]
 getUIDs Sy {}               = []
 getUIDs NP {}               = []
 getUIDs S {}                = []
@@ -251,7 +262,7 @@ lnames EmptyS      = Set.empty
 
 instance HasChunkRefs Sentence where
   chunkRefs (Ch tr)      = Set.singleton (raw $ uidref tr)
-  chunkRefs (SyCh u)     = Set.singleton (raw u)
+  chunkRefs (SyCh u)     = Set.singleton (raw $ fromSyRef u)
   chunkRefs (Sy _)       = mempty
   chunkRefs NP {}        = mempty
   chunkRefs S {}         = mempty

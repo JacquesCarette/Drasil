@@ -23,7 +23,6 @@ import Drasil.Metadata.Documentation (purpose, component, dependency,
 
 -- Other docLang
 import Drasil.SRS.DocumentLanguage.Definitions (isTraceRef, TraceViewCat)
-import Drasil.SRS.GetChunks (findAllConcInstsUnder)
 
 -- FIXME: Everything in this file needs to be re-written for readability.
 
@@ -76,4 +75,4 @@ traceView items = fmap (^. uid) . items
 
 -- | Turns a 'Concept' into a 'TraceViewCat' via its domain.
 traceViewCC :: Concept c => c -> TraceViewCat
-traceViewCC dom = traceView (findAllConcInstsUnder (dom ^. uid) . (^. systemdb))
+traceViewCC dom = traceView (\cdb -> findAllConcInstsUnder (cdb ^. systemdb) (dom ^. uid) )

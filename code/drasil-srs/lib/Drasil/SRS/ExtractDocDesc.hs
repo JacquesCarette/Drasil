@@ -26,7 +26,6 @@ import Language.Drasil.Development (ideaDeps)
 import Theory.Drasil (Derivation(..), MayHaveDerivation(..))
 
 import Drasil.SRS.DocumentLanguage.Core
-import Drasil.SRS.GetChunks (resolveAllVars)
 import Drasil.SRS.Sections.SpecificSystemDescription (inDataConstTbl, outDataConstTbl)
 
 -- | Creates a section contents plate that contains diferrent system subsections.
@@ -151,7 +150,7 @@ getDocDesc = fmGetDocDesc (sentencePlate id)
 
 -- | Constructs the unit definitions ('UnitDefn's) found in the document description ('DocDesc') from a database ('ChunkDB').
 extractUnits :: DocDesc -> ChunkDB -> [UnitDefn]
-extractUnits dd cdb = collectUnitDeps cdb $ resolveAllVars (getDocDesc dd) (egetDocDesc dd) cdb
+extractUnits dd cdb = collectUnitDeps cdb $ resolveAllVars cdb (getDocDesc dd) (egetDocDesc dd)
 
 -- | For a given list of 'Quantity's, collects the 'UnitDefn's dependencies of
 -- their units (i.e., what units their units are defined with).

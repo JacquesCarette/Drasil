@@ -7,14 +7,15 @@ import Control.Lens ((^.))
 
 -- General Drasil
 import Drasil.Database (HasUID(..))
-import Language.Drasil
-import Language.Drasil.Document
+import Language.Drasil hiding (Reference)
+import Language.Drasil.Document (Section, Contents(LlC), LabelledContent, Reference,
+  mkParagraph, foldlSP, mkRawLC, RawContent(Table), makeTabRef')
+import Language.Drasil.Printers (unitLayoutDash)
 import Data.List.Extras (mkTable)
 import Drasil.System (ProjectName, projAbrvS)
 
 -- Other docLang
 import qualified Drasil.SRS.Concepts as SRS (valsOfAuxCons)
-import Drasil.SRS.DocumentLanguage.Units (toSentence) -- TODO: suspicious
 import Drasil.SRS.Sections.ReferenceMaterial (emptySectSentPlu)
 
 -- Vocabulary
@@ -39,7 +40,7 @@ intro kWord = foldlSP [S "This section contains the standard values that are use
 tableOfConstants :: [ConstQDef] -> LabelledContent
 tableOfConstants f = mkRawLC (Table
   [titleize symbol_, titleize description, titleize value, titleize CM.unit_]
-  (mkTable [ch, phrase . (^. defLhs), \c -> eS $ express $ c ^. defnExpr, toSentence] f)
+  (mkTable [ch, phrase . (^. defLhs), \c -> eS $ express $ c ^. defnExpr, unitLayoutDash] f)
   (titleize' tAuxConsts)
   True) tableOfConstantsRef
 
